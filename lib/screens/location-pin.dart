@@ -96,9 +96,12 @@ class _LocationPinState extends State<LocationPin> {
         actions: [
           TextButton(
             onPressed: () {},
-            child: const Text(
+            child: Text(
               "Skip",
-              style: TextStyle(color: Colors.green, fontSize: 16),
+              style: TextStyle(
+                color: Colors.green[700],
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],

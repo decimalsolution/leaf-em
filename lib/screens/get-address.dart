@@ -30,9 +30,8 @@ class GetAddress extends StatelessWidget {
             child: Text(
               "SKIP",
               style: TextStyle(
-                color: Colors.green[900],
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
+                color: Colors.green[700],
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),

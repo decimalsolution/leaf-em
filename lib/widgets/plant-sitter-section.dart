@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/sitter-earnings-card.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 // ignore: must_be_immutable
@@ -382,6 +384,28 @@ class PlantSitterSection extends StatelessWidget {
                     ],
                   ),
                 ],
+              ),
+              SizedBox(height: size.height * 0.02),
+              EarningsCard(),
+              SizedBox(height: size.height * 0.02),
+              Container(
+                width: size.width * 1,
+                height: size.height * 0.15,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(size.width * 0.05),
+                ),
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size.width * 0.05,
+                    ),
+                    child: CustomButton(
+                      text: 'View All Appointments',
+                      onPressed: () {},
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

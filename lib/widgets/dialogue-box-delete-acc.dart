@@ -9,6 +9,7 @@ class DeleteAccountDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return AlertDialog(
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -16,7 +17,7 @@ class DeleteAccountDialog extends StatelessWidget {
           // Image.asset('assets/images/profile.png', height: size.height * 0.2),
           SvgPicture.asset(
             "assets/images/plant.svg",
-            height: size.height * 0.2,
+            height: size.height * 0.1,
           ),
           SizedBox(height: size.height * 0.02),
           const Text(
@@ -56,7 +57,7 @@ class DeleteAccountDialog extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
+                  backgroundColor: Color(0xFFC45632),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(size.width * 0.01),
                   ),

@@ -1,0 +1,86 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/parent-chats.dart';
+import 'package:leaf_em/parent-pages/my-plants.dart';
+import 'package:leaf_em/parent-pages/parent-profile-info.dart';
+import 'package:leaf_em/parent-pages/parentprofile.dart';
+import 'package:leaf_em/screens/homescreen.dart';
+import 'package:leaf_em/parent-pages/appointments-parent.dart';
+import 'package:leaf_em/sitter-pages/appointment-sitter.dart';
+import 'package:leaf_em/sitter-pages/chats-sitter.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile.dart';
+import 'package:leaf_em/sitter-pages/wallet.dart';
+import 'package:leaf_em/widgets/bottom-navigation.dart';
+
+class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
+  @override
+  State<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  bool isPlantSitter = false;
+  int _selectedIndex = 0;
+
+  late final List<Widget> _parentPages;
+  late final List<Widget> _sitterPages;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializePages();
+  }
+
+  void _initializePages() {
+    _parentPages = [
+      Homescreen(onUserTypeChanged: _updateUserType),
+      const AppointmentsParent(),
+      const MyPlants(),
+      const ParentChats(),
+      const Parentprofile(),
+      const ParentProfileInfo(),
+    ];
+
+    _sitterPages = [
+      Homescreen(onUserTypeChanged: _updateUserType),
+      const AppointmentSitter(),
+      const Wallet(),
+      const ChatsSitter(),
+      const SitterProfile(),
+    ];
+  }
+
+  void _updateUserType(bool isSitter) {
+    setState(() {
+      isPlantSitter = isSitter;
+      _selectedIndex = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final currentPages = isPlantSitter ? _sitterPages : _parentPages;
+
+    return Scaffold(
+      body: IndexedStack(index: _selectedIndex, children: currentPages),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+          left: size.width * 0.02,
+          right: size.width * 0.02,
+          bottom: size.height * 0.04,
+          top: size.height * 0.02,
+        ),
+        child: BottomNavBar(
+          isPlantSitter: isPlantSitter,
+          selectedIndex: _selectedIndex,
+          onPageChanged: (index) {
+            setState(() {
+              _selectedIndex = index;
+            });
+          },
+        ),
+      ),
+    );
+  }
+}

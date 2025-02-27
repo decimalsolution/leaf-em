@@ -1,0 +1,419 @@
+import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
+import 'package:pie_chart/pie_chart.dart';
+
+class PlantParentSection extends StatelessWidget {
+  const PlantParentSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    Map<String, double> dataMap = {
+      "Completed": 33.33,
+      "Cancelled": 33.33,
+      "Refunded": 33.34,
+    };
+    final List<Color> colorList = [
+      Color(0xFF2DC5D3),
+      Color(0xFFED6653),
+      Color(0xFFFEBD0B),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Rating Card
+        Card(
+          elevation: 0,
+          color: Colors.white,
+          shape: RoundedRectangleBorder(
+            side: BorderSide(
+              color: Colors.grey[700]!,
+              width: size.width * 0.002,
+            ),
+            borderRadius: BorderRadius.circular(size.width * 0.05),
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              vertical: size.height * 0.03,
+              horizontal: size.width * 0.07,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Average Rating',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.005),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.star,
+                          color: Colors.amber,
+                          size: size.width * 0.07,
+                        ),
+                        SizedBox(width: size.width * 0.01),
+                        Text(
+                          '0/5',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                Container(
+                  height: size.height * 0.05,
+                  width: size.width * 0.003,
+                  color: Colors.black,
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Number of Reviews',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.black,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.005),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.message,
+                          color: Colors.amber,
+                          size: size.width * 0.07,
+                        ),
+                        SizedBox(width: size.width * 0.02),
+                        Text(
+                          '0',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: size.height * 0.02),
+        Container(
+          decoration: BoxDecoration(
+            color: Color(0xFF4A6A7C),
+            borderRadius: BorderRadius.circular(size.width * 0.05),
+          ),
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: size.width * 0.3,
+                  height: size.height * 0.08,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(size.width * 0.05),
+                      bottomLeft: Radius.circular(size.width * 0.15),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: size.height * 0.025,
+                  horizontal: size.width * 0.07,
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      '0',
+                      style: TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: size.width * 0.03),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pending Appointment',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                        Text(
+                          'Requests',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: size.height * 0.02),
+        GridView.count(
+          crossAxisCount: 2,
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          mainAxisSpacing: size.height * 0.018,
+          crossAxisSpacing: size.width * 0.04,
+          childAspectRatio: 1.3,
+          children: [
+            _buildStatsCard(
+              context: context,
+              count: "00",
+              label: "Completed Appointments",
+              color: Color(0xFF2DC5D3),
+              textColor: Colors.black,
+              overlayColor: Colors.white.withOpacity(0.1),
+            ),
+            _buildStatsCard(
+              context: context,
+              count: "00",
+              label: "Upcoming Appointments",
+              color: Color(0xFFA7D676),
+              textColor: Colors.black,
+              overlayColor: Colors.white.withOpacity(0.1),
+            ),
+            _buildStatsCard(
+              context: context,
+              count: "00",
+              label: "Cancelled Appointments",
+              color: Color(0xFFED6653),
+              textColor: Colors.black,
+              overlayColor: Colors.white.withOpacity(0.1),
+            ),
+            _buildStatsCard(
+              context: context,
+              count: "00",
+              label: "Refunded Appointments",
+              color: Color(0xFFFEBD0B),
+              textColor: Colors.black,
+              overlayColor: Colors.white.withOpacity(0.2),
+            ),
+          ],
+        ),
+        Padding(
+          padding: EdgeInsets.all(size.width * 0.04),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Last 30 Days Activity',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Pie Chart
+                  SizedBox(
+                    height: size.height * 0.2,
+                    width: size.width * 0.35,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        PieChart(
+                          dataMap: dataMap,
+                          colorList: colorList,
+                          chartType: ChartType.ring,
+                          ringStrokeWidth: size.width / 25,
+                          chartRadius: size.width / 2.3,
+                          legendOptions: LegendOptions(showLegends: false),
+                          chartValuesOptions: ChartValuesOptions(
+                            showChartValues: false,
+                          ),
+                          totalValue: 100,
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Total Appt.',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                              ),
+                            ),
+                            Text(
+                              '0',
+                              style: TextStyle(
+                                fontSize: 34,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: size.width * 0.2),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      _buildLegendItem(
+                        'Completed',
+                        '33.33%',
+                        Color(0xFF2DC5D3),
+                        context,
+                      ),
+                      SizedBox(height: 16),
+                      _buildLegendItem(
+                        'Cancelled',
+                        '33.33%',
+                        Color(0xFFED6653),
+                        context,
+                      ),
+                      SizedBox(height: 16),
+                      _buildLegendItem(
+                        'Refunded',
+                        '33.34%',
+                        Color(0xFFFEBD0B),
+                        context,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsCard({
+    required BuildContext context,
+    required String count,
+    required String label,
+    required Color color,
+    required Color textColor,
+    required Color overlayColor,
+  }) {
+    final size = MediaQuery.of(context).size;
+    return Container(
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(size.width * 0.05),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: 0,
+            right: 0,
+            child: Container(
+              width: size.width * 1,
+              height: size.height * 0.15,
+              decoration: BoxDecoration(
+                color: overlayColor,
+                borderRadius: BorderRadius.only(
+                  bottomRight: Radius.circular(size.width * 1),
+                  bottomLeft: Radius.circular(size.width * 0.15),
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.all(size.width * 0.05),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  count,
+                  style: TextStyle(
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    color: textColor,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.005),
+                Text(
+                  label.split(' ')[0],
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+                Text(
+                  'Appointments',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: textColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _buildLegendItem(
+  String label,
+  String percentage,
+  Color color,
+  BuildContext context,
+) {
+  final size = MediaQuery.of(context).size;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+      ),
+      Text(
+        percentage,
+        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      ),
+      Container(
+        width: size.width * 0.2,
+        height: size.height * 0.01,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    ],
+  );
+}

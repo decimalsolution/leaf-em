@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/parent-profile-info.dart';
+import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
+
+class Parentprofile extends StatelessWidget {
+  const Parentprofile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: Colors.green[900],
+        title: Text(
+          'My Account',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 28,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+      body: Padding(
+        padding: EdgeInsets.only(
+          left: size.width * 0.05,
+          right: size.width * 0.05,
+          top: size.height * 0.02,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.start,
+          spacing: size.height * 0.005,
+          children: [
+            InkWell(
+              highlightColor: Colors.grey[300],
+              splashColor: Colors.grey[300],
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ParentProfileInfo()),
+                );
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    'Profile',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                ],
+              ),
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'Manage Addresses',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                Spacer(),
+                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'Manage Payment Methods',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                Spacer(),
+                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'View Payments',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                Spacer(),
+                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'Contact Support',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                Spacer(),
+                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  'About Leaf\'Em',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+                Spacer(),
+                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute(builder: (context) => SignIn()));
+                  },
+                  child: Text(
+                    'Logout',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Divider(),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return const DeleteAccountDialog();
+                      },
+                    );
+                  },
+                  child: Text(
+                    'Delete Account',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.red,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: size.height * 0.1),
+            Text(
+              'Version: 1.3.19',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: Colors.black,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

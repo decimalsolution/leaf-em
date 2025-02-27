@@ -1,4 +1,3 @@
-// earnings_card.dart
 import 'package:flutter/material.dart';
 
 class EarningsCard extends StatelessWidget {
@@ -18,7 +17,7 @@ class EarningsCard extends StatelessWidget {
     final dayLabels = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
 
     return Container(
-      height: size.height * 0.3,
+      height: size.height * 0.32,
       padding: EdgeInsets.all(size.width * 0.03),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -47,7 +46,7 @@ class EarningsCard extends StatelessWidget {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
           ),
           Divider(color: Colors.grey.shade300),
-          Container(
+          SizedBox(
             height: size.height * 0.2,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

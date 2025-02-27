@@ -349,7 +349,7 @@ class PlantParentSection extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: EdgeInsets.all(size.width * 0.05),
+            padding: EdgeInsets.all(size.width * 0.04),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,

@@ -7,7 +7,6 @@ class AppointmentSitter extends StatefulWidget {
   _AppointmentSitterState createState() => _AppointmentSitterState();
 }
 
-// Change to TickerProviderStateMixin to support multiple TabControllers
 class _AppointmentSitterState extends State<AppointmentSitter>
     with TickerProviderStateMixin {
   late TabController _mainTabController;
@@ -66,6 +65,8 @@ class _AppointmentSitterState extends State<AppointmentSitter>
           ),
         ],
         bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           controller: _mainTabController,
           indicatorColor: Colors.yellow,
           unselectedLabelStyle: const TextStyle(
@@ -101,7 +102,6 @@ class _AppointmentSitterState extends State<AppointmentSitter>
   Widget _buildPastAppointmentsTab() {
     return Column(
       children: [
-        // Scrollable Secondary TabBar for Past appointments
         Container(
           color: Colors.transparent,
           child: TabBar(
@@ -111,7 +111,8 @@ class _AppointmentSitterState extends State<AppointmentSitter>
             indicatorColor: Colors.red,
             indicatorSize: TabBarIndicatorSize.label,
             labelStyle: TextStyle(fontSize: 15),
-            // isScrollable: true,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: const [
               Tab(text: 'Completed'),
               Tab(text: 'Cancelled'),

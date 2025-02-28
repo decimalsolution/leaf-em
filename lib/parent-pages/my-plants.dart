@@ -47,15 +47,6 @@ class MyPlants extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'My Plants Test',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

@@ -11,10 +11,6 @@ class MyPlants extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.green[900],
-        // bottom: PreferredSize(
-        //   preferredSize: Size.fromHeight(size.height * 0.05),
-        //   child: Container(),
-        // ),
         title: Text(
           'My Plants',
           style: TextStyle(
@@ -47,24 +43,15 @@ class MyPlants extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(
-              'My Plants Test',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-
             Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: size.height * 0.01,
                 children: [
                   Image.asset(
-                    'assets/images/green_plant__56554.jpg',
+                    'assets/images/plants.png',
                     width: size.width * 0.5,
-                    height: size.height * 0.2,
+                    height: size.height * 0.3,
                     fit: BoxFit.cover,
                   ),
                   Text(

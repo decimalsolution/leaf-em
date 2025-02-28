@@ -17,7 +17,7 @@ class _AppointmentsParentState extends State<AppointmentsParent>
   void initState() {
     super.initState();
     _mainTabController = TabController(length: 4, vsync: this);
-    _pastTabController = TabController(length: 4, vsync: this);
+    _pastTabController = TabController(length: 5, vsync: this);
 
     _mainTabController.addListener(() {
       if (!_mainTabController.indexIsChanging &&
@@ -37,6 +37,7 @@ class _AppointmentsParentState extends State<AppointmentsParent>
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
+    // final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -65,6 +66,8 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           ),
         ],
         bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           controller: _mainTabController,
           indicatorColor: Colors.yellow,
           unselectedLabelStyle: const TextStyle(
@@ -100,24 +103,27 @@ class _AppointmentsParentState extends State<AppointmentsParent>
   Widget _buildPastAppointmentsTab() {
     return Column(
       children: [
-        // Secondary TabBar for Past appointments
         Container(
-          color: Colors.green[50],
+          color: Colors.transparent,
           child: TabBar(
             controller: _pastTabController,
             labelColor: Colors.red,
             unselectedLabelColor: Colors.grey[700],
             indicatorColor: Colors.red,
             indicatorSize: TabBarIndicatorSize.label,
+            labelStyle: TextStyle(fontSize: 15),
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: const [
               Tab(text: 'Completed'),
               Tab(text: 'Cancelled'),
               Tab(text: 'Missed'),
               Tab(text: 'Refunded'),
+              Tab(text: 'Rejected'),
             ],
           ),
         ),
-        // TabBarView for the secondary tabs
+
         Expanded(
           child: TabBarView(
             controller: _pastTabController,
@@ -126,28 +132,43 @@ class _AppointmentsParentState extends State<AppointmentsParent>
               _buildPastAppointmentsList('Cancelled'),
               _buildPastAppointmentsList('Missed'),
               _buildPastAppointmentsList('Refunded'),
+              _buildPastAppointmentsList('Rejected'),
             ],
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildAppointmentList(String status) {
-    return Center(
-      child: Text(
-        'No $status Appointments',
-        style: const TextStyle(fontSize: 18, color: Colors.black),
-      ),
-    );
-  }
+Widget _buildAppointmentList(String status) {
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Text(
+          "You don't have any $status \n appointments yet!",
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 18, color: Colors.black),
+        ),
+      ],
+    ),
+  );
+}
 
-  Widget _buildPastAppointmentsList(String status) {
-    return Center(
-      child: Text(
-        'No $status Appointments',
-        style: const TextStyle(fontSize: 18, color: Colors.black),
-      ),
-    );
-  }
+Widget _buildPastAppointmentsList(String status) {
+  return Center(
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Text(
+          "You don't have any $status \n appointments yet!",
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 18, color: Colors.black),
+        ),
+      ],
+    ),
+  );
 }

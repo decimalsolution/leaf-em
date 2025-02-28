@@ -149,7 +149,11 @@ Widget _buildAppointmentList(String status) {
         Text(
           "You don't have any $status \n appointments yet!",
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, color: Colors.black),
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.green[700],
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     ),
@@ -165,7 +169,11 @@ Widget _buildPastAppointmentsList(String status) {
         Text(
           "You don't have any $status \n appointments yet!",
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, color: Colors.black),
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.green[700],
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     ),

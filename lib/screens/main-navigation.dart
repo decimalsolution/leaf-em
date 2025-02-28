@@ -43,7 +43,7 @@ class _MainScreenState extends State<MainScreen> {
 
     _sitterPages = [
       Homescreen(onUserTypeChanged: _updateUserType),
-      const AppointmentSitter(),
+      AppointmentSitter(),
       const Wallet(),
       const ChatsSitter(),
       const SitterProfile(),

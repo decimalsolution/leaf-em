@@ -81,7 +81,7 @@ class BottomNavBar extends StatelessWidget {
                     isSelected ? Colors.red : Colors.black,
                     BlendMode.srcIn,
                   ),
-                  width: isSelected ? size.width * 0.1 : size.width * 0.06,
+                  width: isSelected ? size.width * 0.08 : size.width * 0.06,
                 ),
                 if (isSelected)
                   Text(

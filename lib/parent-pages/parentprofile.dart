@@ -9,7 +9,9 @@ class Parentprofile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    // final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -25,13 +27,13 @@ class Parentprofile extends StatelessWidget {
       ),
       body: Padding(
         padding: EdgeInsets.only(
-          left: size.width * 0.05,
-          right: size.width * 0.05,
-          top: size.height * 0.02,
+          left: screenWidth * 0.05,
+          right: screenWidth * 0.05,
+          top: screenHeight * 0.02,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
-          spacing: size.height * 0.005,
+          spacing: screenHeight * 0.005,
           children: [
             InkWell(
               highlightColor: Colors.grey[300],
@@ -49,7 +51,7 @@ class Parentprofile extends StatelessWidget {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                   ),
                   Spacer(),
-                  Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                  Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
                 ],
               ),
             ),
@@ -62,7 +64,7 @@ class Parentprofile extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
                 Spacer(),
-                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
               ],
             ),
             Divider(),
@@ -74,7 +76,7 @@ class Parentprofile extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
                 Spacer(),
-                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
               ],
             ),
             Divider(),
@@ -86,7 +88,7 @@ class Parentprofile extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
                 Spacer(),
-                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
               ],
             ),
             Divider(),
@@ -98,7 +100,7 @@ class Parentprofile extends StatelessWidget {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                 ),
                 Spacer(),
-                Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
               ],
             ),
             Divider(),
@@ -121,7 +123,7 @@ class Parentprofile extends StatelessWidget {
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
                   ),
                   Spacer(),
-                  Icon(Icons.arrow_forward_ios, size: size.width * 0.04),
+                  Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
                 ],
               ),
             ),
@@ -170,7 +172,7 @@ class Parentprofile extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: size.height * 0.1),
+            SizedBox(height: screenHeight * 0.1),
             Text(
               'Version: 1.3.19',
               style: TextStyle(

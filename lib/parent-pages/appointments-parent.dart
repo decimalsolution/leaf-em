@@ -1,26 +1,57 @@
 import 'package:flutter/material.dart';
 
-class AppointmentsParent extends StatelessWidget {
+class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
 
   @override
+  _AppointmentsParentState createState() => _AppointmentsParentState();
+}
+
+// Change to TickerProviderStateMixin to support multiple TabControllers
+class _AppointmentsParentState extends State<AppointmentsParent>
+    with TickerProviderStateMixin {
+  late TabController _mainTabController;
+  late TabController _pastTabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _mainTabController = TabController(length: 4, vsync: this);
+    _pastTabController = TabController(length: 4, vsync: this);
+
+    _mainTabController.addListener(() {
+      if (!_mainTabController.indexIsChanging &&
+          _mainTabController.index == 3) {
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _mainTabController.dispose();
+    _pastTabController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.green[900],
-        title: Text(
+        title: const Text(
           'My Appointments',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
           ),
         ),
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: size.width * 0.06),
+            padding: EdgeInsets.only(right: screenWidth * 0.01),
             child: FloatingActionButton(
               mini: true,
               heroTag: 'add-appointment',
@@ -29,54 +60,93 @@ class AppointmentsParent extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               onPressed: () {},
-              child: Icon(Icons.add, color: Colors.white),
+              child: const Icon(Icons.add, color: Colors.white),
             ),
           ),
         ],
+        bottom: TabBar(
+          controller: _mainTabController,
+          indicatorColor: Colors.yellow,
+          unselectedLabelStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+          ),
+          labelStyle: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.yellow,
+          ),
+          tabs: const [
+            Tab(text: 'In Progress'),
+            Tab(text: 'Requested'),
+            Tab(text: 'Confirmed'),
+            Tab(text: 'Past'),
+          ],
+        ),
       ),
-      body: SafeArea(
-        child: Container(
-          width: size.width * 1,
-          height: size.height * 0.06,
-          color: Colors.green[900],
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              Text(
-                'In Progress',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'Requested',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'Confirmed',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              Text(
-                'Past',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+      body: TabBarView(
+        controller: _mainTabController,
+        children: [
+          _buildAppointmentList('In Progress'),
+          _buildAppointmentList('Requested'),
+          _buildAppointmentList('Confirmed'),
+          _buildPastAppointmentsTab(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPastAppointmentsTab() {
+    return Column(
+      children: [
+        // Secondary TabBar for Past appointments
+        Container(
+          color: Colors.green[50],
+          child: TabBar(
+            controller: _pastTabController,
+            labelColor: Colors.red,
+            unselectedLabelColor: Colors.grey[700],
+            indicatorColor: Colors.red,
+            indicatorSize: TabBarIndicatorSize.label,
+            tabs: const [
+              Tab(text: 'Completed'),
+              Tab(text: 'Cancelled'),
+              Tab(text: 'Missed'),
+              Tab(text: 'Refunded'),
             ],
           ),
         ),
+        // TabBarView for the secondary tabs
+        Expanded(
+          child: TabBarView(
+            controller: _pastTabController,
+            children: [
+              _buildPastAppointmentsList('Completed'),
+              _buildPastAppointmentsList('Cancelled'),
+              _buildPastAppointmentsList('Missed'),
+              _buildPastAppointmentsList('Refunded'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAppointmentList(String status) {
+    return Center(
+      child: Text(
+        'No $status Appointments',
+        style: const TextStyle(fontSize: 18, color: Colors.black),
+      ),
+    );
+  }
+
+  Widget _buildPastAppointmentsList(String status) {
+    return Center(
+      child: Text(
+        'No $status Appointments',
+        style: const TextStyle(fontSize: 18, color: Colors.black),
       ),
     );
   }

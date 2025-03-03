@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/about-LeafEm.dart';
+import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
@@ -56,16 +57,25 @@ class Parentprofile extends StatelessWidget {
               ),
             ),
             Divider(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  'Manage Addresses',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                ),
-                Spacer(),
-                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
-              ],
+            InkWell(
+              highlightColor: Colors.grey[300],
+              splashColor: Colors.grey[300],
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ManageAddress()),
+                );
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    'Manage Addresses',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
+                ],
+              ),
             ),
             Divider(),
             Row(

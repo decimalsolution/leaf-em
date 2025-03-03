@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/about-LeafEm.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
+import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
@@ -12,7 +13,6 @@ class Parentprofile extends StatelessWidget {
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
-    // final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -78,16 +78,25 @@ class Parentprofile extends StatelessWidget {
               ),
             ),
             Divider(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  'Manage Payment Methods',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                ),
-                Spacer(),
-                Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
-              ],
+            InkWell(
+              highlightColor: Colors.grey[300],
+              splashColor: Colors.grey[300],
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => PaymentMethods()),
+                );
+              },
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    'Manage Payment Methods',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                  ),
+                  Spacer(),
+                  Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
+                ],
+              ),
             ),
             Divider(),
             Row(

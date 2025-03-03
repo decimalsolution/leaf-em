@@ -15,10 +15,11 @@ class MyApp extends StatelessWidget {
         primarySwatch: Colors.grey,
         scaffoldBackgroundColor: Color(0XFFF8F7F2),
         fontFamily: 'Montserrat',
+
         textSelectionTheme: TextSelectionThemeData(
-          cursorColor: Colors.brown[200],
-          selectionColor: Colors.brown[100],
-          selectionHandleColor: Colors.brown[200],
+          cursorColor: Colors.green[800],
+          selectionColor: Colors.green[600],
+          selectionHandleColor: Colors.green[600],
         ),
       ),
       home: WelcomeScreen(),

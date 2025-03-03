@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/widgets/password-field.dart';
 
 class ChangePasswordWidget extends StatefulWidget {
   @override
@@ -15,7 +16,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
 
   void toggleExpand() {
     setState(() {
-      if (isChanging) return; // Prevent collapse while editing
+      if (isChanging) return;
       isExpanded = !isExpanded;
     });
   }
@@ -35,7 +36,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
   void saveChanges() {
     setState(() {
       isChanging = false;
-      isExpanded = false; // Collapse after saving
+      isExpanded = false;
     });
   }
 
@@ -55,7 +56,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
               onTap: toggleExpand,
               child: Text(
                 isChanging ? "Change Password" : "Password Setting",
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
               ),
             ),
             trailing:
@@ -80,44 +81,54 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                         )
                         : SizedBox()),
           ),
-          // Expanded Section
           if (isExpanded)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.03,
+                vertical: screenHeight * 0,
+              ),
               child: Column(
                 children:
                     isChanging
                         ? [
-                          buildPasswordField(
-                            "Current Password",
-                            oldPasswordController,
+                          Text(
+                            "Forget your password? Logout, and follow the 'forgot password' steps from the login screen.",
                           ),
-                          buildPasswordField(
-                            "New Password",
-                            newPasswordController,
-                          ),
-                          buildPasswordField(
-                            "Confirm Password",
-                            confirmPasswordController,
-                          ),
+                          PasswordField(hintText: "Current Password*"),
+                          PasswordField(hintText: "New Password*"),
+                          PasswordField(hintText: "Confirm New Password*"),
                         ]
-                        : [buildReadOnlyField("Current Password", "••••••••")],
+                        : [buildReadOnlyField("Current Password", "*********")],
               ),
             ),
           if (isChanging)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   TextButton(
                     onPressed: cancelEditing,
                     child: Text(
-                      "Cancel",
-                      style: TextStyle(color: Colors.red, fontSize: 16),
+                      "CANCEL",
+                      style: TextStyle(
+                        color: Colors.black,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
-                  ElevatedButton(onPressed: saveChanges, child: Text("Save")),
+                  TextButton(
+                    onPressed: cancelEditing,
+                    child: Text(
+                      "SAVE CHANGES",
+                      style: TextStyle(
+                        color: Colors.green[900],
+                        fontSize: 16,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

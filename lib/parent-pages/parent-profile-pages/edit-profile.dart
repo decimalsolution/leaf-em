@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 class EditProfileWidget extends StatefulWidget {
@@ -9,12 +8,28 @@ class EditProfileWidget extends StatefulWidget {
 class _EditProfileWidgetState extends State<EditProfileWidget> {
   bool isExpanded = false;
   bool isEditing = false;
+  String? selectedGender;
+  DateTime? selectedDate;
 
   TextEditingController nameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController contactController = TextEditingController();
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
+
+  void _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != selectedDate) {
+      setState(() {
+        selectedDate = picked;
+      });
+    }
+  }
 
   void toggleExpand() {
     setState(() {
@@ -58,7 +73,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               onTap: toggleExpand,
               child: Text(
                 isEditing ? "Edit Profile Information" : "Profile Information",
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
               ),
             ),
             trailing:
@@ -115,23 +130,72 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           ),
                           Text('Gender', style: TextStyle(fontSize: 16)),
                           SizedBox(height: screenHeight * 0.006),
-                          buildEditableField("Gender", genderController),
+                          buildGenderfield(),
+                          SizedBox(height: screenHeight * 0.006),
                           Text('Date of Birth', style: TextStyle(fontSize: 16)),
                           SizedBox(height: screenHeight * 0.006),
-                          buildEditableField("Date of Birth", dobController),
+                          buildbirthdayfield(),
                         ]
                         : [
+                          Text(
+                            'Name',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField("Full Name", nameController.text),
-                          buildReadOnlyField("Email", emailController.text),
+                          SizedBox(height: screenHeight * 0.006),
+                          Text(
+                            'Email',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField(
-                            "Contact Number",
+                            "Email Address",
+                            emailController.text,
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
+                          Text(
+                            'Contact Number',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
+                          buildReadOnlyField(
+                            "Contact ",
                             contactController.text,
                           ),
+                          SizedBox(height: screenHeight * 0.006),
+                          Text(
+                            'Gender',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField("Gender", genderController.text),
+                          SizedBox(height: screenHeight * 0.006),
+                          Text(
+                            'Date of Birth',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField(
                             "Date of Birth",
                             dobController.text,
                           ),
+                          SizedBox(height: screenHeight * 0.03),
                         ],
               ),
             ),
@@ -149,7 +213,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     child: Text(
                       "CANCEL",
                       style: TextStyle(
-                        color: Colors.black,
+                        color: Colors.black54,
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                       ),
@@ -160,7 +224,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     child: Text(
                       "SAVE CHANGES",
                       style: TextStyle(
-                        color: Color(0xFFC45632),
+                        color: Colors.green[900],
                         fontSize: 16,
                         fontWeight: FontWeight.w900,
                       ),
@@ -233,6 +297,102 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               width: screenWidth * 0.003,
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget buildGenderfield() {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    return DropdownButtonFormField<String>(
+      menuMaxHeight: screenHeight * 0.2,
+      dropdownColor: Colors.white,
+      value: selectedGender,
+      decoration: InputDecoration(
+        border: OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.green[900]!),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          borderSide: BorderSide(
+            color: Colors.green.shade900,
+            width: screenWidth * 0.003,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          borderSide: BorderSide(
+            color: Colors.green.shade900,
+            width: screenWidth * 0.0045,
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          borderSide: BorderSide(
+            color: Colors.green.shade900,
+            width: screenWidth * 0.003,
+          ),
+        ),
+        contentPadding: EdgeInsets.symmetric(
+          vertical: screenHeight * 0.025,
+          horizontal: screenWidth * 0.025,
+        ),
+      ),
+      items:
+          [
+            "Male",
+            "Female",
+            "Transgender Male",
+            "Transgender Female",
+            "Non-Binary",
+            "Gender not listed",
+            "Prefer not to share",
+          ].map((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(value, style: TextStyle(fontSize: 18)),
+            );
+          }).toList(),
+      onChanged: (newValue) {
+        setState(() {
+          selectedGender = newValue;
+        });
+      },
+      icon: Icon(Icons.expand_more, color: Colors.black54),
+      style: TextStyle(fontSize: 18, color: Colors.black),
+    );
+  }
+
+  Widget buildbirthdayfield() {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+    return GestureDetector(
+      onTap: () => _selectDate(context),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          vertical: screenHeight * 0.023,
+          horizontal: screenWidth * 0.03,
+        ),
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: Colors.green.shade900,
+            width: screenWidth * 0.003,
+          ),
+          borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              selectedDate == null
+                  ? "Birth Date"
+                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+              style: TextStyle(color: Colors.green[900], fontSize: 18),
+            ),
+            Icon(Icons.calendar_today_outlined, color: Colors.black54),
+          ],
         ),
       ),
     );

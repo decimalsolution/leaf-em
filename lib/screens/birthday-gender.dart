@@ -112,7 +112,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                             ),
                             Icon(
                               Icons.calendar_today_outlined,
-                              color: Colors.blue[900],
+                              color: Colors.black54,
                             ),
                           ],
                         ),
@@ -147,22 +147,18 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     ),
                     SizedBox(height: size.height * 0.02),
                     DropdownButtonFormField<String>(
+                      menuMaxHeight: size.height * 0.2,
+                      dropdownColor: Colors.white,
                       value: selectedGender,
-                      hint: Text(
-                        "Select",
-                        style: TextStyle(color: Colors.black54, fontSize: 18),
-                      ),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green[700]!),
+                          borderSide: BorderSide(
+                            color: Colors.green[900]!,
+                          ), // Darker green
                           borderRadius: BorderRadius.circular(8),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green[700]!),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        disabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green[700]!),
+                          borderSide: BorderSide(color: Colors.green[900]!),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         contentPadding: EdgeInsets.symmetric(
@@ -171,10 +167,23 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ),
                       ),
                       items:
-                          ["Male", "Female", "Other"].map((String value) {
+                          [
+                            "Male",
+                            "Female",
+                            "Transgender Male",
+                            "Transgender Female",
+                            "Non-Binary",
+                            "Gender not listed",
+                            "Prefer not to share",
+                          ].map((String value) {
                             return DropdownMenuItem<String>(
                               value: value,
-                              child: Text(value),
+                              child: Text(
+                                value,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                ), // Increase font size for clarity
+                              ),
                             );
                           }).toList(),
                       onChanged: (newValue) {
@@ -182,6 +191,8 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           selectedGender = newValue;
                         });
                       },
+                      icon: Icon(Icons.expand_more, color: Colors.black54),
+                      style: TextStyle(fontSize: 18, color: Colors.black),
                     ),
                   ],
                 ),

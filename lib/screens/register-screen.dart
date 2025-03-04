@@ -166,7 +166,7 @@ class Registerscreen extends StatelessWidget {
                                 },
                           text: ' Sign in',
                           style: TextStyle(
-                            color: Color(0xFF784516),
+                            color: Color(0xFFC45632),
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),

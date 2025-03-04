@@ -62,7 +62,7 @@ class _SignInState extends State<SignIn> {
                       scale: 1.2,
                       child: Checkbox(
                         checkColor: Colors.white,
-                        activeColor: Color(0xFF784516),
+                        activeColor: Color(0xFFC45632),
                         side: BorderSide(width: size.width * 0.0025),
                         tristate: true,
                         value: isChecked,
@@ -199,7 +199,7 @@ class _SignInState extends State<SignIn> {
                                 },
                           text: ' Sign up',
                           style: TextStyle(
-                            color: Color(0xFF784516),
+                            color: Color(0xFFC45632),
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),

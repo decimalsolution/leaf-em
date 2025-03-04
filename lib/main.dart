@@ -13,7 +13,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
-        scaffoldBackgroundColor: Color(0XFFD9F6B6),
+        scaffoldBackgroundColor: Color(0XFFF8F7F2),
+        // scaffoldBackgroundColor: Color(0XFFD8E9B5),
         fontFamily: 'Montserrat',
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: Colors.green[800],

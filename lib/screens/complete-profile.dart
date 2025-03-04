@@ -4,6 +4,7 @@ import 'package:leaf_em/screens/birthday-gender.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/password-field.dart';
 
 class CompleteProfile extends StatefulWidget {
   const CompleteProfile({super.key});
@@ -85,7 +86,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
                 CustomTextInput(placeholder: 'First Name*'),
                 CustomTextInput(placeholder: 'Last Name*'),
                 CustomTextInput(placeholder: 'Email Address*'),
-                CustomTextInput(placeholder: 'Password*'),
+                PasswordField(hintText: 'Password*'),
                 CustomTextInput(placeholder: 'Street Address*'),
                 CustomTextInput(placeholder: 'Select Country'),
                 CustomTextInput(placeholder: 'Select State'),

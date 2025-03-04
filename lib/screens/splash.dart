@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:leaf_em/screens/onboarding-screen.dart';
+import 'package:leaf_em/screens/welcome-screen.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -11,9 +11,9 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(seconds: 3), () {
+    Future.delayed(Duration(seconds: 2), () {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => OnboardingScreen()),
+        MaterialPageRoute(builder: (context) => WelcomeScreen()),
       );
     });
   }
@@ -26,7 +26,7 @@ class _SplashScreenState extends State<SplashScreen> {
         backgroundColor: Colors.black,
         body: Center(
           child: Image.asset(
-            'assets/images/home-back.jpg',
+            'assets/images/splash.jpg',
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,

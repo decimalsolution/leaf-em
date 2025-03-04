@@ -101,7 +101,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
                     children: [
                       Checkbox(
                         checkColor: Colors.white,
-                        activeColor: Color(0xFFC45632),
+                        activeColor: Color(0xFF784516),
                         tristate: true,
                         value: isChecked,
                         onChanged: (bool? value) {

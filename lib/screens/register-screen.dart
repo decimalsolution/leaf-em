@@ -52,8 +52,25 @@ class Registerscreen extends StatelessWidget {
                     hintText: 'Enter your Email Address',
                     labelStyle: TextStyle(color: Colors.black87),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide: BorderSide(color: Colors.black87),
+                      borderRadius: BorderRadius.circular(size.width * 0.03),
+                      borderSide: BorderSide(
+                        color: Color(0xFF304D0A),
+                        width: size.width * 0.003,
+                      ),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(size.width * 0.03),
+                      borderSide: BorderSide(
+                        color: Color(0xFF304D0A),
+                        width: size.width * 0.004,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(size.width * 0.03),
+                      borderSide: BorderSide(
+                        color: Color(0xFF304D0A),
+                        width: size.width * 0.005,
+                      ),
                     ),
                   ),
                 ),
@@ -149,7 +166,7 @@ class Registerscreen extends StatelessWidget {
                                 },
                           text: ' Sign in',
                           style: TextStyle(
-                            color: Colors.red[600],
+                            color: Color(0xFF784516),
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),

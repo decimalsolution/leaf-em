@@ -48,15 +48,18 @@ class _PasswordFieldState extends State<PasswordField> {
                 _passwordVisible = !_passwordVisible;
               });
             },
-            child: Text(
-              _passwordVisible ? 'Hide' : 'Show',
-              style: const TextStyle(
-                color: Colors.black,
-                fontWeight: FontWeight.w300,
-                decoration: TextDecoration.underline,
-                fontSize: 16,
-              ),
+            child: Icon(
+              _passwordVisible ? Icons.visibility : Icons.visibility_off,
             ),
+            // Text(
+            //   _passwordVisible ? 'Hide' : 'Show',
+            //   style: const TextStyle(
+            //     color: Colors.black,
+            //     fontWeight: FontWeight.w300,
+            //     decoration: TextDecoration.underline,
+            //     fontSize: 16,
+            //   ),
+            // ),
           ),
         ],
       ),

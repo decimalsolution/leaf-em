@@ -29,7 +29,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: Color(0xFFF7F6ED),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(

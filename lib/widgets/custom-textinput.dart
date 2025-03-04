@@ -15,7 +15,10 @@ class CustomTextInput extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(size.width * 0.035),
-        border: Border.all(color: Colors.black, width: size.width * 0.003),
+        border: Border.all(
+          color: Color(0xFF304D0A),
+          width: size.width * 0.0035,
+        ),
       ),
       child: TextField(
         decoration: InputDecoration(

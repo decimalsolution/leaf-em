@@ -101,7 +101,7 @@ class WelcomeScreen extends StatelessWidget {
                                 },
                           text: ' Login',
                           style: TextStyle(
-                            color: Colors.red[600],
+                            color: Color(0xFF784516),
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),

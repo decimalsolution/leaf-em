@@ -13,11 +13,11 @@ class CustomButton extends StatelessWidget {
     super.key,
     required this.text,
     required this.onPressed,
-    this.backgroundColor = const Color(0xFFC45632),
+    this.backgroundColor = const Color(0xFF784516),
     this.textColor = Colors.white,
     this.width = double.infinity,
-    this.height = 50,
-    this.borderRadius = 8,
+    this.height = 60,
+    this.borderRadius = 12,
   });
 
   @override

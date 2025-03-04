@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/welcome-screen.dart';
+import 'package:leaf_em/screens/splash.dart';
 
 void main() => runApp(MyApp());
 
@@ -13,16 +13,15 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
-        scaffoldBackgroundColor: Color(0XFFF8F7F2),
+        scaffoldBackgroundColor: Color(0XFFD9F6B6),
         fontFamily: 'Montserrat',
-
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: Colors.green[800],
           selectionColor: Colors.green[600],
           selectionHandleColor: Colors.green[600],
         ),
       ),
-      home: WelcomeScreen(),
+      home: SplashScreen(),
     );
   }
 }

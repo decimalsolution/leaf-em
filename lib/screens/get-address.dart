@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/profile-picture.dart';
 
 class GetAddress extends StatelessWidget {
   const GetAddress({super.key});
@@ -22,7 +22,7 @@ class GetAddress extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return MainScreen();
+                    return ProfilePictureScreen();
                   },
                 ),
               );

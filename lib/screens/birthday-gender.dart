@@ -59,7 +59,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               Divider(
                 color: Colors.amber,
                 thickness: size.height * 0.002,
-                endIndent: size.width * 0.45,
+                endIndent: size.width * 0.67,
               ),
               SizedBox(height: size.height * 0.02),
               Container(
@@ -94,7 +94,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           horizontal: size.width * 0.03,
                         ),
                         decoration: BoxDecoration(
-                          border: Border.all(color: Colors.black12),
+                          border: Border.all(
+                            color: Colors.green[900]!,
+                          ), // Darker green
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -149,6 +151,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       menuMaxHeight: size.height * 0.2,
                       dropdownColor: Colors.white,
                       value: selectedGender,
+                      hint: Text('Gender'),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderSide: BorderSide(

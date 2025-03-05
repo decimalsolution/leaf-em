@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
+import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/view-payments.dart';
@@ -121,7 +122,11 @@ class Parentprofile extends StatelessWidget {
             ),
             Divider(),
             InkWell(
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ContactSupport()),
+                );
+              },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [

@@ -160,7 +160,7 @@ class _SignInState extends State<SignIn> {
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.facebook, size: 28),
+                    child: Icon(Icons.facebook, size: 28, color: Colors.blue),
                   ),
                   SizedBox(width: size.width * 0.03),
                   Container(
@@ -170,7 +170,11 @@ class _SignInState extends State<SignIn> {
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.facebook_outlined, size: 28),
+                    child: Icon(
+                      Icons.g_mobiledata_outlined,
+                      size: 28,
+                      color: Colors.green[600],
+                    ),
                   ),
                 ],
               ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -37,7 +39,6 @@ class _AppointmentsParentState extends State<AppointmentsParent>
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    // final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -47,7 +48,7 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w900,
           ),
         ),
         actions: [
@@ -60,7 +61,16 @@ class _AppointmentsParentState extends State<AppointmentsParent>
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return BookAppointmnet();
+                    },
+                  ),
+                );
+              },
               child: const Icon(Icons.add, color: Colors.white),
             ),
           ),
@@ -91,9 +101,9 @@ class _AppointmentsParentState extends State<AppointmentsParent>
       body: TabBarView(
         controller: _mainTabController,
         children: [
-          _buildAppointmentList('In Progress'),
-          _buildAppointmentList('Requested'),
-          _buildAppointmentList('Confirmed'),
+          _buildAppointmentList(context, 'In Progress'),
+          _buildAppointmentList(context, 'Requested'),
+          _buildAppointmentList(context, 'Confirmed'),
           _buildPastAppointmentsTab(),
         ],
       ),
@@ -128,11 +138,11 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           child: TabBarView(
             controller: _pastTabController,
             children: [
-              _buildPastAppointmentsList('Completed'),
-              _buildPastAppointmentsList('Cancelled'),
-              _buildPastAppointmentsList('Missed'),
-              _buildPastAppointmentsList('Refunded'),
-              _buildPastAppointmentsList('Rejected'),
+              _buildPastAppointmentsList(context, 'Completed'),
+              _buildPastAppointmentsList(context, 'Cancelled'),
+              _buildPastAppointmentsList(context, 'Missed'),
+              _buildPastAppointmentsList(context, 'Refunded'),
+              _buildPastAppointmentsList(context, 'Rejected'),
             ],
           ),
         ),
@@ -141,32 +151,56 @@ class _AppointmentsParentState extends State<AppointmentsParent>
   }
 }
 
-Widget _buildAppointmentList(String status) {
+Widget _buildAppointmentList(BuildContext context, String status) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
   return Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Image.asset(
+          'assets/images/plant.png',
+          width: screenWidth * 0.9,
+          height: screenHeight * 0.2,
+        ),
         Text(
           "You don't have any $status \n appointments yet!",
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, color: Colors.black),
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.green[500],
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.all(screenWidth * 0.2),
+          child: CustomButton(text: 'FIND A SITTER', onPressed: () {}),
         ),
       ],
     ),
   );
 }
 
-Widget _buildPastAppointmentsList(String status) {
+Widget _buildPastAppointmentsList(BuildContext context, String status) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
   return Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Image.asset(
+          'assets/images/plant.png',
+          width: screenWidth * 0.9,
+          height: screenHeight * 0.2,
+        ),
         Text(
           "You don't have any $status \n appointments yet!",
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 18, color: Colors.black),
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.green[500],
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ],
     ),

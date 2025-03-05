@@ -10,6 +10,7 @@ class ManageAddress extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
+        titleSpacing: screenWidth * -0.03,
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: Icon(
@@ -21,7 +22,7 @@ class ManageAddress extends StatelessWidget {
         ),
         backgroundColor: Colors.green[900],
         title: const Text(
-          'Profile',
+          'Manage Address',
           style: TextStyle(
             color: Colors.white,
             fontSize: 28,

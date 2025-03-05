@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/my-plants.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/screens/homescreen.dart';
-import 'package:leaf_em/parent-pages/appointments-parent.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointments-parent.dart';
 import 'package:leaf_em/sitter-pages/appointment-sitter.dart';
 import 'package:leaf_em/sitter-pages/chats-sitter.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile.dart';

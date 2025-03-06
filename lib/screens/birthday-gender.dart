@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/get-address.dart';
+import 'package:leaf_em/screens/profile-picture.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class BirthdayScreen extends StatefulWidget {
@@ -40,9 +41,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
             children: [
               InkWell(
                 onTap: () {
-                  Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (context) => GetAddress()));
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ProfilePictureScreen(),
+                    ),
+                  );
                 },
                 child: Align(
                   alignment: Alignment.topRight,
@@ -207,7 +210,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ? () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => GetAddress(),
+                              builder: (context) => ProfilePictureScreen(),
                             ),
                           );
                         }

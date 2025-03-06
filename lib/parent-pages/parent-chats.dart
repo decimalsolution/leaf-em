@@ -70,7 +70,7 @@ class ParentChats extends StatelessWidget {
             style: TextStyle(
               color: Colors.black,
               fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w600,
             ),
           ),
           Spacer(),

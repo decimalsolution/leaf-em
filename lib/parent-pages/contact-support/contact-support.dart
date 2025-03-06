@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 
 class ContactSupport extends StatelessWidget {
   @override
@@ -38,7 +39,6 @@ class ContactSupport extends StatelessWidget {
                 //   context,
                 //   MaterialPageRoute(builder: (context) => FAQsScreen()),
                 // );
-                // Navigate to FAQs screen
               },
             ),
             SizedBox(height: screenHeight * 0.03),
@@ -63,10 +63,10 @@ class ContactSupport extends StatelessWidget {
               icon: Icons.feedback_rounded,
               title: "Leave Feedback",
               onTap: () {
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(builder: (context) => FeedbackScreen()),
-                // );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => FeedbackScreen()),
+                );
               },
               context: context,
             ),

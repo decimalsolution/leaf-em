@@ -3,16 +3,19 @@ import 'package:flutter/material.dart';
 class CustomTextInput extends StatelessWidget {
   final String placeholder;
   final TextEditingController? controller;
+  final bool hasError;
 
   const CustomTextInput({
     super.key,
     required this.placeholder,
     this.controller,
+    this.hasError = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
+
     return Container(
       height: size.height * 0.06,
       width: size.width * 0.88,
@@ -21,9 +24,16 @@ class CustomTextInput extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(size.width * 0.035),
         border: Border.all(
-          color: const Color(0xFF304D0A),
+          color: hasError ? Colors.red : const Color(0xFF304D0A),
           width: size.width * 0.0035,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: TextField(
         controller: controller,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 
 class ContactSupport extends StatelessWidget {
@@ -35,10 +36,10 @@ class ContactSupport extends StatelessWidget {
               context: context,
               title: "Leaf'Em FAQs",
               onTap: () {
-                // Navigator.push(
-                //   context,
-                //   MaterialPageRoute(builder: (context) => FAQsScreen()),
-                // );
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => FAQsScreen()),
+                );
               },
             ),
             SizedBox(height: screenHeight * 0.03),

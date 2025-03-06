@@ -1,0 +1,134 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
+
+class AddresstoCompleteProfile extends StatelessWidget {
+  AddresstoCompleteProfile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.green[900]),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) {
+                    return MainScreen();
+                  },
+                ),
+              );
+            },
+            child: Text(
+              "SKIP",
+              style: TextStyle(
+                color: Colors.green[700],
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: Center(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(top: screenHeight * 0.05),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Leaf\'',
+                      style: TextStyle(
+                        fontSize: 30,
+                        color: Colors.green[900],
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    Text(
+                      ' Em',
+                      style: TextStyle(
+                        fontSize: 30,
+                        color: Colors.green[500],
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                'Add Address',
+                style: TextStyle(
+                  fontSize: 30,
+                  color: Colors.green[600],
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: screenWidth * 0.05,
+                  top: screenHeight * 0.02,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Text(
+                      '*',
+                      style: TextStyle(color: Colors.red, fontSize: 20),
+                    ),
+                    Text(
+                      'Indicates a required field',
+                      style: TextStyle(color: Colors.black, fontSize: 20),
+                    ),
+                  ],
+                ),
+              ),
+              CustomTextInput(placeholder: 'Enter Address*'),
+              CustomTextInput(placeholder: 'Enter Location (Home/Office)*'),
+              CustomTextInput(placeholder: 'Enter City*'),
+              CustomTextInput(placeholder: 'Enter State*'),
+              CustomTextInput(placeholder: 'Enter Country*'),
+              CustomTextInput(placeholder: 'Enter Zip Code*'),
+              SizedBox(height: screenHeight * 0.05),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: screenWidth * 0.08,
+                  right: screenWidth * 0.08,
+                  bottom: screenHeight * 0.02,
+                ),
+                child: CustomButton(
+                  text: 'SAVE ADDRESS',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) {
+                          return MainScreen();
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

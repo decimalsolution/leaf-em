@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/widgets/filter-alert.dart';
 
 class FilterScreen extends StatefulWidget {
   const FilterScreen({super.key});
@@ -8,49 +9,53 @@ class FilterScreen extends StatefulWidget {
 }
 
 class _FilterScreenState extends State<FilterScreen> {
+  bool hasValue = true;
   double _currentRangeStart = 0;
   double _currentRangeEnd = 5;
   List<String> selectedServices = [];
 
-  void _openServiceSelectionScreen() async {
-    List<String> services = [
-      "Propagation",
-      "Frost Prep - Beds",
-      "Frost Prep - Gardens",
-      "Frost Prep - Potted",
-      "Consultation",
-      "Pest Control",
-    ];
+  // void _openServiceSelectionScreen() async {
+  //   List<String> services = [
+  //     "Propagation",
+  //     "Frost Prep - Beds",
+  //     "Frost Prep - Gardens",
+  //     "Frost Prep - Potted",
+  //     "Consultation",
+  //     "Pest Control",
+  //   ];
 
-    final result = await showDialog<List<String>>(
-      context: context,
-      builder:
-          (context) => ServiceSelectionScreen(
-            services: services,
-            selectedServices: selectedServices,
-          ),
-    );
+  //   final result = await showDialog<List<String>>(
+  //     context: context,
+  //     builder:
+  //         (context) => ServiceSelectionScreen(
+  //           services: services,
+  //           selectedServices: selectedServices,
+  //         ),
+  //   );
 
-    if (result != null) {
-      setState(() {
-        selectedServices = result;
-      });
-    }
-  }
+  //   if (result != null) {
+  //     setState(() {
+  //       selectedServices = result;
+  //     });
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Color(0xFF4D6B30),
         title: const Text("Filter", style: TextStyle(color: Colors.white)),
+        titleSpacing: screenWidth * -0.03,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {},
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: EdgeInsets.all(screenWidth * 0.03),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -58,36 +63,81 @@ class _FilterScreenState extends State<FilterScreen> {
               "Location",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: screenHeight * 0.01),
             DropdownButtonFormField<String>(
+              icon: const Icon(Icons.keyboard_arrow_down_sharp),
+              iconSize: screenWidth * 0.06,
+              padding: EdgeInsets.all(screenWidth * 0.005),
+              menuMaxHeight: screenHeight * 0.2,
+              isExpanded: true,
+              dropdownColor: Colors.white,
               decoration: InputDecoration(
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
+                disabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
                 ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                ),
+                border: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.02,
                 ),
               ),
-              hint: const Text("Select your location"),
-              items: [],
+              hint: const Text(
+                "Select your location",
+                style: TextStyle(color: Colors.black54, fontSize: 18),
+              ),
+              items:
+                  hasValue
+                      ? [
+                        DropdownMenuItem(
+                          child: Text("Location 1"),
+                          value: "Location 1",
+                        ),
+                        DropdownMenuItem(
+                          child: Text("Location 2"),
+                          value: "Location 2",
+                        ),
+                        DropdownMenuItem(
+                          child: Text("Location 3"),
+                          value: "Location 3",
+                        ),
+                      ]
+                      : [
+                        DropdownMenuItem(
+                          child: Text("There's Nothing to show!"),
+                          value: "There's Nothing to show!",
+                        ),
+                      ],
               onChanged: (value) {},
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: screenHeight * 0.02),
             Text(
               "Rating",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: screenHeight * 0.01),
             RangeSlider(
+              activeColor: Colors.green.shade900,
+              inactiveColor: Colors.grey.shade300,
               values: RangeValues(_currentRangeStart, _currentRangeEnd),
               min: 0,
               max: 5,
@@ -108,37 +158,72 @@ class _FilterScreenState extends State<FilterScreen> {
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      disabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
                       hintText: _currentRangeStart.toString(),
                     ),
                   ),
                 ),
-                const SizedBox(width: 10), // Thoda gap dene ke liye
+                SizedBox(width: screenWidth * 0.03),
                 const Text("-", style: TextStyle(fontSize: 20)),
-                const SizedBox(width: 10), // Thoda gap dene ke liye
+                SizedBox(width: screenWidth * 0.03),
                 Expanded(
                   child: TextField(
                     decoration: InputDecoration(
-                      border: OutlineInputBorder(),
+                      disabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green.shade900),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
                       hintText: _currentRangeEnd.toString(),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: screenHeight * 0.02),
             Text(
               "Select your services",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w500,
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: screenHeight * 0.01),
             TextField(
               readOnly: true,
-              onTap: _openServiceSelectionScreen,
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => FilterDialog(),
+                );
+              },
               controller: TextEditingController(
                 text:
                     selectedServices.isEmpty
@@ -146,9 +231,25 @@ class _FilterScreenState extends State<FilterScreen> {
                         : selectedServices.join(", "),
               ),
               decoration: InputDecoration(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
+                suffixIcon: Icon(
+                  Icons.keyboard_arrow_down_sharp,
+                  size: screenWidth * 0.06,
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.025,
+                ),
+                disabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderSide: BorderSide(color: Colors.green.shade900),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -157,7 +258,7 @@ class _FilterScreenState extends State<FilterScreen> {
               ),
               style: const TextStyle(color: Colors.black54),
             ),
-            const SizedBox(height: 44),
+            SizedBox(height: screenHeight * 0.05),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -175,16 +276,18 @@ class _FilterScreenState extends State<FilterScreen> {
                       "CANCEL",
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w900,
                         color: Colors.green.shade900,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 16),
+                SizedBox(width: screenWidth * 0.03),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                     style: ElevatedButton.styleFrom(
                       minimumSize: Size(155, 60),
                       backgroundColor: Color.fromRGBO(189, 82, 65, 1),
@@ -196,7 +299,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       "SAVE CHANGES",
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w900,
                         color: Colors.white,
                       ),
                     ),
@@ -211,68 +314,68 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 }
 
-class ServiceSelectionScreen extends StatefulWidget {
-  final List<String> services;
-  final List<String> selectedServices;
+// class ServiceSelectionScreen extends StatefulWidget {
+//   final List<String> services;
+//   final List<String> selectedServices;
 
-  const ServiceSelectionScreen({
-    super.key,
-    required this.services,
-    required this.selectedServices,
-  });
+//   const ServiceSelectionScreen({
+//     super.key,
+//     required this.services,
+//     required this.selectedServices,
+//   });
 
-  @override
-  _ServiceSelectionScreenState createState() => _ServiceSelectionScreenState();
-}
+//   @override
+//   _ServiceSelectionScreenState createState() => _ServiceSelectionScreenState();
+// }
 
-class _ServiceSelectionScreenState extends State<ServiceSelectionScreen> {
-  late List<String> selectedItems;
+// class _ServiceSelectionScreenState extends State<ServiceSelectionScreen> {
+//   late List<String> selectedItems;
 
-  @override
-  void initState() {
-    super.initState();
-    selectedItems = List.from(widget.selectedServices);
-  }
+//   @override
+//   void initState() {
+//     super.initState();
+//     selectedItems = List.from(widget.selectedServices);
+//   }
 
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text("Select Services"),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: widget.services.length,
-          itemBuilder: (context, index) {
-            return CheckboxListTile(
-              title: Text(widget.services[index]),
-              value: selectedItems.contains(widget.services[index]),
-              onChanged: (bool? value) {
-                setState(() {
-                  if (value == true) {
-                    selectedItems.add(widget.services[index]);
-                  } else {
-                    selectedItems.remove(widget.services[index]);
-                  }
-                });
-              },
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text("Cancel"),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context, selectedItems);
-          },
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-          child: const Text("Save"),
-        ),
-      ],
-    );
-  }
-}
+//   @override
+//   Widget build(BuildContext context) {
+//     return AlertDialog(
+//       title: const Text("Select Services"),
+//       content: SizedBox(
+//         width: double.maxFinite,
+//         child: ListView.builder(
+//           shrinkWrap: true,
+//           itemCount: widget.services.length,
+//           itemBuilder: (context, index) {
+//             return CheckboxListTile(
+//               title: Text(widget.services[index]),
+//               value: selectedItems.contains(widget.services[index]),
+//               onChanged: (bool? value) {
+//                 setState(() {
+//                   if (value == true) {
+//                     selectedItems.add(widget.services[index]);
+//                   } else {
+//                     selectedItems.remove(widget.services[index]);
+//                   }
+//                 });
+//               },
+//             );
+//           },
+//         ),
+//       ),
+//       actions: [
+//         TextButton(
+//           onPressed: () => Navigator.pop(context),
+//           child: const Text("Cancel"),
+//         ),
+//         ElevatedButton(
+//           onPressed: () {
+//             Navigator.pop(context, selectedItems);
+//           },
+//           style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+//           child: const Text("Save"),
+//         ),
+//       ],
+//     );
+//   }
+// }

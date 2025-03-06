@@ -174,7 +174,19 @@ Widget _buildAppointmentList(BuildContext context, String status) {
         ),
         Padding(
           padding: EdgeInsets.all(screenWidth * 0.2),
-          child: CustomButton(text: 'FIND A SITTER', onPressed: () {}),
+          child: CustomButton(
+            text: 'FIND A SITTER',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) {
+                    return BookAppointmnet();
+                  },
+                ),
+              );
+            },
+          ),
         ),
       ],
     ),

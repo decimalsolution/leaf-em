@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/address-in-cp.dart';
 import 'dart:io';
 
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -34,7 +34,9 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Colors.green[900]),
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pop(context);
+          },
         ),
         actions: [
           TextButton(
@@ -43,7 +45,7 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return MainScreen();
+                    return AddresstoCompleteProfile();
                   },
                 ),
               );
@@ -84,7 +86,7 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
               ),
               SizedBox(height: size.height * 0.01),
               Text(
-                "This photo will be added to your profile and shared with plant parents during appointments.",
+                "This photo will be added to your profile and shared with others during appointments.",
                 textAlign: TextAlign.start,
                 style: TextStyle(
                   fontSize: 15,
@@ -136,20 +138,6 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
               ),
               Spacer(),
               CustomButton(text: 'UPLOAD PHOTO', onPressed: () {}),
-              // ElevatedButton(
-              //   onPressed: () {},
-              //   style: ElevatedButton.styleFrom(
-              //     backgroundColor: Color.fromRGBO(216, 97, 78, 1),
-              //     shape: RoundedRectangleBorder(
-              //       borderRadius: BorderRadius.circular(8),
-              //     ),
-              //     minimumSize: Size(double.infinity, 60),
-              //   ),
-              //   child: Text(
-              //     "UPLOAD PHOTO",
-              //     style: TextStyle(fontSize: 16, color: Colors.white),
-              //   ),
-              // ),
               SizedBox(height: size.height * 0.03),
             ],
           ),

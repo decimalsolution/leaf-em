@@ -69,7 +69,7 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
               Divider(
                 color: Colors.amber,
                 thickness: 2,
-                endIndent: size.width * 0.05,
+                endIndent: size.width * 0.33,
               ),
               SizedBox(height: size.height * 0.03),
               Align(

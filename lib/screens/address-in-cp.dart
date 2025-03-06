@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddresstoCompleteProfile extends StatelessWidget {
+  final List<String> stateList = [
+    "California",
+    "Texas",
+    "New York",
+    "Florida",
+    "Illinois",
+    "Ohio",
+    "Georgia",
+  ];
   AddresstoCompleteProfile({super.key});
 
   @override
@@ -42,90 +52,152 @@ class AddresstoCompleteProfile extends StatelessWidget {
           ),
         ],
       ),
-      body: SafeArea(
-        child: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(top: screenHeight * 0.05),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Leaf\'',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: Colors.green[900],
-                        fontWeight: FontWeight.w900,
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        child: SafeArea(
+          child: Center(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: screenHeight * 0.05),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Leaf\'',
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.green[900],
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    Text(
-                      ' Em',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: Colors.green[500],
-                        fontWeight: FontWeight.w900,
+                      Text(
+                        ' Em',
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.green[500],
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
+                    ],
+                  ),
+                ),
+                Text(
+                  'Add Address',
+                  style: TextStyle(
+                    fontSize: 30,
+                    color: Colors.green[600],
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: screenWidth * 0.05,
+                    top: screenHeight * 0.02,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        '*',
+                        style: TextStyle(color: Colors.red, fontSize: 20),
+                      ),
+                      Text(
+                        'Indicates a required field',
+                        style: TextStyle(color: Colors.black, fontSize: 20),
+                      ),
+                    ],
+                  ),
+                ),
+                CustomTextInput(placeholder: 'Enter Address*'),
+                CustomTextInput(placeholder: 'Enter Location (Home/Office)*'),
+                CustomTextInput(placeholder: 'Enter City*'),
+                // CustomTextInput(placeholder: 'Enter State*'),
+                CustomSearchableDropdown(
+                  hintText: 'Select Country',
+                  items: ['United States'],
+                ),
+                CustomSearchableDropdown(
+                  hintText: 'Select States',
+                  items: [
+                    'Alabama',
+                    'Alaska',
+                    'Arizona',
+                    'Arkansas',
+                    'California',
+                    'Colorado',
+                    'Connecticut',
+                    'Delaware',
+                    'Florida',
+                    'Georgia',
+                    'Hawaii',
+                    'Idaho',
+                    'Illinois',
+                    'Indiana',
+                    'Iowa',
+                    'Kansas',
+                    'Kentucky',
+                    'Louisiana',
+                    'Maine',
+                    'Maryland',
+                    'Massachusetts',
+                    'Michigan',
+                    'Minnesota',
+                    'Mississippi',
+                    'Missouri',
+                    'Montana',
+                    'Nebraska',
+                    'Nevada',
+                    'New Hampshire',
+                    'New Jersey',
+                    'New Mexico',
+                    'New York',
+                    'North Carolina',
+                    'North Dakota',
+                    'Ohio',
+                    'Oklahoma',
+                    'Oregon',
+                    'Pennsylvania',
+                    'Rhode Island',
+                    'South Carolina',
+                    'South Dakota',
+                    'Tennessee',
+                    'Texas',
+                    'Utah',
+                    'Vermont',
+                    'Virginia',
+                    'Washington',
+                    'West Virginia',
+                    'Wisconsin',
+                    'Wyoming',
                   ],
                 ),
-              ),
-              Text(
-                'Add Address',
-                style: TextStyle(
-                  fontSize: 30,
-                  color: Colors.green[600],
-                  fontWeight: FontWeight.w700,
+                CustomTextInput(placeholder: 'Enter Country*'),
+                CustomTextInput(placeholder: 'Enter Zip Code*'),
+                SizedBox(height: screenHeight * 0.05),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: screenWidth * 0.08,
+                    right: screenWidth * 0.08,
+                    bottom: screenHeight * 0.02,
+                  ),
+                  child: CustomButton(
+                    text: 'SAVE ADDRESS',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return MainScreen();
+                          },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.05,
-                  top: screenHeight * 0.02,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      '*',
-                      style: TextStyle(color: Colors.red, fontSize: 20),
-                    ),
-                    Text(
-                      'Indicates a required field',
-                      style: TextStyle(color: Colors.black, fontSize: 20),
-                    ),
-                  ],
-                ),
-              ),
-              CustomTextInput(placeholder: 'Enter Address*'),
-              CustomTextInput(placeholder: 'Enter Location (Home/Office)*'),
-              CustomTextInput(placeholder: 'Enter City*'),
-              CustomTextInput(placeholder: 'Enter State*'),
-              CustomTextInput(placeholder: 'Enter Country*'),
-              CustomTextInput(placeholder: 'Enter Zip Code*'),
-              SizedBox(height: screenHeight * 0.05),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.08,
-                  right: screenWidth * 0.08,
-                  bottom: screenHeight * 0.02,
-                ),
-                child: CustomButton(
-                  text: 'SAVE ADDRESS',
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return MainScreen();
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

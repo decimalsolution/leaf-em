@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/view-payments.dart';
-import 'package:leaf_em/screens/welcome-screen.dart';
+import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
 class Parentprofile extends StatelessWidget {
@@ -35,7 +36,8 @@ class Parentprofile extends StatelessWidget {
           _buildListTile(context, 'Payment Methods', PaymentMethods()),
           _buildListTile(context, 'View Payments', ViewPayments()),
           _buildListTile(context, 'Contact Support', ContactSupport()),
-          _LogoutListTile(context, 'Logout', WelcomeScreen()),
+          _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
+          _LogoutListTile(context, 'Logout', SignIn()),
           ListTile(
             title: Text(
               'Delete Account',

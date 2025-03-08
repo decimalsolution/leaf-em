@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
-import 'package:leaf_em/parent-pages/view-payments.dart';
+import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
@@ -93,6 +93,7 @@ class Parentprofile extends StatelessWidget {
     );
   }
 
+  // ignore: non_constant_identifier_names
   Widget _LogoutListTile(BuildContext context, String title, Widget screen) {
     return Column(
       children: [

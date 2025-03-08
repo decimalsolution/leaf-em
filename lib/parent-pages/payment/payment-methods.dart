@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class PaymentMethods extends StatefulWidget {
   @override
@@ -8,8 +9,7 @@ class PaymentMethods extends StatefulWidget {
 }
 
 class _PaymentMethodsScreenState extends State<PaymentMethods> {
-  bool isChecked = false;
-  bool hasCard = false;
+  bool hasCard = true;
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -17,16 +17,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
+        titleSpacing: screenWidth * -0.03,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            size: screenWidth * 0.05,
+            size: screenWidth * 0.06,
             color: Colors.white,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: Colors.green[900],
-        title: const Text(
+        title: Text(
           'Payment Methods',
           style: TextStyle(
             color: Colors.white,
@@ -85,6 +86,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                               ),
                             ),
                             Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
                                   'Default',
@@ -100,6 +102,17 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                                   },
                                   child: Text(
                                     "Edit",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () {},
+                                  child: Text(
+                                    "Delete",
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
@@ -173,14 +186,15 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
     );
   }
 
-  // Bottom Sheet for Editing an Existing Card
   Widget editCardBottomSheet(BuildContext context) {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20,
-        right: 20,
-        top: 50,
+        left: screenWidth * 0.04,
+        right: screenWidth * 0.04,
+        top: screenHeight * 0.04,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -190,7 +204,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
             "Edit Payment Methods",
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 10),
+          SizedBox(height: screenHeight * 0.01),
           Text(
             "Update details of your payment methods.",
             style: TextStyle(
@@ -199,28 +213,28 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
               color: Colors.grey,
             ),
           ),
-          SizedBox(height: 10),
+          SizedBox(height: screenHeight * 0.01),
           Text("Card Holder Name", style: TextStyle(fontSize: 14)),
-          SizedBox(height: 10),
-          TextField(
-            decoration: InputDecoration(
-              border: OutlineInputBorder(),
-              hintText: "Card Holder Name",
-            ),
-          ),
-          SizedBox(height: 10),
+          // SizedBox(height: screenHeight * 0.01),
+          CustomTextInput(placeholder: 'Card Holder Name'),
+          // TextField(
+          //   decoration: InputDecoration(
+          //     border: OutlineInputBorder(),
+          //     hintText: "Card Holder Name",
+          //   ),
+          // ),
+          SizedBox(height: screenHeight * 0.01),
           // Card Number
           Text("Card Number", style: TextStyle(fontSize: 14)),
-          SizedBox(height: 10),
-          TextField(
-            decoration: InputDecoration(
-              border: OutlineInputBorder(),
-              hintText: "**** **** **** 1234",
-            ),
-          ),
-          SizedBox(height: 20),
-
-          // Expiry Date & CVV
+          // SizedBox(height: screenHeight * 0.01),
+          CustomTextInput(placeholder: '**** **** **** 1234'),
+          // TextField(
+          //   decoration: InputDecoration(
+          //     border: OutlineInputBorder(),
+          //     hintText: "**** **** **** 1234",
+          //   ),
+          // ),
+          SizedBox(height: screenHeight * 0.02),
           Row(
             children: [
               Expanded(
@@ -228,27 +242,79 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text("Card Expiry Date", style: TextStyle(fontSize: 14)),
-                    SizedBox(height: 10),
+                    SizedBox(height: screenHeight * 0.01),
                     TextField(
                       decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: "MM/YY",
+                        filled: true,
+                        fillColor: Colors.white,
+                        hintText: 'MM/YY',
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 18,
+                        ),
+                        contentPadding: EdgeInsets.only(
+                          left: screenWidth * 0.03,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            width: screenWidth * 0.003,
+                            color: Color(0xFF304D0A),
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            width: screenWidth * 0.03,
+                            color: Colors.green[600]!,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              SizedBox(width: 10),
+              SizedBox(width: screenWidth * 0.03),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text("CVV", style: TextStyle(fontSize: 14)),
-                    SizedBox(height: 10),
+                    SizedBox(height: screenHeight * 0.01),
                     TextField(
                       decoration: InputDecoration(
-                        border: OutlineInputBorder(),
-                        hintText: "123",
+                        filled: true,
+                        fillColor: Colors.white,
+                        hintText: '123',
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 18,
+                        ),
+                        contentPadding: EdgeInsets.only(
+                          left: screenWidth * 0.03,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            width: screenWidth * 0.003,
+                            color: Color(0xFF304D0A),
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(
+                            width: screenWidth * 0.03,
+                            color: Colors.green[600]!,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -256,7 +322,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
               ),
             ],
           ),
-          SizedBox(height: 50),
+          SizedBox(height: screenHeight * 0.05),
           Row(
             children: [
               Expanded(
@@ -274,13 +340,16 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                   ),
                 ),
               ),
-              SizedBox(width: 10),
+              SizedBox(width: screenWidth * 0.03),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text("Update", style: TextStyle(color: Colors.white)),
+                  child: Text(
+                    "Update",
+                    style: TextStyle(color: Colors.white, fontSize: 18),
+                  ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: Color(0xFFC45632),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
@@ -289,7 +358,6 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
               ),
             ],
           ),
-          SizedBox(height: 10),
         ],
       ),
     );

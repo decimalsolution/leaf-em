@@ -25,7 +25,7 @@ class CustomTextInput extends StatelessWidget {
         borderRadius: BorderRadius.circular(size.width * 0.035),
         border: Border.all(
           color: hasError ? Colors.red : const Color(0xFF304D0A),
-          width: size.width * 0.0035,
+          width: size.width * 0.002,
         ),
         boxShadow: [
           BoxShadow(

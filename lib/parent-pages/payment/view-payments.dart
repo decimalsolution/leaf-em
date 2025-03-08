@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 class ViewPayments extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    // final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
@@ -35,19 +35,18 @@ class ViewPayments extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: "Search by date",
                 prefixIcon: Icon(Icons.search),
-                suffixIcon: Icon(Icons.calendar_today), // Calendar Icon
+                suffixIcon: Icon(Icons.calendar_today),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
                 ),
               ),
             ),
-            SizedBox(height: 30), // Space between search bar and image
-            // Centered Image
+            SizedBox(height: screenHeight * 0.05),
             Center(
               child: Image.asset(
                 'assets/images/plant.png',
-                width: 200,
-                height: 200,
+                width: screenWidth * 0.5,
+                height: screenHeight * 0.3,
                 fit: BoxFit.cover,
               ),
             ),
@@ -55,8 +54,12 @@ class ViewPayments extends StatelessWidget {
             // Centered Text
             Center(
               child: Text(
-                "You haven't made any payments yet", // Replace with actual text
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                "You haven't made any \n payments yet",
+                style: TextStyle(
+                  fontSize: 32,
+                  color: Colors.green[500],
+                  fontWeight: FontWeight.w900,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),

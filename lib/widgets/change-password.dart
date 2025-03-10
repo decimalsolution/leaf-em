@@ -142,13 +142,13 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Align(
-          alignment: Alignment.centerLeft, // Ensures text starts from the left
+          alignment: Alignment.centerLeft,
           child: Text(
             label,
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
           ),
         ),
-        SizedBox(height: 4), // Small spacing between label and value
+        SizedBox(height: 4),
         Align(
           alignment: Alignment.centerLeft,
           child: Text(
@@ -160,7 +160,6 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
     );
   }
 
-  // Editable Password Field
   Widget buildPasswordField(String label, TextEditingController controller) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),

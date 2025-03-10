@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:leaf_em/screens/address-in-cp.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'dart:io';
 
 import 'package:leaf_em/widgets/custom-button.dart';

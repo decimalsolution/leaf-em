@@ -1,20 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/complete-profile-combine/entry-biography.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddresstoCompleteProfile extends StatelessWidget {
-  final List<String> stateList = [
-    "California",
-    "Texas",
-    "New York",
-    "Florida",
-    "Illinois",
-    "Ohio",
-    "Georgia",
-  ];
-  AddresstoCompleteProfile({super.key});
+  const AddresstoCompleteProfile({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +28,7 @@ class AddresstoCompleteProfile extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return MainScreen();
+                    return EnteryInst();
                   },
                 ),
               );
@@ -189,7 +180,7 @@ class AddresstoCompleteProfile extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return MainScreen();
+                            return EnteryInst();
                           },
                         ),
                       );

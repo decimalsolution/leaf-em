@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/birthday-gender.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/forgot-password.dart';
 // import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/welcome-screen.dart';

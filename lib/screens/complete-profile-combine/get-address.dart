@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/profile-picture.dart';
+import 'package:leaf_em/screens/complete-profile-combine/profile-picture.dart';
 
 class GetAddress extends StatelessWidget {
   const GetAddress({super.key});

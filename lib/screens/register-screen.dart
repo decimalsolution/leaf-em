@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile.dart';
+import 'package:leaf_em/screens/complete-profile-combine/complete-profile.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 
 import '../widgets/custom-button.dart';

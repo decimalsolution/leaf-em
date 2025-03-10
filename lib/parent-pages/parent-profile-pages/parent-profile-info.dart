@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/change-password.dart';
+import 'package:leaf_em/widgets/change-password.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
 
 class ParentProfileInfo extends StatelessWidget {
@@ -11,6 +11,7 @@ class ParentProfileInfo extends StatelessWidget {
     final double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: -15,
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: Icon(

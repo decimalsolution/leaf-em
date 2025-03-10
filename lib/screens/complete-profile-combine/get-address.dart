@@ -22,7 +22,7 @@ class GetAddress extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return ProfilePictureScreen();
+                    return ProfilePictureScreen(userType: '');
                   },
                 ),
               );

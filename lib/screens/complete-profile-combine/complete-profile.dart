@@ -15,6 +15,7 @@ class CompleteProfile extends StatefulWidget {
 
 class _CompleteProfileState extends State<CompleteProfile> {
   bool isChecked = false;
+  String? userType;
 
   @override
   Widget build(BuildContext context) {
@@ -41,161 +42,238 @@ class _CompleteProfileState extends State<CompleteProfile> {
       ),
       body: SafeArea(
         child: Center(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(top: size.height * 0.05),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Leaf\'',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: Colors.green[900],
-                        fontWeight: FontWeight.w900,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: size.height * 0.05),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Leaf\'',
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.green[900],
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                    Text(
-                      ' Em',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: Colors.green[500],
-                        fontWeight: FontWeight.w900,
+                      Text(
+                        ' Em',
+                        style: TextStyle(
+                          fontSize: 30,
+                          color: Colors.green[500],
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Text(
-                'Sign Up With Us',
-                style: TextStyle(
-                  fontSize: 30,
-                  color: Colors.green[600],
-                  fontWeight: FontWeight.w700,
+                Text(
+                  'Sign Up With Us',
+                  style: TextStyle(
+                    fontSize: 30,
+                    color: Colors.green[600],
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  top: size.height * 0.02,
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: size.width * 0.05,
+                    top: size.height * 0.02,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Text(
+                        '*',
+                        style: TextStyle(color: Colors.red, fontSize: 20),
+                      ),
+                      Text(
+                        'Indicates a required field',
+                        style: TextStyle(color: Colors.black, fontSize: 20),
+                      ),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      '*',
-                      style: TextStyle(color: Colors.red, fontSize: 20),
-                    ),
-                    Text(
-                      'Indicates a required field',
-                      style: TextStyle(color: Colors.black, fontSize: 20),
-                    ),
-                  ],
+                CustomTextInput(
+                  placeholder: 'First Name*',
+                  keyboardType: TextInputType.text,
                 ),
-              ),
-              CustomTextInput(placeholder: 'First Name*'),
-              CustomTextInput(placeholder: 'Last Name*'),
-              CustomTextInput(placeholder: 'Email Address*'),
-              CustomTextInput(placeholder: 'Phone Number*'),
-              PasswordField(hintText: 'Password*'),
-              PasswordField(hintText: 'Confirm Password*'),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  top: size.height * 0.01,
+                CustomTextInput(
+                  placeholder: 'Last Name*',
+                  keyboardType: TextInputType.text,
                 ),
-                child: Row(
-                  children: [
-                    Checkbox(
-                      checkColor: Colors.white,
-                      activeColor: Color(0xFFC45632),
-                      tristate: true,
-                      value: isChecked,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          isChecked = value ?? false;
-                        });
-                      },
-                    ),
-                    Text(
-                      'I agree to the',
-                      style: TextStyle(color: Colors.black, fontSize: 16),
-                    ),
-                    TextButton(
-                      onPressed: () {},
-                      child: Text(
-                        'Terms and Conditions',
+                CustomTextInput(
+                  placeholder: 'Email Address*',
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                CustomTextInput(
+                  placeholder: 'Phone Number*',
+                  keyboardType: TextInputType.phone,
+                ),
+                PasswordField(hintText: 'Password*'),
+                PasswordField(hintText: 'Confirm Password*'),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: size.width * 0.05,
+                    top: size.height * 0.01,
+                  ),
+                  child: Row(
+                    children: [
+                      Checkbox(
+                        checkColor: Colors.white,
+                        activeColor: Color(0xFFC45632),
+                        tristate: true,
+                        value: isChecked,
+                        onChanged: (bool? value) {
+                          setState(() {
+                            isChecked = value ?? false;
+                          });
+                        },
+                      ),
+                      Text(
+                        'I agree to the',
+                        style: TextStyle(color: Colors.black, fontSize: 16),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        child: Text(
+                          'Terms and Conditions',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: size.width * 0.05,
+                    right: size.width * 0.05,
+                    top: size.height * 0.01,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Sign up as:*',
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 16,
-                          decoration: TextDecoration.underline,
+                          fontWeight: FontWeight.w500,
                         ),
+                      ),
+                      Row(
+                        children: [
+                          Radio<String>(
+                            value: 'Plant Parent',
+                            groupValue: userType,
+                            activeColor: Colors.green[900],
+                            onChanged: (String? value) {
+                              setState(() {
+                                userType = value;
+                              });
+                            },
+                          ),
+                          Text(
+                            'Plant Parent',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          SizedBox(width: size.width * 0.1),
+                          Radio<String>(
+                            value: 'Plant Sitter',
+                            groupValue: userType,
+                            activeColor: Colors.green[900],
+                            onChanged: (String? value) {
+                              setState(() {
+                                userType = value;
+                              });
+                            },
+                          ),
+                          Text(
+                            'Plant Sitter',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: size.height * 0.02),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: size.width * 0.05,
+                    right: size.width * 0.05,
+                    bottom: size.height * 0.02,
+                  ),
+                  child: ButtonAble(
+                    text: 'CONTINUE',
+                    onPressed:
+                        isChecked && userType != null
+                            ? () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          BirthdayScreen(userType: userType!),
+                                ),
+                              );
+                            }
+                            : null,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.01),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: 'Already have an account?',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        children: [
+                          TextSpan(
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) =>
+                                                SignIn(userType: userType),
+                                      ),
+                                    );
+                                  },
+                            text: ' Sign in',
+                            style: TextStyle(
+                              color: Color(0xFFC45632),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  right: size.width * 0.05,
-                  bottom: size.height * 0.02,
-                ),
-                child: ButtonAble(
-                  text: 'CONTINUE',
-                  onPressed:
-                      isChecked
-                          ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => BirthdayScreen(),
-                              ),
-                            );
-                          }
-                          : null,
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: 'Already have an account?',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      children: [
-                        TextSpan(
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => SignIn(),
-                                    ),
-                                  );
-                                },
-                          text: ' Sign in',
-                          style: TextStyle(
-                            color: Color(0xFFC45632),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: size.height * 0.03),
-            ],
+                SizedBox(height: size.height * 0.03),
+              ],
+            ),
           ),
         ),
       ),

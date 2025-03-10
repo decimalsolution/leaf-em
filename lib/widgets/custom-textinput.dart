@@ -10,6 +10,7 @@ class CustomTextInput extends StatelessWidget {
     required this.placeholder,
     this.controller,
     this.hasError = false,
+    required TextInputType keyboardType,
   });
 
   @override

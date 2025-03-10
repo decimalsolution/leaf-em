@@ -12,7 +12,8 @@ import 'package:leaf_em/sitter-pages/wallet.dart';
 import 'package:leaf_em/widgets/bottom-navigation.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  final String userType;
+  const MainScreen({super.key, required this.userType});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -37,7 +38,7 @@ class _MainScreenState extends State<MainScreen> {
       const AppointmentsParent(),
       const MyPlants(),
       const ParentChats(),
-      const Parentprofile(),
+      Parentprofile(userType: widget.userType),
       const ParentProfileInfo(),
     ];
 

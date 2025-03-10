@@ -9,7 +9,8 @@ import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
 class Parentprofile extends StatelessWidget {
-  const Parentprofile({super.key});
+  final String userType;
+  const Parentprofile({super.key, required this.userType});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +38,7 @@ class Parentprofile extends StatelessWidget {
           _buildListTile(context, 'View Payments', ViewPayments()),
           _buildListTile(context, 'Contact Support', ContactSupport()),
           _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
-          _LogoutListTile(context, 'Logout', SignIn()),
+          _LogoutListTile(context, 'Logout', SignIn(userType: userType)),
           ListTile(
             title: Text(
               'Delete Account',

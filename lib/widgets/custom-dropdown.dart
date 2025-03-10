@@ -12,6 +12,7 @@ class CustomSearchableDropdown extends StatefulWidget {
     required this.items,
     this.onChanged,
     this.initialValue,
+    required List<String> selectedItems,
   });
 
   @override
@@ -58,7 +59,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
       _isExpanded = false;
       _searchController.clear();
     });
-    FocusScope.of(context).unfocus(); // Close keyboard
+    FocusScope.of(context).unfocus();
     if (widget.onChanged != null) {
       widget.onChanged!(value);
     }
@@ -89,7 +90,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                 borderRadius: BorderRadius.circular(size.width * 0.035),
                 border: Border.all(
                   color: Color(0xFF304D0A),
-                  width: size.width * 0.0035,
+                  width: size.width * 0.002,
                 ),
               ),
               padding: EdgeInsets.symmetric(

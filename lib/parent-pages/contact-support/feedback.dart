@@ -57,6 +57,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             CustomTextInput(
               placeholder: "What's on your mind?",
               controller: subjectController,
+              keyboardType: TextInputType.text,
             ),
             // TextField(
             //   controller: subjectController,

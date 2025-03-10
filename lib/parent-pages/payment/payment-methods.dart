@@ -216,7 +216,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           SizedBox(height: screenHeight * 0.01),
           Text("Card Holder Name", style: TextStyle(fontSize: 14)),
           // SizedBox(height: screenHeight * 0.01),
-          CustomTextInput(placeholder: 'Card Holder Name'),
+          CustomTextInput(
+            placeholder: 'Card Holder Name',
+            keyboardType: TextInputType.text,
+          ),
           // TextField(
           //   decoration: InputDecoration(
           //     border: OutlineInputBorder(),
@@ -227,7 +230,10 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           // Card Number
           Text("Card Number", style: TextStyle(fontSize: 14)),
           // SizedBox(height: screenHeight * 0.01),
-          CustomTextInput(placeholder: '**** **** **** 1234'),
+          CustomTextInput(
+            placeholder: '**** **** **** 1234',
+            keyboardType: TextInputType.number,
+          ),
           // TextField(
           //   decoration: InputDecoration(
           //     border: OutlineInputBorder(),

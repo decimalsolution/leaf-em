@@ -8,7 +8,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class SignIn extends StatefulWidget {
-  const SignIn({super.key});
+  final String? userType;
+  const SignIn({super.key, required this.userType});
 
   @override
   State<SignIn> createState() => _SignInState();
@@ -48,8 +49,14 @@ class _SignInState extends State<SignIn> {
                 ),
               ),
               // SizedBox(height: size.height * 0.02),
-              CustomTextInput(placeholder: 'Enter your Email Address'),
-              CustomTextInput(placeholder: 'Password*'),
+              CustomTextInput(
+                placeholder: 'Enter your Email Address',
+                keyboardType: TextInputType.emailAddress,
+              ),
+              CustomTextInput(
+                placeholder: 'Password*',
+                keyboardType: TextInputType.visiblePassword,
+              ),
               Padding(
                 padding: EdgeInsets.only(
                   left: size.width * 0.05,
@@ -118,7 +125,11 @@ class _SignInState extends State<SignIn> {
                   text: 'LOGIN',
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => BirthdayScreen()),
+                      MaterialPageRoute(
+                        builder:
+                            (context) =>
+                                BirthdayScreen(userType: widget.userType!),
+                      ),
                     );
                   },
                 ),

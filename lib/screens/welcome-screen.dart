@@ -95,7 +95,9 @@ class WelcomeScreen extends StatelessWidget {
                                 ..onTap = () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => SignIn(),
+                                      builder:
+                                          (context) =>
+                                              SignIn(userType: 'userTypeValue'),
                                     ),
                                   );
                                 },

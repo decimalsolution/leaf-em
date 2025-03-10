@@ -6,6 +6,9 @@ import 'dart:io';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class ProfilePictureScreen extends StatefulWidget {
+  final String userType;
+  const ProfilePictureScreen({super.key, required this.userType});
+
   @override
   _ProfilePictureScreenState createState() => _ProfilePictureScreenState();
 }
@@ -45,7 +48,7 @@ class _ProfilePictureScreenState extends State<ProfilePictureScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return AddresstoCompleteProfile();
+                    return AddresstoCompleteProfile(userType: widget.userType);
                   },
                 ),
               );

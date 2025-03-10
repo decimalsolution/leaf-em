@@ -3,6 +3,10 @@ import 'package:leaf_em/screens/complete-profile-combine/profile-picture.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class BirthdayScreen extends StatefulWidget {
+  final String userType; // Already defined to receive userType
+
+  const BirthdayScreen({super.key, required this.userType});
+
   @override
   _BirthdayScreenState createState() => _BirthdayScreenState();
 }
@@ -42,7 +46,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => ProfilePictureScreen(),
+                      builder:
+                          (context) => ProfilePictureScreen(
+                            userType: widget.userType,
+                          ), // Pass userType
                     ),
                   );
                 },
@@ -96,9 +103,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           horizontal: size.width * 0.03,
                         ),
                         decoration: BoxDecoration(
-                          border: Border.all(
-                            color: Colors.green[900]!,
-                          ), // Darker green
+                          border: Border.all(color: Colors.green[900]!),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -156,9 +161,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       hint: Text('Gender'),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            color: Colors.green[900]!,
-                          ), // Darker green
+                          borderSide: BorderSide(color: Colors.green[900]!),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -207,7 +210,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ? () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => ProfilePictureScreen(),
+                              builder:
+                                  (context) => ProfilePictureScreen(
+                                    userType: widget.userType,
+                                  ),
                             ),
                           );
                         }

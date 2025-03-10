@@ -5,7 +5,8 @@ import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddresstoCompleteProfile extends StatelessWidget {
-  const AddresstoCompleteProfile({super.key});
+  final String userType;
+  const AddresstoCompleteProfile({super.key, required this.userType});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +29,7 @@ class AddresstoCompleteProfile extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) {
-                    return EnteryInst();
+                    return EnteryInst(userType: userType);
                   },
                 ),
               );
@@ -101,13 +102,23 @@ class AddresstoCompleteProfile extends StatelessWidget {
                     ],
                   ),
                 ),
-                CustomTextInput(placeholder: 'Enter Address*'),
-                CustomTextInput(placeholder: 'Enter Location (Home/Office)*'),
-                CustomTextInput(placeholder: 'Enter City*'),
+                CustomTextInput(
+                  placeholder: 'Enter Address*',
+                  keyboardType: TextInputType.text,
+                ),
+                CustomTextInput(
+                  placeholder: 'Enter Location (Home/Office)*',
+                  keyboardType: TextInputType.text,
+                ),
+                CustomTextInput(
+                  placeholder: 'Enter City*',
+                  keyboardType: TextInputType.text,
+                ),
                 // CustomTextInput(placeholder: 'Enter State*'),
                 CustomSearchableDropdown(
                   hintText: 'Select Country',
                   items: ['United States'],
+                  selectedItems: [],
                 ),
                 CustomSearchableDropdown(
                   hintText: 'Select States',
@@ -163,9 +174,16 @@ class AddresstoCompleteProfile extends StatelessWidget {
                     'Wisconsin',
                     'Wyoming',
                   ],
+                  selectedItems: [],
                 ),
-                CustomTextInput(placeholder: 'Enter Country*'),
-                CustomTextInput(placeholder: 'Enter Zip Code*'),
+                CustomTextInput(
+                  placeholder: 'Enter Country*',
+                  keyboardType: TextInputType.text,
+                ),
+                CustomTextInput(
+                  placeholder: 'Enter Zip Code*',
+                  keyboardType: TextInputType.number,
+                ),
                 SizedBox(height: screenHeight * 0.05),
                 Padding(
                   padding: EdgeInsets.only(
@@ -180,7 +198,7 @@ class AddresstoCompleteProfile extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return EnteryInst();
+                            return EnteryInst(userType: userType);
                           },
                         ),
                       );

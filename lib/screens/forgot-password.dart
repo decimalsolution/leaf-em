@@ -134,9 +134,11 @@ class ForgotPassword extends StatelessWidget {
                 SizedBox(width: size.width * 0.01),
                 InkWell(
                   onTap: () {
-                    Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (context) => SignIn()));
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => SignIn(userType: 'userTypeValue'),
+                      ),
+                    );
                   },
                   child: Text(
                     'Login',

@@ -400,10 +400,7 @@ class PlantSitterSection extends StatelessWidget {
                     padding: EdgeInsets.symmetric(
                       horizontal: size.width * 0.05,
                     ),
-                    child: CustomButton(
-                      text: 'View All Appointments',
-                      onPressed: () {},
-                    ),
+                    child: CustomButton(text: 'TAKE A QUIZ', onPressed: () {}),
                   ),
                 ),
               ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile-combine/entry-biography.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';

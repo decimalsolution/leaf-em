@@ -167,7 +167,6 @@ class _EnteryInstState extends State<EnteryInst> {
                     ),
                   ),
                 ] else if (widget.userType == 'Plant Sitter') ...[
-                  // Biography
                   Text(
                     'Biography',
                     style: TextStyle(

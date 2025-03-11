@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/screens/complete-profile-combine/entry-biography.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
@@ -41,7 +43,91 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     ),
                     Spacer(),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        if (widget.userType == 'Plant Parent') {
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                contentPadding: const EdgeInsets.all(16.0),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                backgroundColor: Colors.green[50],
+                                title: Text(
+                                  "You Haven't Completed Your Profile Yet",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: const Color(0xFFC45632),
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'Roboto',
+                                  ),
+                                ),
+                                content: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 10.0,
+                                  ),
+                                  child: Text(
+                                    "Complete Your Profile",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Colors.green[700],
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      fontFamily: 'Roboto',
+                                    ),
+                                  ),
+                                ),
+                                actions: [
+                                  ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => BirthdayScreen(
+                                                userType: widget.userType,
+                                              ),
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.green[700],
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          screenWidth * 0.05,
+                                        ),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                        vertical: 10,
+                                      ),
+                                    ),
+                                    child: const Text(
+                                      'OK',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          );
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return EnteryInst(userType: widget.userType);
+                              },
+                            ),
+                          );
+                        }
+                      },
                       child: Text(
                         'SKIP',
                         style: TextStyle(
@@ -54,10 +140,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                 ),
               ),
               Divider(
-                color: Colors.yellow[700],
-                thickness: screenWidth * 0.005,
+                color: Colors.amber,
+                thickness: screenWidth * 0.003,
                 indent: 16,
-                endIndent: 16,
+                endIndent: screenWidth * 0.09,
               ),
               Center(
                 child: Column(
@@ -196,8 +282,26 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       controller: apartmentNumberController,
                       keyboardType: TextInputType.number,
                     ),
+                    SizedBox(height: screenHeight * 0.015),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Padding(
+                        padding: EdgeInsets.only(left: screenWidth * 0.07),
+                        child: Text(
+                          'Entry Instructions',
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                    ),
                     Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.055),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.055,
+                        vertical: screenHeight * 0.01,
+                      ),
                       child: TextField(
                         controller: entryInstructionsController,
                         maxLines: 4,
@@ -244,19 +348,95 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       padding: EdgeInsets.only(
                         left: screenWidth * 0.08,
                         right: screenWidth * 0.08,
-                        bottom: screenHeight * 0.02,
+                        bottom: screenHeight * 0.03,
+                        top: screenWidth * 0.03,
                       ),
                       child: CustomButton(
                         text: 'SAVE ADDRESS',
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return MainScreen(userType: widget.userType);
+                          if (widget.userType == 'Plant Parent') {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                return AlertDialog(
+                                  contentPadding: const EdgeInsets.all(16.0),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  backgroundColor: Colors.green[50],
+                                  title: Text(
+                                    "Profile Completed Successfully",
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: const Color(0xFFC45632),
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Roboto',
+                                    ),
+                                  ),
+                                  content: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 10.0,
+                                    ),
+                                    child: Text(
+                                      "Your Profile has been Created successfully!",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.green[700],
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'Roboto',
+                                      ),
+                                    ),
+                                  ),
+                                  actions: [
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.of(context).pop();
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) => MainScreen(
+                                                  userType: widget.userType,
+                                                ),
+                                          ),
+                                        );
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.green[700],
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            8.0,
+                                          ),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 20,
+                                          vertical: 10,
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'OK',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                );
                               },
-                            ),
-                          );
+                            );
+                          } else {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return EnteryInst(userType: widget.userType);
+                                },
+                              ),
+                            );
+                          }
                         },
                       ),
                     ),

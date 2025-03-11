@@ -6,6 +6,7 @@ import 'package:leaf_em/screens/forgot-password.dart';
 import 'package:leaf_em/screens/welcome-screen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/password-field.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -53,10 +54,11 @@ class _SignInState extends State<SignIn> {
                 placeholder: 'Enter your Email Address',
                 keyboardType: TextInputType.emailAddress,
               ),
-              CustomTextInput(
-                placeholder: 'Password*',
-                keyboardType: TextInputType.visiblePassword,
-              ),
+              PasswordField(hintText: 'Password*'),
+              // CustomTextInput(
+              //   placeholder: 'Password*',
+              //   keyboardType: TextInputType.visiblePassword,
+              // ),
               Padding(
                 padding: EdgeInsets.only(
                   left: size.width * 0.05,

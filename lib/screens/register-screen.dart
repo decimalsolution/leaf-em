@@ -121,23 +121,31 @@ class Registerscreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(15),
+                    padding: EdgeInsets.all(size.width * 0.03),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.facebook, size: 28),
+                    child: Icon(
+                      Icons.facebook,
+                      size: size.width * 0.07,
+                      color: Colors.blue,
+                    ),
                   ),
                   SizedBox(width: size.width * 0.03),
                   Container(
-                    padding: EdgeInsets.all(15),
+                    padding: EdgeInsets.all(size.width * 0.03),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.facebook_outlined, size: 28),
+                    child: Icon(
+                      Icons.g_mobiledata_outlined,
+                      size: size.width * 0.07,
+                      color: Colors.green,
+                    ),
                   ),
                 ],
               ),

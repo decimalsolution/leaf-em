@@ -1,8 +1,6 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
-import 'package:leaf_em/screens/complete-profile-combine/profile-picture.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -87,6 +85,28 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 color: Colors.amber,
                 thickness: size.height * 0.002,
                 endIndent: size.width * 0.67,
+              ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  "Set your profile picture",
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w500,
+                    color: const Color.fromARGB(255, 68, 163, 69),
+                  ),
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
+              Text(
+                "This photo will be added to your profile and shared with others during appointments.",
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w400,
+                ),
               ),
               SizedBox(height: size.height * 0.02),
               Center(

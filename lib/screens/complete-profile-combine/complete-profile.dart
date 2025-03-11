@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
@@ -226,7 +227,19 @@ class _CompleteProfileState extends State<CompleteProfile> {
                         style: TextStyle(color: Colors.black, fontSize: 16),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => TermsScreen(
+                                    title: 'Terms and Conditions',
+                                    url:
+                                        'https://www.leafem.com/terms-and-conditions',
+                                  ),
+                            ),
+                          );
+                        },
                         child: Text(
                           'Terms and Conditions',
                           style: TextStyle(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/sitter-pages/sitter-onboarding.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
 
@@ -14,6 +15,20 @@ class Homescreen extends StatefulWidget {
 
 class _HomescreenState extends State<Homescreen> {
   bool isPlantSitter = false;
+
+  void navigateToFlow() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => SitterOnboarding()),
+    );
+
+    if (result == true) {
+      setState(() {
+        isPlantSitter = true;
+      });
+      widget.onUserTypeChanged(isPlantSitter);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +46,6 @@ class _HomescreenState extends State<Homescreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  // Header section
                   Row(
                     children: [
                       CircleAvatar(
@@ -111,10 +125,14 @@ class _HomescreenState extends State<Homescreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          setState(() {
-            isPlantSitter = text == 'Plant Sitter';
-          });
-          widget.onUserTypeChanged(isPlantSitter);
+          if (text == 'Plant Sitter') {
+            navigateToFlow();
+          } else {
+            setState(() {
+              isPlantSitter = false;
+            });
+            widget.onUserTypeChanged(isPlantSitter);
+          }
         },
         child: Container(
           margin: EdgeInsets.all(size.width * 0.015),

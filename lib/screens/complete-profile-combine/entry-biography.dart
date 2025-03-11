@@ -214,12 +214,11 @@ class _EnteryInstState extends State<EnteryInst> {
                     ),
                   ),
                   CustomTextInput(
-                    placeholder: 'Enter years of experience (e.g., 3)',
+                    placeholder: 'Enter years of experience (e.g. 3)',
                     controller: sitterExperienceController,
                     keyboardType: TextInputType.number,
                   ),
                   SizedBox(height: screenHeight * 0.02),
-                  // Skills Selection
                   Text(
                     'Select Skills',
                     style: TextStyle(

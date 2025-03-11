@@ -110,11 +110,6 @@ class AddresstoCompleteProfile extends StatelessWidget {
                   placeholder: 'Enter Location (Home/Office)*',
                   keyboardType: TextInputType.text,
                 ),
-                CustomTextInput(
-                  placeholder: 'Enter City*',
-                  keyboardType: TextInputType.text,
-                ),
-                // CustomTextInput(placeholder: 'Enter State*'),
                 CustomSearchableDropdown(
                   hintText: 'Select Country',
                   items: ['United States'],
@@ -177,7 +172,7 @@ class AddresstoCompleteProfile extends StatelessWidget {
                   selectedItems: [],
                 ),
                 CustomTextInput(
-                  placeholder: 'Enter Country*',
+                  placeholder: 'Enter City*',
                   keyboardType: TextInputType.text,
                 ),
                 CustomTextInput(

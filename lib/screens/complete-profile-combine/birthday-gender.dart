@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/screens/complete-profile-combine/profile-picture.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
+import 'package:image_picker/image_picker.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType; // Already defined to receive userType
@@ -29,6 +33,20 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     }
   }
 
+  File? _image;
+
+  Future<void> _pickImage() async {
+    final pickedFile = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+    );
+
+    if (pickedFile != null) {
+      setState(() {
+        _image = File(pickedFile.path);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -47,9 +65,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder:
-                          (context) => ProfilePictureScreen(
+                          (context) => AddresstoCompleteProfile(
                             userType: widget.userType,
-                          ), // Pass userType
+                          ),
                     ),
                   );
                 },
@@ -71,65 +89,55 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 endIndent: size.width * 0.67,
               ),
               SizedBox(height: size.height * 0.02),
-              Container(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.035,
-                  right: size.width * 0.035,
-                  top: size.height * 0.03,
-                  bottom: size.height * 0.03,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Tell us your birthday",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green[700],
-                        fontSize: 16,
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.02),
-                    GestureDetector(
-                      onTap: () => _selectDate(context),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: size.height * 0.015,
-                          horizontal: size.width * 0.03,
+              Center(
+                child: GestureDetector(
+                  onTap: _pickImage,
+                  child: SizedBox(
+                    width: size.width * 0.4,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(size.width * 0.2),
+                          child:
+                              _image != null
+                                  ? Image.file(
+                                    _image!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  )
+                                  : Container(
+                                    width: 120,
+                                    height: 120,
+                                    color: Colors.grey[300],
+                                    child: Icon(
+                                      Icons.person_sharp,
+                                      size: size.width * 0.2,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
                         ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.green[900]!),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              selectedDate == null
-                                  ? "Birth Date"
-                                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-                              style: TextStyle(
-                                color: Colors.green[900],
-                                fontSize: 18,
-                              ),
+                        Positioned(
+                          bottom: -size.height * 0.01,
+                          right: size.width * 0.08,
+                          child: CircleAvatar(
+                            backgroundColor: Color(0xFFC45600),
+                            radius: 20,
+                            child: Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: 22,
                             ),
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              color: Colors.black54,
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
-              SizedBox(height: size.height * 0.02),
+              SizedBox(height: size.height * 0.03),
               Container(
                 padding: EdgeInsets.only(
                   left: size.width * 0.035,
@@ -202,6 +210,66 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   ],
                 ),
               ),
+              SizedBox(height: size.height * 0.02),
+              Container(
+                padding: EdgeInsets.only(
+                  left: size.width * 0.035,
+                  right: size.width * 0.035,
+                  top: size.height * 0.03,
+                  bottom: size.height * 0.03,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Tell us your birthday",
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.green[700],
+                        fontSize: 16,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    GestureDetector(
+                      onTap: () => _selectDate(context),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          vertical: size.height * 0.015,
+                          horizontal: size.width * 0.03,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.green[900]!),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              selectedDate == null
+                                  ? "Birth Date"
+                                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                              style: TextStyle(
+                                color: Colors.green[900],
+                                fontSize: 18,
+                              ),
+                            ),
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              color: Colors.black54,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: size.height * 0.02),
               Spacer(),
               ButtonAble(
                 text: "Next",
@@ -211,7 +279,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder:
-                                  (context) => ProfilePictureScreen(
+                                  (context) => AddresstoCompleteProfile(
                                     userType: widget.userType,
                                   ),
                             ),

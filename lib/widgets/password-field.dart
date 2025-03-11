@@ -27,7 +27,7 @@ class _PasswordFieldState extends State<PasswordField> {
         borderRadius: BorderRadius.circular(screenWidth * 0.035),
         border: Border.all(
           color: Color(0xFF304D0A),
-          width: screenWidth * 0.0035,
+          width: screenWidth * 0.002,
         ),
       ),
       padding: EdgeInsets.only(right: screenWidth * 0.03),

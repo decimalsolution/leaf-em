@@ -17,6 +17,37 @@ class _CompleteProfileState extends State<CompleteProfile> {
   bool isChecked = false;
   String? userType;
 
+  Widget _buildTabButton(String text, bool isSelected) {
+    final size = MediaQuery.of(context).size;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            userType = text;
+          });
+        },
+        child: Container(
+          margin: EdgeInsets.all(size.width * 0.015),
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(vertical: size.height * 0.015),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.green[900],
+            borderRadius: BorderRadius.circular(size.width * 0.02),
+            border: Border.all(color: Colors.green[900]!),
+          ),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: isSelected ? Colors.black : Colors.white,
+              fontWeight: FontWeight.w500,
+              fontSize: 18,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
@@ -47,7 +78,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Padding(
-                  padding: EdgeInsets.only(top: size.height * 0.05),
+                  padding: EdgeInsets.only(top: size.height * 0.01),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -87,12 +118,69 @@ class _CompleteProfileState extends State<CompleteProfile> {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
-                        '*',
+                        '* ',
                         style: TextStyle(color: Colors.red, fontSize: 20),
                       ),
                       Text(
                         'Indicates a required field',
                         style: TextStyle(color: Colors.black, fontSize: 20),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: size.width * 0.05,
+                    right: size.width * 0.05,
+                    top: size.height * 0.01,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Sign Up as a: ',
+                            style: TextStyle(color: Colors.black, fontSize: 20),
+                          ),
+                          Text(
+                            '*',
+                            style: TextStyle(color: Colors.red, fontSize: 20),
+                          ),
+                        ],
+                      ),
+                      // Text(
+                      //   'Sign up as a:*',
+                      //   style: TextStyle(
+                      //     color: Colors.black,
+                      //     fontSize: 16,
+                      //     fontWeight: FontWeight.w500,
+                      //   ),
+                      // ),
+                      SizedBox(height: size.height * 0.01),
+                      Container(
+                        width: size.width * 0.7,
+                        height: size.height * 0.07,
+                        margin: EdgeInsets.symmetric(
+                          horizontal: size.width * 0.07,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.green[900],
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildTabButton(
+                              'Plant Parent',
+                              userType == 'Plant Parent',
+                            ),
+                            _buildTabButton(
+                              'Plant Sitter',
+                              userType == 'Plant Sitter',
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -147,65 +235,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                             decoration: TextDecoration.underline,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: size.width * 0.05,
-                    right: size.width * 0.05,
-                    top: size.height * 0.01,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Sign up as:*',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Radio<String>(
-                            value: 'Plant Parent',
-                            groupValue: userType,
-                            activeColor: Colors.green[900],
-                            onChanged: (String? value) {
-                              setState(() {
-                                userType = value;
-                              });
-                            },
-                          ),
-                          Text(
-                            'Plant Parent',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                          SizedBox(width: size.width * 0.1),
-                          Radio<String>(
-                            value: 'Plant Sitter',
-                            groupValue: userType,
-                            activeColor: Colors.green[900],
-                            onChanged: (String? value) {
-                              setState(() {
-                                userType = value;
-                              });
-                            },
-                          ),
-                          Text(
-                            'Plant Sitter',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ],
                       ),
                     ],
                   ),

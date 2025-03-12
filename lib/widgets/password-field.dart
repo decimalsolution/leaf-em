@@ -12,6 +12,13 @@ class PasswordField extends StatefulWidget {
 
 class _PasswordFieldState extends State<PasswordField> {
   bool _passwordVisible = false;
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +34,7 @@ class _PasswordFieldState extends State<PasswordField> {
         borderRadius: BorderRadius.circular(screenWidth * 0.035),
         border: Border.all(
           color: Color(0xFF304D0A),
-          width: screenWidth * 0.002,
+          width: screenWidth * 0.003,
         ),
       ),
       padding: EdgeInsets.only(right: screenWidth * 0.03),
@@ -35,6 +42,7 @@ class _PasswordFieldState extends State<PasswordField> {
         children: [
           Expanded(
             child: TextField(
+              controller: _controller,
               obscureText: !_passwordVisible,
               decoration: InputDecoration(
                 hintText: widget.hintText,
@@ -43,28 +51,30 @@ class _PasswordFieldState extends State<PasswordField> {
                 border: InputBorder.none,
               ),
               style: const TextStyle(fontSize: 20),
+              onChanged: (value) {
+                setState(() {
+                  _controller.text = value;
+                });
+              },
             ),
           ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _passwordVisible = !_passwordVisible;
-              });
-            },
-            child:
-            // Icon(
-            //   _passwordVisible ? Icons.visibility : Icons.visibility_off,
-            // ),
-            Text(
-              _passwordVisible ? 'Hide' : 'Show',
-              style: const TextStyle(
-                color: Colors.black,
-                fontWeight: FontWeight.w300,
-                decoration: TextDecoration.underline,
-                fontSize: 16,
+          if (_controller.text.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _passwordVisible = !_passwordVisible;
+                });
+              },
+              child: Text(
+                _passwordVisible ? 'Hide' : 'Show',
+                style: const TextStyle(
+                  color: Colors.black,
+                  fontWeight: FontWeight.w300,
+                  decoration: TextDecoration.underline,
+                  fontSize: 16,
+                ),
               ),
             ),
-          ),
         ],
       ),
     );

@@ -139,18 +139,23 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                   ],
                 ),
               ),
-              Divider(
-                color: Colors.amber,
-                thickness: screenWidth * 0.003,
-                indent: 16,
-                endIndent: screenWidth * 0.09,
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.05,
+                  // vertical: screenHeight * 0.02,
+                ),
+                child: Divider(
+                  color: Color(0xFFC45632),
+                  thickness: screenHeight * 0.002,
+                  endIndent: screenWidth * 0.1,
+                ),
               ),
               Center(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(top: screenHeight * 0.05),
+                      padding: EdgeInsets.only(top: screenHeight * 0.02),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [

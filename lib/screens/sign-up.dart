@@ -1,22 +1,76 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
-class CompleteProfile extends StatefulWidget {
-  const CompleteProfile({super.key});
+class Signup extends StatefulWidget {
+  const Signup({super.key});
 
   @override
-  State<CompleteProfile> createState() => _CompleteProfileState();
+  State<Signup> createState() => _SignupState();
 }
 
-class _CompleteProfileState extends State<CompleteProfile> {
+class _SignupState extends State<Signup> {
   bool isChecked = false;
   String? userType;
+  final Set<Factory<OneSequenceGestureRecognizer>> gestureRecognizers = {
+    Factory(() => EagerGestureRecognizer()),
+  };
+
+  final _key = UniqueKey();
+  late final WebViewController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        WebViewController()
+          ..setJavaScriptMode(JavaScriptMode.unrestricted)
+          ..setBackgroundColor(Colors.transparent)
+          ..setNavigationDelegate(
+            NavigationDelegate(
+              onPageFinished: (url) {
+                _controller.runJavaScript(
+                  "document.getElementsByClassName('ws-header-container')[0].style.display='none';",
+                );
+                _controller.runJavaScript(
+                  "document.getElementsByClassName('ws-footer-page')[0].style.display='none';",
+                );
+              },
+            ),
+          )
+          ..loadRequest(Uri.parse('https://leafemapp.com/terms-conditions/'));
+  }
+
+  void _showModelSheet() {
+    final size = MediaQuery.of(context).size;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (builder) {
+        return Container(
+          height: size.height * 0.8,
+          padding: EdgeInsets.all(size.width * 0.05),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(size.width * 0.05),
+              topRight: Radius.circular(size.width * 0.05),
+            ),
+          ),
+          child: WebViewWidget(
+            key: _key,
+            controller: _controller,
+            gestureRecognizers: gestureRecognizers,
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildTabButton(String text, bool isSelected) {
     final size = MediaQuery.of(context).size;
@@ -34,7 +88,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.green[900],
             borderRadius: BorderRadius.circular(size.width * 0.02),
-            border: Border.all(color: Colors.green[900]!),
+            border: Border.all(color: Colors.white),
           ),
           child: Text(
             text,
@@ -64,7 +118,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
         ),
         titleSpacing: -15,
         title: Text(
-          'Complete Profile',
+          'Sign Up',
           style: TextStyle(
             color: Colors.white,
             fontSize: 28,
@@ -151,14 +205,6 @@ class _CompleteProfileState extends State<CompleteProfile> {
                           ),
                         ],
                       ),
-                      // Text(
-                      //   'Sign up as a:*',
-                      //   style: TextStyle(
-                      //     color: Colors.black,
-                      //     fontSize: 16,
-                      //     fontWeight: FontWeight.w500,
-                      //   ),
-                      // ),
                       SizedBox(height: size.height * 0.01),
                       Container(
                         width: size.width * 0.7,
@@ -228,17 +274,7 @@ class _CompleteProfileState extends State<CompleteProfile> {
                       ),
                       TextButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => TermsScreen(
-                                    title: 'Terms and Conditions',
-                                    url:
-                                        'https://www.leafem.com/terms-and-conditions',
-                                  ),
-                            ),
-                          );
+                          _showModelSheet();
                         },
                         child: Text(
                           'Terms and Conditions',
@@ -267,8 +303,8 @@ class _CompleteProfileState extends State<CompleteProfile> {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder:
-                                      (context) =>
-                                          BirthdayScreen(userType: userType!),
+                                      (context) => SignIn(userType: userType!),
+                                  // BirthdayScreen(userType: userType!),
                                 ),
                               );
                             }

@@ -72,44 +72,49 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
             SizedBox(height: screenHeight * 0.02),
-            TextField(
-              controller: messageController,
-              maxLines: 6,
-              decoration: InputDecoration(
-                hintText: "Your thoughts here...",
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  borderSide: BorderSide(
-                    color: Colors.green.shade900,
-                    width: screenWidth * 0.005,
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.01),
+              child: TextField(
+                controller: messageController,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.white,
+                  hintText: "Your thoughts here...",
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderSide: BorderSide(
+                      color: Colors.green.shade900,
+                      width: screenWidth * 0.005,
+                    ),
                   ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  borderSide: BorderSide(
-                    color: Colors.green.shade900,
-                    width: screenWidth * 0.003,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderSide: BorderSide(
+                      color: Colors.green.shade900,
+                      width: screenWidth * 0.003,
+                    ),
                   ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  borderSide: BorderSide(
-                    color: Colors.green.shade900,
-                    width: screenWidth * 0.003,
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderSide: BorderSide(
+                      color: Colors.green.shade900,
+                      width: screenWidth * 0.003,
+                    ),
                   ),
-                ),
-                disabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  borderSide: BorderSide(
-                    color: Colors.green.shade900,
-                    width: screenWidth * 0.003,
+                  disabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderSide: BorderSide(
+                      color: Colors.green.shade900,
+                      width: screenWidth * 0.003,
+                    ),
                   ),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  borderSide: BorderSide(
-                    color: Colors.red,
-                    width: screenWidth * 0.003,
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderSide: BorderSide(
+                      color: Colors.red,
+                      width: screenWidth * 0.003,
+                    ),
                   ),
                 ),
               ),

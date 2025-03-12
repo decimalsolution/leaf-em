@@ -5,7 +5,7 @@ import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
 
 class BirthdayScreen extends StatefulWidget {
-  final String userType; // Already defined to receive userType
+  final String userType;
 
   const BirthdayScreen({super.key, required this.userType});
 
@@ -58,33 +58,48 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder:
-                          (context) => AddresstoCompleteProfile(
-                            userType: widget.userType,
-                          ),
-                    ),
-                  );
-                },
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Text(
-                    "SKIP",
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Spacer(),
+                  Text(
+                    'Profile Compeletion',
                     style: TextStyle(
-                      color: Colors.green[700],
-                      fontWeight: FontWeight.w700,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      color: Colors.green[600],
                     ),
                   ),
-                ),
+                  Spacer(),
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => AddresstoCompleteProfile(
+                                userType: widget.userType,
+                              ),
+                        ),
+                      );
+                    },
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: Text(
+                        "SKIP",
+                        style: TextStyle(
+                          color: Colors.green[700],
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               SizedBox(height: size.height * 0.02),
               Divider(
-                color: Colors.amber,
+                color: Color(0xFFC45632),
                 thickness: size.height * 0.002,
-                endIndent: size.width * 0.67,
+                endIndent: size.width * 0.43,
               ),
               Align(
                 alignment: Alignment.centerLeft,

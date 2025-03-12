@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:leaf_em/sitter-pages/sitter-onboarding.dart';
+import 'package:leaf_em/sitter-pages/onboarding/sitter-onboarding.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
 

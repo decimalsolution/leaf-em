@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile-combine/complete-profile.dart';
+import 'package:leaf_em/screens/sign-up.dart';
 import 'package:leaf_em/screens/sign-in.dart';
-
+import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/custom-button.dart';
 
 class Registerscreen extends StatelessWidget {
@@ -85,11 +85,9 @@ class Registerscreen extends StatelessWidget {
                 child: CustomButton(
                   text: 'CONTINUE',
                   onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => CompleteProfile(),
-                      ),
-                    );
+                    Navigator.of(
+                      context,
+                    ).push(MaterialPageRoute(builder: (context) => Signup()));
                   },
                 ),
               ),
@@ -121,31 +119,34 @@ class Registerscreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(size.width * 0.03),
+                    padding: EdgeInsets.all(15),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
-                      Icons.facebook,
-                      size: size.width * 0.07,
-                      color: Colors.blue,
+                    child: SvgPicture.asset(
+                      'assets/images/facebook.svg',
+                      height: size.height * 0.03,
                     ),
                   ),
                   SizedBox(width: size.width * 0.03),
                   Container(
-                    padding: EdgeInsets.all(size.width * 0.03),
+                    padding: EdgeInsets.all(15),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
-                      Icons.g_mobiledata_outlined,
-                      size: size.width * 0.07,
-                      color: Colors.green,
+                    child: SvgPicture.asset(
+                      'assets/images/google.svg',
+                      height: size.height * 0.03,
                     ),
+                    // Icon(
+                    //   Icons.g_mobiledata_outlined,
+                    //   size: 28,
+                    //   color: Colors.green[600],
+                    // ),
                   ),
                 ],
               ),

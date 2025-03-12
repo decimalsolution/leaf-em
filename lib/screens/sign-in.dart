@@ -2,11 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/forgot-password.dart';
-// import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/register-screen.dart';
+import 'package:leaf_em/screens/sign-up.dart';
 import 'package:leaf_em/screens/welcome-screen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:flutter_svg/svg.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -173,7 +175,10 @@ class _SignInState extends State<SignIn> {
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.facebook, size: 28, color: Colors.blue),
+                    child: SvgPicture.asset(
+                      'assets/images/facebook.svg',
+                      height: size.height * 0.03,
+                    ),
                   ),
                   SizedBox(width: size.width * 0.03),
                   Container(
@@ -183,11 +188,15 @@ class _SignInState extends State<SignIn> {
                       border: Border.all(color: Colors.black),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
-                      Icons.g_mobiledata_outlined,
-                      size: 28,
-                      color: Colors.green[600],
+                    child: SvgPicture.asset(
+                      'assets/images/google.svg',
+                      height: size.height * 0.03,
                     ),
+                    // Icon(
+                    //   Icons.g_mobiledata_outlined,
+                    //   size: 28,
+                    //   color: Colors.green[600],
+                    // ),
                   ),
                 ],
               ),
@@ -208,9 +217,9 @@ class _SignInState extends State<SignIn> {
                           recognizer:
                               TapGestureRecognizer()
                                 ..onTap = () {
-                                  Navigator.of(context).pushReplacement(
+                                  Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => WelcomeScreen(),
+                                      builder: (context) => Signup(),
                                     ),
                                   );
                                 },
@@ -225,6 +234,22 @@ class _SignInState extends State<SignIn> {
                     ),
                   ),
                 ],
+              ),
+              SizedBox(height: size.height * 0.02),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: size.width * 0.05,
+                  right: size.width * 0.05,
+                  bottom: size.height * 0.02,
+                ),
+                child: CustomButton(
+                  text: 'REGISTER',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => Registerscreen()),
+                    );
+                  },
+                ),
               ),
             ],
           ),

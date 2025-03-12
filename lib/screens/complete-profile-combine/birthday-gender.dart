@@ -98,6 +98,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 ],
               ),
               SizedBox(height: size.height * 0.013),
+              // ProfileStepper(userType: widget.userType),
               Divider(
                 color: Color(0xFFC45632),
                 thickness: size.height * 0.002,
@@ -193,7 +194,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     Text(
                       "How do you identify?",
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
+                        fontWeight: FontWeight.w600,
                         color: Colors.green,
                         fontSize: 16,
                       ),
@@ -203,7 +204,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       menuMaxHeight: size.height * 0.2,
                       dropdownColor: Colors.white,
                       value: selectedGender,
-                      hint: Text('Gender'),
+                      hint: Text(
+                        'Gender',
+                        style: TextStyle(fontSize: 18, fontFamily: 'Unbounded'),
+                      ),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
                           borderSide: BorderSide(color: Colors.green[900]!),
@@ -232,7 +236,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               value: value,
                               child: Text(
                                 value,
-                                style: TextStyle(fontSize: 18),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Unbounded',
+                                ),
                               ),
                             );
                           }).toList(),
@@ -266,8 +273,8 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     Text(
                       "Tell us your birthday",
                       style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.green[700],
+                        fontWeight: FontWeight.w600,
+                        color: Colors.green,
                         fontSize: 16,
                       ),
                     ),
@@ -291,8 +298,8 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                   ? "Birth Date"
                                   : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
                               style: TextStyle(
-                                color: Colors.green[900],
-                                fontSize: 18,
+                                color: Colors.black,
+                                fontSize: 16,
                               ),
                             ),
                             Icon(

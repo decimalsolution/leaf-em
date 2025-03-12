@@ -33,7 +33,14 @@ class CustomButton extends StatelessWidget {
           ),
         ),
         onPressed: onPressed,
-        child: Text(text, style: TextStyle(color: textColor, fontSize: 18)),
+        child: Text(
+          text,
+          style: TextStyle(
+            color: textColor,
+            fontSize: 18,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
       ),
     );
   }

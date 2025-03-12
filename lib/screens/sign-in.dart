@@ -1,10 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
-import 'package:leaf_em/screens/forgot-password.dart';
-import 'package:leaf_em/screens/register-screen.dart';
+import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
+// import 'package:leaf_em/screens/register-screen.dart';
 import 'package:leaf_em/screens/sign-up.dart';
-import 'package:leaf_em/screens/welcome-screen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
@@ -19,6 +18,7 @@ class SignIn extends StatefulWidget {
 }
 
 class _SignInState extends State<SignIn> {
+  final _passwordController = TextEditingController();
   bool isChecked = false;
 
   @override
@@ -56,11 +56,10 @@ class _SignInState extends State<SignIn> {
                 placeholder: 'Enter your Email Address',
                 keyboardType: TextInputType.emailAddress,
               ),
-              PasswordField(hintText: 'Password*'),
-              // CustomTextInput(
-              //   placeholder: 'Password*',
-              //   keyboardType: TextInputType.visiblePassword,
-              // ),
+              PasswordField(
+                hintText: 'Password*',
+                controller: _passwordController,
+              ),
               Padding(
                 padding: EdgeInsets.only(
                   left: size.width * 0.05,
@@ -107,9 +106,9 @@ class _SignInState extends State<SignIn> {
                           text: TextSpan(
                             text: 'Forgot Password',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 15,
                               color: Colors.green[500],
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -177,7 +176,7 @@ class _SignInState extends State<SignIn> {
                     ),
                     child: SvgPicture.asset(
                       'assets/images/facebook.svg',
-                      height: size.height * 0.03,
+                      height: size.height * 0.025,
                     ),
                   ),
                   SizedBox(width: size.width * 0.03),
@@ -190,7 +189,7 @@ class _SignInState extends State<SignIn> {
                     ),
                     child: SvgPicture.asset(
                       'assets/images/google.svg',
-                      height: size.height * 0.03,
+                      height: size.height * 0.025,
                     ),
                     // Icon(
                     //   Icons.g_mobiledata_outlined,
@@ -219,7 +218,10 @@ class _SignInState extends State<SignIn> {
                                 ..onTap = () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => Signup(),
+                                      builder:
+                                          (context) =>
+                                              // Registerscreen(),
+                                              Signup(),
                                     ),
                                   );
                                 },
@@ -235,22 +237,25 @@ class _SignInState extends State<SignIn> {
                   ),
                 ],
               ),
-              SizedBox(height: size.height * 0.02),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  right: size.width * 0.05,
-                  bottom: size.height * 0.02,
-                ),
-                child: CustomButton(
-                  text: 'REGISTER',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => Registerscreen()),
-                    );
-                  },
-                ),
-              ),
+              // SizedBox(height: size.height * 0.02),
+              // Padding(
+              //   padding: EdgeInsets.only(
+              //     left: size.width * 0.05,
+              //     right: size.width * 0.05,
+              //     bottom: size.height * 0.02,
+              //   ),
+              //   child: CustomButton(
+              //     text: 'REGISTER',
+              //     onPressed: () {
+              //       Navigator.of(context).push(
+              //         MaterialPageRoute(
+              //           builder: (context) => Signup(),
+              //           // Registerscreen()
+              //         ),
+              //       );
+              //     },
+              //   ),
+              // ),
             ],
           ),
         ),

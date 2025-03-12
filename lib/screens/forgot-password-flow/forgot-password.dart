@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/screens/forgot-password-flow/code-confirmation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -30,14 +31,15 @@ class ForgotPassword extends StatelessWidget {
           children: [
             Center(
               child: Padding(
-                padding: EdgeInsets.only(top: size.height * 0.05),
+                padding: EdgeInsets.only(top: size.height * 0.18),
                 child: RichText(
                   text: TextSpan(
                     children: [
                       TextSpan(
                         text: 'Leaf',
                         style: TextStyle(
-                          fontSize: 32,
+                          fontFamily: 'Unbounded',
+                          fontSize: 48,
                           fontWeight: FontWeight.w900,
                           color: Colors.green[900],
                         ),
@@ -46,16 +48,17 @@ class ForgotPassword extends StatelessWidget {
                         child: Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: size.width * 0.005,
-                            vertical: size.height * 0.01,
+                            vertical: size.height * 0.015,
                           ),
-                          child: Text('🍀', style: TextStyle(fontSize: 20)),
+                          child: Text('🍀', style: TextStyle(fontSize: 24)),
                         ),
                       ),
                       TextSpan(
                         text: 'Em',
                         style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 48,
+                          fontFamily: 'Unbounded',
+                          fontWeight: FontWeight.w900,
                           color: Colors.green[400],
                         ),
                       ),
@@ -64,11 +67,11 @@ class ForgotPassword extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: size.height * 0.06),
+            SizedBox(height: size.height * 0.03),
             Text(
               'Forgot Password?',
               style: TextStyle(
-                fontSize: 30,
+                fontSize: 36,
                 fontWeight: FontWeight.w900,
                 color: Colors.green[800],
               ),
@@ -115,8 +118,14 @@ class ForgotPassword extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.06),
               child: CustomButton(
-                text: 'GET PASSWORD RESET LINK',
-                onPressed: () {},
+                text: 'GET PASSWORD RESET CODE',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => ConfirmCodeScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             SizedBox(height: size.height * 0.03),

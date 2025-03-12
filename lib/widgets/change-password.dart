@@ -94,9 +94,18 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                           Text(
                             "Forget your password? Logout, and follow the 'forgot password' steps from the login screen.",
                           ),
-                          PasswordField(hintText: "Current Password*"),
-                          PasswordField(hintText: "New Password*"),
-                          PasswordField(hintText: "Confirm New Password*"),
+                          PasswordField(
+                            hintText: "Current Password*",
+                            controller: oldPasswordController,
+                          ),
+                          PasswordField(
+                            hintText: "New Password*",
+                            controller: newPasswordController,
+                          ),
+                          PasswordField(
+                            hintText: "Confirm New Password*",
+                            controller: confirmPasswordController,
+                          ),
                         ]
                         : [buildReadOnlyField("Current Password", "*********")],
               ),

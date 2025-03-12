@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
         scaffoldBackgroundColor: Color(0XFFF8F7F2),
-        fontFamily: 'Monstreat',
+        fontFamily: 'Unbounded',
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: Colors.green[900],
           selectionColor: Colors.green[900],

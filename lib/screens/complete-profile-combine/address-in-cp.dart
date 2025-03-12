@@ -30,172 +30,177 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         child: SafeArea(
           child: Column(
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.02),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    IconButton(
-                      icon: Icon(Icons.arrow_back, size: screenWidth * 0.06),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Add Address',
+                    style: TextStyle(
+                      fontSize: 30,
+                      color: Colors.green[600],
+                      fontWeight: FontWeight.w700,
                     ),
-                    Spacer(),
-                    TextButton(
-                      onPressed: () {
-                        if (widget.userType == 'Plant Parent') {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return AlertDialog(
-                                contentPadding: const EdgeInsets.all(16.0),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                backgroundColor: Colors.green[50],
-                                title: Text(
-                                  "You Haven't Completed Your Profile Yet",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: const Color(0xFFC45632),
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: 'Roboto',
-                                  ),
-                                ),
-                                content: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    vertical: 10.0,
-                                  ),
-                                  child: Text(
-                                    "Complete Your Profile",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Colors.green[700],
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      fontFamily: 'Roboto',
-                                    ),
-                                  ),
-                                ),
-                                actions: [
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => BirthdayScreen(
-                                                userType: widget.userType,
-                                              ),
-                                        ),
-                                      );
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.green[700],
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          screenWidth * 0.05,
-                                        ),
-                                      ),
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 20,
-                                        vertical: 10,
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'OK',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return EnteryInst(userType: widget.userType);
-                              },
-                            ),
-                          );
-                        }
-                      },
-                      child: Text(
-                        'SKIP',
-                        style: TextStyle(
-                          color: Colors.green[700],
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  // IconButton(
+                  //   icon: Icon(Icons.arrow_back, size: screenWidth * 0.06),
+                  //   onPressed: () {
+                  //     Navigator.pop(context);
+                  //   },
+                  // ),
+                  // Spacer(),
+                  // TextButton(
+                  //   onPressed: () {
+                  //     if (widget.userType == 'Plant Parent') {
+                  //       showDialog(
+                  //         context: context,
+                  //         builder: (BuildContext context) {
+                  //           return AlertDialog(
+                  //             contentPadding: const EdgeInsets.all(16.0),
+                  //             shape: RoundedRectangleBorder(
+                  //               borderRadius: BorderRadius.circular(12.0),
+                  //             ),
+                  //             backgroundColor: Colors.green[50],
+                  //             title: Text(
+                  //               "You Haven't Completed Your Profile Yet",
+                  //               textAlign: TextAlign.center,
+                  //               style: TextStyle(
+                  //                 color: const Color(0xFFC45632),
+                  //                 fontSize: 22,
+                  //                 fontWeight: FontWeight.bold,
+                  //                 fontFamily: 'Roboto',
+                  //               ),
+                  //             ),
+                  //             content: Container(
+                  //               padding: const EdgeInsets.symmetric(
+                  //                 vertical: 10.0,
+                  //               ),
+                  //               child: Text(
+                  //                 "Complete Your Profile",
+                  //                 textAlign: TextAlign.center,
+                  //                 style: TextStyle(
+                  //                   color: Colors.green[700],
+                  //                   fontSize: 16,
+                  //                   fontWeight: FontWeight.w500,
+                  //                   fontFamily: 'Roboto',
+                  //                 ),
+                  //               ),
+                  //             ),
+                  //             actions: [
+                  //               ElevatedButton(
+                  //                 onPressed: () {
+                  //                   Navigator.of(context).pop();
+                  //                   Navigator.of(context).push(
+                  //                     MaterialPageRoute(
+                  //                       builder:
+                  //                           (context) => BirthdayScreen(
+                  //                             userType: widget.userType,
+                  //                           ),
+                  //                     ),
+                  //                   );
+                  //                 },
+                  //                 style: ElevatedButton.styleFrom(
+                  //                   backgroundColor: Colors.green[700],
+                  //                   shape: RoundedRectangleBorder(
+                  //                     borderRadius: BorderRadius.circular(
+                  //                       screenWidth * 0.05,
+                  //                     ),
+                  //                   ),
+                  //                   padding: const EdgeInsets.symmetric(
+                  //                     horizontal: 20,
+                  //                     vertical: 10,
+                  //                   ),
+                  //                 ),
+                  //                 child: const Text(
+                  //                   'OK',
+                  //                   style: TextStyle(
+                  //                     color: Colors.white,
+                  //                     fontSize: 16,
+                  //                     fontWeight: FontWeight.w600,
+                  //                   ),
+                  //                 ),
+                  //               ),
+                  //             ],
+                  //           );
+                  //         },
+                  //       );
+                  //     } else {
+                  //       Navigator.push(
+                  //         context,
+                  //         MaterialPageRoute(
+                  //           builder: (context) {
+                  //             return EnteryInst(userType: widget.userType);
+                  //           },
+                  //         ),
+                  //       );
+                  //     }
+                  //   },
+                  //   child: Text(
+                  //     'SKIP',
+                  //     style: TextStyle(
+                  //       color: Colors.green[700],
+                  //       fontWeight: FontWeight.w700,
+                  //     ),
+                  //   ),
+                  // ),
+                ],
               ),
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.05,
-                  // vertical: screenHeight * 0.02,
+                  vertical: screenHeight * 0.01,
                 ),
                 child: Divider(
                   color: Color(0xFFC45632),
                   thickness: screenHeight * 0.002,
-                  endIndent: screenWidth * 0.1,
+                  endIndent: screenWidth * 0,
                 ),
               ),
               Center(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Padding(
-                      padding: EdgeInsets.only(top: screenHeight * 0.02),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Leaf\'',
-                            style: TextStyle(
-                              fontSize: 30,
-                              color: Colors.green[900],
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Text(
-                            ' Em',
-                            style: TextStyle(
-                              fontSize: 30,
-                              color: Colors.green[500],
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Text(
-                      'Add Address',
-                      style: TextStyle(
-                        fontSize: 30,
-                        color: Colors.green[600],
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    // Padding(
+                    //   padding: EdgeInsets.only(top: screenHeight * 0.02),
+                    //   child: Row(
+                    //     mainAxisAlignment: MainAxisAlignment.center,
+                    //     children: [
+                    //       Text(
+                    //         'Leaf\'',
+                    //         style: TextStyle(
+                    //           fontSize: 30,
+                    //           color: Colors.green[900],
+                    //           fontWeight: FontWeight.w900,
+                    //         ),
+                    //       ),
+                    //       Text(
+                    //         ' Em',
+                    //         style: TextStyle(
+                    //           fontSize: 30,
+                    //           color: Colors.green[500],
+                    //           fontWeight: FontWeight.w900,
+                    //         ),
+                    //       ),
+                    //     ],
+                    //   ),
+                    // ),
+                    // Text(
+                    //   'Add Address',
+                    //   style: TextStyle(
+                    //     fontSize: 30,
+                    //     color: Colors.green[600],
+                    //     fontWeight: FontWeight.w700,
+                    //   ),
+                    // ),
                     Padding(
                       padding: EdgeInsets.only(
                         left: screenWidth * 0.05,
-                        top: screenHeight * 0.02,
+                        top: screenHeight * 0.01,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
-                            '*',
+                            '* ',
                             style: TextStyle(color: Colors.red, fontSize: 20),
                           ),
                           Text(
@@ -282,73 +287,75 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       placeholder: 'Enter Zip Code*',
                       keyboardType: TextInputType.number,
                     ),
-                    CustomTextInput(
-                      placeholder: 'Apartment Number',
-                      controller: apartmentNumberController,
-                      keyboardType: TextInputType.number,
-                    ),
-                    SizedBox(height: screenHeight * 0.015),
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: screenWidth * 0.07),
-                        child: Text(
-                          'Entry Instructions',
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
+                    if (widget.userType == 'Plant Parent') ...[
+                      CustomTextInput(
+                        placeholder: 'Apartment Number',
+                        controller: apartmentNumberController,
+                        keyboardType: TextInputType.number,
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.055,
-                        vertical: screenHeight * 0.01,
-                      ),
-                      child: TextField(
-                        controller: entryInstructionsController,
-                        maxLines: 4,
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Colors.white,
-                          hintText:
-                              'Let your sitter know how to get into your home/office. Please include any gate codes, alarm codes, key locations, or anything else that will help them get in.',
-                          hintStyle: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 16,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.003,
-                            ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.05,
-                            ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.035,
-                            ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
+                      SizedBox(height: screenHeight * 0.015),
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: Padding(
+                          padding: EdgeInsets.only(left: screenWidth * 0.07),
+                          child: Text(
+                            'Entry Instructions',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                       ),
-                    ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.055,
+                          vertical: screenHeight * 0.01,
+                        ),
+                        child: TextField(
+                          controller: entryInstructionsController,
+                          maxLines: 4,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintText:
+                                'Let your sitter know how to get into your home/office. Please include any gate codes, alarm codes, key locations, or anything else that will help them get in.',
+                            hintStyle: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 16,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.003,
+                              ),
+                              borderSide: BorderSide(
+                                color: Color(0xFF304D0A),
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.05,
+                              ),
+                              borderSide: BorderSide(
+                                color: Color(0xFF304D0A),
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: Color(0xFF304D0A),
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     Padding(
                       padding: EdgeInsets.only(
                         left: screenWidth * 0.08,
@@ -368,7 +375,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.0),
                                   ),
-                                  backgroundColor: Colors.green[50],
+                                  backgroundColor: Color(0XFFF8F7F2),
                                   title: Text(
                                     "Profile Completed Successfully",
                                     textAlign: TextAlign.center,
@@ -380,8 +387,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                     ),
                                   ),
                                   content: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 10.0,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.01,
                                     ),
                                     child: Text(
                                       "Your Profile has been Created successfully!",
@@ -395,36 +402,38 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                     ),
                                   ),
                                   actions: [
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder:
-                                                (context) => MainScreen(
-                                                  userType: widget.userType,
-                                                ),
+                                    Center(
+                                      child: ElevatedButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (context) => MainScreen(
+                                                    userType: widget.userType,
+                                                  ),
+                                            ),
+                                          );
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Color(0xFFC45632),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              screenWidth * 0.03,
+                                            ),
                                           ),
-                                        );
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.green[700],
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            8.0,
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: screenWidth * 0.05,
+                                            vertical: screenHeight * 0.009,
                                           ),
                                         ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 20,
-                                          vertical: 10,
-                                        ),
-                                      ),
-                                      child: const Text(
-                                        'OK',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
+                                        child: Text(
+                                          'OK',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                         ),
                                       ),
                                     ),

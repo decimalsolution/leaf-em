@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+// import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -16,6 +16,8 @@ class Signup extends StatefulWidget {
 }
 
 class _SignupState extends State<Signup> {
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool isChecked = false;
   String? userType;
   final Set<Factory<OneSequenceGestureRecognizer>> gestureRecognizers = {
@@ -88,7 +90,10 @@ class _SignupState extends State<Signup> {
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.green[900],
             borderRadius: BorderRadius.circular(size.width * 0.02),
-            border: Border.all(color: Colors.white),
+            border: Border.all(
+              color: isSelected ? Color(0xFFC45632) : Colors.white,
+              width: isSelected ? size.width * 0.005 : size.width * 0.002,
+            ),
           ),
           child: Text(
             text,
@@ -245,11 +250,17 @@ class _SignupState extends State<Signup> {
                   keyboardType: TextInputType.emailAddress,
                 ),
                 CustomTextInput(
-                  placeholder: 'Phone Number*',
+                  placeholder: 'Cell Number*',
                   keyboardType: TextInputType.phone,
                 ),
-                PasswordField(hintText: 'Password*'),
-                PasswordField(hintText: 'Confirm Password*'),
+                PasswordField(
+                  hintText: 'Password*',
+                  controller: _passwordController,
+                ),
+                PasswordField(
+                  hintText: 'Confirm Password*',
+                  controller: _confirmPasswordController,
+                ),
                 Padding(
                   padding: EdgeInsets.only(
                     left: size.width * 0.05,
@@ -293,7 +304,7 @@ class _SignupState extends State<Signup> {
                   padding: EdgeInsets.only(
                     left: size.width * 0.05,
                     right: size.width * 0.05,
-                    bottom: size.height * 0.02,
+                    bottom: size.height * 0.013,
                   ),
                   child: ButtonAble(
                     text: 'CONTINUE',
@@ -311,7 +322,6 @@ class _SignupState extends State<Signup> {
                             : null,
                   ),
                 ),
-                SizedBox(height: size.height * 0.01),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -349,7 +359,7 @@ class _SignupState extends State<Signup> {
                     ),
                   ],
                 ),
-                SizedBox(height: size.height * 0.03),
+                SizedBox(height: size.height * 0.008),
               ],
             ),
           ),

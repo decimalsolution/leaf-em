@@ -63,7 +63,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 children: [
                   Spacer(),
                   Text(
-                    'Profile Compeletion',
+                    widget.userType == 'Plant Parent'
+                        ? 'Parent Profile Compeletion'
+                        : 'Sitter Profile Compeletion',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
@@ -71,31 +73,31 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     ),
                   ),
                   Spacer(),
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => AddresstoCompleteProfile(
-                                userType: widget.userType,
-                              ),
-                        ),
-                      );
-                    },
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Text(
-                        "SKIP",
-                        style: TextStyle(
-                          color: Colors.green[700],
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
+                  // InkWell(
+                  //   onTap: () {
+                  //     Navigator.of(context).push(
+                  //       MaterialPageRoute(
+                  //         builder:
+                  //             (context) => AddresstoCompleteProfile(
+                  //               userType: widget.userType,
+                  //             ),
+                  //       ),
+                  //     );
+                  //   },
+                  //   child: Align(
+                  //     alignment: Alignment.topRight,
+                  //     child: Text(
+                  //       "SKIP",
+                  //       style: TextStyle(
+                  //         color: Colors.green[700],
+                  //         fontWeight: FontWeight.w700,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
-              SizedBox(height: size.height * 0.02),
+              SizedBox(height: size.height * 0.013),
               Divider(
                 color: Color(0xFFC45632),
                 thickness: size.height * 0.002,

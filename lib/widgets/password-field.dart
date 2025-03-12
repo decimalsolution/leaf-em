@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 class PasswordField extends StatefulWidget {
   final String hintText;
 
-  const PasswordField({Key? key, this.hintText = "Password*"})
-    : super(key: key);
+  const PasswordField({
+    Key? key,
+    this.hintText = "Password*",
+    required TextEditingController controller,
+  }) : super(key: key);
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();
@@ -44,6 +47,7 @@ class _PasswordFieldState extends State<PasswordField> {
             child: TextField(
               controller: _controller,
               obscureText: !_passwordVisible,
+              keyboardType: TextInputType.visiblePassword,
               decoration: InputDecoration(
                 hintText: widget.hintText,
                 hintStyle: TextStyle(color: Colors.grey, fontSize: 18),
@@ -69,9 +73,10 @@ class _PasswordFieldState extends State<PasswordField> {
                 _passwordVisible ? 'Hide' : 'Show',
                 style: const TextStyle(
                   color: Colors.black,
-                  fontWeight: FontWeight.w300,
+                  fontFamily: 'Outfit',
+                  fontWeight: FontWeight.w900,
                   decoration: TextDecoration.underline,
-                  fontSize: 16,
+                  fontSize: 20,
                 ),
               ),
             ),

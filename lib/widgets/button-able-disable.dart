@@ -33,8 +33,15 @@ class ButtonAble extends StatelessWidget {
             borderRadius: BorderRadius.circular(borderRadius!),
           ),
         ),
-        onPressed: onPressed, // Null disables the button
-        child: Text(text, style: TextStyle(color: textColor, fontSize: 18)),
+        onPressed: onPressed,
+        child: Text(
+          text,
+          style: TextStyle(
+            color: textColor,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
       ),
     );
   }

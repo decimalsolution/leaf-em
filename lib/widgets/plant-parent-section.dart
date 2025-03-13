@@ -22,7 +22,6 @@ class PlantParentSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Rating Card
         Card(
           elevation: 0,
           color: Colors.white,
@@ -36,7 +35,7 @@ class PlantParentSection extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: size.height * 0.03,
-              horizontal: size.width * 0.07,
+              horizontal: size.width * 0.03,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -47,9 +46,9 @@ class PlantParentSection extends StatelessWidget {
                     Text(
                       'Average Rating',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         color: Colors.black,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: size.height * 0.005),
@@ -64,8 +63,8 @@ class PlantParentSection extends StatelessWidget {
                         Text(
                           '0/5',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
                         ),
@@ -73,20 +72,22 @@ class PlantParentSection extends StatelessWidget {
                     ),
                   ],
                 ),
+                SizedBox(width: size.width * 0.02),
                 Container(
                   height: size.height * 0.05,
                   width: size.width * 0.003,
                   color: Colors.black,
                 ),
+                SizedBox(width: size.width * 0.02),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Number of Reviews',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
                         color: Colors.black,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: size.height * 0.005),
@@ -101,8 +102,8 @@ class PlantParentSection extends StatelessWidget {
                         Text(
                           '0',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
                         ),
@@ -147,7 +148,7 @@ class PlantParentSection extends StatelessWidget {
                     Text(
                       '0',
                       style: TextStyle(
-                        fontSize: 30,
+                        fontSize: 28,
                         fontWeight: FontWeight.w900,
                         color: Colors.white,
                       ),

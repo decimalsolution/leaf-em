@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/complete-profile-combine/entry-biography.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -221,7 +220,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     CustomSearchableDropdown(
                       hintText: 'Select Country',
                       items: ['United States'],
-                      selectedItems: [],
+                      selectedItems: ['United States'],
                     ),
                     CustomSearchableDropdown(
                       hintText: 'Select States',
@@ -370,35 +369,42 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             showDialog(
                               context: context,
                               builder: (BuildContext context) {
+                                final double screenWidth =
+                                    MediaQuery.of(context).size.width;
+                                final double screenHeight =
+                                    MediaQuery.of(context).size.height;
                                 return AlertDialog(
                                   contentPadding: const EdgeInsets.all(16.0),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.0),
                                   ),
-                                  backgroundColor: Color(0XFFF8F7F2),
-                                  title: Text(
-                                    "Profile Completed Successfully",
+                                  backgroundColor: Colors.white,
+                                  title: Column(
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle,
+                                        color: Colors.green,
+                                        size: screenWidth * 0.135,
+                                      ),
+                                      SizedBox(height: 8.0),
+                                      Text(
+                                        "Success",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  content: Text(
+                                    "You've Completed Your Profile Successfully!",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      color: const Color(0xFFC45632),
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Roboto',
-                                    ),
-                                  ),
-                                  content: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.01,
-                                    ),
-                                    child: Text(
-                                      "Your Profile has been Created successfully!",
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Colors.green[700],
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        fontFamily: 'Roboto',
-                                      ),
+                                      color: Colors.black,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w400,
                                     ),
                                   ),
                                   actions: [
@@ -419,12 +425,14 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                           backgroundColor: Color(0xFFC45632),
                                           shape: RoundedRectangleBorder(
                                             borderRadius: BorderRadius.circular(
-                                              screenWidth * 0.03,
+                                              8.0,
                                             ),
                                           ),
                                           padding: EdgeInsets.symmetric(
-                                            horizontal: screenWidth * 0.05,
-                                            vertical: screenHeight * 0.009,
+                                            horizontal:
+                                                screenWidth *
+                                                0.2, // Wider button
+                                            vertical: screenHeight * 0.015,
                                           ),
                                         ),
                                         child: Text(

@@ -50,11 +50,20 @@ class _PasswordFieldState extends State<PasswordField> {
               keyboardType: TextInputType.visiblePassword,
               decoration: InputDecoration(
                 hintText: widget.hintText,
-                hintStyle: TextStyle(color: Colors.grey, fontSize: 18),
+                hintStyle: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                ),
                 contentPadding: EdgeInsets.only(left: screenWidth * 0.03),
                 border: InputBorder.none,
               ),
-              style: const TextStyle(fontSize: 20),
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontFamily: 'Outfit',
+                fontWeight: FontWeight.w900,
+              ),
               onChanged: (value) {
                 setState(() {
                   _controller.text = value;

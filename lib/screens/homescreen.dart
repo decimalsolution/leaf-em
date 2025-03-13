@@ -95,10 +95,10 @@ class _HomescreenState extends State<Homescreen> {
                   Container(
                     width: size.width * 0.7,
                     height: size.height * 0.07,
-                    margin: const EdgeInsets.symmetric(horizontal: 24),
+                    margin: EdgeInsets.symmetric(horizontal: size.width * 0.07),
                     decoration: BoxDecoration(
                       color: Colors.green[900],
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(size.width * 0.04),
                     ),
                     child: Row(
                       children: [
@@ -146,8 +146,7 @@ class _HomescreenState extends State<Homescreen> {
             style: TextStyle(
               color: isSelected ? Colors.black : Colors.white,
               fontWeight: FontWeight.w400,
-              fontFamily: 'Montserrat',
-              fontSize: 18,
+              fontSize: 15,
             ),
           ),
         ),

@@ -89,18 +89,27 @@ class _SignupState extends State<Signup> {
           padding: EdgeInsets.symmetric(vertical: size.height * 0.015),
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.green[900],
-            borderRadius: BorderRadius.circular(size.width * 0.02),
+            borderRadius: BorderRadius.circular(size.width * 0.03),
             border: Border.all(
               color: isSelected ? Color(0xFFC45632) : Colors.white,
               width: isSelected ? size.width * 0.005 : size.width * 0.002,
             ),
+            boxShadow: [
+              if (isChecked && userType == null)
+                BoxShadow(
+                  color: Colors.red.withOpacity(0.5),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+            ],
           ),
           child: Text(
             text,
             style: TextStyle(
               color: isSelected ? Colors.black : Colors.white,
               fontWeight: FontWeight.w500,
-              fontSize: 18,
+              fontSize: 15,
             ),
           ),
         ),
@@ -219,7 +228,18 @@ class _SignupState extends State<Signup> {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.green[900],
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.04,
+                          ),
+                          boxShadow: [
+                            if (isChecked && userType == null)
+                              BoxShadow(
+                                color: Colors.red,
+                                spreadRadius: 3,
+                                blurRadius: 10,
+                                offset: Offset(0, 0),
+                              ),
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -263,7 +283,7 @@ class _SignupState extends State<Signup> {
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                    left: size.width * 0.05,
+                    left: size.width * 0.03,
                     top: size.height * 0.01,
                   ),
                   child: Row(
@@ -281,7 +301,7 @@ class _SignupState extends State<Signup> {
                       ),
                       Text(
                         'I agree to the',
-                        style: TextStyle(color: Colors.black, fontSize: 16),
+                        style: TextStyle(color: Colors.black, fontSize: 15),
                       ),
                       TextButton(
                         onPressed: () {
@@ -291,7 +311,7 @@ class _SignupState extends State<Signup> {
                           'Terms and Conditions',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 16,
+                            fontSize: 15,
                             decoration: TextDecoration.underline,
                           ),
                         ),

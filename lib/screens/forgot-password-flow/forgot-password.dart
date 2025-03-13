@@ -10,6 +10,7 @@ class ForgotPassword extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
@@ -91,7 +92,12 @@ class ForgotPassword extends StatelessWidget {
               child: TextField(
                 decoration: InputDecoration(
                   hintText: 'Enter Your Email Address',
-                  hintStyle: TextStyle(color: Colors.grey, fontSize: 18),
+                  hintStyle: TextStyle(
+                    color: Colors.grey,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    fontFamily: 'Outfit',
+                  ),
                   contentPadding: EdgeInsets.only(
                     left: size.width * 0.03,
                     top: size.height * 0.02,

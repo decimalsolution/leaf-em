@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
@@ -16,6 +17,7 @@ class BirthdayScreen extends StatefulWidget {
 class _BirthdayScreenState extends State<BirthdayScreen> {
   DateTime? selectedDate;
   String? selectedGender;
+  File? _image;
 
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -30,8 +32,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       });
     }
   }
-
-  File? _image;
 
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(
@@ -61,7 +61,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Spacer(),
                   Text(
                     widget.userType == 'Plant Parent'
                         ? 'Parent Profile Compeletion'
@@ -72,7 +71,17 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       color: Colors.green[600],
                     ),
                   ),
-                  Spacer(),
+                  RadialStepper(
+                    currentStep: 1,
+                    totalSteps: widget.userType == 'Plant Parent' ? 2 : 3,
+                    size: 60,
+                    progressColor: Color(0xFF76AF2A),
+                    backgroundColor: Colors.grey,
+                    textStyle: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   // InkWell(
                   //   onTap: () {
                   //     Navigator.of(context).push(
@@ -98,12 +107,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 ],
               ),
               SizedBox(height: size.height * 0.013),
-              // ProfileStepper(userType: widget.userType),
-              Divider(
-                color: Color(0xFFC45632),
-                thickness: size.height * 0.002,
-                endIndent: size.width * 0.43,
-              ),
+              // Divider(
+              //   color: Color(0xFFC45632),
+              //   thickness: size.height * 0.002,
+              //   endIndent: size.width * 0.43,
+              // ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
@@ -121,9 +129,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 "This photo will be added to your profile and shared with others during appointments.",
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 18,
                   color: Colors.black,
-                  fontWeight: FontWeight.w400,
+                  fontWeight: FontWeight.w900,
+                  fontFamily: 'Outfit',
                 ),
               ),
               SizedBox(height: size.height * 0.02),
@@ -158,11 +167,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                   ),
                         ),
                         Positioned(
-                          bottom: -size.height * 0.01,
-                          right: size.width * 0.08,
+                          bottom: -size.height * 0.001,
+                          right: size.width * 0.1,
                           child: CircleAvatar(
                             backgroundColor: Color(0xFFC45600),
-                            radius: 20,
+                            radius: size.width * 0.03,
                             child: Icon(
                               Icons.add,
                               color: Colors.white,
@@ -206,7 +215,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       value: selectedGender,
                       hint: Text(
                         'Gender',
-                        style: TextStyle(fontSize: 18, fontFamily: 'Unbounded'),
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: Colors.black,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       decoration: InputDecoration(
                         border: OutlineInputBorder(
@@ -237,8 +251,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               child: Text(
                                 value,
                                 style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Unbounded',
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.w900,
                                 ),
                               ),
                             );
@@ -249,7 +264,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         });
                       },
                       icon: Icon(Icons.expand_more, color: Colors.black54),
-                      style: TextStyle(fontSize: 18, color: Colors.black),
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.black,
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ],
                 ),
@@ -299,7 +319,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                   : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
                               style: TextStyle(
                                 color: Colors.black,
-                                fontSize: 16,
+                                fontSize: 18,
+                                fontFamily: 'Outfit',
+                                fontWeight: FontWeight.w900,
                               ),
                             ),
                             Icon(

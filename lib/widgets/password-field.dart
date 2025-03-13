@@ -5,7 +5,7 @@ class PasswordField extends StatefulWidget {
 
   const PasswordField({
     Key? key,
-    this.hintText = "Password*",
+    this.hintText = 'Password',
     required TextEditingController controller,
   }) : super(key: key);
 
@@ -51,9 +51,10 @@ class _PasswordFieldState extends State<PasswordField> {
               decoration: InputDecoration(
                 hintText: widget.hintText,
                 hintStyle: TextStyle(
+                  fontFamily: 'Outfit',
                   color: Colors.grey,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
                 ),
                 contentPadding: EdgeInsets.only(left: screenWidth * 0.03),
                 border: InputBorder.none,

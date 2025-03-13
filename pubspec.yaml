@@ -40,7 +40,6 @@ flutter:
     - family: Outfit
       fonts:
         - asset: assets/fonts/Outfit-VariableFont_wght.ttf
-        - asset: assets/fonts/Outfit-Bold.ttf
     - family: Unbounded
       fonts:
-        - asset: assets/fonts/Unbounded-VariableFont_wght.tt
+        - asset: assets/fonts/Unbounded-VariableFont_wght.ttf

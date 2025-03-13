@@ -106,6 +106,8 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                       color:
                           _selectedValue == null ? Colors.grey : Colors.black87,
                       fontSize: 18,
+                      fontFamily: 'Outfit',
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
                   Icon(
@@ -160,11 +162,19 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                               child: TextFormField(
                                 controller: _searchController,
                                 onChanged: (value) => setState(() {}),
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.w900,
+                                ),
                                 decoration: const InputDecoration(
                                   hintText: 'Search',
                                   hintStyle: TextStyle(
                                     color: Colors.grey,
+                                    fontFamily: 'Outfit',
                                     fontSize: 18,
+                                    fontWeight: FontWeight.w900,
                                   ),
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.zero,
@@ -183,7 +193,12 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                     ? const ListTile(
                                       title: Text(
                                         'No results found',
-                                        style: TextStyle(fontSize: 18),
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          color: Colors.black,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.w900,
+                                        ),
                                       ),
                                       dense: true,
                                     )
@@ -196,8 +211,10 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                           title: Text(
                                             _filteredItems[index],
                                             style: TextStyle(
-                                              fontSize: 16,
-                                              color: Colors.black87,
+                                              fontSize: 18,
+                                              color: Colors.black,
+                                              fontFamily: 'Outfit',
+                                              fontWeight: FontWeight.w900,
                                             ),
                                           ),
                                           dense: true,

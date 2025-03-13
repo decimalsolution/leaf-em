@@ -17,7 +17,7 @@ class MyApp extends StatelessWidget {
         fontFamily: 'Unbounded',
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: Colors.green[900],
-          selectionColor: Colors.green[900],
+          selectionColor: Colors.green[700],
           selectionHandleColor: Colors.green[900],
         ),
       ),

@@ -40,13 +40,13 @@ class CustomTextInput extends StatelessWidget {
         controller: controller,
         decoration: InputDecoration(
           hintText: placeholder,
-          hintStyle: TextStyle(color: Colors.grey, fontSize: 16),
+          hintStyle: TextStyle(color: Colors.grey, fontSize: 18),
           contentPadding: EdgeInsets.only(left: size.width * 0.03),
           border: InputBorder.none,
         ),
         style: TextStyle(
           color: Colors.black,
-          fontSize: 18,
+          fontSize: 20,
           fontFamily: 'Outfit',
           fontWeight: FontWeight.w900,
         ),

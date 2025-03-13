@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/complete-profile-combine/entry-biography.dart';
+import 'package:leaf_em/screens/complete-profile-combine/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -19,6 +20,22 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       TextEditingController();
   final TextEditingController entryInstructionsController =
       TextEditingController();
+
+  late int currentStep;
+  late int totalSteps;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.userType == 'Plant Parent') {
+      currentStep = 2;
+      totalSteps = 2;
+    } else {
+      currentStep = 2;
+      totalSteps = 3;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -29,167 +46,40 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         child: SafeArea(
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Add Address',
-                    style: TextStyle(
-                      fontSize: 30,
-                      color: Colors.green[600],
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  // IconButton(
-                  //   icon: Icon(Icons.arrow_back, size: screenWidth * 0.06),
-                  //   onPressed: () {
-                  //     Navigator.pop(context);
-                  //   },
-                  // ),
-                  // Spacer(),
-                  // TextButton(
-                  //   onPressed: () {
-                  //     if (widget.userType == 'Plant Parent') {
-                  //       showDialog(
-                  //         context: context,
-                  //         builder: (BuildContext context) {
-                  //           return AlertDialog(
-                  //             contentPadding: const EdgeInsets.all(16.0),
-                  //             shape: RoundedRectangleBorder(
-                  //               borderRadius: BorderRadius.circular(12.0),
-                  //             ),
-                  //             backgroundColor: Colors.green[50],
-                  //             title: Text(
-                  //               "You Haven't Completed Your Profile Yet",
-                  //               textAlign: TextAlign.center,
-                  //               style: TextStyle(
-                  //                 color: const Color(0xFFC45632),
-                  //                 fontSize: 22,
-                  //                 fontWeight: FontWeight.bold,
-                  //                 fontFamily: 'Roboto',
-                  //               ),
-                  //             ),
-                  //             content: Container(
-                  //               padding: const EdgeInsets.symmetric(
-                  //                 vertical: 10.0,
-                  //               ),
-                  //               child: Text(
-                  //                 "Complete Your Profile",
-                  //                 textAlign: TextAlign.center,
-                  //                 style: TextStyle(
-                  //                   color: Colors.green[700],
-                  //                   fontSize: 16,
-                  //                   fontWeight: FontWeight.w500,
-                  //                   fontFamily: 'Roboto',
-                  //                 ),
-                  //               ),
-                  //             ),
-                  //             actions: [
-                  //               ElevatedButton(
-                  //                 onPressed: () {
-                  //                   Navigator.of(context).pop();
-                  //                   Navigator.of(context).push(
-                  //                     MaterialPageRoute(
-                  //                       builder:
-                  //                           (context) => BirthdayScreen(
-                  //                             userType: widget.userType,
-                  //                           ),
-                  //                     ),
-                  //                   );
-                  //                 },
-                  //                 style: ElevatedButton.styleFrom(
-                  //                   backgroundColor: Colors.green[700],
-                  //                   shape: RoundedRectangleBorder(
-                  //                     borderRadius: BorderRadius.circular(
-                  //                       screenWidth * 0.05,
-                  //                     ),
-                  //                   ),
-                  //                   padding: const EdgeInsets.symmetric(
-                  //                     horizontal: 20,
-                  //                     vertical: 10,
-                  //                   ),
-                  //                 ),
-                  //                 child: const Text(
-                  //                   'OK',
-                  //                   style: TextStyle(
-                  //                     color: Colors.white,
-                  //                     fontSize: 16,
-                  //                     fontWeight: FontWeight.w600,
-                  //                   ),
-                  //                 ),
-                  //               ),
-                  //             ],
-                  //           );
-                  //         },
-                  //       );
-                  //     } else {
-                  //       Navigator.push(
-                  //         context,
-                  //         MaterialPageRoute(
-                  //           builder: (context) {
-                  //             return EnteryInst(userType: widget.userType);
-                  //           },
-                  //         ),
-                  //       );
-                  //     }
-                  //   },
-                  //   child: Text(
-                  //     'SKIP',
-                  //     style: TextStyle(
-                  //       color: Colors.green[700],
-                  //       fontWeight: FontWeight.w700,
-                  //     ),
-                  //   ),
-                  // ),
-                ],
-              ),
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.05,
-                  vertical: screenHeight * 0.01,
+                  vertical: screenHeight * 0.02,
                 ),
-                child: Divider(
-                  color: Color(0xFFC45632),
-                  thickness: screenHeight * 0.002,
-                  endIndent: screenWidth * 0,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Add Address',
+                      style: TextStyle(
+                        fontSize: 30,
+                        color: Colors.green[600],
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    RadialStepper(
+                      currentStep: currentStep,
+                      totalSteps: totalSteps,
+                      size: 60,
+                      progressColor: Color(0xFF76AF2A),
+                      backgroundColor: Colors.grey,
+                      textStyle: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Center(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // Padding(
-                    //   padding: EdgeInsets.only(top: screenHeight * 0.02),
-                    //   child: Row(
-                    //     mainAxisAlignment: MainAxisAlignment.center,
-                    //     children: [
-                    //       Text(
-                    //         'Leaf\'',
-                    //         style: TextStyle(
-                    //           fontSize: 30,
-                    //           color: Colors.green[900],
-                    //           fontWeight: FontWeight.w900,
-                    //         ),
-                    //       ),
-                    //       Text(
-                    //         ' Em',
-                    //         style: TextStyle(
-                    //           fontSize: 30,
-                    //           color: Colors.green[500],
-                    //           fontWeight: FontWeight.w900,
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-                    // Text(
-                    //   'Add Address',
-                    //   style: TextStyle(
-                    //     fontSize: 30,
-                    //     color: Colors.green[600],
-                    //     fontWeight: FontWeight.w700,
-                    //   ),
-                    // ),
                     Padding(
                       padding: EdgeInsets.only(
                         left: screenWidth * 0.05,
@@ -315,6 +205,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         child: TextField(
                           controller: entryInstructionsController,
                           maxLines: 4,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w900,
+                          ),
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: Colors.white,
@@ -322,7 +218,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                 'Let your sitter know how to get into your home/office. Please include any gate codes, alarm codes, key locations, or anything else that will help them get in.',
                             hintStyle: TextStyle(
                               color: Colors.grey,
-                              fontSize: 16,
+                              fontSize: 18,
+                              fontFamily: 'Outfit',
+                              fontWeight: FontWeight.w900,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
@@ -454,7 +352,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return EnteryInst(userType: widget.userType);
+                                  return SitterBackground(
+                                    userType: widget.userType,
+                                  );
                                 },
                               ),
                             );

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/register-screen.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-// import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});

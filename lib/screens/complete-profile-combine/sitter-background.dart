@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-onboarding.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -61,33 +61,31 @@ class _SitterBackgroundState extends State<SitterBackground> {
                   ],
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Leaf\'',
-                    style: TextStyle(
-                      fontSize: 30,
-                      color: Colors.green[900],
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  Text(
-                    ' Em',
-                    style: TextStyle(
-                      fontSize: 30,
-                      color: Colors.green[500],
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
+              SizedBox(height: screenHeight * 0.05),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   children: [
+              //     Text(
+              //       'Leaf\'',
+              //       style: TextStyle(
+              //         fontSize: 30,
+              //         color: Colors.green[900],
+              //         fontWeight: FontWeight.w900,
+              //       ),
+              //     ),
+              //     Text(
+              //       ' Em',
+              //       style: TextStyle(
+              //         fontSize: 30,
+              //         color: Colors.green[500],
+              //         fontWeight: FontWeight.w900,
+              //       ),
+              //     ),
+              //   ],
+              // ),
               Center(
                 child: Text(
-                  widget.userType == 'Plant Parent'
-                      ? 'Add Entry Instructions'
-                      : 'Sitter Profile',
+                  'Profile Information',
                   style: TextStyle(
                     fontSize: 30,
                     color: Colors.green[600],
@@ -101,13 +99,21 @@ class _SitterBackgroundState extends State<SitterBackground> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Biography',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Biography',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          ' *',
+                          style: TextStyle(color: Colors.red, fontSize: 18),
+                        ),
+                      ],
                     ),
                     SizedBox(height: screenHeight * 0.01),
                     TextField(
@@ -161,13 +167,21 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.01),
-                    Text(
-                      'Years of Experience',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Years of Experience',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          ' *',
+                          style: TextStyle(color: Colors.red, fontSize: 18),
+                        ),
+                      ],
                     ),
                     CustomTextInput(
                       placeholder: 'Enter years of experience (e.g. 3)',
@@ -175,13 +189,21 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       keyboardType: TextInputType.number,
                     ),
                     SizedBox(height: screenHeight * 0.02),
-                    Text(
-                      'Select Skills',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: Colors.black87,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Select Skills',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          ' *',
+                          style: TextStyle(color: Colors.red, fontSize: 18),
+                        ),
+                      ],
                     ),
                     CustomSearchableDropdown(
                       hintText: 'Select Skills',
@@ -222,7 +244,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return MainScreen(userType: widget.userType);
+                              return SitterOnboarding();
                             },
                           ),
                         );

@@ -97,10 +97,10 @@ class _SignupState extends State<Signup> {
             boxShadow: [
               if (isChecked && userType == null)
                 BoxShadow(
-                  color: Colors.red.withOpacity(0.5),
-                  spreadRadius: 1,
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
+                  color: Colors.red[800]!,
+                  spreadRadius: 3,
+                  blurRadius: 8,
+                  offset: Offset(0, 3),
                 ),
             ],
           ),
@@ -135,8 +135,8 @@ class _SignupState extends State<Signup> {
           'Sign Up',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
           ),
         ),
       ),
@@ -154,7 +154,7 @@ class _SignupState extends State<Signup> {
                       Text(
                         'Leaf\'',
                         style: TextStyle(
-                          fontSize: 30,
+                          fontSize: 26,
                           color: Colors.green[900],
                           fontWeight: FontWeight.w900,
                         ),
@@ -162,7 +162,7 @@ class _SignupState extends State<Signup> {
                       Text(
                         ' Em',
                         style: TextStyle(
-                          fontSize: 30,
+                          fontSize: 26,
                           color: Colors.green[500],
                           fontWeight: FontWeight.w900,
                         ),
@@ -173,7 +173,7 @@ class _SignupState extends State<Signup> {
                 Text(
                   'Sign Up With Us',
                   style: TextStyle(
-                    fontSize: 30,
+                    fontSize: 24,
                     color: Colors.green[600],
                     fontWeight: FontWeight.w700,
                   ),
@@ -192,7 +192,12 @@ class _SignupState extends State<Signup> {
                       ),
                       Text(
                         'Indicates a required field',
-                        style: TextStyle(color: Colors.black, fontSize: 20),
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          fontFamily: 'Outfit',
+                        ),
                       ),
                     ],
                   ),
@@ -211,7 +216,12 @@ class _SignupState extends State<Signup> {
                         children: [
                           Text(
                             'Sign Up as a: ',
-                            style: TextStyle(color: Colors.black, fontSize: 20),
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Outfit',
+                            ),
                           ),
                           Text(
                             '*',
@@ -227,19 +237,19 @@ class _SignupState extends State<Signup> {
                           horizontal: size.width * 0.07,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green[900],
+                          // color: Colors.green[900],
                           borderRadius: BorderRadius.circular(
                             size.width * 0.04,
                           ),
-                          boxShadow: [
-                            if (isChecked && userType == null)
-                              BoxShadow(
-                                color: Colors.red,
-                                spreadRadius: 3,
-                                blurRadius: 10,
-                                offset: Offset(0, 0),
-                              ),
-                          ],
+                          // boxShadow: [
+                          //   if (isChecked && userType == null)
+                          //     BoxShadow(
+                          //       color: Colors.red,
+                          //       spreadRadius: 3,
+                          //       blurRadius: 10,
+                          //       offset: Offset(0, 0),
+                          //     ),
+                          // ],
                         ),
                         child: Row(
                           children: [
@@ -301,7 +311,12 @@ class _SignupState extends State<Signup> {
                       ),
                       Text(
                         'I agree to the',
-                        style: TextStyle(color: Colors.black, fontSize: 15),
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       TextButton(
                         onPressed: () {
@@ -311,8 +326,10 @@ class _SignupState extends State<Signup> {
                           'Terms and Conditions',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 15,
+                            fontSize: 18,
                             decoration: TextDecoration.underline,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'Outfit',
                           ),
                         ),
                       ),
@@ -350,8 +367,9 @@ class _SignupState extends State<Signup> {
                         text: 'Already have an account?',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w900,
                         ),
                         children: [
                           TextSpan(
@@ -370,8 +388,10 @@ class _SignupState extends State<Signup> {
                             text: ' Sign in',
                             style: TextStyle(
                               color: Color(0xFFC45632),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 16,
+                              fontSize: 18,
+                              decoration: TextDecoration.underline,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Outfit',
                             ),
                           ),
                         ],

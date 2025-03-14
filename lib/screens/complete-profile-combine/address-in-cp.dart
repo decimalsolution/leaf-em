@@ -94,7 +94,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           ),
                           Text(
                             'Indicates a required field',
-                            style: TextStyle(color: Colors.black, fontSize: 20),
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Outfit',
+                            ),
                           ),
                         ],
                       ),
@@ -107,11 +112,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       placeholder: 'Enter Location (Home/Office)*',
                       keyboardType: TextInputType.text,
                     ),
-                    CustomSearchableDropdown(
-                      hintText: 'Select Country',
-                      items: ['United States'],
-                      selectedItems: ['United States'],
-                    ),
+                    // CustomSearchableDropdown(
+                    //   hintText: 'Select Country',
+                    //   items: ['United States'],
+                    //   selectedItems: ['United States'],
+                    // ),
                     CustomSearchableDropdown(
                       hintText: 'Select States',
                       items: [
@@ -191,8 +196,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             'Entry Instructions',
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Outfit',
                             ),
                           ),
                         ),
@@ -252,6 +258,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           ),
                         ),
                       ),
+                    ] else ...[
+                      SizedBox(height: screenHeight * 0.09),
                     ],
                     Padding(
                       padding: EdgeInsets.only(

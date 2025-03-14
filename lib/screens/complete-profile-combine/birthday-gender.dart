@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
@@ -66,20 +67,20 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ? 'Parent Profile Compeletion'
                         : 'Sitter Profile Compeletion',
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Colors.green[600],
+                      color: AppColors.mediumGreen,
                     ),
                   ),
                   RadialStepper(
                     currentStep: 1,
                     totalSteps: widget.userType == 'Plant Parent' ? 2 : 3,
-                    size: 60,
+                    size: 55,
                     progressColor: Color(0xFF76AF2A),
                     backgroundColor: Colors.grey,
                     textStyle: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   // InkWell(
@@ -107,11 +108,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                 ],
               ),
               SizedBox(height: size.height * 0.013),
-              // Divider(
-              //   color: Color(0xFFC45632),
-              //   thickness: size.height * 0.002,
-              //   endIndent: size.width * 0.43,
-              // ),
+              Divider(
+                color: Color(0xFFC45632),
+                thickness: size.height * 0.002,
+                endIndent: size.width * 0.43,
+              ),
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(

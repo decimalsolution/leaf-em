@@ -1,8 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
-// import 'package:leaf_em/screens/register-screen.dart';
 import 'package:leaf_em/screens/sign-up.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -31,27 +31,30 @@ class _SignInState extends State<SignIn> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                height: size.height * 0.1,
-                width: size.width * 0.22,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(66),
-                  image: DecorationImage(
-                    image: AssetImage('assets/images/icon.png'),
-                    fit: BoxFit.fill,
-                  ),
-                ),
+              Image.asset(
+                'assets/icons/leaf-circle.png',
+                height: size.height * 0.12,
               ),
+              // Container(
+              //   height: size.height * 0.1,
+              //   width: size.width * 0.22,
+              //   decoration: BoxDecoration(
+              //     borderRadius: BorderRadius.circular(66),
+              //     image: DecorationImage(
+              //       image: AssetImage('assets/images/icon.png'),
+              //       fit: BoxFit.fill,
+              //     ),
+              //   ),
+              // ),
               SizedBox(height: size.height * 0.03),
               Text(
                 'Welcome to Leaf\'Em',
                 style: TextStyle(
-                  fontSize: 30,
+                  fontSize: 28,
                   color: Colors.green[600],
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              // SizedBox(height: size.height * 0.02),
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
                 keyboardType: TextInputType.emailAddress,
@@ -86,9 +89,10 @@ class _SignInState extends State<SignIn> {
                     Text(
                       'Remember me',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         color: Colors.grey[600],
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Outfit',
                       ),
                     ),
                     Spacer(),
@@ -106,9 +110,10 @@ class _SignInState extends State<SignIn> {
                           text: TextSpan(
                             text: 'Forgot Password',
                             style: TextStyle(
-                              fontSize: 15,
+                              fontSize: 16,
                               color: Colors.green[500],
-                              fontWeight: FontWeight.w800,
+                              fontWeight: FontWeight.bold,
+                              fontFamily: 'Outfit',
                             ),
                           ),
                         ),
@@ -151,7 +156,10 @@ class _SignInState extends State<SignIn> {
                     padding: EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       'or sign in with',
-                      style: TextStyle(color: Colors.blueGrey, fontSize: 14),
+                      style: TextStyle(
+                        color: AppColors.neutralGray,
+                        fontSize: 12,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -207,9 +215,10 @@ class _SignInState extends State<SignIn> {
                     TextSpan(
                       text: 'Don\'t have an account yet?',
                       style: TextStyle(
-                        color: Colors.black87,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 16,
+                        color: Colors.black,
+                        fontSize: 18,
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w900,
                       ),
                       children: [
                         TextSpan(
@@ -228,8 +237,9 @@ class _SignInState extends State<SignIn> {
                           text: ' Sign up',
                           style: TextStyle(
                             color: Color(0xFFC45632),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 16,
+                            fontSize: 18,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
                       ],

@@ -38,7 +38,7 @@ class CustomButton extends StatelessWidget {
           style: TextStyle(
             color: textColor,
             fontSize: 16,
-            fontWeight: FontWeight.w900,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/screens/sign-in.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -12,7 +11,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(seconds: 5), () {
+    Future.delayed(Duration(seconds: 10), () {
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => SignIn(userType: '')),
       );
@@ -43,10 +42,25 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 SizedBox(height: size.height * 0.04),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.2),
-                  child: CustomButton(
-                    text: 'WATER MY PLANTS',
-                    onPressed: () {},
+                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.25),
+                  child: Container(
+                    width: size.width * 0.6,
+                    height: size.height * 0.06,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(size.width * 0.03),
+                      color: Color(0xFFed6653),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'WATER MY PLANTS',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ],

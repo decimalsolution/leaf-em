@@ -90,7 +90,7 @@ class PaymentMethodScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 18,
                             color: Colors.black,
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
                       ),
@@ -120,7 +120,7 @@ class PaymentMethodScreen extends StatelessWidget {
                         SizedBox(width: screenWidth * 0.02),
                       ],
                     ),
-                    SizedBox(height: 8),
+                    SizedBox(height: screenHeight * 0.01),
                     Card(
                       color: Colors.white,
                       elevation: 2,
@@ -132,13 +132,7 @@ class PaymentMethodScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Essential Criminal'),
-                                Text('\$40.00'),
-                              ],
-                            ),
+                            Text('Essential Criminal'),
                             SizedBox(height: 8),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,

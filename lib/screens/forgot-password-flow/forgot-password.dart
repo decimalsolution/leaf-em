@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/forgot-password-flow/code-confirmation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class ForgotPassword extends StatelessWidget {
   const ForgotPassword({super.key});
@@ -86,39 +87,45 @@ class ForgotPassword extends StatelessWidget {
                 fontWeight: FontWeight.w400,
               ),
             ),
-            SizedBox(height: size.height * 0.05),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-              child: TextField(
-                decoration: InputDecoration(
-                  hintText: 'Enter Your Email Address',
-                  hintStyle: TextStyle(
-                    color: Colors.grey,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900,
-                    fontFamily: 'Outfit',
-                  ),
-                  contentPadding: EdgeInsets.only(
-                    left: size.width * 0.03,
-                    top: size.height * 0.02,
-                    bottom: size.height * 0.02,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(size.width * 0.01),
-                    borderSide: BorderSide(
-                      color: Colors.green[900]!,
-                      width: size.width * 0.003,
-                    ),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(size.width * 0.01),
-                    borderSide: BorderSide(
-                      color: Colors.green[900]!,
-                      width: size.width * 0.002,
-                    ),
-                  ),
-                ),
-              ),
+            SizedBox(height: size.height * 0.03),
+            // Padding(
+            //   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+            //   child: TextField(
+            //     decoration: InputDecoration(
+            //       hintText: 'Enter Your Email Address',
+            //       hintStyle: TextStyle(
+            //         color: Colors.grey,
+            //         fontSize: 18,
+            //         fontWeight: FontWeight.w900,
+            //         fontFamily: 'Outfit',
+            //       ),
+            //       contentPadding: EdgeInsets.only(
+            //         left: size.width * 0.03,
+            //         top: size.height * 0.02,
+            //         bottom: size.height * 0.02,
+            //       ),
+            //       focusedBorder: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(size.width * 0.01),
+            //         borderSide: BorderSide(
+            //           color: Colors.green[900]!,
+            //           width: size.width * 0.003,
+            //         ),
+            //       ),
+            //       border: OutlineInputBorder(
+            //         borderRadius: BorderRadius.circular(size.width * 0.01),
+            //         borderSide: BorderSide(
+            //           color: Colors.green[900]!,
+            //           width: size.width * 0.002,
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
+            CustomTextInput(
+              placeholder: 'Enter Your Email Address',
+              hasError: false,
+              errorText: null,
+              keyboardType: TextInputType.emailAddress,
             ),
             SizedBox(height: size.height * 0.03),
             Padding(

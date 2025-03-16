@@ -88,10 +88,10 @@ class _SignupState extends State<Signup> {
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(vertical: size.height * 0.015),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.green[900],
+            color: isSelected ? Colors.green[900] : Colors.white,
             borderRadius: BorderRadius.circular(size.width * 0.03),
             border: Border.all(
-              color: isSelected ? Color(0xFFC45632) : Colors.white,
+              color: isSelected ? Colors.white : Color(0xFFC45632),
               width: isSelected ? size.width * 0.005 : size.width * 0.002,
             ),
             boxShadow: [
@@ -107,7 +107,7 @@ class _SignupState extends State<Signup> {
           child: Text(
             text,
             style: TextStyle(
-              color: isSelected ? Colors.black : Colors.white,
+              color: isSelected ? Colors.white : Colors.black,
               fontWeight: FontWeight.w500,
               fontSize: 15,
             ),
@@ -348,13 +348,95 @@ class _SignupState extends State<Signup> {
                     onPressed:
                         isChecked && userType != null
                             ? () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => SignIn(userType: userType!),
-                                  // BirthdayScreen(userType: userType!),
-                                ),
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  final double screenWidth =
+                                      MediaQuery.of(context).size.width;
+                                  final double screenHeight =
+                                      MediaQuery.of(context).size.height;
+                                  return AlertDialog(
+                                    contentPadding: const EdgeInsets.all(16.0),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.0),
+                                    ),
+                                    backgroundColor: Colors.white,
+                                    title: Column(
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle,
+                                          color: Colors.green,
+                                          size: screenWidth * 0.135,
+                                        ),
+                                        SizedBox(height: 8.0),
+                                        Text(
+                                          "Success",
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    content: Text(
+                                      "Check your email for a verification link to complete your registration.",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w400,
+                                      ),
+                                    ),
+                                    actions: [
+                                      Center(
+                                        child: ElevatedButton(
+                                          onPressed: () {
+                                            Navigator.of(context).pop();
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) => SignIn(
+                                                      userType: userType!,
+                                                    ),
+                                              ),
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Color(0xFFC45632),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(8.0),
+                                            ),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal:
+                                                  screenWidth *
+                                                  0.2, // Wider button
+                                              vertical: screenHeight * 0.015,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'OK',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
                               );
+                              // Navigator.of(context).push(
+                              //   MaterialPageRoute(
+                              //     builder:
+                              //         (context) => SignIn(userType: userType!),
+                              //     // BirthdayScreen(userType: userType!),
+                              //   ),
+                              // );
                             }
                             : null,
                   ),
@@ -390,6 +472,7 @@ class _SignupState extends State<Signup> {
                               color: Color(0xFFC45632),
                               fontSize: 18,
                               decoration: TextDecoration.underline,
+                              decorationColor: Color(0xFFC45632),
                               fontWeight: FontWeight.w900,
                               fontFamily: 'Outfit',
                             ),

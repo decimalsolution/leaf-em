@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/payment-method-screen.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/widgets/radial-stepper.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-class SitterOnboarding extends StatelessWidget {
-  const SitterOnboarding({super.key});
+class SitterOnboarding extends StatefulWidget {
+  final String userType;
 
+  const SitterOnboarding({super.key, required this.userType});
+
+  @override
+  _SitterOnboardingState createState() => _SitterOnboardingState();
+}
+
+class _SitterOnboardingState extends State<SitterOnboarding> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -21,20 +34,26 @@ class SitterOnboarding extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w900,
-                      color: Colors.green[900],
+                      color: AppColors.mediumGreen,
                     ),
                   ),
-                  // RadialStepper(currentStep: 1, totalSteps: 3),
+                  RadialStepper(currentStep: 4, totalSteps: 4),
                 ],
               ),
             ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.04,
+                vertical: size.height * 0.015,
+              ),
+              child: ProgressDivider(userType: widget.userType, currentStep: 4),
+            ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
+                padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    SizedBox(height: size.height * 0.03),
                     Center(
                       child: Image.asset(
                         'assets/images/plants.png',
@@ -50,32 +69,236 @@ class SitterOnboarding extends StatelessWidget {
                     SizedBox(height: size.height * 0.02),
                     Text(
                       'Complete your background \n check!',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.green[600],
-                      ),
                       textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.lightGreen,
+                      ),
                     ),
                     SizedBox(height: size.height * 0.02),
                     Text(
                       "For everyone's peace of mind, all sitters need to complete a background check. You won't be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!",
+                      textAlign: TextAlign.center,
                       style: const TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: Colors.black,
+                        fontFamily: 'Outfit',
                         fontWeight: FontWeight.w600,
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: size.height * 0.1), // Reduced padding
+                    SizedBox(height: size.height * 0.03),
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/wallet.svg',
+                          height: size.height * 0.03,
+                          color: AppColors.darkGreen,
+                        ),
+                        SizedBox(width: size.width * 0.02),
+                        Text(
+                          'Payment Method',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.mediumGreen,
+                          ),
+                        ),
+                        Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext context) {
+                                final double screenWidth =
+                                    MediaQuery.of(context).size.width;
+                                final double screenHeight =
+                                    MediaQuery.of(context).size.height;
+                                return AlertDialog(
+                                  contentPadding: EdgeInsets.all(
+                                    screenWidth * 0.02,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.05,
+                                    ),
+                                  ),
+                                  backgroundColor: Colors.white,
+                                  title: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        "Select Your Payment Method",
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      SizedBox(height: screenHeight * 0.04),
+                                      CustomButton(
+                                        text: '+ ADD NEW CARD',
+                                        onPressed: () {},
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                          icon: Icon(
+                            Icons.mode_edit_outline_outlined,
+                            color: Colors.red[400],
+                          ),
+                        ),
+                        SizedBox(width: size.width * 0.02),
+                      ],
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    Card(
+                      color: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: ListTile(
+                        titleAlignment: ListTileTitleAlignment.center,
+                        title: Text(
+                          'No card found',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.black,
+                            fontWeight: FontWeight.w900,
+                            fontFamily: 'Outfit',
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/wallet.svg',
+                          height: size.height * 0.03,
+                          color: AppColors.darkGreen,
+                        ),
+                        SizedBox(width: size.width * 0.02),
+                        Text(
+                          'Payment Summary',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.mediumGreen,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    Card(
+                      color: Colors.white,
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Essential Criminal',
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: AppColors.mediumGreen,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            SizedBox(height: size.height * 0.01),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Checkr Package Fees',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'Outfit',
+                                  ),
+                                ),
+                                Text(
+                                  '\$40.00',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'Outfit',
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 16),
+                            Divider(color: AppColors.neutralGray, thickness: 1),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  'Total',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                Text(
+                                  '\$40.00',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'Outfit',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.015),
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/coupon.svg',
+                          height: size.height * 0.03,
+                          color: AppColors.darkGreen,
+                        ),
+                        SizedBox(width: size.width * 0.02),
+                        Text(
+                          'Apply Coupon Code',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            color: AppColors.mediumGreen,
+                          ),
+                        ),
+                      ],
+                    ),
+                    CustomTextInput(
+                      placeholder: 'Enter Coupon Code',
+                      keyboardType: TextInputType.text,
+                    ),
+                    SizedBox(height: size.height * 0.03),
                     SizedBox(
-                      width: double.infinity,
+                      width: size.width * 0.83,
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
+                          Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => PaymentMethodScreen(),
+                              builder:
+                                  (context) =>
+                                      MainScreen(userType: widget.userType),
                             ),
                           );
                         },
@@ -92,6 +315,7 @@ class SitterOnboarding extends StatelessWidget {
                         ),
                       ),
                     ),
+                    SizedBox(height: size.height * 0.03),
                   ],
                 ),
               ),

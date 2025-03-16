@@ -1,33 +1,29 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-onboarding.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
-  const Homescreen({super.key, required this.onUserTypeChanged});
+  final bool initialIsPlantSitter;
+  const Homescreen({
+    super.key,
+    required this.onUserTypeChanged,
+    this.initialIsPlantSitter = true,
+  });
 
   @override
   State<Homescreen> createState() => _HomescreenState();
 }
 
 class _HomescreenState extends State<Homescreen> {
-  bool isPlantSitter = false;
+  late bool isPlantSitter;
 
-  void navigateToFlow() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => SitterOnboarding()),
-    );
-
-    if (result == true) {
-      setState(() {
-        isPlantSitter = true;
-      });
-      widget.onUserTypeChanged(isPlantSitter);
-    }
+  @override
+  void initState() {
+    super.initState();
+    isPlantSitter = widget.initialIsPlantSitter;
   }
 
   @override
@@ -125,14 +121,14 @@ class _HomescreenState extends State<Homescreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () {
-          if (text == 'Plant Sitter') {
-            navigateToFlow();
-          } else {
-            setState(() {
+          setState(() {
+            if (text == 'Plant Sitter') {
+              isPlantSitter = true;
+            } else {
               isPlantSitter = false;
-            });
-            widget.onUserTypeChanged(isPlantSitter);
-          }
+            }
+          });
+          widget.onUserTypeChanged(isPlantSitter);
         },
         child: Container(
           margin: EdgeInsets.all(size.width * 0.015),

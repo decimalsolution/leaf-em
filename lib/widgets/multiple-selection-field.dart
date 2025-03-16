@@ -1,0 +1,204 @@
+import 'package:flutter/material.dart';
+
+class MultipleSelectionField extends StatefulWidget {
+  final String hintText;
+  final List<String> items;
+  final List<String> selectedItems;
+  final Function(List<String>)? onChanged;
+
+  const MultipleSelectionField({
+    Key? key,
+    required this.hintText,
+    required this.items,
+    required this.selectedItems,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  State<MultipleSelectionField> createState() => _MultipleSelectionFieldState();
+}
+
+class _MultipleSelectionFieldState extends State<MultipleSelectionField>
+    with SingleTickerProviderStateMixin {
+  List<String> _selectedItems = [];
+  bool _isDropdownOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedItems = List.from(widget.selectedItems);
+  }
+
+  void _toggleDropdown() {
+    setState(() {
+      _isDropdownOpen = !_isDropdownOpen;
+    });
+  }
+
+  void _toggleItem(String item) {
+    setState(() {
+      if (_selectedItems.contains(item)) {
+        _selectedItems.remove(item);
+      } else {
+        _selectedItems.add(item);
+      }
+
+      if (widget.onChanged != null) {
+        widget.onChanged!(_selectedItems);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            border: Border.all(color: Color(0xFF304D0A), width: 1),
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white,
+          ),
+          child: InkWell(
+            onTap: _toggleDropdown,
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(
+                    child:
+                        _selectedItems.isEmpty
+                            ? Text(
+                              widget.hintText,
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.grey[600],
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Outfit',
+                              ),
+                            )
+                            : Container(
+                              height: 40,
+                              child: ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: _selectedItems.length,
+                                separatorBuilder:
+                                    (context, index) => SizedBox(width: 8),
+                                itemBuilder: (context, index) {
+                                  final item = _selectedItems[index];
+                                  return Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Color(0xFFEF6A59),
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          width: 8,
+                                          height: 8,
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          item,
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w600,
+                                            fontFamily: 'Outfit',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                  ),
+                  Icon(
+                    _isDropdownOpen
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: Colors.black54,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (_isDropdownOpen)
+          Container(
+            margin: EdgeInsets.only(top: 4),
+            decoration: BoxDecoration(
+              border: Border.all(color: Colors.grey.shade300),
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: ListView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              itemCount: widget.items.length,
+              itemBuilder: (context, index) {
+                final item = widget.items[index];
+                final isSelected = _selectedItems.contains(item);
+
+                return ListTile(
+                  dense: true,
+                  title: Text(item),
+                  titleTextStyle: TextStyle(
+                    color: isSelected ? Color(0xFFEF6A59) : Colors.black87,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'Outfit',
+                  ),
+                  leading: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected ? Color(0xFFEF6A59) : Colors.grey,
+                        width: 2,
+                      ),
+                      color: isSelected ? Color(0xFFEF6A59) : Colors.white,
+                    ),
+                    child:
+                        isSelected
+                            ? Center(
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            )
+                            : null,
+                  ),
+                  onTap: () => _toggleItem(item),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+}

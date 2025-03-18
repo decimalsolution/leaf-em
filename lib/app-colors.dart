@@ -9,6 +9,9 @@ class AppColors {
   static Color neutralBeige = const Color(0xFFEFEBE0);
   static Color primaryButton = const Color(0xFFBD5142);
   static Color rememberMeColor = const Color(0xFF7089a0);
+  static Color navy = const Color(0xFF123B62);
+  static Color teal = const Color(0xFF2DC5D3);
+  static Color yellow = const Color(0xFFF3B200);
   static Color coral = const Color(0xFFED6653);
   static Color gray = const Color(0xFF6C6963);
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/sitter-earnings-card.dart';
 import 'package:pie_chart/pie_chart.dart';
@@ -15,13 +16,13 @@ class PlantSitterSection extends StatelessWidget {
     Color(0xFFED6653),
     Color(0xFFFEBD0B),
   ];
-  final List<String> checklistItems = [
-    "Profile Information",
-    "Bank Information",
-    "Service Area",
-    "Set my Rate",
-    "Take a quiz",
-  ];
+  // final List<String> checklistItems = [
+  //   "Profile Information",
+  //   "Bank Information",
+  //   "Service Area",
+  //   "Set my Rate",
+  //   "Take a quiz",
+  // ];
 
   PlantSitterSection({super.key});
 
@@ -55,8 +56,9 @@ class PlantSitterSection extends StatelessWidget {
                       'Average Rating',
                       style: TextStyle(
                         fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
                         color: Colors.black,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                     SizedBox(height: size.height * 0.005),
@@ -64,7 +66,7 @@ class PlantSitterSection extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.star,
-                          color: Colors.amber,
+                          color: AppColors.yellow,
                           size: size.width * 0.07,
                         ),
                         SizedBox(width: size.width * 0.01),
@@ -72,7 +74,7 @@ class PlantSitterSection extends StatelessWidget {
                           '0/5',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
                             color: Colors.black,
                           ),
                         ),
@@ -92,8 +94,9 @@ class PlantSitterSection extends StatelessWidget {
                       'Number of Reviews',
                       style: TextStyle(
                         fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
                         color: Colors.black,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                     SizedBox(height: size.height * 0.005),
@@ -101,7 +104,7 @@ class PlantSitterSection extends StatelessWidget {
                       children: [
                         Icon(
                           Icons.message,
-                          color: Colors.amber,
+                          color: AppColors.yellow,
                           size: size.width * 0.07,
                         ),
                         SizedBox(width: size.width * 0.02),
@@ -109,7 +112,7 @@ class PlantSitterSection extends StatelessWidget {
                           '0',
                           style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w900,
                             color: Colors.black,
                           ),
                         ),
@@ -122,38 +125,58 @@ class PlantSitterSection extends StatelessWidget {
           ),
         ),
         SizedBox(height: size.height * 0.02),
-        Card(
-          elevation: 0,
-          color: Color(0xFF4A6A7C),
-          shape: RoundedRectangleBorder(
+        Container(
+          decoration: BoxDecoration(
+            color: Color(0xFF4A6A7C),
             borderRadius: BorderRadius.circular(size.width * 0.05),
           ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              vertical: size.height * 0.025,
-              horizontal: size.width * 0.07,
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '0',
-                  style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+          child: Stack(
+            children: [
+              Positioned(
+                top: 0,
+                right: 0,
+                child: Container(
+                  width: size.width * 0.3,
+                  height: size.height * 0.08,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(size.width * 0.05),
+                      bottomLeft: Radius.circular(size.width * 0.15),
+                    ),
                   ),
                 ),
-                SizedBox(width: size.width * 0.03),
-                Text(
-                  'Pending Appointment Requests',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: size.height * 0.025,
+                  horizontal: size.width * 0.07,
                 ),
-              ],
-            ),
+                child: Row(
+                  children: [
+                    Text(
+                      '0',
+                      style: TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Outfit-Medium',
+                        color: Colors.white,
+                      ),
+                    ),
+                    SizedBox(width: size.width * 0.03),
+                    Text(
+                      'Pending Appointment Requests',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Medium',
+                        // fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
         SizedBox(height: size.height * 0.02),
@@ -193,7 +216,7 @@ class PlantSitterSection extends StatelessWidget {
               context: context,
               count: "00",
               label: "Refunded Appointments",
-              color: Color(0xFFFEBD0B), // Yellow/gold color
+              color: Color(0xFFFEBD0B),
               textColor: Colors.black,
               overlayColor: Colors.white.withOpacity(0.2),
             ),
@@ -208,16 +231,17 @@ class PlantSitterSection extends StatelessWidget {
                 'Last 30 Days Activity',
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Outfit-Medium',
                   color: Colors.black,
                 ),
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   SizedBox(
                     height: size.height * 0.2,
-                    width: size.width * 0.35,
+                    width: size.width * 0.37,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -240,15 +264,18 @@ class PlantSitterSection extends StatelessWidget {
                             Text(
                               'Total Appt.',
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 16,
                                 color: Colors.black,
+                                fontFamily: 'Outfit-Thin',
+                                fontWeight: FontWeight.w900,
                               ),
                             ),
                             Text(
                               '0',
                               style: TextStyle(
-                                fontSize: 32,
-                                fontWeight: FontWeight.w800,
+                                fontSize: 34,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Outfit-Medium',
                               ),
                             ),
                           ],
@@ -284,26 +311,24 @@ class PlantSitterSection extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: size.height * 0.02),
-              EarningsCard(),
-              SizedBox(height: size.height * 0.02),
-              Container(
-                width: size.width * 1,
-                height: size.height * 0.15,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(size.width * 0.05),
-                ),
-                child: Center(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: size.width * 0.05,
-                    ),
-                    child: CustomButton(text: 'TAKE A QUIZ', onPressed: () {}),
-                  ),
-                ),
-              ),
             ],
+          ),
+        ),
+        SizedBox(height: size.height * 0.02),
+        EarningsCard(),
+        SizedBox(height: size.height * 0.02),
+        Container(
+          width: size.width * 1,
+          height: size.height * 0.15,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(size.width * 0.05),
+          ),
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+              child: CustomButton(text: 'TAKE A QUIZ', onPressed: () {}),
+            ),
           ),
         ),
       ],
@@ -336,6 +361,7 @@ class PlantSitterSection extends StatelessWidget {
                 color: overlayColor,
                 borderRadius: BorderRadius.only(
                   bottomRight: Radius.circular(size.width * 1),
+                  bottomLeft: Radius.circular(size.width * 0.15),
                 ),
               ),
             ),
@@ -349,16 +375,18 @@ class PlantSitterSection extends StatelessWidget {
                 Text(
                   count,
                   style: TextStyle(
-                    fontSize: 40,
+                    fontSize: 36,
+                    fontFamily: 'Outfit-Medium',
                     fontWeight: FontWeight.w900,
                     color: textColor,
                   ),
                 ),
-                SizedBox(height: size.height * 0.005),
+                SizedBox(height: size.height * 0.003),
                 Text(
                   label.split(' ')[0],
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
                     fontWeight: FontWeight.w500,
                     color: textColor,
                   ),
@@ -367,6 +395,7 @@ class PlantSitterSection extends StatelessWidget {
                   'Appointments',
                   style: TextStyle(
                     fontSize: 15,
+                    fontFamily: 'Outfit-Medium',
                     fontWeight: FontWeight.w500,
                     color: textColor,
                   ),
@@ -392,18 +421,22 @@ Widget _buildLegendItem(
     children: [
       Text(
         label,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        style: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w900,
+          fontFamily: 'Outfit-Thin',
+        ),
       ),
       Text(
         percentage,
-        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        style: const TextStyle(fontSize: 14, fontFamily: 'Outfit-Bold'),
       ),
       Container(
         width: size.width * 0.2,
         height: size.height * 0.01,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(size.width * 0.02),
         ),
       ),
     ],

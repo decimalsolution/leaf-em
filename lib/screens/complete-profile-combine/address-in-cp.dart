@@ -237,8 +237,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                 maxLines: 4,
                                 style: TextStyle(
                                   color: Colors.black,
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit',
+                                  fontSize: 20,
+                                  fontFamily: 'Outfit-Thin',
                                   fontWeight: FontWeight.w900,
                                 ),
                                 decoration: InputDecoration(
@@ -247,10 +247,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   hintText:
                                       'Let your sitter know how to get into your home/office. Please include any gate codes, alarm codes, key locations, or anything else that will help them get in.',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
+                                    color: Color(0xff6C6963),
                                     fontSize: 18,
-                                    fontFamily: 'Outfit',
-                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'Outfit-Thin',
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(

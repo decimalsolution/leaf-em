@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class BottomNavBar extends StatelessWidget {
   final bool isPlantSitter;
@@ -87,9 +88,10 @@ class BottomNavBar extends StatelessWidget {
                   Text(
                     navLabels[index],
                     style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
+                      color: AppColors.coral,
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Thin',
+                      fontWeight: FontWeight.w900,
                     ),
                   ),
               ],

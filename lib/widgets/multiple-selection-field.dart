@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class MultipleSelectionField extends StatefulWidget {
   final String hintText;
@@ -80,9 +81,9 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                               widget.hintText,
                               style: TextStyle(
                                 fontSize: 16,
-                                color: Colors.grey[600],
-                                fontWeight: FontWeight.w600,
-                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.gray,
+                                fontWeight: FontWeight.w900,
+                                fontFamily: 'Outfit-Thin',
                               ),
                             )
                             : SizedBox(
@@ -91,13 +92,14 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                                 scrollDirection: Axis.horizontal,
                                 itemCount: _selectedItems.length,
                                 separatorBuilder:
-                                    (context, index) => SizedBox(width: 8),
+                                    (context, index) =>
+                                        SizedBox(width: size.width * 0.01),
                                 itemBuilder: (context, index) {
                                   final item = _selectedItems[index];
                                   return Container(
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 8,
+                                      horizontal: size.width * 0.03,
+                                      vertical: size.height * 0.01,
                                     ),
                                     decoration: BoxDecoration(
                                       color: Color(0xFFEF6A59),
@@ -143,10 +145,10 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
         ),
         if (_isDropdownOpen)
           Container(
-            margin: EdgeInsets.only(top: 4),
+            margin: EdgeInsets.only(top: size.height * 0),
             decoration: BoxDecoration(
               border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(size.width * 0.035),
               color: Colors.white,
               boxShadow: [
                 BoxShadow(
@@ -170,9 +172,9 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                   title: Text(item),
                   titleTextStyle: TextStyle(
                     color: isSelected ? Color(0xFFEF6A59) : Colors.black87,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 18,
                     fontFamily: 'Outfit-Medium',
+                    // fontWeight: FontWeight.w900,
                   ),
                   leading: Container(
                     width: size.width * 0.05,
@@ -181,7 +183,7 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isSelected ? Color(0xFFEF6A59) : Colors.grey,
-                        width: 2,
+                        width: size.width * 0.006,
                       ),
                       color: isSelected ? Color(0xFFEF6A59) : Colors.white,
                     ),
@@ -189,8 +191,8 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                         isSelected
                             ? Center(
                               child: Container(
-                                width: 8,
-                                height: 8,
+                                width: size.width * 0.02,
+                                height: size.height * 0.01,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   shape: BoxShape.circle,

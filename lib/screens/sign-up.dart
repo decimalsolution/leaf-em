@@ -109,8 +109,9 @@ class _SignupState extends State<Signup> {
             text,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.black,
-              fontFamily: 'Outfit-Medium',
+              fontFamily: 'Outfit-Thin',
               fontSize: 16,
+              fontWeight: FontWeight.w900,
             ),
           ),
         ),

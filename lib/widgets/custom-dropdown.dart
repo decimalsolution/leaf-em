@@ -104,8 +104,10 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                     _selectedValue ?? widget.hintText,
                     style: TextStyle(
                       color:
-                          _selectedValue == null ? Colors.grey : Colors.black87,
-                      fontSize: 20,
+                          _selectedValue == null
+                              ? Color(0xff6C6963)
+                              : Colors.black87,
+                      fontSize: 18,
                       fontFamily: 'Outfit-Thin',
                       fontWeight: FontWeight.w900,
                     ),
@@ -165,16 +167,15 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                 style: TextStyle(
                                   color: Colors.black,
                                   fontSize: 18,
-                                  fontFamily: 'Outfit',
+                                  fontFamily: 'Outfit-Thin',
                                   fontWeight: FontWeight.w900,
                                 ),
                                 decoration: const InputDecoration(
                                   hintText: 'Search',
                                   hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontFamily: 'Outfit',
+                                    color: Color(0xff6C6963),
                                     fontSize: 18,
-                                    fontWeight: FontWeight.w900,
+                                    fontFamily: 'Outfit-Thin',
                                   ),
                                   border: InputBorder.none,
                                   contentPadding: EdgeInsets.zero,
@@ -196,7 +197,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                         style: TextStyle(
                                           fontSize: 18,
                                           color: Colors.black,
-                                          fontFamily: 'Outfit',
+                                          fontFamily: 'Outfit-Thin',
                                           fontWeight: FontWeight.w900,
                                         ),
                                       ),
@@ -213,7 +214,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                             style: TextStyle(
                                               fontSize: 18,
                                               color: Colors.black,
-                                              fontFamily: 'Outfit',
+                                              fontFamily: 'Outfit-Thin',
                                               fontWeight: FontWeight.w900,
                                             ),
                                           ),

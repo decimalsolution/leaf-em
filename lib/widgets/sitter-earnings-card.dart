@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class EarningsCard extends StatelessWidget {
   final String title;
@@ -14,7 +15,7 @@ class EarningsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     final yAxisValues = [0, 2, 4, 6, 8, 10];
-    final dayLabels = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    final dayLabels = ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"];
 
     return Container(
       height: size.height * 0.32,
@@ -38,14 +39,19 @@ class EarningsCard extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               color: Colors.grey.shade700,
-              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit-Thin',
+              fontWeight: FontWeight.w900,
             ),
           ),
           Text(
             "\$${totalEarnings.toStringAsFixed(2)}",
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+            style: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w800,
+              fontFamily: 'Outfit-Medium',
+            ),
           ),
-          Divider(color: Colors.grey.shade300),
+          Divider(color: AppColors.neutralBeige),
           SizedBox(
             height: size.height * 0.2,
             child: Column(
@@ -59,7 +65,12 @@ class EarningsCard extends StatelessWidget {
                           width: size.width * 0.05,
                           child: Text(
                             value.toString(),
-                            style: TextStyle(color: Colors.grey, fontSize: 14),
+                            style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
                         ),
                         Expanded(
@@ -86,7 +97,9 @@ class EarningsCard extends StatelessWidget {
                                     day,
                                     style: TextStyle(
                                       color: Colors.grey,
-                                      fontSize: 14,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Thin',
+                                      fontWeight: FontWeight.w900,
                                     ),
                                   ),
                                 )

@@ -48,9 +48,9 @@ class _HomescreenState extends State<Homescreen> {
                       CircleAvatar(
                         radius: size.width * 0.09,
                         backgroundColor: Colors.grey,
-                        child: const Icon(
+                        child: Icon(
                           Icons.person,
-                          size: 45,
+                          size: size.width * 0.1,
                           color: Colors.white,
                         ),
                       ),
@@ -91,7 +91,7 @@ class _HomescreenState extends State<Homescreen> {
                   SizedBox(height: size.height * 0.03),
                   Container(
                     width: size.width * 0.7,
-                    height: size.height * 0.07,
+                    height: size.height * 0.075,
                     margin: EdgeInsets.symmetric(horizontal: size.width * 0.07),
                     decoration: BoxDecoration(
                       color: AppColors.darkGreen,
@@ -142,8 +142,9 @@ class _HomescreenState extends State<Homescreen> {
             text,
             style: TextStyle(
               color: isSelected ? Colors.black : Colors.white,
-              fontWeight: FontWeight.w400,
-              fontSize: 15,
+              fontFamily: 'Outfit-Thin',
+              fontWeight: FontWeight.w900,
+              fontSize: 16,
             ),
           ),
         ),

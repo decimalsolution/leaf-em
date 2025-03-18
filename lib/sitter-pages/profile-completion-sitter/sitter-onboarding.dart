@@ -4,7 +4,7 @@ import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:leaf_em/widgets/radial-stepper.dart';
+// import 'package:leaf_em/widgets/radial-stepper.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class SitterOnboarding extends StatefulWidget {
@@ -32,12 +32,12 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                   Text(
                     'Background Check',
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w900,
-                      color: AppColors.mediumGreen,
+                      fontSize: 18,
+                      color: AppColors.lightGreen,
+                      fontFamily: 'Outfit-Bold',
                     ),
                   ),
-                  RadialStepper(currentStep: 4, totalSteps: 4),
+                  // RadialStepper(currentStep: 4, totalSteps: 4),
                 ],
               ),
             ),
@@ -71,20 +71,20 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       'Complete your background \n check!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.lightGreen,
+                        fontSize: 22,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Medium',
                       ),
                     ),
                     SizedBox(height: size.height * 0.02),
                     Text(
                       "For everyone's peace of mind, all sitters need to complete a background check. You won't be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!",
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
                         color: Colors.black,
-                        fontFamily: 'Outfit',
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
+                        fontWeight: FontWeight.w900,
                       ),
                     ),
                     SizedBox(height: size.height * 0.03),
@@ -174,7 +174,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                             fontSize: 18,
                             color: Colors.black,
                             fontWeight: FontWeight.w900,
-                            fontFamily: 'Outfit',
+                            fontFamily: 'Outfit-Thin',
                           ),
                         ),
                       ),
@@ -228,7 +228,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                     fontSize: 18,
                                     color: Colors.black,
                                     fontWeight: FontWeight.w900,
-                                    fontFamily: 'Outfit',
+                                    fontFamily: 'Outfit-Thin',
                                   ),
                                 ),
                                 Text(
@@ -237,19 +237,23 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                     fontSize: 18,
                                     color: Colors.black,
                                     fontWeight: FontWeight.w900,
-                                    fontFamily: 'Outfit',
+                                    fontFamily: 'Outfit-Thin',
                                   ),
                                 ),
                               ],
                             ),
-                            SizedBox(height: 16),
+                            SizedBox(height: size.height * 0.01),
                             Divider(color: AppColors.neutralGray, thickness: 1),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   'Total',
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontFamily: 'Outfit-Bold',
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
                                 Text(
                                   '\$40.00',
@@ -257,7 +261,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                     fontSize: 18,
                                     color: Colors.black,
                                     fontWeight: FontWeight.w900,
-                                    fontFamily: 'Outfit',
+                                    fontFamily: 'Outfit-Thin',
                                   ),
                                 ),
                               ],
@@ -285,36 +289,49 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                         ),
                       ],
                     ),
+                    SizedBox(height: size.height * 0.02),
                     CustomTextInput(
                       placeholder: 'Enter Coupon Code',
                       keyboardType: TextInputType.text,
                     ),
-                    SizedBox(height: size.height * 0.03),
-                    SizedBox(
-                      width: size.width * 0.83,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder:
-                                  (context) =>
-                                      MainScreen(userType: widget.userType),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFC45632),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                    SizedBox(height: size.height * 0.02),
+                    CustomButton(
+                      text: 'RUN BACKGROUND CHECK',
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) =>
+                                    MainScreen(userType: widget.userType),
                           ),
-                        ),
-                        child: const Text(
-                          'RUN BACKGROUND CHECK',
-                          style: TextStyle(fontSize: 16, color: Colors.white),
-                        ),
-                      ),
+                        );
+                      },
                     ),
+                    // SizedBox(
+                    //   width: size.width * 0.83,
+                    //   child: ElevatedButton(
+                    //     onPressed: () {
+                    // Navigator.of(context).push(
+                    //   MaterialPageRoute(
+                    //     builder:
+                    //         (context) =>
+                    //             MainScreen(userType: widget.userType),
+                    //   ),
+                    // );
+                    //     },
+                    //     style: ElevatedButton.styleFrom(
+                    //       backgroundColor: const Color(0xFFC45632),
+                    //       padding: const EdgeInsets.symmetric(vertical: 16),
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(8),
+                    //       ),
+                    //     ),
+                    //     child: Text(
+                    //       'RUN BACKGROUND CHECK',
+                    //       style: TextStyle(fontSize: 16, color: Colors.white),
+                    //     ),
+                    //   ),
+                    // ),
                     SizedBox(height: size.height * 0.03),
                   ],
                 ),

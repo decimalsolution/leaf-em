@@ -35,7 +35,6 @@ class CustomTextInput extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: size.height * 0.02),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
@@ -46,16 +45,18 @@ class CustomTextInput extends StatelessWidget {
           style: TextStyle(
             color: Colors.black,
             fontSize: 20,
-            fontFamily: 'Outfit',
+            fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
           ),
           decoration: InputDecoration(
             hintText: placeholder,
-            hintStyle: TextStyle(color: Colors.grey, fontSize: 18),
+            hintStyle: TextStyle(
+              color: Color(0xff6C6963),
+              fontSize: 18,
+              fontFamily: 'Outfit-Thin',
+            ),
             contentPadding: EdgeInsets.symmetric(
-              vertical:
-                  size.height *
-                  0.015, // For height similar to the original container
+              vertical: size.height * 0.015,
               horizontal: size.width * 0.03,
             ),
             constraints: BoxConstraints(
@@ -103,8 +104,8 @@ class CustomTextInput extends StatelessWidget {
               style: TextStyle(
                 color: Colors.red,
                 fontSize: 16,
-                fontFamily: 'Outfit',
-                fontWeight: FontWeight.w900,
+                fontFamily: 'Outfit-Thin',
+                // fontWeight: FontWeight.w900,
               ),
             ),
           ),

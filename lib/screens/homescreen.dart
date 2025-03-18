@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
 
@@ -10,7 +11,7 @@ class Homescreen extends StatefulWidget {
   const Homescreen({
     super.key,
     required this.onUserTypeChanged,
-    this.initialIsPlantSitter = true,
+    this.initialIsPlantSitter = false,
   });
 
   @override
@@ -93,7 +94,7 @@ class _HomescreenState extends State<Homescreen> {
                     height: size.height * 0.07,
                     margin: EdgeInsets.symmetric(horizontal: size.width * 0.07),
                     decoration: BoxDecoration(
-                      color: Colors.green[900],
+                      color: AppColors.darkGreen,
                       borderRadius: BorderRadius.circular(size.width * 0.04),
                     ),
                     child: Row(

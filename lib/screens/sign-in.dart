@@ -50,11 +50,13 @@ class _SignInState extends State<SignIn> {
               Text(
                 'Welcome to Leaf\'Em',
                 style: TextStyle(
-                  fontSize: 28,
-                  color: Colors.green[600],
-                  fontWeight: FontWeight.bold,
+                  fontSize: 24,
+                  color: AppColors.mediumGreen,
+                  fontFamily: 'Unbounded-Bold',
+                  fontWeight: FontWeight.w500,
                 ),
               ),
+              SizedBox(height: size.height * 0.01),
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
                 keyboardType: TextInputType.emailAddress,
@@ -90,9 +92,8 @@ class _SignInState extends State<SignIn> {
                       'Remember me',
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.grey[600],
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'Outfit',
+                        color: Color(0xff6C6963),
+                        fontFamily: 'Outfit-Medium',
                       ),
                     ),
                     Spacer(),
@@ -111,9 +112,8 @@ class _SignInState extends State<SignIn> {
                             text: 'Forgot Password',
                             style: TextStyle(
                               fontSize: 16,
-                              color: Colors.green[500],
-                              fontWeight: FontWeight.bold,
-                              fontFamily: 'Outfit',
+                              color: AppColors.mediumGreen,
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
                         ),
@@ -157,8 +157,9 @@ class _SignInState extends State<SignIn> {
                     child: Text(
                       'or sign in with',
                       style: TextStyle(
-                        color: AppColors.neutralGray,
+                        color: Color(0xff6C6963),
                         fontSize: 12,
+                        fontWeight: FontWeight.w400,
                       ),
                     ),
                   ),
@@ -216,8 +217,8 @@ class _SignInState extends State<SignIn> {
                       text: 'Don\'t have an account yet?',
                       style: TextStyle(
                         color: Colors.black,
-                        fontSize: 18,
-                        fontFamily: 'Outfit',
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
                         fontWeight: FontWeight.w900,
                       ),
                       children: [
@@ -236,10 +237,10 @@ class _SignInState extends State<SignIn> {
                                 },
                           text: ' Sign up',
                           style: TextStyle(
-                            color: Color(0xFFC45632),
+                            color: Color(0xFFed6653),
                             fontSize: 18,
-                            fontFamily: 'Outfit',
-                            fontWeight: FontWeight.w900,
+                            fontFamily: 'Outfit-Medium',
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -247,25 +248,6 @@ class _SignInState extends State<SignIn> {
                   ),
                 ],
               ),
-              // SizedBox(height: size.height * 0.02),
-              // Padding(
-              //   padding: EdgeInsets.only(
-              //     left: size.width * 0.05,
-              //     right: size.width * 0.05,
-              //     bottom: size.height * 0.02,
-              //   ),
-              //   child: CustomButton(
-              //     text: 'REGISTER',
-              //     onPressed: () {
-              //       Navigator.of(context).push(
-              //         MaterialPageRoute(
-              //           builder: (context) => Signup(),
-              //           // Registerscreen()
-              //         ),
-              //       );
-              //     },
-              //   ),
-              // ),
             ],
           ),
         ),

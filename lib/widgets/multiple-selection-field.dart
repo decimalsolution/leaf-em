@@ -51,19 +51,26 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           decoration: BoxDecoration(
-            border: Border.all(color: Color(0xFF304D0A), width: 1),
-            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: Color(0xFF304D0A),
+              width: size.width * 0.003,
+            ),
+            borderRadius: BorderRadius.circular(size.width * 0.035),
             color: Colors.white,
           ),
           child: InkWell(
             onTap: _toggleDropdown,
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              padding: EdgeInsets.symmetric(
+                vertical: size.height * 0.018,
+                horizontal: size.width * 0.03,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -72,14 +79,14 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                             ? Text(
                               widget.hintText,
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: 16,
                                 color: Colors.grey[600],
                                 fontWeight: FontWeight.w600,
-                                fontFamily: 'Outfit',
+                                fontFamily: 'Outfit-Medium',
                               ),
                             )
-                            : Container(
-                              height: 40,
+                            : SizedBox(
+                              height: size.height * 0.05,
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: _selectedItems.length,
@@ -100,21 +107,20 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Container(
-                                          width: 8,
-                                          height: 8,
+                                          width: size.width * 0.03,
+                                          height: size.height * 0.015,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             shape: BoxShape.circle,
                                           ),
                                         ),
-                                        SizedBox(width: 8),
+                                        SizedBox(width: size.width * 0.01),
                                         Text(
                                           item,
                                           style: TextStyle(
                                             fontSize: 18,
                                             color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                            fontFamily: 'Outfit',
+                                            fontFamily: 'Outfit-Medium',
                                           ),
                                         ),
                                       ],
@@ -164,13 +170,13 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                   title: Text(item),
                   titleTextStyle: TextStyle(
                     color: isSelected ? Color(0xFFEF6A59) : Colors.black87,
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    fontFamily: 'Outfit',
+                    fontFamily: 'Outfit-Medium',
                   ),
                   leading: Container(
-                    width: 24,
-                    height: 24,
+                    width: size.width * 0.05,
+                    height: size.height * 0.05,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(

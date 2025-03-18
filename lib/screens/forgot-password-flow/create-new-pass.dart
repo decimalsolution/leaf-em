@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/password-changed.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/password-field.dart';
@@ -72,7 +73,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                           fontSize: 40,
                           fontFamily: 'Unbounded',
                           fontWeight: FontWeight.w900,
-                          color: Colors.green[300],
+                          color: AppColors.lightGreen,
                         ),
                       ),
                     ],
@@ -82,8 +83,9 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                 Text(
                   'Create New Password',
                   style: TextStyle(
-                    fontSize: 32,
-                    color: Colors.green,
+                    fontSize: 24,
+                    color: AppColors.mediumGreen,
+                    fontFamily: 'Unbounded-Semibold',
                     fontWeight: FontWeight.w900,
                   ),
                 ),
@@ -91,7 +93,12 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                 Text(
                   'Your new password must be different from previously used password.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey[700], fontSize: 16),
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Regular',
+                    fontWeight: FontWeight.w400,
+                  ),
                 ),
                 SizedBox(height: size.height * 0.03),
                 Row(
@@ -99,10 +106,16 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   children: [
                     Padding(
                       padding: EdgeInsets.only(left: size.width * 0.03),
-                      child: Text('Password', style: TextStyle(fontSize: 16)),
+                      child: Text(
+                        'Password',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
                     ),
                     Text(
-                      ' *',
+                      '*',
                       style: TextStyle(color: Colors.red, fontSize: 18),
                     ),
                   ],
@@ -119,11 +132,14 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       padding: EdgeInsets.only(left: size.width * 0.03),
                       child: Text(
                         'Confirm Password',
-                        style: TextStyle(fontSize: 16),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Regular',
+                        ),
                       ),
                     ),
                     Text(
-                      ' *',
+                      '*',
                       style: TextStyle(color: Colors.red, fontSize: 18),
                     ),
                   ],
@@ -132,7 +148,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   hintText: 'Confirm Your Password',
                   controller: _confirmPasswordController,
                 ),
-                SizedBox(height: size.height * 0.05),
+                SizedBox(height: size.height * 0.03),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
                   child: CustomButton(

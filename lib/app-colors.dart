@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
+  static Color cream = const Color(0xFFEFEBE0);
   static Color lightGreen = const Color(0xFF8EBE56);
   static Color darkGreen = const Color(0xFF375B2E);
   static Color mediumGreen = const Color(0xFF689337);
   static Color neutralGray = const Color(0xFF43483D);
   static Color neutralBeige = const Color(0xFFEFEBE0);
+  static Color primaryButton = const Color(0xFFBD5142);
+  static Color rememberMeColor = const Color(0xFF7089a0);
+  static Color coral = const Color(0xFFED6653);
+  static Color gray = const Color(0xFF6C6963);
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/create-new-pass.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -150,7 +151,7 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                         fontSize: 40,
                         fontFamily: 'Unbounded',
                         fontWeight: FontWeight.w900,
-                        color: Colors.green[300],
+                        color: AppColors.lightGreen,
                       ),
                     ),
                   ],
@@ -160,9 +161,10 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
               Text(
                 'Confirm 4 Digit Code',
                 style: TextStyle(
-                  fontSize: 28,
-                  color: Colors.green[700],
-                  fontWeight: FontWeight.w900,
+                  fontSize: 24,
+                  color: AppColors.mediumGreen,
+                  fontFamily: 'Unbounded-Medium',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               SizedBox(height: size.height * 0.05),
@@ -263,7 +265,8 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                     style: TextStyle(
                       color: Colors.black54,
                       fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'Outfit-Thin',
                     ),
                   ),
                   SizedBox(width: size.width * 0.01),
@@ -279,9 +282,10 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                     child: Text(
                       'Resend a new code',
                       style: TextStyle(
-                        color: Color(0xFFC45632),
+                        color: AppColors.coral,
                         fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Outfit-Medium',
                       ),
                     ),
                   ),

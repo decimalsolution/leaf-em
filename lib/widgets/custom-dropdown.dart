@@ -105,8 +105,8 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                     style: TextStyle(
                       color:
                           _selectedValue == null ? Colors.grey : Colors.black87,
-                      fontSize: 18,
-                      fontFamily: 'Outfit',
+                      fontSize: 20,
+                      fontFamily: 'Outfit-Thin',
                       fontWeight: FontWeight.w900,
                     ),
                   ),

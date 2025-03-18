@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -84,7 +85,7 @@ class _SignupState extends State<Signup> {
           });
         },
         child: Container(
-          margin: EdgeInsets.all(size.width * 0.015),
+          margin: EdgeInsets.all(size.width * 0.013),
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(vertical: size.height * 0.015),
           decoration: BoxDecoration(
@@ -108,8 +109,8 @@ class _SignupState extends State<Signup> {
             text,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.black,
-              fontWeight: FontWeight.w500,
-              fontSize: 15,
+              fontFamily: 'Outfit-Medium',
+              fontSize: 16,
             ),
           ),
         ),
@@ -163,7 +164,7 @@ class _SignupState extends State<Signup> {
                         ' Em',
                         style: TextStyle(
                           fontSize: 26,
-                          color: Colors.green[500],
+                          color: AppColors.lightGreen,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -174,7 +175,7 @@ class _SignupState extends State<Signup> {
                   'Sign Up With Us',
                   style: TextStyle(
                     fontSize: 24,
-                    color: Colors.green[600],
+                    color: AppColors.mediumGreen,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -194,9 +195,9 @@ class _SignupState extends State<Signup> {
                         'Indicates a required field',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'Outfit',
+                          fontSize: 18,
+                          fontWeight: FontWeight.w300,
+                          fontFamily: 'Outfit-Medium',
                         ),
                       ),
                     ],
@@ -204,8 +205,7 @@ class _SignupState extends State<Signup> {
                 ),
                 Padding(
                   padding: EdgeInsets.only(
-                    left: size.width * 0.05,
-                    right: size.width * 0.05,
+                    left: size.width * 0.06,
                     top: size.height * 0.01,
                   ),
                   child: Column(
@@ -218,9 +218,9 @@ class _SignupState extends State<Signup> {
                             'Sign Up as a: ',
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              fontFamily: 'Outfit',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w300,
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
                           Text(
@@ -267,18 +267,22 @@ class _SignupState extends State<Signup> {
                     ],
                   ),
                 ),
+                SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'First Name*',
                   keyboardType: TextInputType.text,
                 ),
+                SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Last Name*',
                   keyboardType: TextInputType.text,
                 ),
+                SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Email Address*',
                   keyboardType: TextInputType.emailAddress,
                 ),
+                SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Cell Number*',
                   keyboardType: TextInputType.phone,
@@ -313,9 +317,8 @@ class _SignupState extends State<Signup> {
                         'I agree to the',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 18,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
                         ),
                       ),
                       TextButton(
@@ -326,10 +329,9 @@ class _SignupState extends State<Signup> {
                           'Terms and Conditions',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 18,
+                            fontSize: 16,
                             decoration: TextDecoration.underline,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'Outfit',
+                            fontFamily: 'Outfit-Medium',
                           ),
                         ),
                       ),
@@ -375,7 +377,6 @@ class _SignupState extends State<Signup> {
                                           style: TextStyle(
                                             color: Colors.black,
                                             fontSize: 24,
-                                            fontWeight: FontWeight.bold,
                                           ),
                                         ),
                                       ],
@@ -385,7 +386,7 @@ class _SignupState extends State<Signup> {
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         color: Colors.black,
-                                        fontSize: 16,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -449,9 +450,9 @@ class _SignupState extends State<Signup> {
                         text: 'Already have an account?',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 18,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          // fontWeight: FontWeight.w900,
                         ),
                         children: [
                           TextSpan(
@@ -469,12 +470,11 @@ class _SignupState extends State<Signup> {
                                   },
                             text: ' Sign in',
                             style: TextStyle(
-                              color: Color(0xFFC45632),
-                              fontSize: 18,
-                              decoration: TextDecoration.underline,
-                              decorationColor: Color(0xFFC45632),
+                              color: AppColors.coral,
+                              fontSize: 16,
+                              decorationColor: AppColors.coral,
                               fontWeight: FontWeight.w900,
-                              fontFamily: 'Outfit',
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
                         ],

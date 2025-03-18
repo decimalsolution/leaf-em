@@ -7,7 +7,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:leaf_em/widgets/radial-stepper.dart';
+// import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -70,21 +70,21 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                 : 'Add Sitter Address',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.mediumGreen,
+                              color: AppColors.lightGreen,
+                              fontFamily: 'Outfit-Bold',
                             ),
                           ),
-                          RadialStepper(
-                            currentStep: currentStep,
-                            totalSteps: totalSteps,
-                            size: 55,
-                            progressColor: Color(0xFF76AF2A),
-                            backgroundColor: Colors.grey,
-                            textStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          // RadialStepper(
+                          //   currentStep: currentStep,
+                          //   totalSteps: totalSteps,
+                          //   size: 55,
+                          //   progressColor: Color(0xFF76AF2A),
+                          //   backgroundColor: Colors.grey,
+                          //   textStyle: TextStyle(
+                          //     fontSize: 12,
+                          //     fontWeight: FontWeight.bold,
+                          //   ),
+                          // ),
                         ],
                       ),
                       SizedBox(height: screenHeight * 0.013),
@@ -100,8 +100,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               : 'Add Sitter Address',
                           style: TextStyle(
                             fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.green[600],
+                            color: AppColors.mediumGreen,
+                            fontFamily: 'Unbounded-Medium',
                           ),
                         ),
                       ),
@@ -113,8 +113,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
+                                SizedBox(width: screenWidth * 0.01),
                                 Text(
-                                  '* ',
+                                  '*',
                                   style: TextStyle(
                                     color: Colors.red,
                                     fontSize: 20,
@@ -124,23 +125,24 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   'Indicates a required field',
                                   style: TextStyle(
                                     color: Colors.black,
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    fontFamily: 'Outfit',
+                                    fontSize: 18,
+                                    fontFamily: 'Outfit-Medium',
                                   ),
                                 ),
                               ],
                             ),
+                            SizedBox(height: screenHeight * 0.02),
                             CustomTextInput(
                               placeholder: 'Enter Address*',
                               keyboardType: TextInputType.text,
                             ),
+                            SizedBox(height: screenHeight * 0.02),
                             CustomTextInput(
                               placeholder: 'Enter Location (Home/Office)*',
                               keyboardType: TextInputType.text,
                             ),
                             CustomSearchableDropdown(
-                              hintText: 'Select States',
+                              hintText: 'Select States*',
                               items: [
                                 'Alabama',
                                 'Alaska',
@@ -195,14 +197,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               ],
                               selectedItems: [],
                             ),
+                            SizedBox(height: screenHeight * 0.02),
                             CustomTextInput(
                               placeholder: 'Enter City*',
                               keyboardType: TextInputType.text,
                             ),
+                            SizedBox(height: screenHeight * 0.02),
                             CustomTextInput(
                               placeholder: 'Enter Zip Code*',
                               keyboardType: TextInputType.number,
                             ),
+                            SizedBox(height: screenHeight * 0.02),
                             if (widget.userType == 'Plant Parent') ...[
                               CustomTextInput(
                                 placeholder: 'Apartment Number',
@@ -221,8 +226,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                     style: TextStyle(
                                       color: Colors.black,
                                       fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                      fontFamily: 'Outfit',
+                                      fontFamily: 'Outfit-Medium',
                                     ),
                                   ),
                                 ),

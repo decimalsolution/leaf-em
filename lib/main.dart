@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/splash.dart';
 
 void main() => runApp(MyApp());
@@ -13,7 +14,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
-        scaffoldBackgroundColor: Color(0XFFF8F7F2),
+        scaffoldBackgroundColor: AppColors.cream,
         fontFamily: 'Unbounded',
         textSelectionTheme: TextSelectionThemeData(
           cursorColor: Colors.green[900],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -13,7 +14,7 @@ class CustomButton extends StatelessWidget {
     super.key,
     required this.text,
     required this.onPressed,
-    this.backgroundColor = const Color(0xFFC45632),
+    this.backgroundColor,
     this.textColor = Colors.white,
     this.width = double.infinity,
     this.height = 50,
@@ -27,7 +28,7 @@ class CustomButton extends StatelessWidget {
       height: height,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: backgroundColor,
+          backgroundColor: backgroundColor ?? AppColors.primaryButton,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius!),
           ),
@@ -38,7 +39,7 @@ class CustomButton extends StatelessWidget {
           style: TextStyle(
             color: textColor,
             fontSize: 16,
-            fontWeight: FontWeight.w500,
+            fontFamily: 'Outfit-Bold',
           ),
         ),
       ),

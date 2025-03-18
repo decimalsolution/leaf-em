@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -43,7 +44,7 @@ class PasswordChanged extends StatelessWidget {
                           fontSize: 40,
                           fontFamily: 'Unbounded',
                           fontWeight: FontWeight.w900,
-                          color: Colors.green[300],
+                          color: AppColors.lightGreen,
                         ),
                       ),
                     ],
@@ -56,12 +57,12 @@ class PasswordChanged extends StatelessWidget {
                 ),
                 SizedBox(height: size.height * 0.05),
                 Text(
-                  'Password Created \n Successful',
+                  'Password Creation \n Successful',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
-                    color: Colors.green,
-                    fontWeight: FontWeight.w900,
+                    color: AppColors.mediumGreen,
+                    fontFamily: 'Unbounded-Bold',
                   ),
                 ),
                 SizedBox(height: size.height * 0.05),

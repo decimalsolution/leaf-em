@@ -32,7 +32,6 @@ class PasswordField extends StatefulWidget {
 
 class _PasswordFieldState extends State<PasswordField> {
   bool _passwordVisible = false;
-
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -52,15 +51,15 @@ class _PasswordFieldState extends State<PasswordField> {
           style: TextStyle(
             color: Colors.black,
             fontSize: 18,
-            fontFamily: 'Outfit',
+            fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
           ),
           onChanged: widget.onChanged,
           decoration: InputDecoration(
             hintText: widget.hintText,
             hintStyle: TextStyle(
-              fontFamily: 'Outfit',
-              color: Colors.grey,
+              fontFamily: 'Outfit-Thin',
+              color: Color(0xff6C6963),
               fontSize: 18,
               fontWeight: FontWeight.w900,
             ),
@@ -102,7 +101,7 @@ class _PasswordFieldState extends State<PasswordField> {
                 width: screenWidth * 0.003,
               ),
             ),
-            isDense: true,
+            // isDense: true,
             suffixIcon:
                 widget.controller.text.isNotEmpty
                     ? GestureDetector(
@@ -112,15 +111,18 @@ class _PasswordFieldState extends State<PasswordField> {
                         });
                       },
                       child: Padding(
-                        padding: EdgeInsets.only(right: screenWidth * 0.02),
+                        padding: EdgeInsets.only(
+                          right: screenWidth * 0.05,
+                          top: screenWidth * 0.02,
+                        ),
                         child: Text(
                           _passwordVisible ? 'Hide' : 'Show',
                           style: const TextStyle(
                             color: Colors.black,
-                            fontFamily: 'Outfit',
+                            fontFamily: 'Outfit-Thin',
                             fontWeight: FontWeight.w900,
                             decoration: TextDecoration.underline,
-                            fontSize: 20,
+                            fontSize: 18,
                           ),
                         ),
                       ),

@@ -30,6 +30,12 @@ dev_dependencies:
   intl: ^0.20.2
   smooth_page_indicator: ^1.2.1
   flutter_native_splash: ^2.4.5
+  flutter_launcher_icons: ^0.14.3
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/leaf-circle.png"
 
 flutter:
   uses-material-design: true
@@ -39,7 +45,40 @@ flutter:
   fonts:
     - family: Outfit
       fonts:
-        - asset: assets/fonts/Outfit-VariableFont_wght.ttf
+        - asset: assets/fonts/Outfit-Regular.ttf
+    - family: Outfit-Thin
+      fonts:
+        - asset: assets/fonts/Outfit-Thin.ttf
+    - family: Outfit-Bold
+      fonts:
+        - asset: assets/fonts/Outfit-Bold.ttf
+    - family: Outfit-Black
+      fonts:
+        - asset: assets/fonts/Outfit-Black.ttf
+    - family: Outfit-Medium
+      fonts:
+        - asset: assets/fonts/Outfit-Medium.ttf
+    - family: Outfit-SemiBold
+      fonts:
+        - asset: assets/fonts/Outfit-SemiBold.ttf
+    - family: Outfit-Light
+      fonts:
+        - asset: assets/fonts/Outfit-Light.ttf
     - family: Unbounded
       fonts:
-        - asset: assets/fonts/Unbounded-VariableFont_wght.ttf
+        - asset: assets/fonts/Unbounded-Regular.ttf
+    - family: Unbounded-Bold
+      fonts:
+        - asset: assets/fonts/Unbounded-Bold.ttf
+    - family: Unbounded-Black
+      fonts:
+        - asset: assets/fonts/Unbounded-Black.ttf
+    - family: Unbounded-Medium
+      fonts:
+        - asset: assets/fonts/Unbounded-Medium.ttf
+    - family: Unbounded-SemiBold
+      fonts:
+        - asset: assets/fonts/Unbounded-SemiBold.ttf
+    - family: Unbounded-Light
+      fonts:
+        - asset: assets/fonts/Unbounded-Light.ttf

@@ -5,7 +5,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:leaf_em/widgets/radial-stepper.dart';
+// import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -48,21 +48,21 @@ class _SitterBackgroundState extends State<SitterBackground> {
                             'Add Biography',
                             style: TextStyle(
                               fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.mediumGreen,
+                              color: AppColors.lightGreen,
+                              fontFamily: 'Outfit-Bold',
                             ),
                           ),
-                          RadialStepper(
-                            currentStep: 3,
-                            totalSteps: 4,
-                            size: 55,
-                            progressColor: Color(0xFF76AF2A),
-                            backgroundColor: Colors.grey,
-                            textStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                          // RadialStepper(
+                          //   currentStep: 3,
+                          //   totalSteps: 4,
+                          //   size: 55,
+                          //   progressColor: Color(0xFF76AF2A),
+                          //   backgroundColor: Colors.grey,
+                          //   textStyle: TextStyle(
+                          //     fontSize: 12,
+                          //     fontWeight: FontWeight.bold,
+                          //   ),
+                          // ),
                         ],
                       ),
                       SizedBox(height: screenHeight * 0.015),
@@ -76,7 +76,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                           'Personal Information',
                           style: TextStyle(
                             fontSize: 24,
-                            color: Colors.green[600],
+                            color: AppColors.mediumGreen,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -114,10 +114,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
                               maxLines: 4,
                               maxLength: 500,
                               style: TextStyle(
-                                fontSize: 18,
                                 color: Colors.black,
+                                fontSize: 20,
+                                fontFamily: 'Outfit-Thin',
                                 fontWeight: FontWeight.w900,
-                                fontFamily: 'Outfit',
                               ),
                               decoration: InputDecoration(
                                 filled: true,
@@ -125,10 +125,9 @@ class _SitterBackgroundState extends State<SitterBackground> {
                                 hintText:
                                     'Write a brief bio about your experience with plants.',
                                 hintStyle: TextStyle(
-                                  color: Colors.grey,
+                                  color: Color(0xff6C6963),
                                   fontSize: 18,
-                                  fontFamily: 'Outfit',
-                                  fontWeight: FontWeight.w900,
+                                  fontFamily: 'Outfit-Thin',
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -9,7 +10,6 @@ class AppointmentsParent extends StatefulWidget {
   _AppointmentsParentState createState() => _AppointmentsParentState();
 }
 
-// Change to TickerProviderStateMixin to support multiple TabControllers
 class _AppointmentsParentState extends State<AppointmentsParent>
     with TickerProviderStateMixin {
   late TabController _mainTabController;
@@ -43,12 +43,13 @@ class _AppointmentsParentState extends State<AppointmentsParent>
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.green[900],
+        titleSpacing: screenWidth * 0.02,
         title: const Text(
           'My Appointments',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         actions: [
@@ -57,7 +58,7 @@ class _AppointmentsParentState extends State<AppointmentsParent>
             child: FloatingActionButton(
               mini: true,
               heroTag: 'add-appointment',
-              backgroundColor: Colors.redAccent,
+              backgroundColor: AppColors.coral,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
@@ -79,16 +80,16 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           controller: _mainTabController,
-          indicatorColor: Colors.yellow,
+          indicatorColor: AppColors.yellow,
           unselectedLabelStyle: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
-          labelStyle: const TextStyle(
+          labelStyle: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Colors.yellow,
+            color: AppColors.yellow,
           ),
           tabs: const [
             Tab(text: 'In Progress'),
@@ -117,11 +118,15 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           color: Colors.transparent,
           child: TabBar(
             controller: _pastTabController,
-            labelColor: Colors.red,
+            labelColor: AppColors.coral,
             unselectedLabelColor: Colors.grey[700],
-            indicatorColor: Colors.red,
+            indicatorColor: AppColors.coral,
             indicatorSize: TabBarIndicatorSize.label,
-            labelStyle: TextStyle(fontSize: 15),
+            labelStyle: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-Light',
+              color: AppColors.gray,
+            ),
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: const [
@@ -164,16 +169,18 @@ Widget _buildAppointmentList(BuildContext context, String status) {
           height: screenHeight * 0.2,
         ),
         Text(
-          "You don't have any $status \n appointments yet!",
+          // "You don't have any $status \n appointments yet!",
+          "You don't have any \n appointments yet!",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24,
-            color: Colors.green[500],
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.mediumGreen,
           ),
         ),
+        SizedBox(height: screenHeight * 0.02),
         Padding(
-          padding: EdgeInsets.all(screenWidth * 0.2),
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
           child: CustomButton(
             text: 'FIND A SITTER',
             onPressed: () {
@@ -206,12 +213,12 @@ Widget _buildPastAppointmentsList(BuildContext context, String status) {
           height: screenHeight * 0.2,
         ),
         Text(
-          "You don't have any $status \n appointments yet!",
+          "You don't have any \n appointments yet!",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24,
-            color: Colors.green[500],
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.mediumGreen,
           ),
         ),
       ],

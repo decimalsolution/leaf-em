@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
 
 class MyPlants extends StatelessWidget {
@@ -10,13 +11,13 @@ class MyPlants extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'My Plants',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         actions: [
@@ -25,9 +26,9 @@ class MyPlants extends StatelessWidget {
             child: FloatingActionButton(
               heroTag: 'add-plant',
               mini: true,
-              backgroundColor: Colors.redAccent,
+              backgroundColor: AppColors.coral,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(size.width * 0.1),
               ),
               onPressed: () {
                 Navigator.of(
@@ -40,33 +41,28 @@ class MyPlants extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: size.height * 0.01,
-                children: [
-                  Image.asset(
-                    'assets/images/plants.png',
-                    width: size.width * 0.5,
-                    height: size.height * 0.3,
-                    fit: BoxFit.cover,
-                  ),
-                  Text(
-                    'You don\'t have any plants \n yet!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.green[900],
-                      fontSize: 24,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Image.asset(
+                'assets/images/plant.png',
+                width: size.width * 0.65,
+                height: size.height * 0.2,
+                fit: BoxFit.contain,
               ),
-            ),
-          ],
+              Text(
+                'You don\'t have any plants \n yet!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontFamily: 'Unbounded-Bold',
+                  color: AppColors.mediumGreen,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

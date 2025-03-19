@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class FilterDialog extends StatefulWidget {
   @override
@@ -49,9 +50,13 @@ class _FilterDialogState extends State<FilterDialog> {
         controller: _searchController,
         onChanged: _filterSearch,
         decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.search),
+          prefixIcon: const Icon(Icons.search_sharp),
           hintText: "Search",
-          hintStyle: TextStyle(color: Colors.black, fontSize: 18),
+          hintStyle: TextStyle(
+            fontSize: 18,
+            fontFamily: 'Outfit-Light',
+            color: AppColors.neutralGray,
+          ),
           border: UnderlineInputBorder(
             borderSide: BorderSide(color: Colors.black),
           ),
@@ -76,8 +81,16 @@ class _FilterDialogState extends State<FilterDialog> {
                 itemBuilder: (context, index) {
                   String item = filteredItems[index];
                   return CheckboxListTile(
-                    activeColor: Color(0xFFC45632),
-                    title: Text(item),
+                    activeColor: AppColors.primaryButton,
+                    title: Text(
+                      item,
+                      style: TextStyle(
+                        color: AppColors.darkGray,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     value: selectedItems[item] ?? false,
                     onChanged: (bool? value) {
                       setState(() {
@@ -92,54 +105,59 @@ class _FilterDialogState extends State<FilterDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          style: TextButton.styleFrom(
-            padding: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.06,
-              vertical: screenHeight * 0.01,
+        Row(
+          children: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.06,
+                  vertical: screenHeight * 0.01,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                ),
+                foregroundColor: Colors.black,
+                side: BorderSide(
+                  color: AppColors.coral,
+                  width: screenWidth * 0.003,
+                ),
+              ),
+              child: Text(
+                "Cancel",
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontSize: 16,
+                  // fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.02),
+            SizedBox(width: screenWidth * 0.02),
+            ElevatedButton(
+              onPressed: () {
+                List<String> selected =
+                    selectedItems.entries
+                        .where((entry) => entry.value)
+                        .map((entry) => entry.key)
+                        .toList();
+                Navigator.pop(context, selected);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.coral,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                ),
+              ),
+              child: Text(
+                "Save Changes",
+                style: TextStyle(
+                  color: AppColors.neutralBeige,
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
             ),
-            foregroundColor: Colors.black,
-            side: BorderSide(
-              color: Color(0xFFC45632),
-              width: screenWidth * 0.003,
-            ),
-          ),
-          child: Text(
-            "Cancel",
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            List<String> selected =
-                selectedItems.entries
-                    .where((entry) => entry.value)
-                    .map((entry) => entry.key)
-                    .toList();
-            Navigator.pop(context, selected);
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xFFC45632),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.02),
-            ),
-          ),
-          child: const Text(
-            "Save Changes",
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ],
         ),
       ],
     );

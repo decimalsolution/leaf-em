@@ -285,7 +285,7 @@ class _SignupState extends State<Signup> {
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
-                  placeholder: 'Cell Number*',
+                  placeholder: 'Cell Number (+1 415 555 0132)*',
                   keyboardType: TextInputType.phone,
                 ),
                 PasswordField(

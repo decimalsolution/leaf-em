@@ -61,17 +61,19 @@ class _HomescreenState extends State<Homescreen> {
                           Text(
                             'Hi 🌿',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Regular',
                               fontWeight: FontWeight.w600,
-                              color: Colors.grey[600],
+                              color: AppColors.darkGray,
                             ),
                           ),
                           SizedBox(height: size.height * 0.003),
                           Text(
                             'Abdul Rehman',
                             style: TextStyle(
-                              fontSize: size.width * 0.06,
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Unbounded-Bold',
+                              fontSize: 18,
+                              color: AppColors.navy,
                             ),
                           ),
                         ],
@@ -82,7 +84,7 @@ class _HomescreenState extends State<Homescreen> {
                           'assets/icons/Bell.svg',
                           height: size.height * 0.049,
                           // ignore: deprecated_member_use
-                          color: Colors.black,
+                          color: AppColors.navy,
                         ),
                         onPressed: () {},
                       ),

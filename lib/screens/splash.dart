@@ -55,8 +55,9 @@ class _SplashScreenState extends State<SplashScreen> {
                         'WATER MY PLANTS',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 16,
                           color: Colors.white,
+                          fontFamily: 'Outfit-Bold',
                           fontWeight: FontWeight.w900,
                         ),
                       ),

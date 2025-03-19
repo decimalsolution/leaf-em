@@ -22,7 +22,6 @@ class _AddNewPlantState extends State<AddNewPlant> {
       TextEditingController();
 
   String? selectedAddress;
-  // ignore: unused_field
   File? _image;
   final ImagePicker _picker = ImagePicker();
 

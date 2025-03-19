@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/filter-alert.dart';
 
 class FilterScreen extends StatefulWidget {
@@ -14,44 +15,27 @@ class _FilterScreenState extends State<FilterScreen> {
   double _currentRangeEnd = 5;
   List<String> selectedServices = [];
 
-  // void _openServiceSelectionScreen() async {
-  //   List<String> services = [
-  //     "Propagation",
-  //     "Frost Prep - Beds",
-  //     "Frost Prep - Gardens",
-  //     "Frost Prep - Potted",
-  //     "Consultation",
-  //     "Pest Control",
-  //   ];
-
-  //   final result = await showDialog<List<String>>(
-  //     context: context,
-  //     builder:
-  //         (context) => ServiceSelectionScreen(
-  //           services: services,
-  //           selectedServices: selectedServices,
-  //         ),
-  //   );
-
-  //   if (result != null) {
-  //     setState(() {
-  //       selectedServices = result;
-  //     });
-  //   }
-  // }
-
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Color(0xFF4D6B30),
-        title: const Text("Filter", style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.transparent,
+        title: Text(
+          "Filter",
+          style: TextStyle(
+            color: AppColors.mediumGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
         titleSpacing: screenWidth * -0.03,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {},
+          icon: Icon(Icons.arrow_back_ios, opticalSize: screenWidth * 0.03),
+          onPressed: () {
+            Navigator.pop(context);
+          },
         ),
       ),
       body: Padding(
@@ -63,8 +47,9 @@ class _FilterScreenState extends State<FilterScreen> {
               "Location",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
+                fontFamily: 'Outfit-Light',
+                // fontWeight: FontWeight.w600,
+                color: AppColors.neutralGray,
               ),
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -97,9 +82,14 @@ class _FilterScreenState extends State<FilterScreen> {
                   vertical: screenHeight * 0.02,
                 ),
               ),
-              hint: const Text(
+              hint: Text(
                 "Select your location",
-                style: TextStyle(color: Colors.black54, fontSize: 18),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Light',
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.gray,
+                ),
               ),
               items:
                   hasValue
@@ -130,8 +120,9 @@ class _FilterScreenState extends State<FilterScreen> {
               "Rating",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: Colors.black,
+                fontFamily: 'Outfit-Light',
+                // fontWeight: FontWeight.w600,
+                color: AppColors.neutralGray,
               ),
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -208,11 +199,12 @@ class _FilterScreenState extends State<FilterScreen> {
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
-              "Select your services",
+              "Select services",
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
+                fontFamily: 'Outfit-Light',
+                // fontWeight: FontWeight.w600,
+                color: AppColors.neutralGray,
               ),
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -256,7 +248,12 @@ class _FilterScreenState extends State<FilterScreen> {
                   borderSide: const BorderSide(color: Colors.grey),
                 ),
               ),
-              style: const TextStyle(color: Colors.black54),
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
+                fontWeight: FontWeight.w500,
+                color: AppColors.gray,
+              ),
             ),
             SizedBox(height: screenHeight * 0.05),
             Row(
@@ -266,7 +263,7 @@ class _FilterScreenState extends State<FilterScreen> {
                   child: OutlinedButton(
                     onPressed: () {},
                     style: OutlinedButton.styleFrom(
-                      minimumSize: Size(155, 60),
+                      minimumSize: Size(155, 50),
                       side: BorderSide(color: Colors.green.shade900),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -275,9 +272,9 @@ class _FilterScreenState extends State<FilterScreen> {
                     child: Text(
                       "CANCEL",
                       style: TextStyle(
+                        color: AppColors.darkGreen,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.green.shade900,
+                        fontFamily: 'Outfit-Bold',
                       ),
                     ),
                   ),
@@ -289,7 +286,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       Navigator.pop(context);
                     },
                     style: ElevatedButton.styleFrom(
-                      minimumSize: Size(155, 60),
+                      minimumSize: Size(155, 50),
                       backgroundColor: Color.fromRGBO(189, 82, 65, 1),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -298,9 +295,9 @@ class _FilterScreenState extends State<FilterScreen> {
                     child: Text(
                       "SAVE CHANGES",
                       style: TextStyle(
+                        color: AppColors.neutralBeige,
                         fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.white,
+                        fontFamily: 'Outfit-Bold',
                       ),
                     ),
                   ),

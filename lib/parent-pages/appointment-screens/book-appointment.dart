@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/filters.dart';
 
 class BookAppointmnet extends StatefulWidget {
@@ -18,7 +19,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Color(0xFF4D6B30),
+        backgroundColor: AppColors.darkGreen,
         elevation: 0,
         automaticallyImplyLeading: false,
         titleSpacing: screenWidth * -0.03,
@@ -31,7 +32,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
@@ -40,7 +41,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
           children: [
             Container(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-              color: Color(0xFF4D6B30),
+              color: AppColors.darkGreen,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -68,6 +69,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,
+                      fontFamily: 'Outfit-Medium',
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -77,7 +79,8 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 18,
-                      fontWeight: FontWeight.w400,
+                      fontFamily: 'Outfit-Medium',
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.02),
@@ -87,6 +90,12 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                         child: TextField(
                           decoration: InputDecoration(
                             hintText: 'Search',
+                            hintStyle: TextStyle(
+                              color: AppColors.gray,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              // fontWeight: FontWeight.w900,
+                            ),
                             filled: true,
                             fillColor: Colors.white,
                             prefixIcon: Icon(
@@ -138,20 +147,21 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
               Container(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 decoration: BoxDecoration(
-                  color: Colors.green[50],
+                  color: AppColors.green,
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info, color: Colors.black),
+                    Icon(Icons.info_outline, color: AppColors.darkGreen),
                     SizedBox(width: screenWidth * 0.02),
                     Expanded(
                       child: Text(
-                        'Be sure to select a saved address to use your saved entry instructions! Otherwise, you\'ll need to tell your sitter via chat \nhow to enter your property.',
+                        'Be sure to select a saved address to use your saved entry instructions! Otherwise, you\'ll need to tell your sitter via chat how to enter your property.',
                         style: TextStyle(
-                          fontSize: 14,
-                          color: Color.fromARGB(255, 88, 122, 56),
+                          fontSize: 16,
+                          color: AppColors.darkGreen,
+                          fontFamily: 'Outfit-Medium',
                         ),
                       ),
                     ),
@@ -163,8 +173,8 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       },
                       child: Icon(
                         Icons.close,
-                        color: Colors.black54,
-                        size: screenWidth * 0.04,
+                        color: Colors.black,
+                        size: screenWidth * 0.06,
                       ),
                     ),
                   ],

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 
 class ChangePasswordWidget extends StatefulWidget {
@@ -56,7 +57,11 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
               onTap: toggleExpand,
               child: Text(
                 isChanging ? "Change Password" : "Password Setting",
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Medium',
+                ),
               ),
             ),
             trailing:
@@ -66,8 +71,10 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                       child: Text(
                         "Change",
                         style: TextStyle(
+                          fontWeight: FontWeight.w900,
                           fontSize: 18,
-                          color: Colors.green[900],
+                          fontFamily: 'Outfit-Light',
+                          color: AppColors.darkGreen,
                         ),
                       ),
                     )
@@ -93,6 +100,11 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                         ? [
                           Text(
                             "Forget your password? Logout, and follow the 'forgot password' steps from the login screen.",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: 'Outfit',
+                              color: AppColors.darkGray,
+                            ),
                           ),
                           PasswordField(
                             hintText: "Current Password*",
@@ -112,7 +124,10 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
             ),
           if (isChanging)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.01,
+                vertical: screenHeight * 0.01,
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -121,20 +136,22 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                     child: Text(
                       "CANCEL",
                       style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 16,
                         fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGray,
                       ),
                     ),
                   ),
                   TextButton(
-                    onPressed: cancelEditing,
+                    onPressed: saveChanges,
                     child: Text(
                       "SAVE CHANGES",
                       style: TextStyle(
-                        color: Colors.green[900],
-                        fontSize: 16,
                         fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGreen,
                       ),
                     ),
                   ),
@@ -154,7 +171,11 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
           alignment: Alignment.centerLeft,
           child: Text(
             label,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Outfit-Light',
+              color: Colors.black,
+            ),
           ),
         ),
         SizedBox(height: 4),
@@ -162,24 +183,14 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Outfit-Light',
+              color: Colors.black,
+            ),
           ),
         ),
       ],
-    );
-  }
-
-  Widget buildPasswordField(String label, TextEditingController controller) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: TextField(
-        controller: controller,
-        obscureText: true,
-        decoration: InputDecoration(
-          labelText: label,
-          border: OutlineInputBorder(),
-        ),
-      ),
     );
   }
 }

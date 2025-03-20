@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/add-address.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -8,7 +9,7 @@ class ManageAddress extends StatefulWidget {
 }
 
 class _ManageAddressState extends State<ManageAddress> {
-  bool hasAddress = true; // Initialize with true
+  bool hasAddress = true;
 
   void deleteAddress() {
     setState(() {
@@ -34,13 +35,13 @@ class _ManageAddressState extends State<ManageAddress> {
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: const Text(
           'Manage Address',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
@@ -50,7 +51,10 @@ class _ManageAddressState extends State<ManageAddress> {
             child:
                 hasAddress
                     ? Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.03,
+                        vertical: screenHeight * 0.02,
+                      ),
                       child: ListView(
                         children: [
                           Row(
@@ -62,20 +66,22 @@ class _ManageAddressState extends State<ManageAddress> {
                                   Text(
                                     'home',
                                     style: TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Medium',
                                     ),
                                   ),
                                   Text(
                                     'I-8 Islamabad, Islamabad Capital Territory, Pakistan\n44790',
                                     style: TextStyle(
-                                      color: Colors.grey[600],
-                                      fontSize: 16,
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit',
                                     ),
+                                    softWrap: screenWidth < 600,
                                   ),
                                 ],
                               ),
+                              SizedBox(width: screenWidth * 0.009),
                               PopupMenuButton<String>(
                                 icon: const Icon(
                                   Icons.more_vert,
@@ -93,13 +99,16 @@ class _ManageAddressState extends State<ManageAddress> {
                                         children: [
                                           Icon(
                                             Icons.mode_edit_outline_outlined,
-                                            color: Colors.red,
-                                            size: screenWidth * 0.04,
+                                            color: AppColors.coral,
+                                            size: screenWidth * 0.06,
                                           ),
                                           SizedBox(width: screenWidth * 0.03),
                                           Text(
                                             'Edit',
-                                            style: TextStyle(fontSize: 16),
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontFamily: 'Outfit-Medium',
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -110,13 +119,16 @@ class _ManageAddressState extends State<ManageAddress> {
                                         children: [
                                           Icon(
                                             Icons.delete_outline,
-                                            color: Colors.red,
-                                            size: screenWidth * 0.04,
+                                            color: AppColors.coral,
+                                            size: screenWidth * 0.06,
                                           ),
                                           SizedBox(width: screenWidth * 0.03),
                                           Text(
                                             'Delete',
-                                            style: TextStyle(fontSize: 16),
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontFamily: 'Outfit-Medium',
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -156,9 +168,9 @@ class _ManageAddressState extends State<ManageAddress> {
                           "You haven't added an \n address yet",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.green[600],
+                            fontSize: 20,
+                            fontFamily: 'Unbounded-Bold',
+                            color: AppColors.mediumGreen,
                           ),
                         ),
                       ],

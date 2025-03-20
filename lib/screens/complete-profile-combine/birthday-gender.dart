@@ -222,6 +222,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     SizedBox(height: size.height * 0.02),
                     DropdownButtonFormField<String>(
                       menuMaxHeight: size.height * 0.2,
+                      isExpanded: true,
                       dropdownColor: Colors.white,
                       value: selectedGender,
                       hint: Text(
@@ -275,7 +276,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           selectedGender = newValue;
                         });
                       },
-                      icon: Icon(Icons.expand_more, color: Colors.black54),
+                      icon: Icon(Icons.expand_more, color: Colors.black),
                       style: TextStyle(
                         fontSize: 18,
                         color: Colors.black,

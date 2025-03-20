@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -22,6 +23,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
       TextEditingController();
 
   String? selectedAddress;
+  // ignore: unused_field
   File? _image;
   final ImagePicker _picker = ImagePicker();
 
@@ -51,12 +53,12 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 Navigator.of(context).pop();
               },
             ),
-            const Text(
+            Text(
               'Add New Plant',
               style: TextStyle(
-                color: Colors.green,
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
+                color: AppColors.mediumGreen,
+                fontSize: 24,
+                fontFamily: 'Unbounded-Bold',
               ),
             ),
           ],
@@ -104,6 +106,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                       fontSize: 18,
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black,
+                                      fontFamily: 'Outfit',
                                     ),
                                   ),
                                 ],
@@ -131,6 +134,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                     'Gallery',
                                     style: TextStyle(
                                       fontSize: 18,
+                                      fontFamily: 'Outfit',
                                       fontWeight: FontWeight.w500,
                                       color: Colors.black,
                                     ),
@@ -178,6 +182,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                               'Upload Plant Photo',
                               style: TextStyle(
                                 fontSize: 18,
+                                fontFamily: 'Outfit',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -185,13 +190,19 @@ class _AddNewPlantState extends State<AddNewPlant> {
                               children: [
                                 const Text(
                                   "Choose from ",
-                                  style: TextStyle(fontSize: 14),
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit',
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                                 const Text(
                                   "gallery",
                                   style: TextStyle(
                                     fontSize: 14,
                                     decoration: TextDecoration.underline,
+                                    fontFamily: 'Outfit',
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
@@ -234,7 +245,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
-                        side: BorderSide(color: Colors.green),
+                        side: BorderSide(color: AppColors.mediumGreen),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             size.width * 0.01,
@@ -243,7 +254,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
                       ),
                       child: Text(
                         "CANCEL",
-                        style: TextStyle(color: Colors.green[900]),
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
@@ -254,7 +269,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFFC45632),
+                        backgroundColor: AppColors.primaryButton,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             size.width * 0.01,
@@ -263,7 +278,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
                       ),
                       child: const Text(
                         "ADD PLANT",
-                        style: TextStyle(color: Colors.white),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
@@ -281,27 +300,44 @@ class _AddNewPlantState extends State<AddNewPlant> {
     String hint,
     TextEditingController controller,
   ) {
+    final size = MediaQuery.of(context).size;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
+      padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit',
+            ),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: size.height * 0.01),
           TextField(
             controller: controller,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontFamily: 'Outfit',
+            ),
             decoration: InputDecoration(
               focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.green[900]!),
+                borderSide: BorderSide(color: AppColors.darkGreen),
               ),
               hintText: hint,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+              hintStyle: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 15),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(size.width * 0.01),
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.03,
+              ),
             ),
           ),
         ],
@@ -314,30 +350,45 @@ class _AddNewPlantState extends State<AddNewPlant> {
     String hint,
     TextEditingController controller,
   ) {
+    final size = MediaQuery.of(context).size;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
+      padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit',
+            ),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: size.height * 0.01),
           TextField(
             controller: controller,
             maxLines: 4,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontFamily: 'Outfit',
+            ),
             decoration: InputDecoration(
               hintText: hint,
+              hintStyle: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
+              ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(size.width * 0.01),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: Colors.green[900]!),
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 15,
-                vertical: 10,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.03,
+                vertical: size.height * 0.01,
               ),
             ),
           ),
@@ -355,7 +406,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
         children: [
           const Text(
             "Add Plant Address",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit',
+            ),
           ),
           SizedBox(height: size.height * 0.01),
           DropdownButtonFormField<String>(
@@ -370,13 +425,32 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 horizontal: size.width * 0.03,
               ),
             ),
-            hint: const Text("e.g. Home"),
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontFamily: 'Outfit',
+            ),
+            hint: Text(
+              "e.g. Home",
+              style: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit',
+              ),
+            ),
             items:
                 ["Home", "Office", "Garden", "Other"]
                     .map(
                       (address) => DropdownMenuItem(
                         value: address,
-                        child: Text(address),
+                        child: Text(
+                          address,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontFamily: 'Outfit',
+                          ),
+                        ),
                       ),
                     )
                     .toList(),

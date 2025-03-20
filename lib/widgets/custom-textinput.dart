@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 typedef ValidationFunction = String? Function(String?);
 
@@ -51,7 +52,7 @@ class CustomTextInput extends StatelessWidget {
           decoration: InputDecoration(
             hintText: placeholder,
             hintStyle: TextStyle(
-              color: Color(0xff6C6963),
+              color: AppColors.gray,
               fontSize: 18,
               fontFamily: 'Outfit-Thin',
             ),

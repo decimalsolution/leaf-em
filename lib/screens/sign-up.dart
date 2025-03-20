@@ -98,7 +98,7 @@ class _SignupState extends State<Signup> {
             boxShadow: [
               if (isChecked && userType == null)
                 BoxShadow(
-                  color: Colors.red[800]!,
+                  color: AppColors.coral,
                   spreadRadius: 3,
                   blurRadius: 8,
                   offset: Offset(0, 3),
@@ -197,8 +197,8 @@ class _SignupState extends State<Signup> {
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 18,
-                          fontWeight: FontWeight.w300,
-                          fontFamily: 'Outfit-Medium',
+                          fontWeight: FontWeight.w500,
+                          fontFamily: 'Outfit',
                         ),
                       ),
                     ],
@@ -220,8 +220,8 @@ class _SignupState extends State<Signup> {
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 18,
-                              fontWeight: FontWeight.w300,
-                              fontFamily: 'Outfit-Medium',
+                              fontWeight: FontWeight.w500,
+                              fontFamily: 'Outfit',
                             ),
                           ),
                           Text(
@@ -319,7 +319,8 @@ class _SignupState extends State<Signup> {
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
+                          fontFamily: 'Outfit-Light',
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                       TextButton(
@@ -332,7 +333,8 @@ class _SignupState extends State<Signup> {
                             color: Colors.black,
                             fontSize: 16,
                             decoration: TextDecoration.underline,
-                            fontFamily: 'Outfit-Medium',
+                            fontFamily: 'Outfit-Light',
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
                       ),
@@ -452,7 +454,7 @@ class _SignupState extends State<Signup> {
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
+                          fontFamily: 'Outfit',
                           // fontWeight: FontWeight.w900,
                         ),
                         children: [
@@ -475,7 +477,7 @@ class _SignupState extends State<Signup> {
                               fontSize: 16,
                               decorationColor: AppColors.coral,
                               fontWeight: FontWeight.w900,
-                              fontFamily: 'Outfit-Medium',
+                              fontFamily: 'Outfit',
                             ),
                           ),
                         ],

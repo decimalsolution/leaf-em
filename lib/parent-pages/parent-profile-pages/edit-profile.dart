@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class EditProfileWidget extends StatefulWidget {
   @override
@@ -12,6 +14,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   DateTime? selectedDate;
 
   TextEditingController nameController = TextEditingController();
+  TextEditingController firstnameController = TextEditingController();
+  TextEditingController lastnameController = TextEditingController();
   TextEditingController emailController = TextEditingController();
   TextEditingController contactController = TextEditingController();
   TextEditingController genderController = TextEditingController();
@@ -73,7 +77,11 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               onTap: toggleExpand,
               child: Text(
                 isEditing ? "Edit Profile Information" : "Profile Information",
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18),
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Medium',
+                ),
               ),
             ),
             trailing:
@@ -83,8 +91,10 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                       child: Text(
                         "Edit",
                         style: TextStyle(
+                          fontWeight: FontWeight.w900,
                           fontSize: 18,
-                          color: Colors.green[900],
+                          fontFamily: 'Outfit-Light',
+                          color: AppColors.darkGreen,
                         ),
                       ),
                     )
@@ -92,7 +102,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         ? IconButton(
                           icon: Icon(
                             Icons.keyboard_arrow_down,
-                            size: screenWidth * 0.05,
+                            size: screenWidth * 0.06,
                           ),
                           onPressed: toggleExpand,
                         )
@@ -107,102 +117,249 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: screenHeight * 0.01,
                 children:
                     isEditing
                         ? [
-                          Text('First Name', style: TextStyle(fontSize: 16)),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildEditableField("First Name", nameController),
-                          Text('Last Name', style: TextStyle(fontSize: 16)),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildEditableField("Last Name", nameController),
-                          Text('Email', style: TextStyle(fontSize: 16)),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildEditableField("Email", emailController),
+                          Text(
+                            'First Name',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
+                          ),
+                          CustomTextInput(
+                            controller: firstnameController,
+                            placeholder: 'First Name',
+                            keyboardType: TextInputType.text,
+                          ),
+                          Text(
+                            'Last Name',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
+                          ),
+                          CustomTextInput(
+                            controller: lastnameController,
+                            placeholder: 'Last Name',
+                            keyboardType: TextInputType.text,
+                          ),
+                          Text(
+                            'Email',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
+                          ),
+                          CustomTextInput(
+                            controller: emailController,
+                            placeholder: 'Email',
+                            keyboardType: TextInputType.emailAddress,
+                          ),
                           Text(
                             'Contact Number',
-                            style: TextStyle(fontSize: 16),
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildEditableField(
-                            "Contact Number",
-                            contactController,
+                          CustomTextInput(
+                            controller: contactController,
+                            placeholder: 'Contact Number',
+                            keyboardType: TextInputType.phone,
                           ),
-                          Text('Gender', style: TextStyle(fontSize: 16)),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildGenderfield(),
-                          SizedBox(height: screenHeight * 0.006),
-                          Text('Date of Birth', style: TextStyle(fontSize: 16)),
-                          SizedBox(height: screenHeight * 0.006),
-                          buildbirthdayfield(),
+                          Text(
+                            'Gender',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
+                          ),
+                          DropdownButtonFormField<String>(
+                            menuMaxHeight: screenHeight * 0.2,
+                            isExpanded: true,
+                            dropdownColor: Colors.white,
+                            value: selectedGender,
+                            hint: Text(
+                              'Gender',
+                              style: TextStyle(
+                                fontSize: 18,
+                                color: Colors.black,
+                                fontFamily: 'Outfit-Thin',
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: Colors.green[900]!,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(
+                                  color: Colors.green[900]!,
+                                ),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.03,
+                                vertical: screenHeight * 0.015,
+                              ),
+                            ),
+                            items:
+                                [
+                                  "Male",
+                                  "Female",
+                                  "Transgender Male",
+                                  "Transgender Female",
+                                  "Non-Binary",
+                                  "Gender not listed",
+                                  "Prefer not to share",
+                                ].map((String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(
+                                      value,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Colors.black,
+                                        fontFamily: 'Outfit-Thin',
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                            onChanged: (newValue) {
+                              setState(() {
+                                selectedGender = newValue;
+                              });
+                            },
+                            icon: Icon(Icons.expand_more, color: Colors.black),
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          Text(
+                            'Date of Birth',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: Colors.black,
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => _selectDate(context),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                vertical: screenHeight * 0.015,
+                                horizontal: screenWidth * 0.03,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.green[900]!),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    selectedDate == null
+                                        ? "Birth Date"
+                                        : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      color: Colors.black,
+                                      fontFamily: 'Outfit-Thin',
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.calendar_today_outlined,
+                                    color: Colors.black54,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ]
                         : [
                           Text(
                             'Name',
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Light',
                             ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField("Full Name", nameController.text),
-                          SizedBox(height: screenHeight * 0.006),
                           Text(
                             'Email',
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Light',
                             ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField(
                             "Email Address",
                             emailController.text,
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           Text(
                             'Contact Number',
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Light',
                             ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField(
                             "Contact ",
                             contactController.text,
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           Text(
                             'Gender',
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Light',
                             ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField("Gender", genderController.text),
-                          SizedBox(height: screenHeight * 0.006),
                           Text(
                             'Date of Birth',
                             style: TextStyle(
-                              fontSize: 16,
-                              color: Colors.grey[600],
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Light',
                             ),
                           ),
-                          SizedBox(height: screenHeight * 0.006),
                           buildReadOnlyField(
                             "Date of Birth",
                             dobController.text,
                           ),
-                          SizedBox(height: screenHeight * 0.03),
+                          SizedBox(height: screenHeight * 0.01),
                         ],
               ),
             ),
           if (isEditing)
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.05,
+                horizontal: screenWidth * 0.01,
                 vertical: screenHeight * 0.01,
               ),
               child: Row(
@@ -213,9 +370,10 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     child: Text(
                       "CANCEL",
                       style: TextStyle(
-                        color: Colors.black54,
-                        fontSize: 16,
                         fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGray,
                       ),
                     ),
                   ),
@@ -224,9 +382,10 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     child: Text(
                       "SAVE CHANGES",
                       style: TextStyle(
-                        color: Colors.green[900],
-                        fontSize: 16,
                         fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGreen,
                       ),
                     ),
                   ),
@@ -247,153 +406,21 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
         children: [
           Text(
             label,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              fontWeight: FontWeight.w900,
+              fontSize: 18,
+              fontFamily: 'Outfit-Light',
+            ),
           ),
-          Text(value, style: TextStyle(fontSize: 16, color: Colors.grey[600])),
+          // Text(
+          //   value,
+          //   style: TextStyle(
+          //     fontWeight: FontWeight.w900,
+          //     fontSize: 18,
+          //     fontFamily: 'Outfit-Medium',
+          //   ),
+          // ),
         ],
-      ),
-    );
-  }
-
-  Widget buildEditableField(String label, TextEditingController controller) {
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double screenWidth = MediaQuery.of(context).size.width;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.008),
-      child: TextField(
-        controller: controller,
-        decoration: InputDecoration(
-          disabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            borderSide: BorderSide(
-              color: Colors.green.shade900,
-              width: screenWidth * 0.003,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            borderSide: BorderSide(
-              color: Colors.green.shade900,
-              width: screenWidth * 0.0045,
-            ),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            borderSide: BorderSide(
-              color: Colors.green.shade900,
-              width: screenWidth * 0.003,
-            ),
-          ),
-          fillColor: Colors.white,
-          contentPadding: EdgeInsets.symmetric(
-            vertical: screenHeight * 0.025,
-            horizontal: screenWidth * 0.025,
-          ),
-          hintText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            borderSide: BorderSide(
-              color: Colors.green.shade700,
-              width: screenWidth * 0.003,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildGenderfield() {
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double screenWidth = MediaQuery.of(context).size.width;
-    return DropdownButtonFormField<String>(
-      menuMaxHeight: screenHeight * 0.2,
-      dropdownColor: Colors.white,
-      value: selectedGender,
-      decoration: InputDecoration(
-        border: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.green[900]!),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(screenWidth * 0.03),
-          borderSide: BorderSide(
-            color: Colors.green.shade900,
-            width: screenWidth * 0.003,
-          ),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(screenWidth * 0.03),
-          borderSide: BorderSide(
-            color: Colors.green.shade900,
-            width: screenWidth * 0.0045,
-          ),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(screenWidth * 0.03),
-          borderSide: BorderSide(
-            color: Colors.green.shade900,
-            width: screenWidth * 0.003,
-          ),
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          vertical: screenHeight * 0.025,
-          horizontal: screenWidth * 0.025,
-        ),
-      ),
-      items:
-          [
-            "Male",
-            "Female",
-            "Transgender Male",
-            "Transgender Female",
-            "Non-Binary",
-            "Gender not listed",
-            "Prefer not to share",
-          ].map((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Text(value, style: TextStyle(fontSize: 18)),
-            );
-          }).toList(),
-      onChanged: (newValue) {
-        setState(() {
-          selectedGender = newValue;
-        });
-      },
-      icon: Icon(Icons.expand_more, color: Colors.black54),
-      style: TextStyle(fontSize: 18, color: Colors.black),
-    );
-  }
-
-  Widget buildbirthdayfield() {
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double screenWidth = MediaQuery.of(context).size.width;
-    return GestureDetector(
-      onTap: () => _selectDate(context),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          vertical: screenHeight * 0.023,
-          horizontal: screenWidth * 0.03,
-        ),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: Colors.green.shade900,
-            width: screenWidth * 0.003,
-          ),
-          borderRadius: BorderRadius.circular(screenWidth * 0.03),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              selectedDate == null
-                  ? "Birth Date"
-                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-              style: TextStyle(color: Colors.green[900], fontSize: 18),
-            ),
-            Icon(Icons.calendar_today_outlined, color: Colors.black54),
-          ],
-        ),
       ),
     );
   }

@@ -79,7 +79,7 @@ class BottomNavBar extends StatelessWidget {
                 SvgPicture.asset(
                   navIcons[index],
                   colorFilter: ColorFilter.mode(
-                    isSelected ? Colors.red : Colors.black,
+                    isSelected ? AppColors.coral : Colors.black,
                     BlendMode.srcIn,
                   ),
                   width: isSelected ? size.width * 0.08 : size.width * 0.06,
@@ -90,8 +90,8 @@ class BottomNavBar extends StatelessWidget {
                     style: TextStyle(
                       color: AppColors.coral,
                       fontSize: 16,
-                      fontFamily: 'Outfit-Thin',
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'Outfit-Light',
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
               ],

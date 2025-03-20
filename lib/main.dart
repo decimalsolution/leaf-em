@@ -12,14 +12,29 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        datePickerTheme: DatePickerThemeData(
+          cancelButtonStyle: ButtonStyle(
+            foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+          ),
+          confirmButtonStyle: ButtonStyle(
+            foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+          ),
+          backgroundColor: AppColors.neutralBeige,
+          yearStyle: TextStyle(color: AppColors.darkGreen),
+          dayStyle: TextStyle(color: AppColors.darkGreen),
+          inputDecorationTheme: InputDecorationTheme(
+            labelStyle: TextStyle(color: AppColors.darkGreen),
+            hintStyle: TextStyle(color: AppColors.darkGreen),
+          ),
+        ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
         scaffoldBackgroundColor: AppColors.cream,
         fontFamily: 'Unbounded',
         textSelectionTheme: TextSelectionThemeData(
-          cursorColor: Colors.green[900],
-          selectionColor: Colors.green[700],
-          selectionHandleColor: Colors.green[900],
+          cursorColor: AppColors.mediumGreen,
+          selectionColor: AppColors.mediumGreen,
+          selectionHandleColor: AppColors.mediumGreen,
         ),
       ),
       home: SplashScreen(),

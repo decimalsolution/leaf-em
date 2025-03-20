@@ -83,13 +83,14 @@ class _AppointmentsParentState extends State<AppointmentsParent>
           indicatorColor: AppColors.yellow,
           unselectedLabelStyle: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontFamily: 'Outfit-Medium',
+            // fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
           labelStyle: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
             color: AppColors.yellow,
+            fontFamily: 'Outfit-Medium',
           ),
           tabs: const [
             Tab(text: 'In Progress'),

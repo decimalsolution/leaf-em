@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/change-password.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
 
@@ -21,13 +22,13 @@ class ParentProfileInfo extends StatelessWidget {
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: const Text(
           'Profile',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
@@ -40,17 +41,17 @@ class ParentProfileInfo extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  height: screenHeight * 0.2,
+                  height: screenHeight * 0.25,
                   decoration: BoxDecoration(
                     image: DecorationImage(
-                      image: AssetImage("assets/images/home-back.jpg"),
+                      image: AssetImage('assets/images/manageAccount.png'),
                       fit: BoxFit.cover,
                     ),
                   ),
                 ),
                 Positioned(
                   left: 15,
-                  bottom: -45,
+                  bottom: -35,
                   child: Stack(
                     alignment: Alignment.bottomRight,
                     children: [
@@ -70,7 +71,7 @@ class ParentProfileInfo extends StatelessWidget {
                           onTap: () {},
                           child: CircleAvatar(
                             radius: screenWidth * 0.025,
-                            backgroundColor: Colors.red.shade400,
+                            backgroundColor: AppColors.coral,
                             child: Icon(
                               Icons.edit,
                               size: screenWidth * 0.03,
@@ -90,9 +91,10 @@ class ParentProfileInfo extends StatelessWidget {
               child: Text(
                 "Name",
                 style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.green[900],
+                  fontSize: 20,
+                  fontFamily: 'Unbounded-Bold',
+                  // fontWeight: FontWeight.w900,
+                  color: AppColors.darkGreen,
                 ),
               ),
             ),
@@ -101,9 +103,10 @@ class ParentProfileInfo extends StatelessWidget {
               child: Text(
                 "Email",
                 style: TextStyle(
-                  fontSize: 18,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w400,
+                  fontSize: 16,
+                  color: AppColors.darkGray,
+                  fontFamily: 'Outfit-Light',
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),

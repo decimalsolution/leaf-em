@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
@@ -18,19 +19,18 @@ class Parentprofile extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'My Account',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
       body: Column(
         mainAxisAlignment: MainAxisAlignment.start,
-        spacing: screenHeight * 0.005,
         children: [
           _buildListTile(context, 'Profile', ParentProfileInfo()),
           _buildListTile(context, 'Manage Addresses', ManageAddress()),
@@ -43,9 +43,10 @@ class Parentprofile extends StatelessWidget {
             title: Text(
               'Delete Account',
               style: TextStyle(
-                fontSize: 18,
-                color: Colors.red,
-                fontWeight: FontWeight.w500,
+                fontSize: 16,
+                color: AppColors.coral,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Outfit',
               ),
             ),
             onTap: () {
@@ -60,8 +61,9 @@ class Parentprofile extends StatelessWidget {
             'Version: 1.3.19',
             style: TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w400,
+              fontWeight: FontWeight.w500,
               color: Colors.black,
+              fontFamily: 'Outfit',
             ),
           ),
         ],
@@ -70,18 +72,21 @@ class Parentprofile extends StatelessWidget {
   }
 
   Widget _buildListTile(BuildContext context, String title, Widget screen) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Column(
       children: [
         ListTile(
           title: Text(
             title,
             style: TextStyle(
-              fontSize: 18,
-              color: Colors.black87,
-              fontWeight: FontWeight.w400,
+              fontSize: 16,
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit',
             ),
           ),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          trailing: Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
           onTap: () {
             Navigator.push(
               context,
@@ -89,22 +94,24 @@ class Parentprofile extends StatelessWidget {
             );
           },
         ),
-        Divider(height: 1, color: Colors.grey.shade300),
+        Divider(height: screenHeight * 0.0003, color: AppColors.gray),
       ],
     );
   }
 
   // ignore: non_constant_identifier_names
   Widget _LogoutListTile(BuildContext context, String title, Widget screen) {
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Column(
       children: [
         ListTile(
           title: Text(
             title,
             style: TextStyle(
-              fontSize: 18,
-              color: Colors.red,
-              fontWeight: FontWeight.w500,
+              fontSize: 16,
+              color: AppColors.coral,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Outfit',
             ),
           ),
           onTap: () {
@@ -114,7 +121,7 @@ class Parentprofile extends StatelessWidget {
             );
           },
         ),
-        Divider(height: 1, color: Colors.grey.shade300),
+        Divider(height: screenHeight * 0.0003, color: AppColors.gray),
       ],
     );
   }

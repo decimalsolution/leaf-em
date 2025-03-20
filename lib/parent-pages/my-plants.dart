@@ -26,7 +26,7 @@ class MyPlants extends StatelessWidget {
             child: FloatingActionButton(
               heroTag: 'add-plant',
               mini: true,
-              backgroundColor: AppColors.coral,
+              backgroundColor: Color(0xFFED6653),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(size.width * 0.1),
               ),

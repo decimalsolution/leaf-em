@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -21,7 +22,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            size: screenWidth * 0.06,
+            size: screenWidth * 0.05,
             color: Colors.white,
           ),
           onPressed: () => Navigator.pop(context),
@@ -31,8 +32,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           'Payment Methods',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w700,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
@@ -43,7 +44,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           children: [
             Text(
               'My Cards',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 20,
+                fontFamily: 'Outfit-Medium',
+                color: Colors.black,
+              ),
             ),
             hasCard
                 ? SizedBox(height: screenHeight * 0.02)
@@ -65,7 +70,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Icon(Icons.credit_card, size: screenWidth * 0.15),
+                      Icon(Icons.credit_card, size: screenWidth * 0.12),
                       SizedBox(width: screenWidth * 0.03),
                       Expanded(
                         child: Column(
@@ -75,6 +80,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                               '**** **** **** 1234',
                               style: TextStyle(
                                 fontSize: 16,
+                                fontFamily: 'Outfit-Medium',
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -82,7 +88,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                               'Card Expires at: 12/26',
                               style: TextStyle(
                                 fontSize: 14,
-                                color: Colors.grey,
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit',
                               ),
                             ),
                             Row(
@@ -92,8 +99,8 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                                   'Default',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey,
-                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.gray,
+                                    fontFamily: 'Outfit',
                                   ),
                                 ),
                                 TextButton(
@@ -103,20 +110,27 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                                   child: Text(
                                     "Edit",
                                     style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
                                       color: Colors.black,
+                                      fontFamily: 'Outfit',
                                     ),
                                   ),
                                 ),
                                 TextButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    showBottomSheet(
+                                      context: context,
+                                      builder:
+                                          (context) =>
+                                              editCardBottomSheet(context),
+                                    );
+                                  },
                                   child: Text(
                                     "Delete",
                                     style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
+                                      fontSize: 14,
                                       color: Colors.black,
+                                      fontFamily: 'Outfit',
                                     ),
                                   ),
                                 ),
@@ -202,44 +216,37 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
         children: [
           Text(
             "Edit Payment Methods",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
           ),
           SizedBox(height: screenHeight * 0.01),
           Text(
             "Update details of your payment methods.",
             style: TextStyle(
               fontSize: 18,
-              fontWeight: FontWeight.w400,
-              color: Colors.grey,
+              fontFamily: 'Outfit-Medium',
+              color: AppColors.gray,
             ),
           ),
-          SizedBox(height: screenHeight * 0.01),
-          Text("Card Holder Name", style: TextStyle(fontSize: 14)),
-          // SizedBox(height: screenHeight * 0.01),
+          SizedBox(height: screenHeight * 0.03),
+          Text(
+            "Card Holder Name",
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Outfit-Light',
+              color: AppColors.gray,
+            ),
+          ),
           CustomTextInput(
             placeholder: 'Card Holder Name',
             keyboardType: TextInputType.text,
           ),
-          // TextField(
-          //   decoration: InputDecoration(
-          //     border: OutlineInputBorder(),
-          //     hintText: "Card Holder Name",
-          //   ),
-          // ),
           SizedBox(height: screenHeight * 0.01),
-          // Card Number
           Text("Card Number", style: TextStyle(fontSize: 14)),
           // SizedBox(height: screenHeight * 0.01),
           CustomTextInput(
             placeholder: '**** **** **** 1234',
             keyboardType: TextInputType.number,
           ),
-          // TextField(
-          //   decoration: InputDecoration(
-          //     border: OutlineInputBorder(),
-          //     hintText: "**** **** **** 1234",
-          //   ),
-          // ),
           SizedBox(height: screenHeight * 0.02),
           Row(
             children: [

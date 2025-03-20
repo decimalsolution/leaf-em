@@ -19,7 +19,7 @@ class Parentprofile extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'My Account',
           style: TextStyle(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class ChatsSitter extends StatelessWidget {
   const ChatsSitter({super.key});
@@ -9,13 +10,13 @@ class ChatsSitter extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'Chats',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         actions: [
@@ -24,6 +25,7 @@ class ChatsSitter extends StatelessWidget {
             style: TextStyle(
               color: Colors.white,
               fontSize: 16,
+              fontFamily: 'Outfit',
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -34,31 +36,38 @@ class ChatsSitter extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(size.width * 0.03),
             child: TextField(
-              style: TextStyle(fontSize: 14),
-              cursorColor: Colors.green[900],
+              style: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
+              ),
               onChanged: (query) {},
               decoration: InputDecoration(
                 fillColor: Colors.white,
                 filled: true,
                 hintText: 'Search...',
-                hintStyle: TextStyle(fontSize: 17),
+                hintStyle: TextStyle(
+                  color: AppColors.gray,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Light',
+                ),
                 prefixIcon: Icon(
                   Icons.search_rounded,
-                  color: Colors.green[900],
+                  color: AppColors.darkGray,
                   size: size.width * 0.06,
                 ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.width * 0.02),
+                  borderRadius: BorderRadius.circular(size.width * 0.035),
                   borderSide: BorderSide(color: Colors.green[900]!),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(size.width * 0.035),
                   borderSide: BorderSide(color: Colors.green[900]!),
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(15),
+                  borderRadius: BorderRadius.circular(size.width * 0.035),
                   borderSide: BorderSide(color: Colors.green[900]!),
                 ),
               ),
@@ -70,7 +79,7 @@ class ChatsSitter extends StatelessWidget {
             style: TextStyle(
               color: Colors.black,
               fontSize: 20,
-              fontWeight: FontWeight.w800,
+              fontFamily: 'Outfit-Bold',
             ),
           ),
           Spacer(),

@@ -47,7 +47,7 @@ class _MainScreenState extends State<MainScreen> {
       AppointmentSitter(),
       Wallet(),
       const ChatsSitter(),
-      const SitterProfile(),
+      SitterProfile(),
     ];
   }
 

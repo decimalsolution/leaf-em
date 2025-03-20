@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -36,17 +39,17 @@ class _AppointmentSitterState extends State<AppointmentSitter>
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    // final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: Colors.green[900],
+        titleSpacing: screenWidth * 0.02,
         title: const Text(
           'My Appointments',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.bold,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         actions: [
@@ -55,11 +58,20 @@ class _AppointmentSitterState extends State<AppointmentSitter>
             child: FloatingActionButton(
               mini: true,
               heroTag: 'add-appointment',
-              backgroundColor: Colors.redAccent,
+              backgroundColor: AppColors.coral,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return BookAppointmnet();
+                    },
+                  ),
+                );
+              },
               child: const Icon(Icons.add, color: Colors.white),
             ),
           ),
@@ -68,16 +80,17 @@ class _AppointmentSitterState extends State<AppointmentSitter>
           isScrollable: true,
           tabAlignment: TabAlignment.start,
           controller: _mainTabController,
-          indicatorColor: Colors.yellow,
+          indicatorColor: AppColors.yellow,
           unselectedLabelStyle: const TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontFamily: 'Outfit-Medium',
+            // fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
-          labelStyle: const TextStyle(
+          labelStyle: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: Colors.yellow,
+            color: AppColors.yellow,
+            fontFamily: 'Outfit-Medium',
           ),
           tabs: const [
             Tab(text: 'In Progress'),
@@ -90,9 +103,9 @@ class _AppointmentSitterState extends State<AppointmentSitter>
       body: TabBarView(
         controller: _mainTabController,
         children: [
-          _buildAppointmentList('In Progress'),
-          _buildAppointmentList('Requested'),
-          _buildAppointmentList('Confirmed'),
+          _buildAppointmentList(context, 'In Progress'),
+          _buildAppointmentList(context, 'Requested'),
+          _buildAppointmentList(context, 'Confirmed'),
           _buildPastAppointmentsTab(),
         ],
       ),
@@ -106,11 +119,15 @@ class _AppointmentSitterState extends State<AppointmentSitter>
           color: Colors.transparent,
           child: TabBar(
             controller: _pastTabController,
-            labelColor: Colors.red,
+            labelColor: AppColors.coral,
             unselectedLabelColor: Colors.grey[700],
-            indicatorColor: Colors.red,
+            indicatorColor: AppColors.coral,
             indicatorSize: TabBarIndicatorSize.label,
-            labelStyle: TextStyle(fontSize: 15),
+            labelStyle: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-Light',
+              color: AppColors.gray,
+            ),
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             tabs: const [
@@ -127,11 +144,11 @@ class _AppointmentSitterState extends State<AppointmentSitter>
           child: TabBarView(
             controller: _pastTabController,
             children: [
-              _buildPastAppointmentsList('Completed'),
-              _buildPastAppointmentsList('Cancelled'),
-              _buildPastAppointmentsList('Missed'),
-              _buildPastAppointmentsList('Refunded'),
-              _buildPastAppointmentsList('Rejected'),
+              _buildPastAppointmentsList(context, 'Completed'),
+              _buildPastAppointmentsList(context, 'Cancelled'),
+              _buildPastAppointmentsList(context, 'Missed'),
+              _buildPastAppointmentsList(context, 'Refunded'),
+              _buildPastAppointmentsList(context, 'Rejected'),
             ],
           ),
         ),
@@ -140,19 +157,43 @@ class _AppointmentSitterState extends State<AppointmentSitter>
   }
 }
 
-Widget _buildAppointmentList(String status) {
+Widget _buildAppointmentList(BuildContext context, String status) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
   return Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Image.asset(
+          'assets/images/plant.png',
+          width: screenWidth * 0.9,
+          height: screenHeight * 0.2,
+        ),
         Text(
-          "You don't have any $status \n appointments yet!",
+          // "You don't have any $status \n appointments yet!",
+          "You don't have any \n appointments yet!",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24,
-            color: Colors.green[700],
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.mediumGreen,
+          ),
+        ),
+        SizedBox(height: screenHeight * 0.02),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+          child: CustomButton(
+            text: 'FIND A SITTER',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) {
+                    return BookAppointmnet();
+                  },
+                ),
+              );
+            },
           ),
         ),
       ],
@@ -160,19 +201,25 @@ Widget _buildAppointmentList(String status) {
   );
 }
 
-Widget _buildPastAppointmentsList(String status) {
+Widget _buildPastAppointmentsList(BuildContext context, String status) {
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
   return Center(
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Image.asset('assets/images/plant.png', width: 150, height: 150),
+        Image.asset(
+          'assets/images/plant.png',
+          width: screenWidth * 0.9,
+          height: screenHeight * 0.2,
+        ),
         Text(
-          "You don't have any $status \n appointments yet!",
+          "You don't have any \n appointments yet!",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 24,
-            color: Colors.green[700],
-            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.mediumGreen,
           ),
         ),
       ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class Wallet extends StatefulWidget {
   @override
@@ -29,11 +30,16 @@ class _WalletState extends State<Wallet> {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.green[900],
+        titleSpacing: -10,
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'View Earning',
           textAlign: TextAlign.start,
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+          ),
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_sharp, color: Colors.white),
@@ -50,7 +56,7 @@ class _WalletState extends State<Wallet> {
               readOnly: true,
               onTap: _selectDate,
               decoration: InputDecoration(
-                labelText: "Select Date",
+                hintText: "Select Date",
                 border: OutlineInputBorder(
                   borderSide: BorderSide(color: Colors.green.shade700),
                 ),
@@ -83,9 +89,9 @@ class _WalletState extends State<Wallet> {
                     "You don’t have any \n earnings yet!",
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.green[700],
+                      fontSize: 20,
+                      fontFamily: 'Unbounded-Bold',
+                      color: AppColors.mediumGreen,
                     ),
                   ),
                 ],

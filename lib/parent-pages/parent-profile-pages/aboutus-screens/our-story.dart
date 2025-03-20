@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class OurStory extends StatefulWidget {
@@ -37,9 +38,9 @@ class _OurStoryState extends State<OurStory> {
         title: Text(
           widget.title,
           style: TextStyle(
-            color: Colors.green[700],
-            fontWeight: FontWeight.w900,
-            fontSize: 28,
+            color: AppColors.darkGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),

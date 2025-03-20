@@ -19,7 +19,7 @@ class Parentprofile extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: AppColors.darkGreen,
+        backgroundColor: Colors.green[900],
         title: Text(
           'My Account',
           style: TextStyle(
@@ -94,7 +94,7 @@ class Parentprofile extends StatelessWidget {
             );
           },
         ),
-        Divider(height: screenHeight * 0.0003, color: AppColors.gray),
+        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
       ],
     );
   }
@@ -121,7 +121,7 @@ class Parentprofile extends StatelessWidget {
             );
           },
         ),
-        Divider(height: screenHeight * 0.0003, color: AppColors.gray),
+        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
       ],
     );
   }

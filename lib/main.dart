@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
           confirmButtonStyle: ButtonStyle(
             foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
           ),
-          backgroundColor: AppColors.neutralBeige,
+          backgroundColor: AppColors.cream,
           yearStyle: TextStyle(color: AppColors.darkGreen),
           dayStyle: TextStyle(color: AppColors.darkGreen),
           inputDecorationTheme: InputDecorationTheme(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class FAQsScreen extends StatefulWidget {
   @override
@@ -39,7 +40,7 @@ class _FAQsScreenState extends State<FAQsScreen> {
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
-            color: Colors.green.shade700,
+            color: AppColors.darkGreen,
             size: screenWidth * 0.04,
           ),
           onPressed: () {
@@ -50,7 +51,7 @@ class _FAQsScreenState extends State<FAQsScreen> {
         title: Text(
           "FAQs",
           style: TextStyle(
-            color: Colors.green.shade700,
+            color: AppColors.mediumGreen,
             fontWeight: FontWeight.w900,
             fontSize: 24,
           ),
@@ -63,14 +64,18 @@ class _FAQsScreenState extends State<FAQsScreen> {
           children: [
             Text(
               "How can we help you?",
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w400,
+                fontFamily: 'Outfit-Medium',
+              ),
             ),
             SizedBox(height: screenHeight * 0.03),
             Text(
               "General",
               style: TextStyle(
                 fontSize: 20,
-                fontWeight: FontWeight.w700,
+                fontFamily: 'Outfit-Medium',
                 color: Colors.grey[900],
               ),
             ),
@@ -117,7 +122,11 @@ class _FAQItemState extends State<FAQItem> {
       child: ExpansionTile(
         title: Text(
           widget.question,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.black,
+            fontFamily: 'Outfit-Medium',
+          ),
         ),
         children: [
           Padding(
@@ -130,7 +139,11 @@ class _FAQItemState extends State<FAQItem> {
               ),
               child: Text(
                 widget.answer,
-                style: TextStyle(fontSize: 14, color: Colors.black),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.black,
+                  fontFamily: 'Outfit-Light',
+                ),
               ),
             ),
           ),

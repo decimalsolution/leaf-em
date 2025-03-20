@@ -3,7 +3,7 @@ import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/privacy-policy-screen.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/web-view-screen.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/our-story.dart';
 
 class AboutUsScreen extends StatelessWidget {
   @override
@@ -25,9 +25,9 @@ class AboutUsScreen extends StatelessWidget {
         title: Text(
           "About Leaf'Em",
           style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
             color: Colors.white,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         elevation: 0,
@@ -70,7 +70,11 @@ class AboutUsScreen extends StatelessWidget {
           ),
           title: Text(
             title,
-            style: TextStyle(fontSize: 18, color: Colors.black87),
+            style: TextStyle(
+              fontSize: 18,
+              color: Colors.black,
+              fontFamily: 'Oufit-Bold',
+            ),
           ),
           trailing: Icon(Icons.arrow_forward_ios, size: 16),
           onTap: () {
@@ -110,7 +114,11 @@ class AboutUsScreen extends StatelessWidget {
           ),
           title: Text(
             title,
-            style: TextStyle(fontSize: 18, color: Colors.black87),
+            style: TextStyle(
+              fontSize: 18,
+              color: Colors.black,
+              fontFamily: 'Oufit-Bold',
+            ),
           ),
           trailing: Icon(Icons.arrow_forward_ios, size: 16),
           onTap: () {

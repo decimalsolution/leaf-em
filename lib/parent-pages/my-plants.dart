@@ -11,7 +11,7 @@ class MyPlants extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: AppColors.darkGreen,
+        backgroundColor: Colors.green[900],
         title: Text(
           'My Plants',
           style: TextStyle(

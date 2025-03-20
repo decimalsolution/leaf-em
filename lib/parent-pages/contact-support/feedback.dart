@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
@@ -19,7 +20,11 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.green.shade900),
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.darkGreen,
+            size: screenWidth * 0.04,
+          ),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -27,9 +32,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
         title: Text(
           "Feedback",
           style: TextStyle(
-            color: Colors.green.shade900,
-            fontWeight: FontWeight.w700,
-            fontSize: 26,
+            color: AppColors.mediumGreen,
+            fontWeight: FontWeight.w900,
+            fontSize: 24,
           ),
         ),
         titleSpacing: screenWidth * -0.03,
@@ -43,15 +48,20 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             Text(
               "We'd to hear from your!",
               style: TextStyle(
-                color: Colors.grey[500],
+                color: AppColors.neutralGray,
                 fontSize: 24,
-                fontWeight: FontWeight.w500,
+                fontFamily: 'Outfit-Medium',
               ),
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
               "Subject",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Oufit-Medium',
+                color: Colors.black,
+              ),
             ),
             SizedBox(height: screenWidth * 0.02),
             CustomTextInput(
@@ -59,17 +69,15 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               controller: subjectController,
               keyboardType: TextInputType.text,
             ),
-            // TextField(
-            //   controller: subjectController,
-            //   decoration: InputDecoration(
-            //     hintText: "What's on your mind?",
-            //     border: OutlineInputBorder(),
-            //   ),
-            // ),
             SizedBox(height: screenHeight * 0.02),
             Text(
               "Message",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Oufit-Medium',
+                color: Colors.black,
+              ),
             ),
             SizedBox(height: screenHeight * 0.02),
             Padding(
@@ -77,10 +85,21 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               child: TextField(
                 controller: messageController,
                 maxLines: 6,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 20,
+                  fontFamily: 'Outfit-Thin',
+                  fontWeight: FontWeight.w900,
+                ),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
                   hintText: "Your thoughts here...",
+                  hintStyle: TextStyle(
+                    color: AppColors.gray,
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Thin',
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(screenWidth * 0.03),
                     borderSide: BorderSide(
@@ -112,7 +131,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   errorBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(screenWidth * 0.03),
                     borderSide: BorderSide(
-                      color: Colors.red,
+                      color: AppColors.coral,
                       width: screenWidth * 0.003,
                     ),
                   ),
@@ -121,11 +140,18 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             ),
             SizedBox(height: screenHeight * 0.02),
             CustomButton(
-              text: 'Submit',
+              text: 'SUBMIT',
               onPressed: () {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text("Feedback submitted!"),
+                    content: Text(
+                      "Feedback submitted!",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 18,
+                      ),
+                    ),
                     backgroundColor: Colors.green,
                   ),
                 );

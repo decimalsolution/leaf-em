@@ -11,6 +11,12 @@ class PaymentMethods extends StatefulWidget {
 
 class _PaymentMethodsScreenState extends State<PaymentMethods> {
   bool hasCard = true;
+  void deleteCard() {
+    setState(() {
+      hasCard = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -118,12 +124,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                                 ),
                                 TextButton(
                                   onPressed: () {
-                                    showBottomSheet(
-                                      context: context,
-                                      builder:
-                                          (context) =>
-                                              editCardBottomSheet(context),
-                                    );
+                                    deleteCard();
                                   },
                                   child: Text(
                                     "Delete",
@@ -154,9 +155,9 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                         "You haven't put a card on a file \n yet",
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.green[600],
+                          fontSize: 18,
+                          fontFamily: 'Unbounded-Bold',
+                          color: AppColors.mediumGreen,
                         ),
                       ),
                     ],
@@ -236,13 +237,21 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
               color: AppColors.gray,
             ),
           ),
+          SizedBox(height: screenHeight * 0.01),
           CustomTextInput(
             placeholder: 'Card Holder Name',
             keyboardType: TextInputType.text,
           ),
           SizedBox(height: screenHeight * 0.01),
-          Text("Card Number", style: TextStyle(fontSize: 14)),
-          // SizedBox(height: screenHeight * 0.01),
+          Text(
+            "Card Number",
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Outfit-Light',
+              color: AppColors.gray,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.01),
           CustomTextInput(
             placeholder: '**** **** **** 1234',
             keyboardType: TextInputType.number,
@@ -254,82 +263,114 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Card Expiry Date", style: TextStyle(fontSize: 14)),
-                    SizedBox(height: screenHeight * 0.01),
-                    TextField(
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        hintText: 'MM/YY',
-                        hintStyle: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 18,
-                        ),
-                        contentPadding: EdgeInsets.only(
-                          left: screenWidth * 0.03,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            width: screenWidth * 0.003,
-                            color: Color(0xFF304D0A),
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            width: screenWidth * 0.03,
-                            color: Colors.green[600]!,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
+                    Text(
+                      "Card Expiry Date",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Light',
+                        color: AppColors.gray,
                       ),
                     ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.01,
+                      ),
+                      child: CustomTextInput(
+                        placeholder: 'MM/YY',
+                        keyboardType: TextInputType.datetime,
+                      ),
+                    ),
+                    // TextField(
+                    //   decoration: InputDecoration(
+                    //     filled: true,
+                    //     fillColor: Colors.white,
+                    //     hintText: 'MM/YY',
+                    //     hintStyle: const TextStyle(
+                    //       color: Colors.grey,
+                    //       fontSize: 18,
+                    //     ),
+                    //     contentPadding: EdgeInsets.only(
+                    //       left: screenWidth * 0.03,
+                    //     ),
+                    //     focusedBorder: OutlineInputBorder(
+                    //       borderSide: BorderSide(
+                    //         width: screenWidth * 0.003,
+                    //         color: Color(0xFF304D0A),
+                    //       ),
+                    //       borderRadius: BorderRadius.circular(
+                    //         screenWidth * 0.03,
+                    //       ),
+                    //     ),
+                    //     border: OutlineInputBorder(
+                    //       borderSide: BorderSide(
+                    //         width: screenWidth * 0.03,
+                    //         color: Colors.green[600]!,
+                    //       ),
+                    //       borderRadius: BorderRadius.circular(
+                    //         screenWidth * 0.03,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
-              SizedBox(width: screenWidth * 0.03),
+              SizedBox(width: screenWidth * 0.02),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("CVV", style: TextStyle(fontSize: 14)),
-                    SizedBox(height: screenHeight * 0.01),
-                    TextField(
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.white,
-                        hintText: '123',
-                        hintStyle: const TextStyle(
-                          color: Colors.grey,
-                          fontSize: 18,
-                        ),
-                        contentPadding: EdgeInsets.only(
-                          left: screenWidth * 0.03,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            width: screenWidth * 0.003,
-                            color: Color(0xFF304D0A),
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            width: screenWidth * 0.03,
-                            color: Colors.green[600]!,
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
+                    Text(
+                      "CVV",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Light',
+                        color: AppColors.gray,
                       ),
                     ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.02,
+                      ),
+                      child: CustomTextInput(
+                        placeholder: '321',
+                        keyboardType: TextInputType.number,
+                      ),
+                    ),
+                    // TextField(
+                    //   decoration: InputDecoration(
+                    //     filled: true,
+                    //     fillColor: Colors.white,
+                    //     hintText: '123',
+                    //     hintStyle: const TextStyle(
+                    //       color: Colors.grey,
+                    //       fontSize: 18,
+                    //     ),
+                    //     contentPadding: EdgeInsets.only(
+                    //       left: screenWidth * 0.03,
+                    //     ),
+                    //     focusedBorder: OutlineInputBorder(
+                    //       borderSide: BorderSide(
+                    //         width: screenWidth * 0.003,
+                    //         color: Color(0xFF304D0A),
+                    //       ),
+                    //       borderRadius: BorderRadius.circular(
+                    //         screenWidth * 0.03,
+                    //       ),
+                    //     ),
+                    //     border: OutlineInputBorder(
+                    //       borderSide: BorderSide(
+                    //         width: screenWidth * 0.03,
+                    //         color: Colors.green[600]!,
+                    //       ),
+                    //       borderRadius: BorderRadius.circular(
+                    //         screenWidth * 0.03,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -349,7 +390,11 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                   ),
                   child: Text(
                     "Cancel",
-                    style: TextStyle(color: Colors.green.shade900),
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 18,
+                      fontFamily: 'Outfit-Medium',
+                    ),
                   ),
                 ),
               ),
@@ -357,14 +402,18 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context),
-                  child: Text(
-                    "Update",
-                    style: TextStyle(color: Colors.white, fontSize: 18),
-                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFFC45632),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: Text(
+                    "Update",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontFamily: 'Outfit-Medium',
                     ),
                   ),
                 ),

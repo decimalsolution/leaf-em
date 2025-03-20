@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 
@@ -21,7 +22,7 @@ class ContactSupport extends StatelessWidget {
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         backgroundColor: Colors.green.shade900,
@@ -45,7 +46,12 @@ class ContactSupport extends StatelessWidget {
             SizedBox(height: screenHeight * 0.03),
             Text(
               "Still need us?",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Oufit-Medium',
+                color: Colors.black,
+              ),
             ),
             SizedBox(height: screenHeight * 0.005),
             buildSupportCard(
@@ -57,7 +63,11 @@ class ContactSupport extends StatelessWidget {
             SizedBox(height: screenHeight * 0.03),
             Text(
               "Have feedback on the app?",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                fontFamily: 'Oufit-Medium',
+              ),
             ),
             SizedBox(height: screenHeight * 0.005),
             buildSupportCard(
@@ -106,15 +116,15 @@ class ContactSupport extends StatelessWidget {
                       color: Colors.red.shade100,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(icon, color: Color(0xFFC45632), size: 28),
+                    child: Icon(icon, color: AppColors.coral, size: 28),
                   ), // Icon
                   SizedBox(width: screenWidth * 0.04),
                   Text(
                     title,
                     style: TextStyle(
                       fontSize: 22,
-                      color: Color(0xFFC45632),
-                      fontWeight: FontWeight.w400,
+                      color: AppColors.coral,
+                      fontFamily: 'Oufit-Medium',
                     ),
                   ),
                 ],
@@ -123,7 +133,7 @@ class ContactSupport extends StatelessWidget {
                 Icons.arrow_outward_outlined,
                 size: screenWidth * 0.06,
                 color: Colors.black54,
-              ), // Arrow Icon
+              ),
             ],
           ),
         ),

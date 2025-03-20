@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
   @override
@@ -8,10 +10,10 @@ class AddCardBottomSheet extends StatefulWidget {
 class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   bool isCheckedDefault = false;
   bool isCheckedTerms = false;
-  TextEditingController _cardHolderController = TextEditingController();
-  TextEditingController _cardNumberController = TextEditingController();
-  TextEditingController _expiryDateController = TextEditingController();
-  TextEditingController _cvvController = TextEditingController();
+  final TextEditingController _cardHolderController = TextEditingController();
+  final TextEditingController _cardNumberController = TextEditingController();
+  final TextEditingController _expiryDateController = TextEditingController();
+  final TextEditingController _cvvController = TextEditingController();
 
   @override
   void dispose() {
@@ -47,85 +49,114 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
               children: [
                 Text(
                   "Add New Payment Method",
-                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
                 ),
                 SizedBox(height: screenHeight * 0.01),
                 Text(
                   "Please enter details to add a new payment method.",
-                  style: TextStyle(fontSize: 16, color: Colors.grey[500]),
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Medium',
+                    color: AppColors.gray,
+                  ),
                 ),
                 SizedBox(height: screenHeight * 0.03),
-                Text("Card Holder Name", style: TextStyle(fontSize: 18)),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _cardHolderController,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: "Card Holder Name",
+                Text(
+                  "Card Holder Name",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Light',
+                    color: AppColors.gray,
                   ),
                 ),
-                SizedBox(height: screenHeight * 0.02),
-                Text("Card Number", style: TextStyle(fontSize: 18)),
                 SizedBox(height: screenHeight * 0.01),
-                TextField(
-                  controller: _cardNumberController,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(),
-                    hintText: "**** **** **** ****",
-                    prefixIcon: Icon(Icons.credit_card, color: Colors.grey),
-                  ),
-                  keyboardType: TextInputType.number,
+                CustomTextInput(
+                  placeholder: 'Card Holder Name',
+                  keyboardType: TextInputType.text,
+                  controller: _cardHolderController,
                 ),
-
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  "Card Number",
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Light',
+                    color: AppColors.gray,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                CustomTextInput(
+                  placeholder: '**** **** **** 1234',
+                  keyboardType: TextInputType.number,
+                  controller: _cardNumberController,
+                ),
                 SizedBox(height: screenHeight * 0.02),
-
                 Row(
                   children: [
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Expiry Date", style: TextStyle(fontSize: 18)),
-                          SizedBox(height: screenHeight * 0.01),
-                          TextField(
-                            controller: _expiryDateController,
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(),
-                              hintText: "MM/YY",
+                          Text(
+                            "Card Expiry Date",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: AppColors.gray,
                             ),
-                            keyboardType: TextInputType.number,
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.01,
+                            ),
+                            child: CustomTextInput(
+                              placeholder: 'MM/YY',
+                              keyboardType: TextInputType.datetime,
+                              controller: _expiryDateController,
+                            ),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(width: 10),
+                    SizedBox(width: screenWidth * 0.02),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("CVV", style: TextStyle(fontSize: 18)),
-                          SizedBox(height: screenHeight * 0.01),
-                          TextField(
-                            controller: _cvvController,
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(),
-                              hintText: "CVV",
+                          Text(
+                            "CVV",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Light',
+                              color: AppColors.gray,
                             ),
-                            keyboardType: TextInputType.number,
-                            obscureText: true,
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.02,
+                            ),
+                            child: CustomTextInput(
+                              placeholder: '321',
+                              keyboardType: TextInputType.number,
+                              controller: _cvvController,
+                            ),
                           ),
                         ],
                       ),
                     ),
                   ],
                 ),
-
-                SizedBox(height: 15),
-
+                SizedBox(height: screenHeight * 0.01),
                 Row(
                   children: [
                     Checkbox(
-                      activeColor: Color(0xFFC45632),
+                      activeColor: AppColors.primaryButton,
+                      side: BorderSide(
+                        color: AppColors.gray,
+                        width: screenWidth * 0.0015,
+                      ),
                       value: isCheckedDefault,
                       onChanged: (value) {
                         setState(() {
@@ -133,14 +164,25 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                         });
                       },
                     ),
-                    Text("Set as Default", style: TextStyle(fontSize: 14)),
+                    Text(
+                      "Set as Default",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Light',
+                        color: Colors.black,
+                      ),
+                    ),
                   ],
                 ),
 
                 Row(
                   children: [
                     Checkbox(
-                      activeColor: Color(0xFFC45632),
+                      activeColor: AppColors.primaryButton,
+                      side: BorderSide(
+                        color: AppColors.gray,
+                        width: screenWidth * 0.0015,
+                      ),
                       value: isCheckedTerms,
                       onChanged: (value) {
                         setState(() {
@@ -152,12 +194,16 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                       child: RichText(
                         text: TextSpan(
                           text: "By adding card details, I accept the ",
-                          style: TextStyle(color: Colors.black),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontFamily: 'Outfit-Light',
+                            color: Colors.black,
+                          ),
                           children: [
                             TextSpan(
                               text: "Terms of Service",
                               style: TextStyle(
-                                color: Colors.red.shade400,
+                                color: AppColors.coral,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
@@ -165,7 +211,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                             TextSpan(
                               text: "Privacy Policy",
                               style: TextStyle(
-                                color: Colors.red.shade400,
+                                color: AppColors.coral,
                                 decoration: TextDecoration.underline,
                               ),
                             ),
@@ -175,8 +221,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                     ),
                   ],
                 ),
-                SizedBox(height: 50),
-
+                SizedBox(height: screenHeight * 0.04),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -189,7 +234,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                           backgroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             side: BorderSide(
-                              color: Colors.black,
+                              color: AppColors.darkGreen,
                               width: screenWidth * 0.0015,
                             ),
                             borderRadius: BorderRadius.circular(
@@ -199,8 +244,12 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                         ),
                         onPressed: () => Navigator.pop(context),
                         child: Text(
-                          "Cancel",
-                          style: TextStyle(color: Colors.black, fontSize: 16),
+                          "CANCEL",
+                          style: TextStyle(
+                            color: AppColors.darkGreen,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Bold',
+                          ),
                         ),
                       ),
                     ),
@@ -212,8 +261,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                           elevation: 0,
                           backgroundColor:
                               isCheckedTerms
-                                  ? Color(0xFFC45632)
-                                  : Color(0xFFC45632),
+                                  ? AppColors.primaryButton
+                                  : AppColors.neutralBeige,
                           shape: RoundedRectangleBorder(
                             side: BorderSide(
                               color: Colors.black,
@@ -229,8 +278,12 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                 ? () => Navigator.pop(context)
                                 : null,
                         child: Text(
-                          "Add",
-                          style: TextStyle(color: Colors.white, fontSize: 16),
+                          "ADD",
+                          style: TextStyle(
+                            color: AppColors.neutralBeige,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Bold',
+                          ),
                         ),
                       ),
                     ),

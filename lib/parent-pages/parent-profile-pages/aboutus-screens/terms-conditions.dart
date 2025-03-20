@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class TermsScreen extends StatefulWidget {
@@ -40,15 +41,19 @@ class _TermsScreenState extends State<TermsScreen> {
       appBar: AppBar(
         titleSpacing: -15,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.green[700], size: 24),
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.darkGreen,
+            size: 24,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           widget.title,
           style: TextStyle(
-            color: Colors.green[700],
-            fontWeight: FontWeight.w900,
-            fontSize: 28,
+            color: AppColors.mediumGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
         backgroundColor: Colors.transparent,

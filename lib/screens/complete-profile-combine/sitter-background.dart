@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-onboarding.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';

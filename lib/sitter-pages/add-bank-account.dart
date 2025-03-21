@@ -74,9 +74,12 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     SizedBox(height: screenHeight * 0.02),
                     InkWell(
                       onTap: () {
-                        Navigator.of(
-                          context,
-                        ).push(MaterialPageRoute(builder: (context) => Quiz()));
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) => Quiz(userType: widget.userType),
+                          ),
+                        );
                       },
                       child: Text(
                         'NEXT',

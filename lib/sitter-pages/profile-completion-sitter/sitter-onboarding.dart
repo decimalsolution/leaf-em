@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/add-bank-account.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -59,10 +60,10 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                         'assets/images/plants.png',
                         height: size.height * 0.25,
                         errorBuilder:
-                            (context, error, stackTrace) => const Icon(
+                            (context, error, stackTrace) => Icon(
                               Icons.error,
-                              size: 50,
-                              color: Colors.red,
+                              size: size.height * 0.1,
+                              color: AppColors.coral,
                             ),
                       ),
                     ),
@@ -152,7 +153,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                           },
                           icon: Icon(
                             Icons.mode_edit_outline_outlined,
-                            color: Colors.red[400],
+                            color: AppColors.coral,
                           ),
                         ),
                         SizedBox(width: size.width * 0.02),
@@ -307,32 +308,28 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                         );
                       },
                     ),
-                    // SizedBox(
-                    //   width: size.width * 0.83,
-                    //   child: ElevatedButton(
-                    //     onPressed: () {
-                    // Navigator.of(context).push(
-                    //   MaterialPageRoute(
-                    //     builder:
-                    //         (context) =>
-                    //             MainScreen(userType: widget.userType),
-                    //   ),
-                    // );
-                    //     },
-                    //     style: ElevatedButton.styleFrom(
-                    //       backgroundColor: const Color(0xFFC45632),
-                    //       padding: const EdgeInsets.symmetric(vertical: 16),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(8),
-                    //       ),
-                    //     ),
-                    //     child: Text(
-                    //       'RUN BACKGROUND CHECK',
-                    //       style: TextStyle(fontSize: 16, color: Colors.white),
-                    //     ),
-                    //   ),
-                    // ),
-                    SizedBox(height: size.height * 0.03),
+                    SizedBox(height: size.height * 0.02),
+                    InkWell(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) =>
+                                    AddBankAccount(userType: widget.userType),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'NEXT',
+                        style: TextStyle(
+                          color: AppColors.coral,
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppColors.coral,
+                          decorationThickness: 2,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.02),
                   ],
                 ),
               ),

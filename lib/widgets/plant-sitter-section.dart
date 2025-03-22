@@ -1,30 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/test-questions.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/sitter-earnings-card.dart';
 import 'package:pie_chart/pie_chart.dart';
 
 // ignore: must_be_immutable
 class PlantSitterSection extends StatelessWidget {
+  final double score;
   Map<String, double> dataMap = {
     "Completed": 33.33,
     "Cancelled": 33.33,
     "Refunded": 33.34,
   };
   final List<Color> colorList = [
-    Color(0xFF2DC5D3),
-    Color(0xFFED6653),
-    Color(0xFFFEBD0B),
+    AppColors.teal,
+    AppColors.primaryButton,
+    AppColors.yellow,
   ];
-  // final List<String> checklistItems = [
-  //   "Profile Information",
-  //   "Bank Information",
-  //   "Service Area",
-  //   "Set my Rate",
-  //   "Take a quiz",
-  // ];
 
-  PlantSitterSection({super.key});
+  PlantSitterSection({super.key, required this.score});
 
   @override
   Widget build(BuildContext context) {
@@ -327,7 +322,35 @@ class PlantSitterSection extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-              child: CustomButton(text: 'TAKE A QUIZ', onPressed: () {}),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  CustomButton(
+                    text: 'TAKE A QUIZ',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => TestScreen()),
+                      );
+                    },
+                  ),
+                  // SizedBox(height: size.height * 0.02),
+                  // if (score > 0 && score < 80)
+                  //   Text(
+                  //     'Your score is below 80%, you will need to retake the assessment.',
+                  //     style: TextStyle(color: Colors.black, fontSize: 14),
+                  //     textAlign: TextAlign.center,
+                  //   )
+                  // else if (score >= 80)
+                  //   Text(
+                  //     'Congratulations! You passed the assessment.',
+                  //     style: TextStyle(color: Colors.green, fontSize: 14),
+                  //     textAlign: TextAlign.center,
+                  //   )
+                  // else
+                  //   Container(),
+                ],
+              ),
             ),
           ),
         ),

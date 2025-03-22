@@ -64,8 +64,8 @@ class _PasswordFieldState extends State<PasswordField> {
               fontWeight: FontWeight.w900,
             ),
             contentPadding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.015,
-              horizontal: screenWidth * 0.03,
+              vertical: screenHeight * 0.02,
+              horizontal: screenWidth * 0.04,
             ),
             constraints: BoxConstraints(
               maxHeight: screenHeight * 0.06,
@@ -74,28 +74,28 @@ class _PasswordFieldState extends State<PasswordField> {
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.035),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: const Color(0xFF304D0A),
                 width: screenWidth * 0.003,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.035),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: widget.hasError ? Colors.red : const Color(0xFF304D0A),
                 width: screenWidth * 0.003,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.035),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: widget.hasError ? Colors.red : const Color(0xFF304D0A),
                 width: screenWidth * 0.003,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.035),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: Colors.red,
                 width: screenWidth * 0.003,

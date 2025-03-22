@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class TestScreen extends StatefulWidget {
   @override
@@ -12,7 +13,7 @@ class _TestScreenState extends State<TestScreen> {
   int _currentQuestionIndex = 0;
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
-  int _secondsRemaining = 30;
+  int _secondsRemaining = 120;
 
   final List<Map<String, dynamic>> _questions = [
     {
@@ -43,74 +44,21 @@ class _TestScreenState extends State<TestScreen> {
       'options': ['A. Water', 'B. Sunlight', 'C. Soil', 'D. Air'],
       'correctAnswer': 'B. Sunlight',
     },
-    // {
-    //   'question': 'Which nutrient is most important for leaf growth in plants?',
-    //   'options': ['A. Nitrogen', 'B. Phosphorus', 'C. Potassium', 'D. Calcium'],
-    //   'correctAnswer': 'A. Nitrogen',
-    // },
-    // {
-    //   'question':
-    //       "What should you do if your plant's leaves are turning yellow?",
-    //   'options': [
-    //     'A. Water it more',
-    //     'B. Check for overwatering or nutrient deficiency',
-    //     'C. Move it to a darker spot',
-    //     'D. Ignore it',
-    //   ],
-    //   'correctAnswer': 'B. Check for overwatering or nutrient deficiency',
-    // },
-    // {
-    //   'question': 'Which type of soil is best for most indoor plants?',
-    //   'options': [
-    //     'A. Sandy soil',
-    //     'B. Clay soil',
-    //     'C. Well-draining potting mix',
-    //     'D. Pure compost',
-    //   ],
-    //   'correctAnswer': 'C. Well-draining potting mix',
-    // },
-    // {
-    //   'question': 'How can you tell if a plant needs water?',
-    //   'options': [
-    //     'A. The leaves are turning brown and crispy',
-    //     'B. The soil feels dry to the touch',
-    //     'C. The plant is drooping',
-    //     'D. All of the above',
-    //   ],
-    //   'correctAnswer': 'D. All of the above',
-    // },
-    // {
-    //   'question': 'What is a common sign of too much sunlight for a plant?',
-    //   'options': [
-    //     'A. Leaves turning pale or scorched',
-    //     'B. Leaves growing larger',
-    //     'C. Plant growing taller',
-    //     'D. Leaves becoming greener',
-    //   ],
-    //   'correctAnswer': 'A. Leaves turning pale or scorched',
-    // },
-    // {
-    //   'question': 'Which of these plants thrives in low light conditions?',
-    //   'options': [
-    //     'A. Snake plant',
-    //     'B. Cactus',
-    //     'C. Sunflower',
-    //     'D. Tomato plant',
-    //   ],
-    //   'correctAnswer': 'A. Snake plant',
-    // },
-    // {
-    //   'question':
-    //       'How often should you fertilize indoor plants during their active growing season?',
-    //   'options': [
-    //     'A. Once a month',
-    //     'B. Every two weeks',
-    //     'C. Every time you water the plant',
-    //     'D. Frequency can vary depending on the type of plant, its size, the type of fertilizer use, light conditions, and more',
-    //   ],
-    //   'correctAnswer':
-    //       'D. Frequency can vary depending on the type of plant, its size, the type of fertilizer use, light conditions, and more',
-    // },
+    {
+      'question': 'Which nutrient is most important for leaf growth in plants?',
+      'options': ['A. Nitrogen', 'B. Phosphorus', 'C. Potassium', 'D. Calcium'],
+      'correctAnswer': 'A. Nitrogen',
+    },
+    {
+      'question': 'What is the best way to water plants to prevent root rot?',
+      'options': [
+        'A. Water the plants every day',
+        'B. Water the plants only when the soil is dry',
+        'C. Water the plants from the top',
+        'D. Water the plants from the bottom',
+      ],
+      'correctAnswer': 'B. Water the plants only when the soil is dry',
+    },
   ];
 
   @override
@@ -200,40 +148,189 @@ class _TestScreenState extends State<TestScreen> {
         score++;
       }
     }
+    double percentage = (score / _questions.length) * 100;
+    int wrongAnswers = _questions.length - score;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final statBoxHeight = screenHeight * 0.1;
+    final statBoxWidth = screenWidth * 0.35;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
           (context) => AlertDialog(
-            title: Text(
-              'Quiz Results',
-              style: TextStyle(
-                color: Colors.black,
-                fontFamily: 'Outfit-Medium',
-                fontSize: 18,
-              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
             ),
-            content: Text(
-              'You scored $score out of ${_questions.length}!',
-              style: TextStyle(
-                color: Colors.black,
-                fontFamily: 'Outfit-Light',
-                fontSize: 16,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.pop(context);
-                },
-                child: Text(
-                  'OK',
-                  style: TextStyle(color: AppColors.darkGreen, fontSize: 14),
+            contentPadding: EdgeInsets.all(screenWidth * 0.05),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Quiz Completed!',
+                  style: TextStyle(
+                    color: AppColors.mediumGreen,
+                    fontFamily: 'Unbounded-Medium',
+                    fontSize: 24,
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'Here\'s how you performed in the quiz.',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontFamily: 'Outfit-Light',
+                    fontSize: 16,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox(
+                      height: screenHeight * 0.18,
+                      width: screenWidth * 0.4,
+                      child: CircularProgressIndicator(
+                        value: percentage / 100,
+                        strokeWidth: screenWidth * 0.025,
+                        backgroundColor: Colors.grey[300],
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.lightGreen,
+                        ),
+                      ),
+                    ),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          '${percentage.toInt()}%',
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontFamily: 'Outfit-Bold',
+                            color: AppColors.coral,
+                          ),
+                        ),
+                        Text(
+                          'YOUR SCORE',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.black,
+                            fontFamily: 'Outfit-Bold',
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildStatBox(
+                      icon: Icons.check_circle,
+                      iconColor: Colors.green,
+                      value: '100%',
+                      label: 'Completion',
+                      height: statBoxHeight,
+                      width: statBoxWidth,
+                    ),
+                    _buildStatBox(
+                      icon: Icons.question_answer,
+                      iconColor: Colors.cyan,
+                      value: '${_questions.length}',
+                      label: 'Total Questions',
+                      height: statBoxHeight,
+                      width: statBoxWidth,
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildStatBox(
+                      icon: Icons.check,
+                      iconColor: Colors.red,
+                      value: '$score',
+                      label: 'Correct',
+                      height: statBoxHeight,
+                      width: statBoxWidth,
+                    ),
+                    _buildStatBox(
+                      icon: Icons.close,
+                      iconColor: Colors.brown,
+                      value: '$wrongAnswers',
+                      label: 'Wrong',
+                      height: statBoxHeight,
+                      width: statBoxWidth,
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Padding(
+                  padding: EdgeInsets.all(screenWidth * 0.04),
+                  child: CustomButton(
+                    text: 'DONE',
+                    onPressed: () {
+                      Navigator.pop(context);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => MainScreen(userType: ''),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
+    );
+  }
+
+  Widget _buildStatBox({
+    required IconData icon,
+    required Color iconColor,
+    required String value,
+    required String label,
+    required double height,
+    required double width,
+  }) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+    return SizedBox(
+      height: height,
+      width: width,
+      child: Container(
+        padding: EdgeInsets.all(screenWidth * 0.02),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey[300]!),
+          borderRadius: BorderRadius.circular(screenWidth * 0.02),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: iconColor, size: screenWidth * 0.06),
+                SizedBox(width: screenWidth * 0.02),
+                Text(value, style: TextStyle(fontSize: 16)),
+              ],
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.darkGray,
+                fontFamily: 'Outfit-Medium',
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -277,7 +374,7 @@ class _TestScreenState extends State<TestScreen> {
                       style: TextStyle(
                         fontSize: 20,
                         fontFamily: 'Outfit-Bold',
-                        color: Colors.blue.shade900,
+                        color: AppColors.lightGreen,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.01),
@@ -286,7 +383,7 @@ class _TestScreenState extends State<TestScreen> {
                       style: TextStyle(
                         fontSize: 16,
                         fontFamily: 'Outfit-Medium',
-                        color: Colors.blue.shade900,
+                        color: AppColors.lightGreen,
                       ),
                     ),
                   ],
@@ -361,7 +458,7 @@ class _TestScreenState extends State<TestScreen> {
                     style: TextStyle(
                       fontFamily: 'Outfit-Bold',
                       fontSize: 18,
-                      color: Colors.blue.shade900,
+                      color: AppColors.mediumGreen,
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.02),

@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -19,12 +20,21 @@ class Homescreen extends StatefulWidget {
 }
 
 class _HomescreenState extends State<Homescreen> {
+  double? _quizScore;
   late bool isPlantSitter;
 
   @override
   void initState() {
     super.initState();
+    _loadScore();
     isPlantSitter = widget.initialIsPlantSitter;
+  }
+
+  Future<void> _loadScore() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _quizScore = prefs.getDouble('test_score') ?? 0.0;
+    });
   }
 
   @override
@@ -83,7 +93,6 @@ class _HomescreenState extends State<Homescreen> {
                         icon: SvgPicture.asset(
                           'assets/icons/Bell.svg',
                           height: size.height * 0.049,
-                          // ignore: deprecated_member_use
                           color: AppColors.navy,
                         ),
                         onPressed: () {},
@@ -125,11 +134,7 @@ class _HomescreenState extends State<Homescreen> {
       child: GestureDetector(
         onTap: () {
           setState(() {
-            if (text == 'Plant Sitter') {
-              isPlantSitter = true;
-            } else {
-              isPlantSitter = false;
-            }
+            isPlantSitter = (text == 'Plant Sitter');
           });
           widget.onUserTypeChanged(isPlantSitter);
         },
@@ -159,6 +164,6 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantSitterSection(Size size) {
-    return PlantSitterSection();
+    return PlantSitterSection(score: _quizScore ?? 0.0);
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quiz.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class AddBankAccount extends StatefulWidget {
@@ -39,7 +40,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
             ),
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.04,
+                horizontal: screenWidth * 0.05,
                 vertical: screenHeight * 0.015,
               ),
               child: ProgressDivider(userType: widget.userType, currentStep: 5),
@@ -49,45 +50,130 @@ class _AddBankAccountState extends State<AddBankAccount> {
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: screenHeight * 0.05),
-                    Image.asset(
-                      'assets/images/plants.png',
-                      height: screenHeight * 0.25,
-                    ),
+                    // SizedBox(height: screenHeight * 0.05),
+                    // Image.asset(
+                    //   'assets/images/plants.png',
+                    //   height: screenHeight * 0.25,
+                    // ),
                     SizedBox(height: screenHeight * 0.02),
-                    Text(
-                      "You haven't added a bank \n account yet!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Unbounded-Bold',
-                        color: AppColors.mediumGreen,
+                    Center(
+                      child: Text(
+                        "You haven't added a bank \n account yet!",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontFamily: 'Unbounded-Bold',
+                          color: AppColors.mediumGreen,
+                        ),
                       ),
                     ),
-                    SizedBox(height: screenHeight * 0.05),
+                    SizedBox(height: screenHeight * 0.02),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'Add your bank details',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'Bank Name',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          color: AppColors.darkGray,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextInput(
+                      placeholder: 'e.g. Bank Of America',
+                      keyboardType: TextInputType.text,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'Name on Account',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          color: AppColors.darkGray,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextInput(
+                      placeholder: 'e.g. Tom Harris',
+                      keyboardType: TextInputType.text,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'Account Number',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          color: AppColors.darkGray,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextInput(
+                      placeholder: 'XXXX XXXX XXXX XXXX',
+                      keyboardType: TextInputType.number,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        'Routing Number',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          color: AppColors.darkGray,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextInput(
+                      placeholder: 'XXXXXXXX',
+                      keyboardType: TextInputType.text,
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
                     CustomButton(
                       text: '+ ADD NEW BANK ACCOUNT',
                       onPressed: () {},
                     ),
                     SizedBox(height: screenHeight * 0.02),
-                    InkWell(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder:
-                                (context) => Quiz(userType: widget.userType),
+                    Center(
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => Quiz(userType: widget.userType),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'NEXT',
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.coral,
+                            decorationThickness: 2,
                           ),
-                        );
-                      },
-                      child: Text(
-                        'NEXT',
-                        style: TextStyle(
-                          color: AppColors.coral,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.coral,
-                          decorationThickness: 2,
                         ),
                       ),
                     ),

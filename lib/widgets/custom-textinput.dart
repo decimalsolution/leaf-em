@@ -57,8 +57,8 @@ class CustomTextInput extends StatelessWidget {
               fontFamily: 'Outfit-Thin',
             ),
             contentPadding: EdgeInsets.symmetric(
-              vertical: size.height * 0.015,
-              horizontal: size.width * 0.03,
+              vertical: size.height * 0.02,
+              horizontal: size.width * 0.04,
             ),
             constraints: BoxConstraints(
               maxHeight: size.height * 0.06,
@@ -67,28 +67,28 @@ class CustomTextInput extends StatelessWidget {
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.035),
+              borderRadius: BorderRadius.circular(size.width * 0.025),
               borderSide: BorderSide(
                 color: const Color(0xFF304D0A),
                 width: size.width * 0.003,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.035),
+              borderRadius: BorderRadius.circular(size.width * 0.025),
               borderSide: BorderSide(
                 color: hasError ? Colors.red : const Color(0xFF304D0A),
                 width: size.width * 0.003,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.035),
+              borderRadius: BorderRadius.circular(size.width * 0.025),
               borderSide: BorderSide(
                 color: hasError ? Colors.red : const Color(0xFF304D0A),
                 width: size.width * 0.003,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.035),
+              borderRadius: BorderRadius.circular(size.width * 0.025),
               borderSide: BorderSide(
                 color: Colors.red,
                 width: size.width * 0.003,
@@ -103,7 +103,7 @@ class CustomTextInput extends StatelessWidget {
             child: Text(
               errorText!,
               style: TextStyle(
-                color: Colors.red,
+                color: AppColors.coral,
                 fontSize: 16,
                 fontFamily: 'Outfit-Thin',
                 // fontWeight: FontWeight.w900,

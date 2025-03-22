@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/test-questions.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
@@ -89,7 +89,7 @@ class _QuizState extends State<Quiz> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => MainScreen(userType: ''),
+                              builder: (context) => TestScreen(),
                             ),
                           );
                         },

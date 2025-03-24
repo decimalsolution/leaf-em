@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
@@ -30,9 +29,32 @@ class _AddNewPlantState extends State<AddNewPlant> {
       setState(() {
         _image = File(pickedFile.path);
       });
-      // Close the modal bottom sheet after selecting an image
       Navigator.of(context).pop();
     }
+  }
+
+  bool _validateForm() {
+    if (plantNameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please enter a plant name'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    if (_image == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Please add a plant photo'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return false;
+    }
+
+    return true;
   }
 
   @override
@@ -422,21 +444,20 @@ class _AddNewPlantState extends State<AddNewPlant> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        // Create a new plant object with the form data
-                        final newPlant = Plant(
-                          name:
-                              plantNameController.text.isNotEmpty
-                                  ? plantNameController.text
-                                  : "Unnamed Plant",
-                          description: descriptionController.text,
-                          location: locationController.text,
-                          address: selectedAddress ?? "Home",
-                          careInstructions: careInstructionsController.text,
-                          imagePath: _image?.path,
-                        );
-
-                        // Return the new plant to the previous screen
-                        Navigator.pop(context, newPlant);
+                        if (_validateForm()) {
+                          final newPlant = Plant(
+                            name:
+                                plantNameController.text.isNotEmpty
+                                    ? plantNameController.text
+                                    : "Unnamed Plant",
+                            description: descriptionController.text,
+                            location: locationController.text,
+                            address: selectedAddress ?? "Home",
+                            careInstructions: careInstructionsController.text,
+                            imagePath: _image?.path,
+                          );
+                          Navigator.pop(context, newPlant);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryButton,

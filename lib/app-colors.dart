@@ -4,7 +4,7 @@ class AppColors {
   static Color cream = const Color(0xFFf8f7f2);
   static Color lightGreen = const Color(0xFF8EBE56);
   static Color green = const Color(0xFFE8F2DD);
-  static Color darkGreen = const Color(0xFF375B2E);
+  static Color darkGreen = const Color(0xFF375B2F);
   static Color mediumGreen = const Color(0xFF689337);
   static Color neutralBeige = const Color(0xFFEFEBE0);
   static Color rememberMeColor = const Color(0xFF7089a0);

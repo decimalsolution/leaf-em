@@ -37,7 +37,7 @@ class _MainScreenState extends State<MainScreen> {
       Homescreen(onUserTypeChanged: _updateUserType),
       const AppointmentsParent(),
       const MyPlants(),
-      const ParentChats(),
+      ParentChats(),
       Parentprofile(userType: widget.userType),
       const ParentProfileInfo(),
     ];

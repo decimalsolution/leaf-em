@@ -42,12 +42,9 @@ class _MyPlantsState extends State<MyPlants> {
                 borderRadius: BorderRadius.circular(size.width * 0.1),
               ),
               onPressed: () async {
-                // Wait for result from AddNewPlant screen
                 final Plant? newPlant = await Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-
-                // If a plant was returned, add it to the plants list
                 if (newPlant != null) {
                   setState(() {
                     plants.add(newPlant);

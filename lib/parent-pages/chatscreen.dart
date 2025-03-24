@@ -53,7 +53,7 @@ class _ChatScreenState extends State<ChatScreen> {
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(size.height * 0.01),
           child: Divider(
-            color: AppColors.darkGray,
+            color: AppColors.gray,
             thickness: size.height * 0.002,
             indent: size.width * 0.03,
             endIndent: size.width * 0.03,

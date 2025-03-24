@@ -38,7 +38,7 @@ class _ParentChatsState extends State<ParentChats> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFF1B5E20), // Green color for AppBar
+        backgroundColor: const Color(0xFF1B5E20),
         title: const Text(
           'Chats',
           style: TextStyle(

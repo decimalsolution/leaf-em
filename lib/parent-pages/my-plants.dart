@@ -1,13 +1,24 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/plant-models/plant-details.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
 
-class MyPlants extends StatelessWidget {
+class MyPlants extends StatefulWidget {
   const MyPlants({super.key});
+
+  @override
+  State<MyPlants> createState() => _MyPlantsState();
+}
+
+class _MyPlantsState extends State<MyPlants> {
+  List<Plant> plants = [];
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -30,10 +41,18 @@ class MyPlants extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(size.width * 0.1),
               ),
-              onPressed: () {
-                Navigator.of(
+              onPressed: () async {
+                // Wait for result from AddNewPlant screen
+                final Plant? newPlant = await Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
+
+                // If a plant was returned, add it to the plants list
+                if (newPlant != null) {
+                  setState(() {
+                    plants.add(newPlant);
+                  });
+                }
               },
               child: Icon(Icons.add, color: Colors.white),
             ),
@@ -41,26 +60,124 @@ class MyPlants extends StatelessWidget {
         ],
       ),
       body: SafeArea(
-        child: Center(
+        child: plants.isEmpty ? _buildEmptyState(size) : _buildPlantGrid(size),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(Size size) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/images/plant.png',
+            width: size.width * 0.65,
+            height: size.height * 0.2,
+            fit: BoxFit.contain,
+          ),
+          Text(
+            'You don\'t have any plants \n yet!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 20,
+              fontFamily: 'Unbounded-Bold',
+              color: AppColors.mediumGreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlantGrid(Size size) {
+    return Padding(
+      padding: EdgeInsets.all(size.width * 0.04),
+      child: GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          crossAxisSpacing: size.width * 0.04,
+          mainAxisSpacing: size.width * 0.04,
+          childAspectRatio: 0.8,
+        ),
+        itemCount: plants.length,
+        itemBuilder: (context, index) {
+          final plant = plants[index];
+          return _buildPlantCard(plant, size);
+        },
+      ),
+    );
+  }
+
+  Widget _buildPlantCard(Plant plant, Size size) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => PlantDetailScreen(
+                  plant: plant,
+                  onDelete: (Plant plantToDelete) {
+                    setState(() {
+                      plants.remove(plantToDelete);
+                    });
+                  },
+                ),
+          ),
+        );
+      },
+      child: Card(
+        elevation: 2,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(size.width * 0.04),
+        ),
+        color: Color(0xFFF6F2EB),
+        child: Padding(
+          padding: EdgeInsets.all(size.width * 0.02),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Image.asset(
-                'assets/images/plant.png',
-                width: size.width * 0.65,
-                height: size.height * 0.2,
-                fit: BoxFit.contain,
-              ),
-              Text(
-                'You don\'t have any plants \n yet!',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Unbounded-Bold',
-                  color: AppColors.mediumGreen,
+              ClipOval(
+                child: Container(
+                  width: size.width * 0.25,
+                  height: size.width * 0.25,
+                  color: Colors.grey[200],
+                  child:
+                      plant.imagePath != null
+                          ? Image.file(
+                            File(plant.imagePath!),
+                            fit: BoxFit.cover,
+                          )
+                          : Icon(
+                            Icons.spa,
+                            size: size.width * 0.15,
+                            color: AppColors.mediumGreen,
+                          ),
                 ),
               ),
+              SizedBox(height: size.height * 0.01),
+              Text(
+                plant.name.toUpperCase(),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Bold',
+                  color: Colors.black87,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (plant.description.isNotEmpty)
+                Text(
+                  plant.description,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Outfit',
+                    color: Colors.black54,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
             ],
           ),
         ),

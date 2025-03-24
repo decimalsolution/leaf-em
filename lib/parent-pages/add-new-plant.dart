@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/plant-models/plant.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -14,16 +15,12 @@ class AddNewPlant extends StatefulWidget {
 
 class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController plantNameController = TextEditingController();
-
   final TextEditingController descriptionController = TextEditingController();
-
   final TextEditingController locationController = TextEditingController();
-
   final TextEditingController careInstructionsController =
       TextEditingController();
 
   String? selectedAddress;
-  // ignore: unused_field
   File? _image;
   final ImagePicker _picker = ImagePicker();
 
@@ -33,6 +30,8 @@ class _AddNewPlantState extends State<AddNewPlant> {
       setState(() {
         _image = File(pickedFile.path);
       });
+      // Close the modal bottom sheet after selecting an image
+      Navigator.of(context).pop();
     }
   }
 
@@ -148,71 +147,228 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     },
                   );
                 },
-                child: DottedBorder(
-                  borderType: BorderType.RRect,
-                  radius: const Radius.circular(12),
-                  dashPattern: const [8, 4],
-                  color: Colors.grey,
-                  strokeWidth: 2,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: size.height * 0.02,
-                      horizontal: size.width * 0.05,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(size.width * 0.03),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.grey[300],
-                          ),
-                          child: const Icon(
-                            Icons.file_upload_outlined,
-                            size: 28,
-                            color: Colors.black,
-                          ),
-                        ),
-                        SizedBox(width: size.width * 0.05),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Upload Plant Photo',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontFamily: 'Outfit',
-                                fontWeight: FontWeight.w500,
-                              ),
+                child:
+                    _image == null
+                        ? DottedBorder(
+                          borderType: BorderType.RRect,
+                          radius: const Radius.circular(12),
+                          dashPattern: const [8, 4],
+                          color: Colors.grey,
+                          strokeWidth: 2,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: size.height * 0.02,
+                              horizontal: size.width * 0.05,
                             ),
-                            Row(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                const Text(
-                                  "Choose from ",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit',
-                                    fontWeight: FontWeight.w500,
+                                Container(
+                                  padding: EdgeInsets.all(size.width * 0.03),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.grey[300],
+                                  ),
+                                  child: const Icon(
+                                    Icons.file_upload_outlined,
+                                    size: 28,
+                                    color: Colors.black,
                                   ),
                                 ),
-                                const Text(
-                                  "gallery",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    decoration: TextDecoration.underline,
-                                    fontFamily: 'Outfit',
-                                    fontWeight: FontWeight.w500,
+                                SizedBox(width: size.width * 0.05),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      'Upload Plant Photo',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontFamily: 'Outfit',
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    Row(
+                                      children: [
+                                        const Text(
+                                          "Choose from ",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit',
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                        const Text(
+                                          "gallery",
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            decoration:
+                                                TextDecoration.underline,
+                                            fontFamily: 'Outfit',
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                        : Container(
+                          height: size.height * 0.2,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.mediumGreen,
+                              width: 2,
+                            ),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: Stack(
+                              children: [
+                                Image.file(
+                                  _image!,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
+                                Positioned(
+                                  right: 10,
+                                  top: 10,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.6),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: IconButton(
+                                      icon: const Icon(
+                                        Icons.edit,
+                                        color: Colors.white,
+                                      ),
+                                      onPressed: () {
+                                        showModalBottomSheet<void>(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return SizedBox(
+                                              height: size.height * 0.2,
+                                              child: Center(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceEvenly,
+                                                  children: [
+                                                    Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Container(
+                                                          decoration:
+                                                              BoxDecoration(
+                                                                color:
+                                                                    Colors.red,
+                                                                shape:
+                                                                    BoxShape
+                                                                        .circle,
+                                                              ),
+                                                          child: IconButton(
+                                                            onPressed:
+                                                                () => _pickImage(
+                                                                  ImageSource
+                                                                      .camera,
+                                                                ),
+                                                            icon: Icon(
+                                                              Icons.camera,
+                                                              size:
+                                                                  size.width *
+                                                                  0.1,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          height:
+                                                              size.height *
+                                                              0.01,
+                                                        ),
+                                                        const Text(
+                                                          'Camera',
+                                                          style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            color: Colors.black,
+                                                            fontFamily:
+                                                                'Outfit',
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Container(
+                                                          decoration:
+                                                              BoxDecoration(
+                                                                color:
+                                                                    Colors.red,
+                                                                shape:
+                                                                    BoxShape
+                                                                        .circle,
+                                                              ),
+                                                          child: IconButton(
+                                                            onPressed:
+                                                                () => _pickImage(
+                                                                  ImageSource
+                                                                      .gallery,
+                                                                ),
+                                                            icon: Icon(
+                                                              Icons.image,
+                                                              size:
+                                                                  size.width *
+                                                                  0.1,
+                                                              color:
+                                                                  Colors.white,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        SizedBox(
+                                                          height:
+                                                              size.height *
+                                                              0.01,
+                                                        ),
+                                                        const Text(
+                                                          'Gallery',
+                                                          style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontFamily:
+                                                                'Outfit',
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                        );
+                                      },
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ],
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
               ),
               SizedBox(height: size.height * 0.02),
               buildTextField(
@@ -266,7 +422,21 @@ class _AddNewPlantState extends State<AddNewPlant> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        Navigator.pop(context);
+                        // Create a new plant object with the form data
+                        final newPlant = Plant(
+                          name:
+                              plantNameController.text.isNotEmpty
+                                  ? plantNameController.text
+                                  : "Unnamed Plant",
+                          description: descriptionController.text,
+                          location: locationController.text,
+                          address: selectedAddress ?? "Home",
+                          careInstructions: careInstructionsController.text,
+                          imagePath: _image?.path,
+                        );
+
+                        // Return the new plant to the previous screen
+                        Navigator.pop(context, newPlant);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryButton,
@@ -288,6 +458,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                   ),
                 ],
               ),
+              SizedBox(height: size.height * 0.02),
             ],
           ),
         ),
@@ -455,7 +626,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     )
                     .toList(),
             onChanged: (value) {
-              selectedAddress = value;
+              setState(() {
+                selectedAddress = value;
+              });
             },
           ),
         ],

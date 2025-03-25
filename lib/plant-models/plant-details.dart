@@ -71,7 +71,7 @@ class PlantDetailScreen extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: AppColors.darkGreen,
-                    borderRadius: BorderRadius.circular(50),
+                    borderRadius: BorderRadius.circular(size.width * 0.05),
                   ),
                   child: IconButton(
                     icon: Icon(
@@ -87,6 +87,7 @@ class PlantDetailScreen extends StatelessWidget {
           Expanded(
             child: Container(
               width: double.infinity,
+              height: double.infinity,
               padding: EdgeInsets.all(size.width * 0.05),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -190,60 +191,147 @@ class PlantDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-            color: Color(0xFFF6F2EB),
-            child: TextButton(
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder:
-                      (context) => AlertDialog(
-                        title: const Text('Delete Plant'),
-                        content: Text(
-                          'Are you sure you want to delete ${plant.name}?',
+          Padding(
+            padding: EdgeInsets.all(size.width * 0.05),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => EditPlantInfo(),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: Text(
-                              'Cancel',
-                              style: TextStyle(color: AppColors.darkGreen),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              onDelete(plant);
-                              Navigator.of(context).pop();
-                              Navigator.of(context).pop();
-                            },
-                            child: Text(
-                              'Delete',
-                              style: TextStyle(color: AppColors.darkGreen),
-                            ),
-                          ),
-                        ],
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      side: BorderSide(color: AppColors.mediumGreen),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.01),
                       ),
-                );
-              },
-              style: TextButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                padding: const EdgeInsets.symmetric(vertical: 16.0),
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Delete Plant',
-                  style: TextStyle(
-                    color: AppColors.coral,
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Bold',
+                    ),
+                    child: Text(
+                      "Edit",
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 14,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                SizedBox(width: size.width * 0.05),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder:
+                            (context) => AlertDialog(
+                              title: const Text('Delete Plant'),
+                              content: Text(
+                                'Are you sure you want to delete ${plant.name}?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    onDelete(plant);
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).pop();
+                                  },
+                                  child: Text(
+                                    'Delete',
+                                    style: TextStyle(
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.01),
+                      ),
+                    ),
+                    child: const Text(
+                      "Delete",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
+          // Container(
+          //   width: double.infinity,
+          //   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+          //   color: Color(0xFFF6F2EB),
+          //   child: TextButton(
+          //     onPressed: () {
+          //       showDialog(
+          //         context: context,
+          //         builder:
+          //             (context) => AlertDialog(
+          //               title: const Text('Delete Plant'),
+          //               content: Text(
+          //                 'Are you sure you want to delete ${plant.name}?',
+          //               ),
+          //               actions: [
+          //                 TextButton(
+          //                   onPressed: () => Navigator.of(context).pop(),
+          //                   child: Text(
+          //                     'Cancel',
+          //                     style: TextStyle(color: AppColors.darkGreen),
+          //                   ),
+          //                 ),
+          //                 TextButton(
+          //                   onPressed: () {
+          //                     onDelete(plant);
+          //                     Navigator.of(context).pop();
+          //                     Navigator.of(context).pop();
+          //                   },
+          //                   child: Text(
+          //                     'Delete',
+          //                     style: TextStyle(color: AppColors.darkGreen),
+          //                   ),
+          //                 ),
+          //               ],
+          //             ),
+          //       );
+          //     },
+          //     style: TextButton.styleFrom(
+          //       backgroundColor: Colors.transparent,
+          //       padding: const EdgeInsets.symmetric(vertical: 16.0),
+          //     ),
+          //     child: Align(
+          //       alignment: Alignment.centerLeft,
+          //       child: Text(
+          //         'Delete Plant',
+          //         style: TextStyle(
+          //           color: AppColors.coral,
+          //           fontSize: 16,
+          //           fontFamily: 'Outfit-Bold',
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           SizedBox(height: size.height * 0.05),
         ],
       ),

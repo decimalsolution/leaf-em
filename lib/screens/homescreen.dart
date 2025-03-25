@@ -8,11 +8,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
+  final Function(int) onTabChange;
   final bool initialIsPlantSitter;
-  const Homescreen({
+  Homescreen({
     super.key,
     required this.onUserTypeChanged,
     this.initialIsPlantSitter = false,
+    required this.onTabChange,
   });
 
   @override
@@ -160,7 +162,7 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantParentSection(Size size) {
-    return const PlantParentSection();
+    return PlantParentSection(onTabChange: widget.onTabChange);
   }
 
   Widget _buildPlantSitterSection(Size size) {

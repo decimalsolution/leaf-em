@@ -109,9 +109,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   // ),
                 ],
               ),
-              SizedBox(height: size.height * 0.013),
+              SizedBox(height: size.height * 0.01),
               ProgressDivider(userType: widget.userType, currentStep: 1),
-              SizedBox(height: size.height * 0.02),
+              SizedBox(height: size.height * 0.01),
               Center(
                 child: Text(
                   'Profile Information',

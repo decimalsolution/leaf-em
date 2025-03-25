@@ -75,7 +75,7 @@ class _WalletState extends State<Wallet> {
                 hintStyle: TextStyle(
                   color: AppColors.gray,
                   fontSize: 18,
-                  fontFamily: 'Outfit-Thin',
+                  fontFamily: 'Outfit-Light',
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(size.width * 0.025),

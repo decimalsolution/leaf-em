@@ -34,16 +34,32 @@ class _MainScreenState extends State<MainScreen> {
 
   void _initializePages() {
     _parentPages = [
-      Homescreen(onUserTypeChanged: _updateUserType),
+      Homescreen(
+        onUserTypeChanged: _updateUserType,
+        onTabChange: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        initialIsPlantSitter: false,
+      ),
       const AppointmentsParent(),
-      const MyPlants(),
+      const MyPlants(), // MyPlants is now at index 2
       ParentChats(),
       Parentprofile(userType: widget.userType),
       const ParentProfileInfo(),
     ];
 
     _sitterPages = [
-      Homescreen(onUserTypeChanged: _updateUserType),
+      Homescreen(
+        onUserTypeChanged: _updateUserType,
+        onTabChange: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        initialIsPlantSitter: true,
+      ),
       AppointmentSitter(),
       Wallet(),
       const ChatsSitter(),

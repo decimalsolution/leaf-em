@@ -16,7 +16,7 @@ class _ParentChatsState extends State<ParentChats> {
       'appointmentNo': '104',
       'message': 'Do these dates work?',
       'time': '07:07 PM',
-      'unreadCount': 1,
+      'unreadCount': 3,
       'avatar': 'assets/images/profile.png',
     },
     {
@@ -28,9 +28,7 @@ class _ParentChatsState extends State<ParentChats> {
       'avatar': 'assets/images/profile.png',
     },
   ];
-
   bool hasChats = true;
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -143,7 +141,7 @@ class _ParentChatsState extends State<ParentChats> {
                                 ),
                                 TextSpan(
                                   text:
-                                      'Appointment No. ${chat['appointmentNo']}',
+                                      ' Appointment No. ${chat['appointmentNo']}',
                                   style: const TextStyle(
                                     color: Colors.grey,
                                     fontSize: 12,

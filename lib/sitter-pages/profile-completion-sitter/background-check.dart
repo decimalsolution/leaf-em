@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/add-bank-account.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -55,18 +56,18 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Center(
-                      child: Image.asset(
-                        'assets/images/plants.png',
-                        height: size.height * 0.25,
-                        errorBuilder:
-                            (context, error, stackTrace) => Icon(
-                              Icons.error,
-                              size: size.height * 0.1,
-                              color: AppColors.coral,
-                            ),
-                      ),
-                    ),
+                    // Center(
+                    //   child: Image.asset(
+                    //     'assets/images/plants.png',
+                    //     height: size.height * 0.25,
+                    //     errorBuilder:
+                    //         (context, error, stackTrace) => Icon(
+                    //           Icons.error,
+                    //           size: size.height * 0.1,
+                    //           color: AppColors.coral,
+                    //         ),
+                    //   ),
+                    // ),
                     SizedBox(height: size.height * 0.02),
                     Text(
                       'Complete your background \n check!',
@@ -143,7 +144,15 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                       SizedBox(height: screenHeight * 0.04),
                                       CustomButton(
                                         text: '+ ADD NEW CARD',
-                                        onPressed: () {},
+                                        onPressed: () {
+                                          Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder:
+                                                  (context) =>
+                                                      AddCardBottomSheet(),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ],
                                   ),

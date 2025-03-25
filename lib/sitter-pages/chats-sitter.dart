@@ -143,7 +143,7 @@ class _ChatsSitterState extends State<ChatsSitter> {
                                 ),
                                 TextSpan(
                                   text:
-                                      'Appointment No. ${chat['appointmentNo']}',
+                                      ' Appointment No. ${chat['appointmentNo']}',
                                   style: const TextStyle(
                                     color: Colors.grey,
                                     fontSize: 12,

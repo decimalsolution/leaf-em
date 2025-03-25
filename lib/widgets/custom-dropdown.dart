@@ -84,7 +84,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
             child: Container(
               height: size.height * 0.06,
               width: size.width * 0.88,
-              margin: EdgeInsets.only(top: size.height * 0.02),
+              margin: EdgeInsets.only(top: size.height * 0.01),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(size.width * 0.035),

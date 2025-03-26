@@ -342,33 +342,36 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 24,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: size.height * 0.02,
                                     ),
                                     child: Image.asset(
                                       'assets/images/remove-plant-illustration.png',
                                       fit: BoxFit.cover,
-                                      width: size.width * 0.06,
-                                      height: size.width * 0.06,
+                                      // width: size.width * 0.09,
+                                      height: size.width * 0.3,
                                     ),
                                   ),
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: size.width * 0.05,
                                     ),
                                     child: Text(
                                       'Are you sure you want to remove this plant?',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
+                                        fontSize: 18,
+                                        fontFamily: 'Unbounded-Bold',
+                                        color: AppColors.mediumGreen,
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: 24),
+                                  SizedBox(height: size.height * 0.02),
                                   Divider(
-                                    height: 1,
-                                    color: Colors.grey.shade300,
+                                    height: size.height * 0.01,
+                                    color: AppColors.gray,
+                                    indent: size.width * 0.05,
+                                    endIndent: size.width * 0.05,
                                   ),
                                   Row(
                                     children: [
@@ -392,9 +395,10 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                           ),
                                         ),
                                       ),
-                                      VerticalDivider(
+                                      Container(
                                         width: 1,
-                                        color: Colors.grey.shade300,
+                                        height: size.height * 0.05,
+                                        color: AppColors.gray,
                                       ),
                                       Expanded(
                                         child: TextButton(
@@ -423,6 +427,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                       ),
                                     ],
                                   ),
+                                  SizedBox(height: 16),
                                 ],
                               ),
                             ),

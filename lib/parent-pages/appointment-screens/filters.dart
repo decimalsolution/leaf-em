@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/widgets/filter-alert.dart';
 
 class FilterScreen extends StatefulWidget {
   const FilterScreen({super.key});
@@ -14,6 +13,17 @@ class _FilterScreenState extends State<FilterScreen> {
   double _currentRangeStart = 0;
   double _currentRangeEnd = 5;
   List<String> selectedServices = [];
+  String selectedLocation = "Location";
+  final List<String> availableServices = [
+    "Propagation",
+    "Frost Prep - Beds",
+    "Frost Prep - Gardens",
+    "Frost Prep - Potted",
+    "Consultation",
+    "Pest Control",
+    "Harvesting",
+    "Chemical Treatment",
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +58,6 @@ class _FilterScreenState extends State<FilterScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Outfit-Light',
-                // fontWeight: FontWeight.w600,
                 color: AppColors.neutralGray,
               ),
             ),
@@ -83,7 +92,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ),
               hint: Text(
-                "Select your location",
+                selectedLocation,
                 style: TextStyle(
                   fontSize: 18,
                   fontFamily: 'Outfit-Light',
@@ -95,25 +104,61 @@ class _FilterScreenState extends State<FilterScreen> {
                   hasValue
                       ? [
                         DropdownMenuItem(
-                          child: Text("Location 1"),
+                          child: Text(
+                            "Location 1",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Light',
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
                           value: "Location 1",
                         ),
                         DropdownMenuItem(
-                          child: Text("Location 2"),
+                          child: Text(
+                            "Location 2",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Light',
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
                           value: "Location 2",
                         ),
                         DropdownMenuItem(
-                          child: Text("Location 3"),
+                          child: Text(
+                            "Location 3",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Light',
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
                           value: "Location 3",
                         ),
                       ]
                       : [
                         DropdownMenuItem(
-                          child: Text("There's Nothing to show!"),
+                          child: Text(
+                            "There's Nothing to show!",
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Light',
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
                           value: "There's Nothing to show!",
                         ),
                       ],
-              onChanged: (value) {},
+              onChanged: (value) {
+                setState(() {
+                  selectedLocation = value ?? "Location";
+                });
+              },
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
@@ -121,7 +166,6 @@ class _FilterScreenState extends State<FilterScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Outfit-Light',
-                // fontWeight: FontWeight.w600,
                 color: AppColors.neutralGray,
               ),
             ),
@@ -203,7 +247,6 @@ class _FilterScreenState extends State<FilterScreen> {
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Outfit-Light',
-                // fontWeight: FontWeight.w600,
                 color: AppColors.neutralGray,
               ),
             ),
@@ -213,7 +256,16 @@ class _FilterScreenState extends State<FilterScreen> {
               onTap: () {
                 showDialog(
                   context: context,
-                  builder: (context) => FilterDialog(),
+                  builder:
+                      (context) => FilterDialog(
+                        availableServices: availableServices,
+                        selectedServices: selectedServices,
+                        onSave: (updatedServices) {
+                          setState(() {
+                            selectedServices = updatedServices;
+                          });
+                        },
+                      ),
                 );
               },
               controller: TextEditingController(
@@ -261,7 +313,9 @@ class _FilterScreenState extends State<FilterScreen> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                     style: OutlinedButton.styleFrom(
                       minimumSize: Size(155, 50),
                       side: BorderSide(color: Colors.green.shade900),
@@ -283,7 +337,10 @@ class _FilterScreenState extends State<FilterScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      Navigator.pop(context);
+                      Navigator.pop(
+                        context,
+                        selectedServices,
+                      ); // pass back the selected services
                     },
                     style: ElevatedButton.styleFrom(
                       minimumSize: Size(155, 50),
@@ -311,68 +368,106 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 }
 
-// class ServiceSelectionScreen extends StatefulWidget {
-//   final List<String> services;
-//   final List<String> selectedServices;
+class FilterDialog extends StatefulWidget {
+  final List<String> availableServices;
+  final List<String> selectedServices;
+  final Function(List<String>) onSave;
 
-//   const ServiceSelectionScreen({
-//     super.key,
-//     required this.services,
-//     required this.selectedServices,
-//   });
+  const FilterDialog({
+    super.key,
+    required this.availableServices,
+    required this.selectedServices,
+    required this.onSave,
+  });
 
-//   @override
-//   _ServiceSelectionScreenState createState() => _ServiceSelectionScreenState();
-// }
+  @override
+  _FilterDialogState createState() => _FilterDialogState();
+}
 
-// class _ServiceSelectionScreenState extends State<ServiceSelectionScreen> {
-//   late List<String> selectedItems;
+class _FilterDialogState extends State<FilterDialog> {
+  late List<String> tempSelectedServices;
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     selectedItems = List.from(widget.selectedServices);
-//   }
+  @override
+  void initState() {
+    super.initState();
+    tempSelectedServices = List.from(widget.selectedServices);
+  }
 
-//   @override
-//   Widget build(BuildContext context) {
-//     return AlertDialog(
-//       title: const Text("Select Services"),
-//       content: SizedBox(
-//         width: double.maxFinite,
-//         child: ListView.builder(
-//           shrinkWrap: true,
-//           itemCount: widget.services.length,
-//           itemBuilder: (context, index) {
-//             return CheckboxListTile(
-//               title: Text(widget.services[index]),
-//               value: selectedItems.contains(widget.services[index]),
-//               onChanged: (bool? value) {
-//                 setState(() {
-//                   if (value == true) {
-//                     selectedItems.add(widget.services[index]);
-//                   } else {
-//                     selectedItems.remove(widget.services[index]);
-//                   }
-//                 });
-//               },
-//             );
-//           },
-//         ),
-//       ),
-//       actions: [
-//         TextButton(
-//           onPressed: () => Navigator.pop(context),
-//           child: const Text("Cancel"),
-//         ),
-//         ElevatedButton(
-//           onPressed: () {
-//             Navigator.pop(context, selectedItems);
-//           },
-//           style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-//           child: const Text("Save"),
-//         ),
-//       ],
-//     );
-//   }
-// }
+  @override
+  Widget build(BuildContext context) {
+    // final double screenWidth = MediaQuery.of(context).size.width;
+    return AlertDialog(
+      title: Text(
+        "Select Services",
+        style: TextStyle(
+          fontSize: 18,
+          fontFamily: 'Outfit-Medium',
+          color: AppColors.darkGreen,
+        ),
+      ),
+      content: Container(
+        width: double.maxFinite,
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: widget.availableServices.length,
+          itemBuilder: (context, index) {
+            final service = widget.availableServices[index];
+            return CheckboxListTile(
+              title: Text(
+                service,
+                style: TextStyle(fontSize: 16, fontFamily: 'Outfit-Light'),
+              ),
+              value: tempSelectedServices.contains(service),
+              onChanged: (bool? value) {
+                setState(() {
+                  if (value == true) {
+                    tempSelectedServices.add(service);
+                  } else {
+                    tempSelectedServices.remove(service);
+                  }
+                });
+              },
+              activeColor: Colors.red,
+              checkColor: Colors.white,
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: Text(
+            "CANCEL",
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-Bold',
+              color: AppColors.darkGreen,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            widget.onSave(tempSelectedServices);
+            Navigator.pop(context);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color.fromRGBO(189, 82, 65, 1),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Text(
+            "SAVE CHANGES",
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-Bold',
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

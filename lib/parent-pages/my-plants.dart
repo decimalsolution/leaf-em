@@ -71,17 +71,47 @@ class _MyPlantsState extends State<MyPlants> {
           Image.asset(
             'assets/images/plant.png',
             width: size.width * 0.65,
-            height: size.height * 0.2,
+            height: size.height * 0.3,
             fit: BoxFit.contain,
           ),
           Text(
             'You don\'t have any plants \n yet!',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 24,
               fontFamily: 'Unbounded-Bold',
               color: AppColors.mediumGreen,
             ),
+          ),
+          SizedBox(height: size.height * 0.02),
+          Text(
+            'Add a plant to get started',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Unbounded-Bold',
+              color: AppColors.mediumGreen,
+            ),
+          ),
+          SizedBox(height: size.height * 0.02),
+          FloatingActionButton(
+            heroTag: 'add-plant-from-body',
+            mini: false,
+            backgroundColor: Color(0xFFED6653),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(size.width * 0.1),
+            ),
+            onPressed: () async {
+              final Plant? newPlant = await Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
+              if (newPlant != null) {
+                setState(() {
+                  plants.add(newPlant);
+                });
+              }
+            },
+            child: Icon(Icons.add, color: Colors.white, size: size.width * 0.1),
           ),
         ],
       ),

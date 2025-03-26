@@ -3,16 +3,41 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/edit-plant-info.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:image_picker/image_picker.dart';
 
-class PlantDetailScreen extends StatelessWidget {
+class PlantDetailScreen extends StatefulWidget {
   final Plant plant;
   final Function(Plant) onDelete;
+  final Function(Plant)? onUpdate; // Added callback for updates
 
-  const PlantDetailScreen({
+  PlantDetailScreen({
     Key? key,
     required this.plant,
     required this.onDelete,
+    this.onUpdate,
   }) : super(key: key);
+
+  @override
+  _PlantDetailScreenState createState() => _PlantDetailScreenState();
+}
+
+class _PlantDetailScreenState extends State<PlantDetailScreen> {
+  File? _image;
+  final ImagePicker _picker = ImagePicker();
+
+  Future<void> _pickImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null) {
+      setState(() {
+        _image = File(pickedFile.path);
+        widget.plant.imagePath = pickedFile.path;
+      });
+      if (widget.onUpdate != null) {
+        widget.onUpdate!(widget.plant);
+      }
+      Navigator.of(context).pop();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +103,88 @@ class PlantDetailScreen extends StatelessWidget {
                       Icons.camera_alt_outlined,
                       color: AppColors.cream,
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return SizedBox(
+                            height: size.height * 0.2,
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: IconButton(
+                                          onPressed:
+                                              () => _pickImage(
+                                                ImageSource.camera,
+                                              ),
+                                          icon: Icon(
+                                            Icons.camera,
+                                            size: size.width * 0.1,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: size.height * 0.01),
+                                      const Text(
+                                        'Camera',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                          fontFamily: 'Outfit',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: IconButton(
+                                          onPressed:
+                                              () => _pickImage(
+                                                ImageSource.gallery,
+                                              ),
+                                          icon: Icon(
+                                            Icons.image,
+                                            size: size.width * 0.1,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: size.height * 0.01),
+                                      const Text(
+                                        'Gallery',
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                 ),
               ),
@@ -100,7 +206,7 @@ class PlantDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    plant.name.toUpperCase(),
+                    widget.plant.name.toUpperCase(),
                     style: TextStyle(
                       fontSize: 20,
                       fontFamily: 'Unbounded-Bold',
@@ -118,8 +224,8 @@ class PlantDetailScreen extends StatelessWidget {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    plant.description.isNotEmpty
-                        ? plant.description
+                    widget.plant.description.isNotEmpty
+                        ? widget.plant.description
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -138,8 +244,8 @@ class PlantDetailScreen extends StatelessWidget {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (plant.address ?? '').isNotEmpty
-                        ? plant.address!
+                    (widget.plant.address ?? '').isNotEmpty
+                        ? widget.plant.address!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -158,8 +264,8 @@ class PlantDetailScreen extends StatelessWidget {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (plant.location ?? '').isNotEmpty
-                        ? plant.location!
+                    (widget.plant.location ?? '').isNotEmpty
+                        ? widget.plant.location!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -178,8 +284,8 @@ class PlantDetailScreen extends StatelessWidget {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (plant.careInstructions ?? '').isNotEmpty
-                        ? plant.careInstructions!
+                    (widget.plant.careInstructions ?? '').isNotEmpty
+                        ? widget.plant.careInstructions!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -228,34 +334,97 @@ class PlantDetailScreen extends StatelessWidget {
                         context: context,
                         builder:
                             (context) => AlertDialog(
-                              title: const Text('Delete Plant'),
-                              content: Text(
-                                'Are you sure you want to delete ${plant.name}?',
+                              contentPadding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(context).pop(),
-                                  child: Text(
-                                    'Cancel',
-                                    style: TextStyle(
-                                      color: AppColors.darkGreen,
+                              content: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 24,
+                                    ),
+                                    child: Image.asset(
+                                      'assets/images/remove-plant-illustration.png',
+                                      fit: BoxFit.cover,
+                                      width: size.width * 0.06,
+                                      height: size.width * 0.06,
                                     ),
                                   ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    onDelete(plant);
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).pop();
-                                  },
-                                  child: Text(
-                                    'Delete',
-                                    style: TextStyle(
-                                      color: AppColors.darkGreen,
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                    ),
+                                    child: Text(
+                                      'Are you sure you want to remove this plant?',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  SizedBox(height: 24),
+                                  Divider(
+                                    height: 1,
+                                    color: Colors.grey.shade300,
+                                  ),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: TextButton(
+                                          onPressed:
+                                              () => Navigator.of(context).pop(),
+                                          style: TextButton.styleFrom(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.only(
+                                                bottomLeft: Radius.circular(16),
+                                              ),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'CANCEL',
+                                            style: TextStyle(
+                                              color: Colors.green.shade700,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      VerticalDivider(
+                                        width: 1,
+                                        color: Colors.grey.shade300,
+                                      ),
+                                      Expanded(
+                                        child: TextButton(
+                                          onPressed: () {
+                                            widget.onDelete(widget.plant);
+                                            Navigator.of(context).pop();
+                                            Navigator.of(context).pop();
+                                          },
+                                          style: TextButton.styleFrom(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.only(
+                                                bottomRight: Radius.circular(
+                                                  16,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'YES, REMOVE',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                       );
                     },
@@ -278,60 +447,6 @@ class PlantDetailScreen extends StatelessWidget {
               ],
             ),
           ),
-          // Container(
-          //   width: double.infinity,
-          //   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-          //   color: Color(0xFFF6F2EB),
-          //   child: TextButton(
-          //     onPressed: () {
-          //       showDialog(
-          //         context: context,
-          //         builder:
-          //             (context) => AlertDialog(
-          //               title: const Text('Delete Plant'),
-          //               content: Text(
-          //                 'Are you sure you want to delete ${plant.name}?',
-          //               ),
-          //               actions: [
-          //                 TextButton(
-          //                   onPressed: () => Navigator.of(context).pop(),
-          //                   child: Text(
-          //                     'Cancel',
-          //                     style: TextStyle(color: AppColors.darkGreen),
-          //                   ),
-          //                 ),
-          //                 TextButton(
-          //                   onPressed: () {
-          //                     onDelete(plant);
-          //                     Navigator.of(context).pop();
-          //                     Navigator.of(context).pop();
-          //                   },
-          //                   child: Text(
-          //                     'Delete',
-          //                     style: TextStyle(color: AppColors.darkGreen),
-          //                   ),
-          //                 ),
-          //               ],
-          //             ),
-          //       );
-          //     },
-          //     style: TextButton.styleFrom(
-          //       backgroundColor: Colors.transparent,
-          //       padding: const EdgeInsets.symmetric(vertical: 16.0),
-          //     ),
-          //     child: Align(
-          //       alignment: Alignment.centerLeft,
-          //       child: Text(
-          //         'Delete Plant',
-          //         style: TextStyle(
-          //           color: AppColors.coral,
-          //           fontSize: 16,
-          //           fontFamily: 'Outfit-Bold',
-          //         ),
-          //       ),
-          //     ),
-          //   ),
-          // ),
           SizedBox(height: size.height * 0.05),
         ],
       ),
@@ -339,49 +454,49 @@ class PlantDetailScreen extends StatelessWidget {
   }
 
   Widget _buildImageWidget(BuildContext context) {
-    if (plant.imagePath == null || plant.imagePath!.isEmpty) {
-      return Center(
-        child: Icon(
-          Icons.spa,
-          size: MediaQuery.of(context).size.width * 0.2,
-          color: AppColors.mediumGreen,
-        ),
+    if (_image != null) {
+      return Image.file(
+        _image!,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) {
+          return Center(
+            child: Icon(
+              Icons.spa,
+              size: MediaQuery.of(context).size.width * 0.2,
+              color: AppColors.mediumGreen,
+            ),
+          );
+        },
       );
     }
-
-    try {
-      final file = File(plant.imagePath!);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) {
-            return Center(
-              child: Icon(
-                Icons.spa,
-                size: MediaQuery.of(context).size.width * 0.2,
-                color: AppColors.mediumGreen,
-              ),
-            );
-          },
-        );
-      } else {
-        return Center(
-          child: Icon(
-            Icons.spa,
-            size: MediaQuery.of(context).size.width * 0.2,
-            color: AppColors.mediumGreen,
-          ),
-        );
+    if (widget.plant.imagePath != null && widget.plant.imagePath!.isNotEmpty) {
+      try {
+        final file = File(widget.plant.imagePath!);
+        if (file.existsSync()) {
+          return Image.file(
+            file,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Center(
+                child: Icon(
+                  Icons.spa,
+                  size: MediaQuery.of(context).size.width * 0.2,
+                  color: AppColors.mediumGreen,
+                ),
+              );
+            },
+          );
+        }
+      } catch (e) {
+        print(e);
       }
-    } catch (e) {
-      return Center(
-        child: Icon(
-          Icons.spa,
-          size: MediaQuery.of(context).size.width * 0.2,
-          color: AppColors.mediumGreen,
-        ),
-      );
     }
+    return Center(
+      child: Icon(
+        Icons.spa,
+        size: MediaQuery.of(context).size.width * 0.2,
+        color: AppColors.mediumGreen,
+      ),
+    );
   }
 }

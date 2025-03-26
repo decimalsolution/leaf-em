@@ -115,9 +115,17 @@ class _MyPlantsState extends State<MyPlants> {
             builder:
                 (context) => PlantDetailScreen(
                   plant: plant,
-                  onDelete: (Plant plantToDelete) {
+                  onDelete: (plant) {
                     setState(() {
-                      plants.remove(plantToDelete);
+                      plants.remove(plant);
+                    });
+                  },
+                  onUpdate: (updatedPlant) {
+                    setState(() {
+                      int index = plants.indexOf(plant);
+                      if (index != -1) {
+                        plants[index] = updatedPlant;
+                      }
                     });
                   },
                 ),

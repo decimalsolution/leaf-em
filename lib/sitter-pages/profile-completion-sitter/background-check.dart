@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/add-bank-account.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -29,7 +28,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Background Check',
@@ -68,7 +67,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                     //         ),
                     //   ),
                     // ),
-                    SizedBox(height: size.height * 0.02),
+                    // SizedBox(height: size.height * 0.02),
                     Text(
                       'Complete your background \n check!',
                       textAlign: TextAlign.center,
@@ -145,14 +144,41 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                       CustomButton(
                                         text: '+ ADD NEW CARD',
                                         onPressed: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      AddCardBottomSheet(),
-                                            ),
-                                          );
+                                          showAddCardBottomSheet(context);
                                         },
+                                      ),
+                                      SizedBox(height: screenHeight * 0.02),
+                                      Center(
+                                        child: SizedBox(
+                                          width: screenWidth * 0.9,
+                                          height: screenHeight * 0.05,
+                                          child: ElevatedButton(
+                                            style: ElevatedButton.styleFrom(
+                                              elevation: 0,
+                                              backgroundColor: Colors.white,
+                                              shape: RoundedRectangleBorder(
+                                                side: BorderSide(
+                                                  color: AppColors.darkGreen,
+                                                  width: screenWidth * 0.0015,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      screenWidth * 0.01,
+                                                    ),
+                                              ),
+                                            ),
+                                            onPressed:
+                                                () => Navigator.pop(context),
+                                            child: Text(
+                                              "CONTINUE",
+                                              style: TextStyle(
+                                                color: AppColors.darkGreen,
+                                                fontSize: 16,
+                                                fontFamily: 'Outfit-Bold',
+                                              ),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -304,48 +330,65 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       placeholder: 'Enter Coupon Code',
                       keyboardType: TextInputType.text,
                     ),
-                    SizedBox(height: size.height * 0.02),
-                    CustomButton(
-                      text: 'RUN BACKGROUND CHECK',
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder:
-                                (context) =>
-                                    MainScreen(userType: widget.userType),
-                          ),
-                        );
-                      },
-                    ),
-                    SizedBox(height: size.height * 0.02),
-                    InkWell(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder:
-                                (context) =>
-                                    AddBankAccount(userType: widget.userType),
-                          ),
-                        );
-                      },
-                      child: Text(
-                        'NEXT',
-                        style: TextStyle(
-                          color: AppColors.coral,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.coral,
-                          decorationThickness: 2,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.02),
+                    // SizedBox(height: size.height * 0.05),
+                    // SizedBox(height: size.height * 0.02),
+                    // InkWell(
+                    //   onTap: () {
+                    //     Navigator.of(context).push(
+                    //       MaterialPageRoute(
+                    //         builder:
+                    //             (context) =>
+                    //                 AddBankAccount(userType: widget.userType),
+                    //       ),
+                    //     );
+                    //   },
+                    //   child: Text(
+                    //     'NEXT',
+                    //     style: TextStyle(
+                    //       color: AppColors.coral,
+                    //       decoration: TextDecoration.underline,
+                    //       decorationColor: AppColors.coral,
+                    //       decorationThickness: 2,
+                    //     ),
+                    //   ),
+                    // ),
+                    // SizedBox(height: size.height * 0.02),
                   ],
                 ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
+              child: CustomButton(
+                text: 'RUN BACKGROUND CHECK',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              AddBankAccount(userType: widget.userType),
+                    ),
+                  );
+                },
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  void showAddCardBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return AddCardBottomSheet();
+      },
     );
   }
 }

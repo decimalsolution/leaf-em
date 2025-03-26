@@ -42,7 +42,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             'Add Biography',

@@ -21,22 +21,30 @@ class _QuizState extends State<Quiz> {
       body: SafeArea(
         child: Column(
           children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Ready to take the quiz?',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.lightGreen,
-                      fontFamily: 'Outfit-Bold',
-                    ),
-                  ),
-                ],
+            Text(
+              'Ready to take the quiz?',
+              style: TextStyle(
+                fontSize: 18,
+                color: AppColors.lightGreen,
+                fontFamily: 'Outfit-Bold',
               ),
             ),
+            // Padding(
+            //   padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+            //   child: Row(
+            //     mainAxisAlignment: MainAxisAlignment.center,
+            //     children: [
+            //       Text(
+            //         'Ready to take the quiz?',
+            //         style: TextStyle(
+            //           fontSize: 18,
+            //           color: AppColors.lightGreen,
+            //           fontFamily: 'Outfit-Bold',
+            //         ),
+            //       ),
+            //     ],
+            //   ),
+            // ),
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: screenWidth * 0.04,

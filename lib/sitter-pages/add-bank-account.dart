@@ -25,7 +25,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Add New Bank Account',
@@ -150,35 +150,47 @@ class _AddBankAccountState extends State<AddBankAccount> {
                       placeholder: 'XXXXXXXX',
                       keyboardType: TextInputType.text,
                     ),
-                    SizedBox(height: screenHeight * 0.02),
-                    CustomButton(
-                      text: '+ ADD NEW BANK ACCOUNT',
-                      onPressed: () {},
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    Center(
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => Quiz(userType: widget.userType),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'NEXT',
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            decoration: TextDecoration.underline,
-                            decorationColor: AppColors.coral,
-                            decorationThickness: 2,
-                          ),
-                        ),
-                      ),
-                    ),
+                    // SizedBox(height: screenHeight * 0.02),
+                    // SizedBox(height: screenHeight * 0.02),
+                    // Center(
+                    //   child: InkWell(
+                    //     onTap: () {
+                    //       Navigator.of(context).push(
+                    //         MaterialPageRoute(
+                    //           builder:
+                    //               (context) => Quiz(userType: widget.userType),
+                    //         ),
+                    //       );
+                    //     },
+                    //     child: Text(
+                    //       'NEXT',
+                    //       style: TextStyle(
+                    //         color: AppColors.coral,
+                    //         decoration: TextDecoration.underline,
+                    //         decorationColor: AppColors.coral,
+                    //         decorationThickness: 2,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.03,
+                vertical: screenHeight * 0.02,
+              ),
+              child: CustomButton(
+                text: '+ ADD NEW BANK ACCOUNT',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => Quiz(userType: widget.userType),
+                    ),
+                  );
+                },
               ),
             ),
           ],

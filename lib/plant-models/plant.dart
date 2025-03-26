@@ -1,15 +1,15 @@
 class Plant {
-  final String name;
-  final String description;
-  final String? imagePath;
-  final String? address;
-  final String? location;
-  final String? careInstructions;
+  String name;
+  String? imagePath;
+  String description;
+  String? address;
+  String? location;
+  String? careInstructions;
 
   Plant({
     required this.name,
-    required this.description,
     this.imagePath,
+    required this.description,
     this.address,
     this.location,
     this.careInstructions,

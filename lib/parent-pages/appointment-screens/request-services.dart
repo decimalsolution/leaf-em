@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bed-garden.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/potted-plants.dart';
+import 'package:leaf_em/widgets/bed-garden.dart';
+import 'package:leaf_em/widgets/potted-plants.dart';
 
 class RequestServices extends StatefulWidget {
   const RequestServices({super.key});

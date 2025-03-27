@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 // ignore: depend_on_referenced_packages
 import 'package:pie_chart/pie_chart.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+// import 'package:flutter_svg/flutter_svg.dart';
 
 class PlantParentSection extends StatelessWidget {
   final Function(int) onTabChange;
@@ -26,56 +26,56 @@ class PlantParentSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        GestureDetector(
-          onTap: () {
-            onTabChange(2);
-          },
-          child: Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                color: AppColors.gray,
-                width: size.width * 0.002,
-              ),
-              borderRadius: BorderRadius.circular(size.width * 0.05),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: size.height * 0.02,
-                horizontal: size.width * 0.03,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/plant.svg',
-                    height: size.height * 0.05,
-                    width: size.width * 0.05,
-                    color: AppColors.darkGreen,
-                  ),
-                  // Icon(
-                  //   Icons.add_circle_outline,
-                  //   color: AppColors.darkGreen,
-                  //   size: size.width * 0.07,
-                  // ),
-                  SizedBox(width: size.width * 0.03),
-                  Text(
-                    'Add a Plant \n to get started',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        SizedBox(height: size.height * 0.02),
+        // GestureDetector(
+        //   onTap: () {
+        //     onTabChange(2);
+        //   },
+        //   child: Card(
+        //     elevation: 0,
+        //     color: Colors.white,
+        //     shape: RoundedRectangleBorder(
+        //       side: BorderSide(
+        //         color: AppColors.gray,
+        //         width: size.width * 0.002,
+        //       ),
+        //       borderRadius: BorderRadius.circular(size.width * 0.05),
+        //     ),
+        //     child: Padding(
+        //       padding: EdgeInsets.symmetric(
+        //         vertical: size.height * 0.02,
+        //         horizontal: size.width * 0.03,
+        //       ),
+        //       child: Row(
+        //         mainAxisAlignment: MainAxisAlignment.center,
+        //         children: [
+        //           SvgPicture.asset(
+        //             'assets/icons/plant.svg',
+        //             height: size.height * 0.05,
+        //             width: size.width * 0.05,
+        //             color: AppColors.darkGreen,
+        //           ),
+        //           // Icon(
+        //           //   Icons.add_circle_outline,
+        //           //   color: AppColors.darkGreen,
+        //           //   size: size.width * 0.07,
+        //           // ),
+        //           SizedBox(width: size.width * 0.03),
+        //           Text(
+        //             'Add a Plant \n to get started',
+        //             textAlign: TextAlign.center,
+        //             style: TextStyle(
+        //               fontSize: 18,
+        //               fontWeight: FontWeight.w900,
+        //               fontFamily: 'Outfit-Medium',
+        //               color: AppColors.darkGreen,
+        //             ),
+        //           ),
+        //         ],
+        //       ),
+        //     ),
+        //   ),
+        // ),
+        // SizedBox(height: size.height * 0.02),
         Card(
           elevation: 0,
           color: Colors.white,

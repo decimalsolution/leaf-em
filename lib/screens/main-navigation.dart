@@ -44,7 +44,7 @@ class _MainScreenState extends State<MainScreen> {
         initialIsPlantSitter: false,
       ),
       const AppointmentsParent(),
-      const MyPlants(), // MyPlants is now at index 2
+      const MyPlants(),
       ParentChats(),
       Parentprofile(userType: widget.userType),
       const ParentProfileInfo(),

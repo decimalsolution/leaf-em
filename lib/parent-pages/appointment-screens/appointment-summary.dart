@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/appointments-parent.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentSummary extends StatelessWidget {
@@ -127,8 +127,13 @@ class AppointmentSummary extends StatelessWidget {
             CustomButton(
               text: 'SEND YOUR REQUEST',
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => AppointmentsParent()),
+                Navigator.of(context).pushAndRemoveUntil(
+                  MaterialPageRoute(
+                    builder:
+                        (context) =>
+                            MainScreen(userType: 'parent', initialIndex: 1),
+                  ),
+                  (route) => false,
                 );
               },
             ),

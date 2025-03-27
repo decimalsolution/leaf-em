@@ -13,7 +13,8 @@ import 'package:leaf_em/widgets/bottom-navigation.dart';
 
 class MainScreen extends StatefulWidget {
   final String userType;
-  const MainScreen({super.key, required this.userType});
+  final int? initialIndex; // New parameter for initial index
+  const MainScreen({super.key, required this.userType, this.initialIndex});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -21,7 +22,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   bool isPlantSitter = false;
-  int _selectedIndex = 0;
+  late int _selectedIndex; // Make it late to initialize in initState
 
   late final List<Widget> _parentPages;
   late final List<Widget> _sitterPages;
@@ -29,6 +30,8 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedIndex =
+        widget.initialIndex ?? 0; // Use initialIndex if provided, else 0
     _initializePages();
   }
 

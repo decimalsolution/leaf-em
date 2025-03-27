@@ -321,6 +321,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                       builder:
                                           (context) => MainScreen(
                                             userType: widget.userType,
+                                            initialIndex: 2,
                                           ),
                                     ),
                                   );

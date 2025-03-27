@@ -237,7 +237,7 @@ class _SignInState extends State<SignIn> {
                                 },
                           text: ' Sign up',
                           style: TextStyle(
-                            color: Color(0xFFed6653),
+                            color: AppColors.coral,
                             fontSize: 18,
                             fontFamily: 'Outfit-Medium',
                             fontWeight: FontWeight.w600,

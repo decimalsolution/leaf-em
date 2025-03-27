@@ -69,8 +69,8 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
             onTap: _toggleDropdown,
             child: Container(
               padding: EdgeInsets.symmetric(
-                vertical: size.height * 0.018,
-                horizontal: size.width * 0.03,
+                vertical: size.height * 0.02,
+                horizontal: size.width * 0.04,
               ),
               child: Row(
                 children: [
@@ -98,8 +98,8 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                                   final item = _selectedItems[index];
                                   return Container(
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: size.width * 0.03,
-                                      vertical: size.height * 0.01,
+                                      horizontal: size.width * 0.02,
+                                      vertical: size.height * 0.001,
                                     ),
                                     decoration: BoxDecoration(
                                       color: Color(0xFFEF6A59),

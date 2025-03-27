@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/quizz-details.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class TestScreen extends StatefulWidget {
@@ -267,19 +268,41 @@ class _TestScreenState extends State<TestScreen> {
                     ),
                   ],
                 ),
-                SizedBox(height: screenHeight * 0.02),
                 Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.04),
+                  padding: EdgeInsets.only(top: screenHeight * 0.02),
                   child: CustomButton(
                     text: 'DONE',
                     onPressed: () {
                       Navigator.pop(context);
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => MainScreen(userType: ''),
+                          builder:
+                              (context) => MainScreen(
+                                userType: 'Sitter',
+                                initialIndex: 0,
+                              ),
                         ),
                       );
                     },
+                  ),
+                ),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => QuizDetails()),
+                    );
+                  },
+                  child: Text(
+                    'View Result Detail',
+                    style: TextStyle(
+                      color: AppColors.coral,
+                      decoration: TextDecoration.underline,
+                      decorationStyle: TextDecorationStyle.solid,
+                      decorationColor: AppColors.coral,
+                      fontFamily: 'Outfit-Bold',
+                      fontSize: 16,
+                    ),
                   ),
                 ),
               ],

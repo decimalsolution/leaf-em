@@ -70,7 +70,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                         userType: widget.userType,
                         currentStep: 3,
                       ),
-                      SizedBox(height: screenHeight * 0.03),
+                      SizedBox(height: screenHeight * 0.01),
                       Center(
                         child: Text(
                           'Personal Information',

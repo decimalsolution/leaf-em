@@ -23,13 +23,15 @@ class Homescreen extends StatefulWidget {
 
 class _HomescreenState extends State<Homescreen> {
   double? _quizScore;
-  late bool isPlantSitter;
+  bool isPlantSitter = true;
 
   @override
   void initState() {
     super.initState();
     _loadScore();
-    isPlantSitter = widget.initialIsPlantSitter;
+    setState(() {
+      isPlantSitter = widget.initialIsPlantSitter;
+    });
   }
 
   Future<void> _loadScore() async {

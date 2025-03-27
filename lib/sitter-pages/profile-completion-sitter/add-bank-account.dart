@@ -57,7 +57,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     //   'assets/images/plants.png',
                     //   height: screenHeight * 0.25,
                     // ),
-                    SizedBox(height: screenHeight * 0.02),
+                    // SizedBox(height: screenHeight * 0.02),
                     Center(
                       child: Text(
                         "You haven't added a bank \n account yet!",

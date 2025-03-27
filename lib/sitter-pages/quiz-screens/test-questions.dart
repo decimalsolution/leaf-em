@@ -290,7 +290,13 @@ class _TestScreenState extends State<TestScreen> {
                   onPressed: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => QuizDetails()),
+                      MaterialPageRoute(
+                        builder:
+                            (context) => QuizDetails(
+                              questions: _questions,
+                              userAnswers: _userAnswers,
+                            ),
+                      ),
                     );
                   },
                   child: Text(

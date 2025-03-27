@@ -266,7 +266,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
               },
             ),
           ),
-          SizedBox(height: screenHeight * 0.001),
+          SizedBox(height: screenHeight * 0.02),
         ],
       ),
     );

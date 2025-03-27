@@ -372,6 +372,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                 },
               ),
             ),
+            SizedBox(height: size.height * 0.02),
           ],
         ),
       ),

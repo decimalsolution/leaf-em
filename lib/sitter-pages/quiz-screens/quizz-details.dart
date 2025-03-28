@@ -24,6 +24,7 @@ class _QuizDetailsState extends State<QuizDetails> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
+        titleSpacing: screenWidth * -0.03,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
@@ -46,7 +47,7 @@ class _QuizDetailsState extends State<QuizDetails> {
           final question = widget.questions[index];
           final userAnswer = widget.userAnswers[index];
           final correctAnswer = question['correctAnswer'];
-          final isCorrect = userAnswer == correctAnswer;
+          final options = question['options'];
 
           return Container(
             margin: EdgeInsets.only(bottom: screenHeight * 0.02),
@@ -70,7 +71,7 @@ class _QuizDetailsState extends State<QuizDetails> {
                   style: TextStyle(
                     fontSize: 18,
                     fontFamily: 'Outfit-Bold',
-                    color: AppColors.mediumGreen,
+                    color: AppColors.darkGreen,
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.01),
@@ -83,48 +84,66 @@ class _QuizDetailsState extends State<QuizDetails> {
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.02),
-                Text(
-                  'Your Answer:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Bold',
-                    color: isCorrect ? Colors.green : Colors.red,
-                  ),
-                ),
-                Text(
-                  userAnswer ?? 'No answer',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Medium',
-                    color: isCorrect ? Colors.green : Colors.red,
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Text(
-                  'Correct Answer:',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Bold',
-                    color: AppColors.lightGreen,
-                  ),
-                ),
-                Text(
-                  correctAnswer,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Medium',
-                    color: AppColors.lightGreen,
-                  ),
-                ),
-                if (!isCorrect)
+                ...options.map((option) {
+                  bool isUserAnswer = userAnswer == option;
+                  bool isCorrectAnswer = correctAnswer == option;
+                  bool isWrongAnswer = userAnswer != correctAnswer;
+
+                  return Container(
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.01),
+                    decoration: BoxDecoration(
+                      border: Border.all(
+                        color:
+                            isUserAnswer
+                                ? (isCorrectAnswer ? Colors.green : Colors.red)
+                                : (isCorrectAnswer && isWrongAnswer
+                                    ? Colors.green
+                                    : AppColors.gray),
+                        width: screenWidth * 0.003,
+                      ),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: ListTile(
+                      title: Text(
+                        option,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color:
+                              isUserAnswer
+                                  ? (isCorrectAnswer
+                                      ? Colors.green
+                                      : Colors.red)
+                                  : (isCorrectAnswer && isWrongAnswer
+                                      ? Colors.green
+                                      : Colors.black),
+                        ),
+                      ),
+                      trailing:
+                          isUserAnswer
+                              ? Icon(
+                                isCorrectAnswer ? null : Icons.cancel,
+                                color:
+                                    isCorrectAnswer ? Colors.green : Colors.red,
+                              )
+                              : (isCorrectAnswer && isWrongAnswer
+                                  ? Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                  )
+                                  : null),
+                    ),
+                  );
+                }),
+                if (userAnswer != correctAnswer)
                   Padding(
                     padding: EdgeInsets.only(top: screenHeight * 0.01),
                     child: Text(
-                      'Incorrect',
+                      'Correct Answer: $correctAnswer',
                       style: TextStyle(
                         fontSize: 16,
                         fontFamily: 'Outfit-Bold',
-                        color: Colors.red,
+                        color: AppColors.mediumGreen,
                       ),
                     ),
                   ),

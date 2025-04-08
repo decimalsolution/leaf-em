@@ -55,7 +55,8 @@ class _HomescreenState extends State<Homescreen> {
               scrollDirection: Axis.vertical,
               padding: const EdgeInsets.all(20),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                // crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Row(
                     children: [
@@ -164,7 +165,7 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantParentSection(Size size) {
-    return PlantParentSection(onTabChange: widget.onTabChange);
+    return PlantParentSection(onTabChange: widget.onTabChange, userType: '');
   }
 
   Widget _buildPlantSitterSection(Size size) {

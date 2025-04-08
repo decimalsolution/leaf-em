@@ -21,13 +21,27 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   String? selectedGender;
   File? _image;
 
-  void _selectDate(BuildContext context) async {
+  // void _selectDate(BuildContext context) async {
+  //   final DateTime? picked = await showDatePicker(
+  //     context: context,
+  //     initialDate: DateTime.now(),
+  //     firstDate: DateTime(1900),
+  //     lastDate: DateTime.now(),
+  //   );
+  //   if (picked != null && picked != selectedDate) {
+  //     setState(() {
+  //       selectedDate = picked;
+  //     });
+  //   }
+  // }
+  Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      initialDate: DateTime(2007, 12, 31),
+      firstDate: DateTime(1900, 1, 1),
+      lastDate: DateTime(2007, 12, 31),
     );
+
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;

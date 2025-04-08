@@ -36,7 +36,7 @@ class PlantSitterSection extends StatelessWidget {
               'Ready to become a sitter?',
               style: TextStyle(
                 fontSize: 14,
-                fontFamily: 'Unbounded-Medium',
+                fontFamily: 'Unbounded',
                 color: Colors.black,
               ),
             ),
@@ -606,11 +606,12 @@ class PlantSitterSection extends StatelessWidget {
               ),
             ],
           ),
-          Icon(
-            Icons.info_outline,
-            color: Colors.green,
-            size: size.width * 0.06,
-          ),
+          Image.asset('assets/icons/infoBadg.png', width: size.width * 0.045),
+          // Icon(
+          //   Icons.info_outline,
+          //   color: Colors.green,
+          //   size: size.width * 0.06,
+          // ),
         ],
       ),
     );

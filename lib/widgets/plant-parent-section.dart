@@ -3,8 +3,9 @@ import 'package:leaf_em/app-colors.dart';
 // import 'package:leaf_em/parent-pages/appointment-screens/appointments-parent.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/button-cards.dart';
 // import 'package:leaf_em/widgets/bottom-navigation.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+// import 'package:leaf_em/widgets/custom-button.dart';
 // import 'package:leaf_em/app-colors.dart';
 // ignore: depend_on_referenced_packages
 // import 'package:pie_chart/pie_chart.dart';
@@ -373,14 +374,29 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         //     ],
         //   ),
         // ),
-        Text(
-          "Welcome to Leaf'Em!",
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'Outfit-Medium',
-            color: AppColors.darkGreen,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              "Welcome to ",
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            SizedBox(width: size.width * 0.01),
+            Text(
+              "Leaf'Em!",
+              style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.w900,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
         ),
         SizedBox(height: size.height * 0.02),
         Text(
@@ -393,27 +409,66 @@ class _PlantParentSectionState extends State<PlantParentSection> {
           ),
         ),
         SizedBox(height: size.height * 0.02),
-        CustomButton(
-          text: 'Book an Appointment',
-          onPressed: () {
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (context) => BookAppointmnet()));
-          },
-        ),
-        SizedBox(height: size.height * 0.02),
-        CustomButton(
-          text: 'Current Appointments',
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder:
-                    (context) =>
-                        MainScreen(userType: widget.userType, initialIndex: 1),
+        Padding(
+          padding: EdgeInsets.all(size.width * 0.04),
+          child: Column(
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => BookAppointmnet()),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Book an Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.primaryButton,
+                ),
               ),
-            );
-          },
+              SizedBox(height: size.height * 0.02),
+              InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) => MainScreen(
+                            userType: widget.userType,
+                            initialIndex: 1,
+                          ),
+                    ),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Current Appointments',
+                  imagePath: 'assets/icons/9653427611715236948.svg',
+                  showNumber: true,
+                  backgroundColor: AppColors.lightGreen,
+                ),
+              ),
+            ],
+          ),
         ),
+        // CustomButton(
+        //   text: 'Book an Appointment',
+        //   onPressed: () {
+        //     Navigator.of(
+        //       context,
+        //     ).push(MaterialPageRoute(builder: (context) => BookAppointmnet()));
+        //   },
+        // ),
+        // SizedBox(height: size.height * 0.02),
+        // CustomButton(
+        //   text: 'Current Appointments',
+        //   onPressed: () {
+        //     Navigator.of(context).push(
+        //       MaterialPageRoute(
+        //         builder:
+        //             (context) =>
+        //                 MainScreen(userType: widget.userType, initialIndex: 1),
+        //       ),
+        //     );
+        //   },
+        // ),
       ],
     );
   }

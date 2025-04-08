@@ -97,6 +97,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     SizedBox(height: screenHeight * 0.01),
                     CustomTextInput(
                       placeholder: 'e.g. Bank Of America',
+                      maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
                     SizedBox(height: screenHeight * 0.02),
@@ -114,6 +115,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     SizedBox(height: screenHeight * 0.01),
                     CustomTextInput(
                       placeholder: 'e.g. Tom Harris',
+                      maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
                     SizedBox(height: screenHeight * 0.02),
@@ -131,6 +133,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     SizedBox(height: screenHeight * 0.01),
                     CustomTextInput(
                       placeholder: 'XXXX XXXX XXXX XXXX',
+                      maxLines: 1,
                       keyboardType: TextInputType.number,
                     ),
                     SizedBox(height: screenHeight * 0.02),
@@ -148,6 +151,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     SizedBox(height: screenHeight * 0.01),
                     CustomTextInput(
                       placeholder: 'XXXXXXXX',
+                      maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
                     // SizedBox(height: screenHeight * 0.02),

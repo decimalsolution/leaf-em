@@ -59,6 +59,7 @@ class _SignInState extends State<SignIn> {
               SizedBox(height: size.height * 0.01),
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
+                maxLines: 1,
                 keyboardType: TextInputType.emailAddress,
               ),
               PasswordField(

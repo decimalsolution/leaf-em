@@ -89,6 +89,7 @@ class ForgotPassword extends StatelessWidget {
               SizedBox(height: size.height * 0.03),
               CustomTextInput(
                 placeholder: 'Enter Your Email Address',
+                maxLines: 1,
                 hasError: false,
                 errorText: null,
                 keyboardType: TextInputType.emailAddress,

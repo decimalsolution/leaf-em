@@ -72,6 +72,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                 SizedBox(height: screenHeight * 0.01),
                 CustomTextInput(
                   placeholder: 'Card Holder Name',
+                  maxLines: 1,
                   keyboardType: TextInputType.text,
                   controller: _cardHolderController,
                 ),
@@ -87,6 +88,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                 SizedBox(height: screenHeight * 0.01),
                 CustomTextInput(
                   placeholder: '**** **** **** 1234',
+                  maxLines: 1,
                   keyboardType: TextInputType.number,
                   controller: _cardNumberController,
                 ),
@@ -112,6 +114,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                             ),
                             child: CustomTextInput(
                               placeholder: 'MM/YY',
+                              maxLines: 1,
                               keyboardType: TextInputType.datetime,
                               controller: _expiryDateController,
                             ),
@@ -139,6 +142,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                             ),
                             child: CustomTextInput(
                               placeholder: '321',
+                              maxLines: 1,
                               keyboardType: TextInputType.number,
                               controller: _cvvController,
                             ),

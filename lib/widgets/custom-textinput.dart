@@ -27,6 +27,7 @@ class CustomTextInput extends StatelessWidget {
     this.focusNode,
     this.textInputAction,
     this.onEditingComplete,
+    required int maxLines,
   });
 
   @override

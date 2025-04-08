@@ -66,6 +66,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             SizedBox(height: screenWidth * 0.02),
             CustomTextInput(
               placeholder: "What's on your mind?",
+              maxLines: 1,
               controller: subjectController,
               keyboardType: TextInputType.text,
             ),

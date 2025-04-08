@@ -271,21 +271,25 @@ class _SignupState extends State<Signup> {
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'First Name*',
+                  maxLines: 1,
                   keyboardType: TextInputType.text,
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Last Name*',
+                  maxLines: 1,
                   keyboardType: TextInputType.text,
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Email Address*',
+                  maxLines: 1,
                   keyboardType: TextInputType.emailAddress,
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   placeholder: 'Cell Number (+1 415 555 0132)*',
+                  maxLines: 1,
                   keyboardType: TextInputType.phone,
                 ),
                 PasswordField(

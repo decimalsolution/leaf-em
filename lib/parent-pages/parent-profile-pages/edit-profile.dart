@@ -132,6 +132,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           CustomTextInput(
                             controller: firstnameController,
                             placeholder: 'First Name',
+                            maxLines: 1,
                             keyboardType: TextInputType.text,
                           ),
                           Text(
@@ -145,6 +146,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           CustomTextInput(
                             controller: lastnameController,
                             placeholder: 'Last Name',
+                            maxLines: 1,
                             keyboardType: TextInputType.text,
                           ),
                           Text(
@@ -158,6 +160,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           CustomTextInput(
                             controller: emailController,
                             placeholder: 'Email',
+                            maxLines: 1,
                             keyboardType: TextInputType.emailAddress,
                           ),
                           Text(
@@ -171,6 +174,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           CustomTextInput(
                             controller: contactController,
                             placeholder: 'Contact Number',
+                            maxLines: 1,
                             keyboardType: TextInputType.phone,
                           ),
                           Text(

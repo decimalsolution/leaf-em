@@ -181,6 +181,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                           // ),
                           CustomTextInput(
                             placeholder: 'Enter years of experience (e.g. 3)',
+                            maxLines: 1,
                             controller: sitterExperienceController,
                             keyboardType: TextInputType.number,
                           ),

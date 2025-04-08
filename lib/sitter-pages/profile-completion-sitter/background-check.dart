@@ -328,6 +328,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                     SizedBox(height: size.height * 0.02),
                     CustomTextInput(
                       placeholder: 'Enter Coupon Code',
+                      maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
                     // SizedBox(height: size.height * 0.05),

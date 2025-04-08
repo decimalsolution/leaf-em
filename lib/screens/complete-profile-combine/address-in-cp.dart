@@ -109,11 +109,13 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
                           placeholder: 'Enter Address*',
+                          maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
                           placeholder: 'Enter Location (Home/Office)*',
+                          maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
                         SizedBox(height: screenHeight * 0.01),
@@ -176,17 +178,20 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
                           placeholder: 'Enter City*',
+                          maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
                           placeholder: 'Enter Zip Code*',
+                          maxLines: 1,
                           keyboardType: TextInputType.number,
                         ),
                         if (widget.userType == 'Plant Parent') ...[
                           SizedBox(height: screenHeight * 0.015),
                           CustomTextInput(
                             placeholder: 'Apartment Number',
+                            maxLines: 1,
                             controller: apartmentNumberController,
                             keyboardType: TextInputType.number,
                           ),

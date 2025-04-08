@@ -240,6 +240,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           SizedBox(height: screenHeight * 0.01),
           CustomTextInput(
             placeholder: 'Card Holder Name',
+            maxLines: 1,
             keyboardType: TextInputType.text,
           ),
           SizedBox(height: screenHeight * 0.01),
@@ -254,6 +255,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           SizedBox(height: screenHeight * 0.01),
           CustomTextInput(
             placeholder: '**** **** **** 1234',
+            maxLines: 1,
             keyboardType: TextInputType.number,
           ),
           SizedBox(height: screenHeight * 0.02),
@@ -278,6 +280,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                       ),
                       child: CustomTextInput(
                         placeholder: 'MM/YY',
+                        maxLines: 1,
                         keyboardType: TextInputType.datetime,
                       ),
                     ),
@@ -336,6 +339,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                       ),
                       child: CustomTextInput(
                         placeholder: '321',
+                        maxLines: 1,
                         keyboardType: TextInputType.number,
                       ),
                     ),

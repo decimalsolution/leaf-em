@@ -30,7 +30,7 @@ class _ServiceAreaState extends State<ServiceArea> {
         ),
         backgroundColor: Colors.green[900],
         title: Text(
-          'Bank Accounts',
+          'Service Area',
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,

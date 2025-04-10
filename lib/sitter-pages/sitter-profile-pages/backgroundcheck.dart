@@ -16,7 +16,7 @@ class Backgroundcheck extends StatelessWidget {
         automaticallyImplyLeading: false,
         titleSpacing: -5,
         title: const Text(
-          'Background Checkr',
+          'Background Checker',
           style: TextStyle(
             fontSize: 24,
             color: Colors.white,

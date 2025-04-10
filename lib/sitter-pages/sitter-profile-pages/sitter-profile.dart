@@ -5,10 +5,10 @@ import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/backgroundcheck.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/bank-info.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/earnings.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/servicearea.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/set-my-rate.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
+import 'package:leaf_em/sitter-pages/wallet.dart';
 
 class SitterProfile extends StatelessWidget {
   const SitterProfile({super.key});
@@ -37,7 +37,7 @@ class SitterProfile extends StatelessWidget {
           _buildListTile(context, 'Set My Rate', SetMyRate()),
           _buildListTile(context, 'Bank Information', BankInfo()),
           _buildListTile(context, 'Background Checkr', Backgroundcheck()),
-          _buildListTile(context, 'Earnings', Earnings()),
+          _buildListTile(context, 'Earnings', Wallet()),
           _buildListTile(context, 'Contact Support', ContactSupport()),
           _buildListTile(context, 'About Leaf’Em', AboutUsScreen()),
           ListTile(
@@ -54,7 +54,7 @@ class SitterProfile extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (context) {
-                    return const SignIn(userType: 'sitter');
+                    return const SignIn(userType: '');
                   },
                 ),
               );
@@ -109,7 +109,8 @@ class SitterProfile extends StatelessWidget {
 }
 
 void _showLogoutDialog(BuildContext context) {
-  final size = MediaQuery.of(context).size;
+  final screenWidth = MediaQuery.of(context).size.width;
+  final screenHeight = MediaQuery.of(context).size.height;
   showDialog(
     context: context,
     builder: (BuildContext context) {
@@ -118,8 +119,8 @@ void _showLogoutDialog(BuildContext context) {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset("assets/plant.jpeg", height: size.height * 0.2),
-            SizedBox(height: size.height * 0.02),
+            Image.asset("assets/plant.jpeg", height: screenHeight * 0.2),
+            SizedBox(height: screenHeight * 0.02),
             const Text(
               "Delete Account",
               style: TextStyle(
@@ -128,13 +129,13 @@ void _showLogoutDialog(BuildContext context) {
                 color: Colors.green,
               ),
             ),
-            SizedBox(height: size.height * 0.02),
+            SizedBox(height: screenHeight * 0.02),
             const Text(
               "Are you sure you want to delete your account?",
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 16),
             ),
-            SizedBox(height: size.height * 0.02),
+            SizedBox(height: screenHeight * 0.02),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -142,7 +143,7 @@ void _showLogoutDialog(BuildContext context) {
                   onPressed: () => Navigator.pop(context),
                   style: ElevatedButton.styleFrom(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(size.width * 0.01),
+                      borderRadius: BorderRadius.circular(screenWidth * 0.01),
                     ),
                     backgroundColor: Colors.white,
                     side: const BorderSide(color: Colors.green),
@@ -163,7 +164,7 @@ void _showLogoutDialog(BuildContext context) {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(size.width * 0.01),
+                      borderRadius: BorderRadius.circular(screenWidth * 0.01),
                     ),
                   ),
                   child: const Text(

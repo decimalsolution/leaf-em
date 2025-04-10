@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-questions.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/sitter-earnings-card.dart';
@@ -46,7 +46,8 @@ class PlantSitterSection extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => BirthdayScreen(userType: 'sitter'),
+                    builder:
+                        (context) => AddresstoCompleteProfile(userType: ''),
                   ),
                 );
               },

@@ -1,6 +1,5 @@
-import 'package:flutter/cupertino.dart';
+// ignore: file_names
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -15,6 +14,7 @@ class ButtonCards extends StatelessWidget {
     required this.imagePath,
     required this.backgroundColor,
     this.showNumber = false,
+    super.key,
   });
 
   @override
@@ -23,7 +23,7 @@ class ButtonCards extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
     return Card(
       elevation: screenHeight * 0.01,
-      color: AppColors.primaryButton,
+      color: Colors.transparent,
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(screenWidth * 0.03),

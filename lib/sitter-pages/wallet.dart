@@ -10,14 +10,12 @@ class Wallet extends StatefulWidget {
 
 class _WalletState extends State<Wallet> {
   TextEditingController dateController = TextEditingController();
-
-  // Sample earnings data based on the screenshot
   final List<Map<String, dynamic>> earnings = [
-    {'appointmentNo': 72, 'date': '07-21-2024', 'amount': 8.80},
-    {'appointmentNo': 62, 'date': '06-14-2024', 'amount': 8.00},
-    {'appointmentNo': 55, 'date': '06-09-2024', 'amount': 5.00},
-    {'appointmentNo': 44, 'date': '05-29-2024', 'amount': 0.50},
-    {'appointmentNo': 33, 'date': '05-16-2024', 'amount': 0.75},
+    // {'appointmentNo': 72, 'date': '07-21-2024', 'amount': 8.80},
+    // {'appointmentNo': 62, 'date': '06-14-2024', 'amount': 8.00},
+    // {'appointmentNo': 55, 'date': '06-09-2024', 'amount': 5.00},
+    // {'appointmentNo': 44, 'date': '05-29-2024', 'amount': 0.50},
+    // {'appointmentNo': 33, 'date': '05-16-2024', 'amount': 0.75},
   ];
 
   Future<void> _selectDate() async {
@@ -180,7 +178,8 @@ class _WalletState extends State<Wallet> {
                       )
                       : Center(
                         child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Image.asset(
                               'assets/images/plants.png',

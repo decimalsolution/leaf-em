@@ -1,10 +1,75 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class Backgroundcheck extends StatelessWidget {
   const Backgroundcheck({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    final screenWidhth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: AppColors.darkGreen,
+        automaticallyImplyLeading: false,
+        titleSpacing: -5,
+        title: const Text(
+          'Background Checkr',
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.white,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(screenWidhth * 0.05),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              height: screenHeight * 0.25,
+              width: screenWidhth * 0.5,
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage('assets/images/plants.png'),
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.03),
+            Text(
+              'Complete your background check!',
+              style: TextStyle(
+                color: AppColors.mediumGreen,
+                fontSize: 24,
+                fontFamily: 'Unbounded-Bold',
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: screenHeight * 0.02),
+            Text(
+              'For everyone’s peace of mind, all sitters need to complete a background check. You won’t be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 18,
+                fontFamily: 'Outfit-Medium',
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: screenHeight * 0.03),
+            CustomButton(text: 'RUN BACKGROUND CHECK', onPressed: () {}),
+          ],
+        ),
+      ),
+    );
   }
 }

@@ -38,7 +38,7 @@ class Parentprofile extends StatelessWidget {
           _buildListTile(context, 'View Payments', ViewPayments()),
           _buildListTile(context, 'Contact Support', ContactSupport()),
           _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
-          _LogoutListTile(context, 'Logout', SignIn(userType: userType)),
+          _LogoutListTile(context, 'Logout', SignIn(userType: '')),
           ListTile(
             title: Text(
               'Delete Account',

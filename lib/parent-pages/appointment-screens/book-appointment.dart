@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/filters.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-screen.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
 
 class BookAppointmnet extends StatefulWidget {
   const BookAppointmnet({super.key});
@@ -328,7 +328,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                               MaterialPageRoute(
                                                 builder:
                                                     (context) =>
-                                                        SitterProfileScreen(),
+                                                        SitterProfileInfo(),
                                               ),
                                             );
                                           },

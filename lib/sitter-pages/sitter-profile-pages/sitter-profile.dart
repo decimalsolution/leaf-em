@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
+import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/backgroundcheck.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/bank-info.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/earnings.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/servicearea.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/set-my-rate.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
 
 class SitterProfile extends StatelessWidget {
@@ -25,20 +33,44 @@ class SitterProfile extends StatelessWidget {
       body: ListView(
         children: [
           _buildListTile(context, 'Profile', SitterProfileInfo()),
-          // _buildListTile(context, 'Service Areas', ServiceAreas()),
-          // _buildListTile(context, 'Set My Rate', SetMyRatesScreen()),
-          // _buildListTile(context, 'Bank Information', BankAccounts()),
-          // _buildListTile(context, 'Background Checkr', BackGroundCheckr()),
-          // _buildListTile(context, 'Earnings', EarningsScreen()),
-          // _buildListTile(context, 'Contact Support', SitterContactSupport()),
-          // _buildListTile(context, 'About Leaf’Em', AboutUs()),
+          _buildListTile(context, 'Service Area', ServiceArea()),
+          _buildListTile(context, 'Set My Rate', SetMyRate()),
+          _buildListTile(context, 'Bank Information', BankInfo()),
+          _buildListTile(context, 'Background Checkr', Backgroundcheck()),
+          _buildListTile(context, 'Earnings', Earnings()),
+          _buildListTile(context, 'Contact Support', ContactSupport()),
+          _buildListTile(context, 'About Leaf’Em', AboutUsScreen()),
           ListTile(
-            title: Text('Logout', style: TextStyle(color: Colors.red)),
-            onTap: () {},
+            title: Text(
+              'Logout',
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.coral,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Outfit',
+              ),
+            ),
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) {
+                    return const SignIn(userType: 'sitter');
+                  },
+                ),
+              );
+            },
           ),
           Divider(height: 1, color: Colors.grey.shade300),
           ListTile(
-            title: Text('Delete Account', style: TextStyle(color: Colors.red)),
+            title: Text(
+              'Delete Account',
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.coral,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Outfit',
+              ),
+            ),
             onTap: () {
               _showLogoutDialog(context);
             },
@@ -49,14 +81,20 @@ class SitterProfile extends StatelessWidget {
   }
 
   Widget _buildListTile(BuildContext context, String title, Widget screen) {
+    final screenWidth = MediaQuery.of(context).size.width;
     return Column(
       children: [
         ListTile(
           title: Text(
             title,
-            style: TextStyle(fontSize: 16, color: Colors.black87),
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontFamily: 'Outfit',
+            ),
           ),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
+          trailing: Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
           onTap: () {
             Navigator.push(
               context,
@@ -80,7 +118,6 @@ void _showLogoutDialog(BuildContext context) {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Image.asset('assets/images/profile.png', height: size.height * 0.2),
             Image.asset("assets/plant.jpeg", height: size.height * 0.2),
             SizedBox(height: size.height * 0.02),
             const Text(

@@ -607,11 +607,6 @@ class PlantSitterSection extends StatelessWidget {
             ],
           ),
           Image.asset('assets/icons/infoBadg.png', width: size.width * 0.045),
-          // Icon(
-          //   Icons.info_outline,
-          //   color: Colors.green,
-          //   size: size.width * 0.06,
-          // ),
         ],
       ),
     );

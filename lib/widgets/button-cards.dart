@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+// ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
 
 class ButtonCards extends StatelessWidget {
@@ -64,27 +65,7 @@ class ButtonCards extends StatelessWidget {
                 Colors.white.withOpacity(0.8),
                 BlendMode.srcIn,
               ),
-              // errorBuilder: (context, error, stackTrace) {
-              //   return Icon(
-              //     CupertinoIcons.calendar,
-              //     size: screenWidth * 0.25,
-              //     color: Colors.white,
-              //   );
-              // },
             ),
-            // Image.asset(
-            //   imagePath,
-            //   width: screenWidth * 0.2,
-            //   height: screenHeight * 0.1,
-            //   fit: BoxFit.contain,
-            //   errorBuilder: (context, error, stackTrace) {
-            //     return Icon(
-            //       CupertinoIcons.calendar,
-            //       size: screenWidth * 0.25,
-            //       color: Colors.white,
-            //     );
-            //   },
-            // ),
           ],
         ),
       ),

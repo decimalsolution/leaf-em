@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
@@ -68,7 +68,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       SizedBox(height: screenHeight * 0.015),
                       ProgressDivider(
                         userType: widget.userType,
-                        currentStep: 3,
+                        currentStep: 2,
                       ),
                       SizedBox(height: screenHeight * 0.01),
                       Center(
@@ -244,23 +244,11 @@ class _SitterBackgroundState extends State<SitterBackground> {
             child: CustomButton(
               text: 'NEXT',
               onPressed: () {
-                // if (widget.userType == 'Plant Sitter') {
-                //   if (sitterBioController.text.isEmpty ||
-                //       sitterExperienceController.text.isEmpty ||
-                //       selectedSkills.isEmpty) {
-                //     ScaffoldMessenger.of(context).showSnackBar(
-                //       SnackBar(
-                //         content: Text('Please fill in all fields'),
-                //       ),
-                //     );
-                //     return;
-                //   }
-                // }
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return SitterOnboarding(userType: '');
+                      return AddresstoCompleteProfile(userType: '');
                     },
                   ),
                 );

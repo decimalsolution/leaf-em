@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/add-service-area-cp.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -32,8 +32,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       currentStep = 2;
       totalSteps = 2;
     } else {
-      currentStep = 2;
-      totalSteps = 4;
+      currentStep = 3;
+      totalSteps = 7;
     }
   }
 
@@ -72,7 +72,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       ],
                     ),
                     SizedBox(height: screenHeight * 0.01),
-                    ProgressDivider(userType: widget.userType, currentStep: 2),
+                    ProgressDivider(
+                      userType: widget.userType,
+                      currentStep: widget.userType == 'Plant Parent' ? 2 : 3,
+                    ),
                     SizedBox(height: screenHeight * 0.01),
                     Center(
                       child: Text(
@@ -360,7 +363,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       context,
                       MaterialPageRoute(
                         builder: (context) {
-                          return SitterBackground(userType: widget.userType);
+                          return AddServiceAreaCP();
                         },
                       ),
                     );

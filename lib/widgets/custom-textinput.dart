@@ -107,7 +107,6 @@ class CustomTextInput extends StatelessWidget {
                 color: AppColors.coral,
                 fontSize: 16,
                 fontFamily: 'Outfit-Thin',
-                // fontWeight: FontWeight.w900,
               ),
             ),
           ),

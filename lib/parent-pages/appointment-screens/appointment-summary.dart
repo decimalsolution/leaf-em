@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AppointmentSummary extends StatelessWidget {
   const AppointmentSummary({super.key});
@@ -39,6 +41,7 @@ class AppointmentSummary extends StatelessWidget {
           children: [
             Card(
               elevation: 2,
+              color: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(screenWidth * 0.03),
               ),
@@ -122,6 +125,34 @@ class AppointmentSummary extends StatelessWidget {
                   ],
                 ),
               ),
+            ),
+            SizedBox(height: screenHeight * 0.02),
+            Padding(
+              padding: EdgeInsets.only(left: screenWidth * 0.03),
+              child: Row(
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/coupon.svg',
+                    height: screenHeight * 0.03,
+                    color: AppColors.darkGreen,
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  Text(
+                    'Apply Coupon Code',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            CustomTextInput(
+              placeholder: 'Enter Coupon Code',
+              maxLines: 1,
+              keyboardType: TextInputType.text,
             ),
             Spacer(),
             CustomButton(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-summary.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:intl/intl.dart';
 
 class AppointmentDateTime extends StatefulWidget {
   const AppointmentDateTime({super.key});
@@ -11,20 +13,55 @@ class AppointmentDateTime extends StatefulWidget {
 }
 
 class _AppointmentDateTimeState extends State<AppointmentDateTime> {
-  DateTime? _selectedDate;
+  final DateRangePickerController _datePickerController =
+      DateRangePickerController();
+  bool _isPickerVisible = false;
+  DateTimeRange _selectedDateRange = DateTimeRange(
+    start: DateTime.now(),
+    end: DateTime.now().add(Duration(days: 1)),
+  );
+  String _dateRangeText = '';
+  bool _hasSelectedRange = false;
   TimeOfDay _startTime = const TimeOfDay(hour: 12, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 23, minute: 0);
 
-  Future<void> _selectDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2101),
+  @override
+  void initState() {
+    super.initState();
+    _datePickerController.selectedRange = PickerDateRange(
+      _selectedDateRange.start,
+      _selectedDateRange.end,
     );
-    if (picked != null && picked != _selectedDate) {
+    _datePickerController.displayDate = DateTime.now();
+    _updateDateRangeText(
+      PickerDateRange(_selectedDateRange.start, _selectedDateRange.end),
+    );
+  }
+
+  void _updateDateRangeText(PickerDateRange range) {
+    if (range.startDate != null && range.endDate != null) {
+      final DateFormat formatter = DateFormat('MMM d');
+      final String startText = formatter.format(range.startDate!);
+      final String endText = formatter.format(range.endDate!);
+      final String yearText = DateFormat(', yyyy').format(range.endDate!);
+
       setState(() {
-        _selectedDate = picked;
+        _dateRangeText = '$startText - $endText$yearText';
+        _selectedDateRange = DateTimeRange(
+          start: range.startDate!,
+          end: range.endDate!,
+        );
+        _hasSelectedRange = true;
+      });
+    } else if (range.startDate != null) {
+      final DateFormat formatter = DateFormat('MMM d, yyyy');
+      setState(() {
+        _dateRangeText = formatter.format(range.startDate!);
+        _selectedDateRange = DateTimeRange(
+          start: range.startDate!,
+          end: range.startDate!,
+        );
+        _hasSelectedRange = true;
       });
     }
   }
@@ -58,6 +95,12 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     final period = time.period == DayPeriod.am ? 'AM' : 'PM';
     final minute = time.minute.toString().padLeft(2, '0');
     return '$hour:$minute $period';
+  }
+
+  void _applyDateRange() {
+    setState(() {
+      _isPickerVisible = false;
+    });
   }
 
   @override
@@ -101,39 +144,192 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
             ),
             SizedBox(height: screenHeight * 0.015),
             Text(
-              "Select Appointment Date",
+              "Select Appointment Date Range",
               style: TextStyle(color: AppColors.darkGray, fontSize: 14),
             ),
             SizedBox(height: screenHeight * 0.01),
-            GestureDetector(
-              onTap: () => _selectDate(context),
+            InkWell(
+              onTap: () {
+                setState(() {
+                  _isPickerVisible = !_isPickerVisible;
+                });
+              },
               child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.02,
-                ),
                 decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.darkGreen),
-                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.035),
+                  border: Border.all(
+                    color: AppColors.darkGreen,
+                    width: screenWidth * 0.003,
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      _selectedDate == null
-                          ? "Select Date"
-                          : "${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}",
-                      style: TextStyle(
-                        color:
-                            _selectedDate == null ? Colors.grey : Colors.black,
-                        fontSize: 16,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.03,
+                    vertical: screenHeight * 0.02,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        _hasSelectedRange
+                            ? _dateRangeText
+                            : 'Select date range',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color:
+                              _hasSelectedRange ? Colors.black : AppColors.gray,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w400,
+                        ),
                       ),
-                    ),
-                    Icon(Icons.calendar_today, color: AppColors.darkGreen),
-                  ],
+                      Spacer(),
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: screenWidth * 0.065,
+                        color: AppColors.darkGreen,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
+            if (_isPickerVisible)
+              Column(
+                children: [
+                  Container(
+                    margin: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.03,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.cream,
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: SfDateRangePicker(
+                      controller: _datePickerController,
+                      backgroundColor: AppColors.cream,
+                      view: DateRangePickerView.month,
+                      selectionMode: DateRangePickerSelectionMode.range,
+                      headerHeight: screenHeight * 0.07,
+                      headerStyle: DateRangePickerHeaderStyle(
+                        backgroundColor: AppColors.cream,
+                        textAlign: TextAlign.center,
+                        textStyle: TextStyle(
+                          fontSize: 22,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      monthViewSettings: DateRangePickerMonthViewSettings(
+                        viewHeaderHeight: screenHeight * 0.06,
+                        viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                          backgroundColor: AppColors.cream,
+                          textStyle: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                        dayFormat: 'EE',
+                      ),
+                      monthCellStyle: DateRangePickerMonthCellStyle(
+                        textStyle: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black,
+                        ),
+                        disabledDatesTextStyle: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w400,
+                          color: Colors.grey[400],
+                        ),
+                        todayTextStyle: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black,
+                        ),
+                        cellDecoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        todayCellDecoration: BoxDecoration(
+                          color: Colors.transparent,
+                          border: Border.all(
+                            color: AppColors.darkGreen,
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      startRangeSelectionColor: AppColors.darkGreen,
+                      endRangeSelectionColor: AppColors.darkGreen,
+                      rangeSelectionColor: AppColors.lightGreen.withOpacity(
+                        0.3,
+                      ),
+                      selectionTextStyle: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white,
+                      ),
+                      rangeTextStyle: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black,
+                      ),
+                      selectionShape: DateRangePickerSelectionShape.circle,
+                      selectionRadius: screenWidth * 0.05,
+                      showNavigationArrow: true,
+                      allowViewNavigation: true,
+                      onSelectionChanged: (
+                        DateRangePickerSelectionChangedArgs args,
+                      ) {
+                        if (args.value is PickerDateRange) {
+                          _updateDateRangeText(args.value);
+                        }
+                      },
+                      minDate: DateTime.now(),
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Container(
+                    margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.2),
+                    child: ElevatedButton(
+                      onPressed: _applyDateRange,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryButton,
+                        foregroundColor: Colors.white,
+                        minimumSize: Size(
+                          double.infinity,
+                          screenHeight * 0.035,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.06,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'Apply',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             SizedBox(height: screenHeight * 0.02),
             Text(
               "Do you have a preferred window when you’d like your sitter to arrive? If you don’t have a preference, just select the entire day.",
@@ -240,7 +436,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
-              "Time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
+              "Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
               style: TextStyle(color: AppColors.darkGray, fontSize: 14),
             ),
             const Spacer(),

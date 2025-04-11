@@ -187,13 +187,88 @@ class _AddBankAccountState extends State<AddBankAccount> {
                 vertical: screenHeight * 0.02,
               ),
               child: CustomButton(
-                text: '+ ADD NEW BANK ACCOUNT',
+                text: 'NEXT',
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => Quiz(userType: widget.userType),
-                    ),
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder:
+                        (context) => AlertDialog(
+                          contentPadding: EdgeInsets.all(screenWidth * 0.05),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.05,
+                            ),
+                          ),
+                          backgroundColor: Colors.white,
+                          title: Column(
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: screenWidth * 0.135,
+                              ),
+                              SizedBox(height: 8.0),
+                              Text(
+                                "Success",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          content: Text(
+                            "You've Completed Your Profile Successfully take the Quiz to Complete Your Account Setup!",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+
+                          actions: [
+                            Center(
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => Quiz(userType: ''),
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Color(0xFFC45632),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.2,
+                                    vertical: screenHeight * 0.015,
+                                  ),
+                                ),
+                                child: Text(
+                                  'TAKE QUIZ',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                   );
+                  // Navigator.of(context).push(
+                  //   MaterialPageRoute(
+                  //     builder: (context) => Quiz(userType: widget.userType),
+                  //   ),
+                  // );
                 },
               ),
             ),

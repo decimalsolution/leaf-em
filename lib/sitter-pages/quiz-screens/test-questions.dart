@@ -4,6 +4,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quizz-details.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences/shared_preferences.dart';
 
 class TestScreen extends StatefulWidget {
   @override
@@ -141,7 +143,27 @@ class _TestScreenState extends State<TestScreen> {
     );
   }
 
-  void _showResults(BuildContext context) {
+  void _restartQuiz() {
+    setState(() {
+      _currentQuestionIndex = 0;
+      _userAnswers.clear();
+      _secondsRemaining = 120;
+    });
+    _timer?.cancel();
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      setState(() {
+        if (_secondsRemaining > 0) {
+          _secondsRemaining--;
+        } else {
+          _timer?.cancel();
+          _showTimeUpDialog(context);
+        }
+      });
+    });
+    Navigator.pop(context); // Close the results dialog
+  }
+
+  void _showResults(BuildContext context) async {
     _timer?.cancel();
     int score = 0;
     for (int i = 0; i < _questions.length; i++) {
@@ -151,11 +173,16 @@ class _TestScreenState extends State<TestScreen> {
     }
     double percentage = (score / _questions.length) * 100;
     int wrongAnswers = _questions.length - score;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('quiz_score', score);
+    await prefs.setDouble('quiz_percentage', percentage);
+
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final statBoxHeight = screenHeight * 0.1;
     final statBoxWidth = screenWidth * 0.35;
-
+    bool isPassing = percentage >= 80;
+    String buttonText = isPassing ? 'DONE' : 'RETAKE QUIZ';
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -178,7 +205,9 @@ class _TestScreenState extends State<TestScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 Text(
-                  'Here\'s how you performed in the quiz.',
+                  isPassing
+                      ? 'Here\'s how you performed in the quiz.'
+                      : 'You need to score at least 80% to get appointments.',
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Outfit-Light',
@@ -197,7 +226,7 @@ class _TestScreenState extends State<TestScreen> {
                         strokeWidth: screenWidth * 0.025,
                         backgroundColor: Colors.grey[300],
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.lightGreen,
+                          isPassing ? AppColors.lightGreen : AppColors.coral,
                         ),
                       ),
                     ),
@@ -271,18 +300,22 @@ class _TestScreenState extends State<TestScreen> {
                 Padding(
                   padding: EdgeInsets.only(top: screenHeight * 0.02),
                   child: CustomButton(
-                    text: 'DONE',
+                    text: buttonText,
                     onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => MainScreen(
-                                userType: 'Sitter',
-                                initialIndex: 0,
-                              ),
-                        ),
-                      );
+                      if (isPassing) {
+                        Navigator.pop(context);
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) => MainScreen(
+                                  userType: 'plantSitter',
+                                  initialIndex: 0,
+                                ),
+                          ),
+                        );
+                      } else {
+                        _restartQuiz();
+                      }
                     },
                   ),
                 ),

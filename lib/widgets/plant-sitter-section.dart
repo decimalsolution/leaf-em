@@ -4,25 +4,55 @@ import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-questions.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:leaf_em/widgets/sitter-earnings-card.dart';
 // ignore: depend_on_referenced_packages
 // import 'package:pie_chart/pie_chart.dart';
 
 // ignore: must_be_immutable
-class PlantSitterSection extends StatelessWidget {
+class PlantSitterSection extends StatefulWidget {
   final double score;
+
+  PlantSitterSection({super.key, required this.score});
+
+  @override
+  State<PlantSitterSection> createState() => _PlantSitterSectionState();
+}
+
+class _PlantSitterSectionState extends State<PlantSitterSection> {
+  double? _quizPercentage;
+  // ignore: unused_field
+  int? _quizScore;
+  String _feedbackMessage = 'No quiz taken yet';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadQuizData();
+  }
+
+  Future<void> _loadQuizData() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _quizScore = prefs.getInt('quiz_score') ?? 0;
+      _quizPercentage = prefs.getDouble('quiz_percentage') ?? 0.0;
+      if (_quizPercentage! < 80) {
+        _feedbackMessage = 'You need to retake the quiz.';
+      }
+    });
+  }
+
   Map<String, double> dataMap = {
     "Completed": 33.33,
     "Cancelled": 33.33,
     "Refunded": 33.34,
   };
+
   final List<Color> colorList = [
     AppColors.teal,
     AppColors.primaryButton,
     AppColors.yellow,
   ];
-
-  PlantSitterSection({super.key, required this.score});
 
   @override
   Widget build(BuildContext context) {
@@ -477,143 +507,58 @@ class PlantSitterSection extends StatelessWidget {
         // SizedBox(height: size.height * 0.02),
         // EarningsCard(),
         SizedBox(height: size.height * 0.02),
-        Container(
-          width: size.width * 1,
-          height: size.height * 0.15,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(size.width * 0.05),
-          ),
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CustomButton(
-                    text: 'TAKE A QUIZ',
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => TestScreen()),
-                      );
-                    },
-                  ),
-                ],
+        if (_quizPercentage != null && _quizPercentage! < 79)
+          Container(
+            width: size.width * 1,
+            height: size.height * 0.2,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(size.width * 0.05),
+            ),
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CustomButton(
+                      text: 'RETAKE QUIZ',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => TestScreen()),
+                        ).then((_) {
+                          _loadQuizData();
+                        });
+                      },
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Text(
+                      'Your Score: ${_quizPercentage!.toInt()}%',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.coral,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    Text(
+                      _feedbackMessage,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Light',
+                        color: AppColors.darkGray,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
-
-  // Widget _buildStatsCard({
-  //   required BuildContext context,
-  //   required String count,
-  //   required String label,
-  //   required Color color,
-  //   required Color textColor,
-  //   required Color overlayColor,
-  // }) {
-  //   final size = MediaQuery.of(context).size;
-  //   return Container(
-  //     decoration: BoxDecoration(
-  //       color: color,
-  //       borderRadius: BorderRadius.circular(size.width * 0.05),
-  //     ),
-  //     child: Stack(
-  //       children: [
-  //         Positioned(
-  //           top: 0,
-  //           right: 0,
-  //           child: Container(
-  //             width: size.width * 1,
-  //             height: size.height * 0.15,
-  //             decoration: BoxDecoration(
-  //               color: overlayColor,
-  //               borderRadius: BorderRadius.only(
-  //                 bottomRight: Radius.circular(size.width * 1),
-  //                 bottomLeft: Radius.circular(size.width * 0.15),
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //         Padding(
-  //           padding: EdgeInsets.all(size.width * 0.04),
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             mainAxisAlignment: MainAxisAlignment.center,
-  //             children: [
-  //               Text(
-  //                 count,
-  //                 style: TextStyle(
-  //                   fontSize: 36,
-  //                   fontFamily: 'Outfit-Medium',
-  //                   fontWeight: FontWeight.w900,
-  //                   color: textColor,
-  //                 ),
-  //               ),
-  //               SizedBox(height: size.height * 0.003),
-  //               Text(
-  //                 label.split(' ')[0],
-  //                 style: TextStyle(
-  //                   fontSize: 14,
-  //                   fontFamily: 'Outfit-Medium',
-  //                   fontWeight: FontWeight.w500,
-  //                   color: textColor,
-  //                 ),
-  //               ),
-  //               Text(
-  //                 'Appointments',
-  //                 style: TextStyle(
-  //                   fontSize: 15,
-  //                   fontFamily: 'Outfit-Medium',
-  //                   fontWeight: FontWeight.w500,
-  //                   color: textColor,
-  //                 ),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
-
-  // Widget _buildLegendItem(
-  //   String label,
-  //   String percentage,
-  //   Color color,
-  //   BuildContext context,
-  // ) {
-  //   final size = MediaQuery.of(context).size;
-  //   return Column(
-  //     crossAxisAlignment: CrossAxisAlignment.start,
-  //     children: [
-  //       Text(
-  //         label,
-  //         style: const TextStyle(
-  //           fontSize: 14,
-  //           fontWeight: FontWeight.w900,
-  //           fontFamily: 'Outfit-Thin',
-  //         ),
-  //       ),
-  //       Text(
-  //         percentage,
-  //         style: const TextStyle(fontSize: 14, fontFamily: 'Outfit-Bold'),
-  //       ),
-  //       Container(
-  //         width: size.width * 0.2,
-  //         height: size.height * 0.01,
-  //         decoration: BoxDecoration(
-  //           color: color,
-  //           borderRadius: BorderRadius.circular(size.width * 0.02),
-  //         ),
-  //       ),
-  //     ],
-  //   );
-  // }
 
   Widget _buildChecklistItem(BuildContext context, String title) {
     final size = MediaQuery.of(context).size;

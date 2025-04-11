@@ -1,7 +1,11 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/add-service-area-cp.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -21,9 +25,22 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       TextEditingController();
   final TextEditingController entryInstructionsController =
       TextEditingController();
+  final TextEditingController addnewaddressController = TextEditingController();
 
   late int currentStep;
   late int totalSteps;
+
+  GoogleMapController? _mapController;
+  LatLng? _currentPosition;
+  LatLng? _selectedPosition;
+  double _radius = 1000;
+  Set<Marker> _markers = {
+    Marker(
+      markerId: MarkerId('selectedLocation'),
+      position: LatLng(0, 0),
+      infoWindow: InfoWindow(title: 'Selected Location'),
+    ),
+  };
 
   @override
   void initState() {
@@ -33,7 +50,200 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       totalSteps = 2;
     } else {
       currentStep = 3;
-      totalSteps = 7;
+      totalSteps = 6;
+      _getCurrentLocation();
+    }
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Location services are disabled.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontFamily: 'Outfit-Thin',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text(
+              'Location permission denied.',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.white,
+                fontFamily: 'Outfit-Thin',
+              ),
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Location permission permanently denied.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontFamily: 'Outfit-Thin',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+      _currentPosition = LatLng(position.latitude, position.longitude);
+      _selectedPosition = _currentPosition;
+      _updateAddressFromLatLng(_currentPosition!);
+      _updateMarker(_currentPosition!);
+    });
+  }
+
+  void _updateMarker(LatLng position) {
+    setState(() {
+      _markers = {
+        Marker(
+          markerId: MarkerId('addnewaddressController'),
+          position: position,
+          infoWindow: InfoWindow(title: '${addnewaddressController.text}'),
+          icon: BitmapDescriptor.defaultMarkerWithHue(
+            BitmapDescriptor.hueGreen,
+          ),
+        ),
+      };
+    });
+  }
+
+  Future<void> _updateAddressFromLatLng(LatLng position) async {
+    try {
+      final url = Uri.parse(
+        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18',
+      );
+      final response = await http.get(
+        url,
+        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final address = data['display_name'] ?? 'Unknown address';
+        setState(() {
+          addnewaddressController.text = address;
+        });
+      } else {
+        throw Exception('Failed to reverse geocode');
+      }
+    } catch (e) {
+      print('Error reverse geocoding: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Error fetching address. Please try again.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontFamily: 'Outfit-Thin',
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _searchAddress(String query) async {
+    if (query.isEmpty) return;
+
+    try {
+      final url = Uri.parse(
+        'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=1',
+      );
+      final response = await http.get(
+        url,
+        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data.isNotEmpty) {
+          final result = data[0];
+          final newPosition = LatLng(
+            double.parse(result['lat']),
+            double.parse(result['lon']),
+          );
+
+          setState(() {
+            _selectedPosition = newPosition;
+            addnewaddressController.text = result['display_name'] ?? query;
+            _updateMarker(newPosition);
+          });
+
+          _mapController?.animateCamera(
+            CameraUpdate.newCameraPosition(
+              CameraPosition(target: newPosition, zoom: 12),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: Colors.red,
+              content: Text(
+                'No results found for "$query".',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.white,
+                  fontFamily: 'Outfit-Thin',
+                ),
+              ),
+            ),
+          );
+        }
+      } else {
+        throw Exception('Failed to search address');
+      }
+    } catch (e) {
+      print('Error searching address: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Error searching address. Please try again.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontFamily: 'Outfit-Thin',
+            ),
+          ),
+        ),
+      );
     }
   }
 
@@ -257,6 +467,150 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             ),
                           ),
                         ],
+                        if (widget.userType != 'Plant Parent') ...[
+                          SizedBox(height: screenHeight * 0.02),
+                          // Text(
+                          //   'Add Service Area',
+                          //   style: TextStyle(
+                          //     fontSize: 18,
+                          //     color: AppColors.lightGreen,
+                          //     fontFamily: 'Outfit-Bold',
+                          //   ),
+                          // ),
+                          // SizedBox(height: screenHeight * 0.015),
+                          Container(
+                            height: screenHeight * 0.3,
+                            child:
+                                _selectedPosition == null
+                                    ? Center(child: CircularProgressIndicator())
+                                    : GoogleMap(
+                                      initialCameraPosition: CameraPosition(
+                                        target: _selectedPosition!,
+                                        zoom: 14,
+                                      ),
+                                      circles: {
+                                        Circle(
+                                          circleId: CircleId('serviceArea'),
+                                          center: _selectedPosition!,
+                                          radius: _radius,
+                                          fillColor: Colors.green.withOpacity(
+                                            0.3,
+                                          ),
+                                          strokeWidth: 2,
+                                          strokeColor: Colors.green,
+                                        ),
+                                      },
+                                      markers: _markers,
+                                      onMapCreated: (
+                                        GoogleMapController controller,
+                                      ) {
+                                        _mapController = controller;
+                                      },
+                                      onTap: (LatLng position) {
+                                        setState(() {
+                                          _selectedPosition = position;
+                                          _updateAddressFromLatLng(position);
+                                          _updateMarker(position);
+                                        });
+                                      },
+                                      myLocationEnabled: true,
+                                      myLocationButtonEnabled: true,
+                                    ),
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          TextField(
+                            controller: addnewaddressController,
+                            keyboardType: TextInputType.streetAddress,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Search service area address',
+                              hintStyle: TextStyle(
+                                color: Colors.black,
+                                fontSize: 20,
+                                fontFamily: 'Outfit-Thin',
+                                fontWeight: FontWeight.w900,
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: Colors.red,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              contentPadding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.04,
+                                vertical: screenHeight * 0.015,
+                              ),
+                              suffixIcon: Icon(Icons.search),
+                            ),
+                            onSubmitted: (value) {
+                              _searchAddress(value);
+                            },
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Radius: ${_radius.toStringAsFixed(0)} meters",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontFamily: 'Outfit-Regular',
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Expanded(
+                                child: Slider(
+                                  value: _radius,
+                                  min: 100,
+                                  max: 5000,
+                                  divisions: 49,
+                                  activeColor: AppColors.primaryButton,
+                                  onChanged: (newRadius) {
+                                    setState(() {
+                                      _radius = newRadius;
+                                    });
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                         SizedBox(height: screenHeight * 0.03),
                       ],
                     ),
@@ -272,7 +626,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     MediaQuery.of(context).viewInsets.bottom > 0
                         ? screenHeight * 0.02
                         : screenHeight * 0.02,
-                // top: screenHeight * 0.02,
               ),
               child: CustomButton(
                 text: 'NEXT',
@@ -362,9 +715,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) {
-                          return AddServiceAreaCP();
-                        },
+                        builder: (context) => SitterOnboarding(userType: ''),
                       ),
                     );
                   }
@@ -375,5 +726,14 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    apartmentNumberController.dispose();
+    entryInstructionsController.dispose();
+    addnewaddressController.dispose();
+    _mapController?.dispose();
+    super.dispose();
   }
 }

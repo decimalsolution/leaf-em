@@ -132,6 +132,7 @@ class _AddServiceAreaState extends State<AddServiceArea> {
         final address = data['display_name'] ?? 'Unknown address';
         setState(() {
           addnewaddressController.text = address;
+          _selectedPosition = position;
         });
       } else {
         throw Exception('Failed to reverse geocode');
@@ -228,10 +229,11 @@ class _AddServiceAreaState extends State<AddServiceArea> {
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      body: Stack(
+      body: Column(
         children: [
-          Positioned.fill(
-            child:
+          Expanded(
+            child: Stack(
+              children: [
                 _selectedPosition == null
                     ? Center(child: CircularProgressIndicator())
                     : GoogleMap(
@@ -263,146 +265,141 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                       myLocationEnabled: true,
                       myLocationButtonEnabled: true,
                     ),
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.05,
-                vertical: screenHeight * 0.03,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(screenWidth * 0.05),
-                ),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Add a Service Area",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Bold',
-                      color: Colors.black,
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.05,
+                      vertical: screenHeight * 0.03,
                     ),
-                  ),
-                  SizedBox(height: screenHeight * 0.015),
-                  TextField(
-                    controller: addnewaddressController,
-                    keyboardType: TextInputType.streetAddress,
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 20,
-                      fontFamily: 'Outfit-Thin',
-                      fontWeight: FontWeight.w900,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(screenWidth * 0.05),
+                      ),
                     ),
-                    decoration: InputDecoration(
-                      hintText: 'Search address',
-                      hintStyle: TextStyle(
-                        color: Colors.black,
-                        fontSize: 20,
-                        fontFamily: 'Outfit-Thin',
-                        fontWeight: FontWeight.w900,
-                      ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.025,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Add a Service Area",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-Bold',
+                            color: Colors.black,
+                          ),
                         ),
-                        borderSide: BorderSide(
-                          color: AppColors.darkGreen,
-                          width: screenWidth * 0.003,
-                        ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.025,
-                        ),
-                        borderSide: BorderSide(
-                          color: AppColors.darkGreen,
-                          width: screenWidth * 0.003,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.025,
-                        ),
-                        borderSide: BorderSide(
-                          color: AppColors.darkGreen,
-                          width: screenWidth * 0.003,
-                        ),
-                      ),
-                      errorBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(
-                          screenWidth * 0.025,
-                        ),
-                        borderSide: BorderSide(
-                          color: Colors.red,
-                          width: screenWidth * 0.003,
-                        ),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.04,
-                        vertical: screenHeight * 0.015,
-                      ),
-                      suffixIcon: Icon(Icons.search),
-                    ),
-                    onSubmitted: (value) {
-                      _searchAddress(value);
-                    },
-                  ),
-                  SizedBox(height: screenHeight * 0.015),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "Radius: ${_radius.toStringAsFixed(0)} meters",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Regular',
-                          color: Colors.black,
-                        ),
-                      ),
-                      Expanded(
-                        child: Slider(
-                          value: _radius,
-                          min: 100,
-                          max: 5000,
-                          divisions: 49,
-                          activeColor: AppColors.primaryButton,
-                          onChanged: (newRadius) {
-                            setState(() {
-                              _radius = newRadius;
-                            });
+                        SizedBox(height: screenHeight * 0.015),
+                        TextField(
+                          controller: addnewaddressController,
+                          keyboardType: TextInputType.streetAddress,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 20,
+                            fontFamily: 'Outfit-Thin',
+                            fontWeight: FontWeight.w900,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search address',
+                            hintStyle: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: Colors.red,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.04,
+                              vertical: screenHeight * 0.015,
+                            ),
+                            suffixIcon: Icon(Icons.search),
+                          ),
+                          onSubmitted: (value) {
+                            _searchAddress(value);
                           },
                         ),
-                      ),
-                    ],
+                        SizedBox(height: screenHeight * 0.015),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Radius: ${_radius.toStringAsFixed(0)} meters",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Regular',
+                                color: Colors.black,
+                              ),
+                            ),
+                            Expanded(
+                              child: Slider(
+                                value: _radius,
+                                min: 100,
+                                max: 5000,
+                                divisions: 49,
+                                activeColor: AppColors.primaryButton,
+                                onChanged: (newRadius) {
+                                  setState(() {
+                                    _radius = newRadius;
+                                  });
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: screenHeight * 0.02),
+                        CustomButton(
+                          text: 'ADD SERVICE AREA',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                  SizedBox(height: screenHeight * 0.02),
-                  CustomButton(
-                    text: 'ADD SERVICE AREA',
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    addnewaddressController.dispose();
-    _mapController?.dispose();
-    super.dispose();
   }
 }

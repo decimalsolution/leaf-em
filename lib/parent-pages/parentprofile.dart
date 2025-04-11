@@ -7,7 +7,6 @@ import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.da
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/sign-in.dart';
-import 'package:leaf_em/widgets/dialogue-box-delete-acc.dart';
 
 class Parentprofile extends StatelessWidget {
   final String userType;
@@ -50,10 +49,7 @@ class Parentprofile extends StatelessWidget {
               ),
             ),
             onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => DeleteAccountDialog()),
-              );
+              _showdeleteDialog(context);
             },
           ),
           SizedBox(height: screenHeight * 0.1),
@@ -96,6 +92,85 @@ class Parentprofile extends StatelessWidget {
         ),
         Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
       ],
+    );
+  }
+
+  void _showdeleteDialog(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/plants.png",
+                height: screenHeight * 0.2,
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              const Text(
+                "Delete Account",
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green,
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              const Text(
+                "Are you sure you want to delete your account?",
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                      ),
+                      backgroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.green),
+                    ),
+                    child: const Text(
+                      "No",
+                      style: TextStyle(color: Colors.green),
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SignIn(userType: ''),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                      ),
+                    ),
+                    child: const Text(
+                      "Yes",
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

@@ -9,67 +9,63 @@ class AddServiceArea extends StatefulWidget {
 
 class _AddServiceAreaState extends State<AddServiceArea> {
   TextEditingController addnewaddressController = TextEditingController();
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _showAddAddressSheet();
-    });
-  }
-
-  void _showAddAddressSheet() {
-    showModalBottomSheet(
-      context: context,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      isScrollControlled: true,
-      builder: (context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return Padding(
-          padding: EdgeInsets.all(screenWidth * 0.05),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                "Add a Service Area",
-                style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Bold'),
-              ),
-              SizedBox(height: screenHeight * 0.015),
-              CustomTextInput(
-                placeholder: 'Search',
-                controller: addnewaddressController,
-                keyboardType: TextInputType.streetAddress,
-                maxLines: 1,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              CustomButton(
-                text: 'ADD SERVICE AREA',
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-              ),
-              SizedBox(height: screenHeight * 0.02),
-            ],
-          ),
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
-      body: Column(
+      body: Stack(
         children: [
-          Expanded(
+          Positioned.fill(
             child: Image.asset(
-              'assets/images/home-back.jpg',
-              width: double.infinity,
+              'assets/images/background.png',
               fit: BoxFit.cover,
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.05,
+                vertical: screenHeight * 0.03,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(screenWidth * 0.05),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Add a Service Area",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Outfit-Bold',
+                      color: Colors.black,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.015),
+                  CustomTextInput(
+                    placeholder: 'Search',
+                    controller: addnewaddressController,
+                    keyboardType: TextInputType.streetAddress,
+                    maxLines: 1,
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  CustomButton(
+                    text: 'ADD SERVICE AREA',
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ],

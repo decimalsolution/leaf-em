@@ -72,7 +72,7 @@ class SitterProfile extends StatelessWidget {
               ),
             ),
             onTap: () {
-              _showLogoutDialog(context);
+              _showdeleteDialog(context);
             },
           ),
         ],
@@ -108,7 +108,7 @@ class SitterProfile extends StatelessWidget {
   }
 }
 
-void _showLogoutDialog(BuildContext context) {
+void _showdeleteDialog(BuildContext context) {
   final screenWidth = MediaQuery.of(context).size.width;
   final screenHeight = MediaQuery.of(context).size.height;
   showDialog(
@@ -119,7 +119,7 @@ void _showLogoutDialog(BuildContext context) {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Image.asset("assets/plant.jpeg", height: screenHeight * 0.2),
+            Image.asset("assets/images/plants.png", height: screenHeight * 0.2),
             SizedBox(height: screenHeight * 0.02),
             const Text(
               "Delete Account",
@@ -155,14 +155,15 @@ void _showLogoutDialog(BuildContext context) {
                 ),
                 ElevatedButton(
                   onPressed: () {
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(
-                    //       builder: (context) => const SignIn()),
-                    // );
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SignIn(userType: ''),
+                      ),
+                    );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
+                    backgroundColor: AppColors.primaryButton,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(screenWidth * 0.01),
                     ),

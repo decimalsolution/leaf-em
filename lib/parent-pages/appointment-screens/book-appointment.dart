@@ -112,20 +112,19 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                         SizedBox(width: screenWidth * 0.02),
                         GestureDetector(
                           onTap: () {
-                            Navigator.of(context)
-                                .push(
-                                  MaterialPageRoute(
-                                    builder: (context) => FilterScreen(),
-                                  ),
-                                )
-                                .then((result) {
-                                  if (result != null) {
-                                    setState(() {
-                                      showMapView = true;
-                                      selectedServices = result as List<String>;
-                                    });
-                                  }
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: Colors.transparent,
+                              builder: (context) => FilterScreen(),
+                            ).then((result) {
+                              if (result != null) {
+                                setState(() {
+                                  showMapView = true;
+                                  selectedServices = result as List<String>;
                                 });
+                              }
+                            });
                           },
                           child: Container(
                             padding: EdgeInsets.all(10),

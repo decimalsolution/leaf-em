@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+// import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -180,22 +180,22 @@ Widget _buildAppointmentList(BuildContext context, String status) {
           ),
         ),
         SizedBox(height: screenHeight * 0.02),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-          child: CustomButton(
-            text: 'FIND A SITTER',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return BookAppointmnet();
-                  },
-                ),
-              );
-            },
-          ),
-        ),
+        // Padding(
+        //   padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+        //   child: CustomButton(
+        //     text: 'FIND A SITTER',
+        //     onPressed: () {
+        //       Navigator.push(
+        //         context,
+        //         MaterialPageRoute(
+        //           builder: (context) {
+        //             return BookAppointmnet();
+        //           },
+        //         ),
+        //       );
+        //     },
+        //   ),
+        // ),
       ],
     ),
   );

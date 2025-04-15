@@ -160,7 +160,7 @@ class _TestScreenState extends State<TestScreen> {
         }
       });
     });
-    Navigator.pop(context); // Close the results dialog
+    Navigator.pop(context);
   }
 
   void _showResults(BuildContext context) async {

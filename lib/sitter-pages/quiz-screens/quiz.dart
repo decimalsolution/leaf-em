@@ -62,7 +62,7 @@ class _QuizState extends State<Quiz> {
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
-              'You need to score at least 80% to pass the quiz and start accepting appointments. You can retake the quiz as many times as you need to!',
+              'You need to score at least 80% to pass the quiz and start accepting appointments. You can retake the quiz only three times!',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: Colors.black,

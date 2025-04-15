@@ -17,6 +17,8 @@ class _TestScreenState extends State<TestScreen> {
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
   int _secondsRemaining = 120;
+  int _attemptsRemaining = 3; // Track remaining attempts
+  DateTime? _lockUntil; // Track when the quiz will be available again
 
   final List<Map<String, dynamic>> _questions = [
     {
@@ -67,6 +69,33 @@ class _TestScreenState extends State<TestScreen> {
   @override
   void initState() {
     super.initState();
+    _loadAttemptData();
+  }
+
+  Future<void> _loadAttemptData() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _attemptsRemaining = prefs.getInt('quiz_attempts_remaining') ?? 3;
+      final lockUntilMillis = prefs.getInt('quiz_lock_until');
+      if (lockUntilMillis != null) {
+        _lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
+        if (_lockUntil!.isBefore(DateTime.now())) {
+          _resetQuizAvailability();
+        } else if (_attemptsRemaining <= 0) {
+          _navigateToMainScreen();
+          return;
+        }
+      }
+    });
+
+    if (_attemptsRemaining > 0) {
+      _startTimer();
+    } else {
+      _lockQuizAndNavigate();
+    }
+  }
+
+  void _startTimer() {
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       setState(() {
         if (_secondsRemaining > 0) {
@@ -77,6 +106,85 @@ class _TestScreenState extends State<TestScreen> {
         }
       });
     });
+  }
+
+  Future<void> _saveAttemptData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('quiz_attempts_remaining', _attemptsRemaining);
+
+    if (_lockUntil != null) {
+      await prefs.setInt('quiz_lock_until', _lockUntil!.millisecondsSinceEpoch);
+    }
+  }
+
+  Future<void> _resetQuizAvailability() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('quiz_attempts_remaining', 3);
+    await prefs.remove('quiz_lock_until');
+    setState(() {
+      _attemptsRemaining = 3;
+      _lockUntil = null;
+    });
+  }
+
+  void _lockQuizAndNavigate() {
+    setState(() {
+      _lockUntil = DateTime.now().add(Duration(hours: 24));
+    });
+    _saveAttemptData();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            title: Center(
+              child: Text(
+                'Quiz Attempts Exhausted',
+                style: TextStyle(
+                  color: AppColors.coral,
+                  fontSize: 18,
+                  fontFamily: 'Unbounded',
+                ),
+              ),
+            ),
+            content: Text(
+              'You have used all 3 attempts. You can try again in 24 hours.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.darkGray,
+                fontFamily: 'Outfit-Medium',
+                fontSize: 16,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  _navigateToMainScreen();
+                },
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    color: AppColors.coral,
+                    fontFamily: 'Outfit-Bold',
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+
+  void _navigateToMainScreen() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (context) => MainScreen(userType: 'sitter', initialIndex: 0),
+      ),
+      (route) => false,
+    );
   }
 
   @override
@@ -148,18 +256,18 @@ class _TestScreenState extends State<TestScreen> {
       _currentQuestionIndex = 0;
       _userAnswers.clear();
       _secondsRemaining = 120;
+      _attemptsRemaining--;
     });
+
+    _saveAttemptData();
+
+    if (_attemptsRemaining <= 0) {
+      _lockQuizAndNavigate();
+      return;
+    }
+
     _timer?.cancel();
-    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
-      setState(() {
-        if (_secondsRemaining > 0) {
-          _secondsRemaining--;
-        } else {
-          _timer?.cancel();
-          _showTimeUpDialog(context);
-        }
-      });
-    });
+    _startTimer();
     Navigator.pop(context);
   }
 
@@ -176,13 +284,21 @@ class _TestScreenState extends State<TestScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quiz_score', score);
     await prefs.setDouble('quiz_percentage', percentage);
-
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final statBoxHeight = screenHeight * 0.1;
     final statBoxWidth = screenWidth * 0.35;
     bool isPassing = percentage >= 80;
-    String buttonText = isPassing ? 'DONE' : 'RETAKE QUIZ';
+    if (!isPassing) {
+      _attemptsRemaining--;
+      await _saveAttemptData();
+    }
+
+    String buttonText =
+        isPassing
+            ? 'DONE'
+            : (_attemptsRemaining > 0 ? 'RETAKE QUIZ' : 'VIEW MAIN SCREEN');
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -207,12 +323,15 @@ class _TestScreenState extends State<TestScreen> {
                 Text(
                   isPassing
                       ? 'Here\'s how you performed in the quiz.'
-                      : 'You need to score at least 80% to get appointments.',
+                      : _attemptsRemaining > 0
+                      ? 'You need to score at least 80% to get appointments. (${_attemptsRemaining} attempts remaining)'
+                      : 'You need to score at least 80% to get appointments. No attempts remaining.',
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Outfit-Light',
                     fontSize: 16,
                   ),
+                  textAlign: TextAlign.center,
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 Stack(
@@ -308,13 +427,15 @@ class _TestScreenState extends State<TestScreen> {
                           MaterialPageRoute(
                             builder:
                                 (context) => MainScreen(
-                                  userType: 'plantSitter',
+                                  userType: 'sitter',
                                   initialIndex: 0,
                                 ),
                           ),
                         );
-                      } else {
+                      } else if (_attemptsRemaining > 0) {
                         _restartQuiz();
+                      } else {
+                        _lockQuizAndNavigate();
                       }
                     },
                   ),
@@ -408,6 +529,21 @@ class _TestScreenState extends State<TestScreen> {
           icon: Icon(Icons.arrow_back, color: Colors.green),
           onPressed: () => Navigator.pop(context),
         ),
+        actions: [
+          Padding(
+            padding: EdgeInsets.only(right: 16.0),
+            child: Center(
+              child: Text(
+                'Attempts left: $_attemptsRemaining',
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontFamily: 'Outfit-Bold',
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       body: Padding(
         padding: EdgeInsets.all(screenWidth * 0.04),

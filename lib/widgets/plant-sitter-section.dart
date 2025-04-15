@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-questions.dart';
+import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:leaf_em/widgets/sitter-earnings-card.dart';
 // ignore: depend_on_referenced_packages
@@ -508,53 +508,97 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         // EarningsCard(),
         SizedBox(height: size.height * 0.02),
         if (_quizPercentage != null && _quizPercentage! < 79)
-          Container(
-            width: size.width * 1,
-            height: size.height * 0.2,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(size.width * 0.05),
-            ),
-            child: Center(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CustomButton(
-                      text: 'RETAKE QUIZ',
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => TestScreen()),
-                        ).then((_) {
-                          _loadQuizData();
-                        });
-                      },
-                    ),
-                    SizedBox(height: size.height * 0.02),
-                    Text(
-                      'Your Score: ${_quizPercentage!.toInt()}%',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Outfit-Medium',
-                        color: AppColors.coral,
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.01),
-                    Text(
-                      _feedbackMessage,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Light',
-                        color: AppColors.darkGray,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ],
+          FutureBuilder<SharedPreferences>(
+            future: SharedPreferences.getInstance(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return CircularProgressIndicator();
+              }
+
+              final prefs = snapshot.data!;
+              final attemptsRemaining =
+                  prefs.getInt('quiz_attempts_remaining') ?? 3;
+              final lockUntilMillis = prefs.getInt('quiz_lock_until');
+
+              bool isLocked = false;
+              String lockMessage = '';
+
+              if (lockUntilMillis != null) {
+                final lockUntil = DateTime.fromMillisecondsSinceEpoch(
+                  lockUntilMillis,
+                );
+                isLocked = lockUntil.isAfter(DateTime.now());
+
+                if (isLocked) {
+                  // Calculate time remaining until quiz is available again
+                  final difference = lockUntil.difference(DateTime.now());
+                  final hours = difference.inHours;
+                  final minutes = difference.inMinutes % 60;
+
+                  lockMessage = 'Quiz available in ${hours}h ${minutes}m';
+                }
+              }
+
+              return Container(
+                width: size.width * 1,
+                height: size.height * 0.2,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(size.width * 0.05),
                 ),
-              ),
-            ),
+                child: Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size.width * 0.05,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ButtonAble(
+                          text: isLocked ? 'QUIZ LOCKED' : 'RETAKE QUIZ',
+                          onPressed:
+                              isLocked
+                                  ? null
+                                  : () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => TestScreen(),
+                                      ),
+                                    ).then((_) {
+                                      _loadQuizData();
+                                    });
+                                  },
+                        ),
+                        SizedBox(height: size.height * 0.02),
+                        Text(
+                          'Your Score: ${_quizPercentage!.toInt()}%',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-Medium',
+                            color: AppColors.coral,
+                          ),
+                        ),
+                        SizedBox(height: size.height * 0.01),
+                        Text(
+                          isLocked
+                              ? lockMessage
+                              : attemptsRemaining > 0
+                              ? '${_feedbackMessage}\nAttempts remaining: $attemptsRemaining'
+                              : _feedbackMessage,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Light',
+                            color: AppColors.darkGray,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
       ],
     );

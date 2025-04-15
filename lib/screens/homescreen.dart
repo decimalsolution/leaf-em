@@ -29,9 +29,7 @@ class _HomescreenState extends State<Homescreen> {
   void initState() {
     super.initState();
     _loadScore();
-    setState(() {
-      isPlantSitter = widget.initialIsPlantSitter;
-    });
+    isPlantSitter = widget.initialIsPlantSitter;
   }
 
   Future<void> _loadScore() async {

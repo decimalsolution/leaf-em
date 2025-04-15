@@ -35,6 +35,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _initializePages() {
+    bool isSitter = widget.userType == "sitter";
     _parentPages = [
       Homescreen(
         onUserTypeChanged: _updateUserType,
@@ -67,6 +68,7 @@ class _MainScreenState extends State<MainScreen> {
       const ChatsSitter(),
       SitterProfile(),
     ];
+    isPlantSitter = isSitter;
   }
 
   void _updateUserType(bool isSitter) {

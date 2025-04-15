@@ -682,13 +682,13 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                       builder:
                                           (context) => MainScreen(
                                             userType: widget.userType,
-                                            initialIndex: 2,
+                                            initialIndex: 0,
                                           ),
                                     ),
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Color(0xFFC45632),
+                                  backgroundColor: AppColors.primaryButton,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(8.0),
                                   ),

@@ -587,7 +587,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "Radius: ${_radius.toStringAsFixed(0)} meters",
+                                "Radius: ${_radius.toStringAsFixed(0)}",
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontFamily: 'Outfit-Regular',

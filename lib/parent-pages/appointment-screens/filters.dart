@@ -30,18 +30,18 @@ class _FilterScreenState extends State<FilterScreen> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
-
     return Container(
-      height: screenHeight * 0.6,
+      height: screenHeight * 0.7,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(screenWidth * 0.05),
+        ),
       ),
       child: Column(
         children: [
-          // Drag handle
           Container(
-            margin: EdgeInsets.symmetric(vertical: 10),
+            margin: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
             width: 40,
             height: 5,
             decoration: BoxDecoration(
@@ -49,7 +49,6 @@ class _FilterScreenState extends State<FilterScreen> {
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          // Title
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: screenWidth * 0.03,
@@ -94,8 +93,8 @@ class _FilterScreenState extends State<FilterScreen> {
                   DropdownButtonFormField<String>(
                     icon: const Icon(Icons.keyboard_arrow_down_sharp),
                     iconSize: screenWidth * 0.06,
-                    padding: EdgeInsets.all(screenWidth * 0.005),
-                    menuMaxHeight: screenHeight * 0.2,
+                    padding: EdgeInsets.all(screenWidth * 0.001),
+                    menuMaxHeight: screenHeight * 0.15,
                     isExpanded: true,
                     dropdownColor: Colors.white,
                     decoration: InputDecoration(
@@ -342,7 +341,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       ),
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: screenWidth * 0.03,
-                        vertical: screenHeight * 0.025,
+                        vertical: screenHeight * 0.015,
                       ),
                       disabledBorder: OutlineInputBorder(
                         borderSide: BorderSide(color: Colors.green.shade900),

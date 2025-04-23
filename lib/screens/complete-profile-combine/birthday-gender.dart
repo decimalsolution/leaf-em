@@ -5,6 +5,7 @@ import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/screens/complete-profile-combine/sitter-background.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 // import 'package:leaf_em/widgets/radial-stepper.dart';
 
@@ -359,6 +360,39 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           ],
                         ),
                       ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: size.height * 0.02),
+              Container(
+                padding: EdgeInsets.only(
+                  left: size.width * 0.035,
+                  right: size.width * 0.035,
+                  top: size.height * 0.03,
+                  bottom: size.height * 0.03,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Apply Coupon Code",
+                      style: TextStyle(
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Bold',
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    CustomTextInput(
+                      placeholder: 'Enter Your Coupon Code',
+                      keyboardType: TextInputType.text,
+                      maxLines: 1,
                     ),
                   ],
                 ),

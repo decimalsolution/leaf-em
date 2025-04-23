@@ -27,7 +27,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
           top: Radius.circular(screenWidth * 0.09),
         ),
       ),
-      isScrollControlled: true,
+      isScrollControlled: false,
       builder: (context) {
         return Padding(
           padding: MediaQuery.of(context).viewInsets,

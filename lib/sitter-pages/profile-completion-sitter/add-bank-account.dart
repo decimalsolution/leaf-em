@@ -25,7 +25,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Add New Bank Account',
@@ -33,6 +33,23 @@ class _AddBankAccountState extends State<AddBankAccount> {
                       fontSize: 18,
                       color: AppColors.lightGreen,
                       fontFamily: 'Outfit-Bold',
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => Quiz(userType: ''),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Skip',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: AppColors.lightGreen,
+                        fontFamily: 'Outfit-Bold',
+                      ),
                     ),
                   ),
                 ],

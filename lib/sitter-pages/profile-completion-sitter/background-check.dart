@@ -28,7 +28,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Background Check',
@@ -36,6 +36,25 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       fontSize: 18,
                       color: AppColors.lightGreen,
                       fontFamily: 'Outfit-Bold',
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) =>
+                                  AddBankAccount(userType: widget.userType),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Skip',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: AppColors.lightGreen,
+                        fontFamily: 'Outfit-Bold',
+                      ),
                     ),
                   ),
                   // RadialStepper(currentStep: 4, totalSteps: 4),

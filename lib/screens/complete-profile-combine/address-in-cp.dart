@@ -33,7 +33,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   LatLng? _selectedPosition;
-  double _radius = 1000;
+  double _radius = 8046.7;
   Set<Marker> _markers = {
     Marker(
       markerId: MarkerId('selectedLocation'),
@@ -41,6 +41,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       infoWindow: InfoWindow(title: 'Selected Location'),
     ),
   };
+  double milesToMeters(double miles) => miles * 1609.34;
+  double metersToMiles(double meters) => meters / 1609.34;
 
   @override
   void initState() {
@@ -118,10 +120,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     Position position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
-
     setState(() {
       _currentPosition = LatLng(position.latitude, position.longitude);
       _selectedPosition = _currentPosition;
+      _radius = milesToMeters(5);
       _updateAddressFromLatLng(_currentPosition!);
       _updateMarker(_currentPosition!);
     });
@@ -587,7 +589,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                "Radius: ${_radius.toStringAsFixed(0)}",
+                                "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontFamily: 'Outfit-Regular',
@@ -596,14 +598,14 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               ),
                               Expanded(
                                 child: Slider(
-                                  value: _radius,
-                                  min: 100,
-                                  max: 5000,
-                                  divisions: 49,
+                                  value: metersToMiles(_radius),
+                                  min: 0,
+                                  max: 50,
+                                  divisions: 10,
                                   activeColor: AppColors.primaryButton,
-                                  onChanged: (newRadius) {
+                                  onChanged: (newMiles) {
                                     setState(() {
-                                      _radius = newRadius;
+                                      _radius = milesToMeters(newMiles);
                                     });
                                   },
                                 ),

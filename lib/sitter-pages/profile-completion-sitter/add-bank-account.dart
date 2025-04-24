@@ -60,7 +60,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                 horizontal: screenWidth * 0.05,
                 vertical: screenHeight * 0.015,
               ),
-              child: ProgressDivider(userType: widget.userType, currentStep: 5),
+              child: ProgressDivider(userType: widget.userType, currentStep: 6),
             ),
             Expanded(
               child: SingleChildScrollView(

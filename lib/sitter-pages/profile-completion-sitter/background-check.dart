@@ -57,7 +57,6 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       ),
                     ),
                   ),
-                  // RadialStepper(currentStep: 4, totalSteps: 4),
                 ],
               ),
             ),
@@ -66,7 +65,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                 horizontal: size.width * 0.04,
                 vertical: size.height * 0.015,
               ),
-              child: ProgressDivider(userType: widget.userType, currentStep: 4),
+              child: ProgressDivider(userType: widget.userType, currentStep: 5),
             ),
             Expanded(
               child: SingleChildScrollView(

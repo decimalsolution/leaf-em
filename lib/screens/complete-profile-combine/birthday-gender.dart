@@ -23,19 +23,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   String? selectedGender;
   File? _image;
 
-  // void _selectDate(BuildContext context) async {
-  //   final DateTime? picked = await showDatePicker(
-  //     context: context,
-  //     initialDate: DateTime.now(),
-  //     firstDate: DateTime(1900),
-  //     lastDate: DateTime.now(),
-  //   );
-  //   if (picked != null && picked != selectedDate) {
-  //     setState(() {
-  //       selectedDate = picked;
-  //     });
-  //   }
-  // }
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -84,44 +71,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                       : 'Sitter Profile Compeletion',
                   style: TextStyle(
                     fontSize: 18,
-                    // fontWeight: FontWeight.w900,
                     color: AppColors.lightGreen,
                     fontFamily: 'Outfit-Bold',
                   ),
                 ),
-                // RadialStepper(
-                //   currentStep: 1,
-                //   totalSteps: widget.userType == 'Plant Parent' ? 2 : 4,
-                //   size: 55,
-                //   progressColor: Color(0xFF76AF2A),
-                //   backgroundColor: Colors.grey,
-                //   textStyle: TextStyle(
-                //     fontSize: 12,
-                //     fontWeight: FontWeight.w600,
-                //   ),
-                // ),
-                // InkWell(
-                //   onTap: () {
-                //     Navigator.of(context).push(
-                //       MaterialPageRoute(
-                //         builder:
-                //             (context) => AddresstoCompleteProfile(
-                //               userType: widget.userType,
-                //             ),
-                //       ),
-                //     );
-                //   },
-                //   child: Align(
-                //     alignment: Alignment.topRight,
-                //     child: Text(
-                //       "SKIP",
-                //       style: TextStyle(
-                //         color: Colors.green[700],
-                //         fontWeight: FontWeight.w700,
-                //       ),
-                //     ),
-                //   ),
-                // ),
               ],
             ),
             SizedBox(height: size.height * 0.01),

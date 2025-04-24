@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/screens/complete-profile-combine/rate-set.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-// import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -41,29 +40,13 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.max,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Add Biography',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: AppColors.lightGreen,
-                              fontFamily: 'Outfit-Bold',
-                            ),
-                          ),
-                          // RadialStepper(
-                          //   currentStep: 3,
-                          //   totalSteps: 4,
-                          //   size: 55,
-                          //   progressColor: Color(0xFF76AF2A),
-                          //   backgroundColor: Colors.grey,
-                          //   textStyle: TextStyle(
-                          //     fontSize: 12,
-                          //     fontWeight: FontWeight.bold,
-                          //   ),
-                          // ),
-                        ],
+                      Text(
+                        'Add Biography',
+                        style: TextStyle(
+                          fontSize: 18,
+                          color: AppColors.lightGreen,
+                          fontFamily: 'Outfit-Bold',
+                        ),
                       ),
                       SizedBox(height: screenHeight * 0.015),
                       ProgressDivider(
@@ -85,25 +68,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.start,
-                          //   children: [
-                          //     Text(
-                          //       'Biography',
-                          //       style: TextStyle(
-                          //         fontSize: 18,
-                          //         fontWeight: FontWeight.w600,
-                          //       ),
-                          //     ),
-                          //     Text(
-                          //       ' *',
-                          //       style: TextStyle(
-                          //         color: Colors.red,
-                          //         fontSize: 18,
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                           SizedBox(height: screenHeight * 0.01),
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -160,25 +124,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                             ),
                           ),
                           SizedBox(height: screenHeight * 0.01),
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.start,
-                          //   children: [
-                          //     Text(
-                          //       'Years of Experience',
-                          //       style: TextStyle(
-                          //         fontSize: 16,
-                          //         fontWeight: FontWeight.w600,
-                          //       ),
-                          //     ),
-                          //     Text(
-                          //       ' *',
-                          //       style: TextStyle(
-                          //         color: Colors.red,
-                          //         fontSize: 18,
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                           CustomTextInput(
                             placeholder: 'Enter years of experience (e.g. 3)',
                             maxLines: 1,
@@ -186,25 +131,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                             keyboardType: TextInputType.number,
                           ),
                           SizedBox(height: screenHeight * 0.03),
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.start,
-                          //   children: [
-                          //     Text(
-                          //       'Select Skills',
-                          //       style: TextStyle(
-                          //         fontSize: 18,
-                          //         fontWeight: FontWeight.w600,
-                          //       ),
-                          //     ),
-                          //     Text(
-                          //       ' *',
-                          //       style: TextStyle(
-                          //         color: Colors.red,
-                          //         fontSize: 18,
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                           MultipleSelectionField(
                             hintText: 'Select Skills',
                             items: [
@@ -248,7 +174,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return AddresstoCompleteProfile(userType: '');
+                      return SetRate(
+                        userType: widget.userType,
+                        selectedSkills: selectedSkills,
+                      );
                     },
                   ),
                 );

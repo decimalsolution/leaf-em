@@ -51,7 +51,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       currentStep = 2;
       totalSteps = 2;
     } else {
-      currentStep = 3;
+      currentStep = 4;
       totalSteps = 6;
       _getCurrentLocation();
     }
@@ -286,7 +286,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     SizedBox(height: screenHeight * 0.01),
                     ProgressDivider(
                       userType: widget.userType,
-                      currentStep: widget.userType == 'Plant Parent' ? 2 : 3,
+                      currentStep: widget.userType == 'Plant Parent' ? 2 : 4,
                     ),
                     SizedBox(height: screenHeight * 0.01),
                     Center(

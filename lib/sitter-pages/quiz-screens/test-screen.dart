@@ -17,8 +17,9 @@ class _TestScreenState extends State<TestScreen> {
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
   int _secondsRemaining = 120;
-  int _attemptsRemaining = 3; // Track remaining attempts
-  DateTime? _lockUntil; // Track when the quiz will be available again
+  int _attemptsRemaining = 3;
+  DateTime? _lockUntil;
+  bool _isLoading = true;
 
   final List<Map<String, dynamic>> _questions = [
     {
@@ -73,25 +74,59 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<void> _loadAttemptData() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _attemptsRemaining = prefs.getInt('quiz_attempts_remaining') ?? 3;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      // Load saved attempts and lock time
+      int attempts = prefs.getInt('quiz_attempts_remaining') ?? 3;
       final lockUntilMillis = prefs.getInt('quiz_lock_until');
+
       if (lockUntilMillis != null) {
-        _lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
-        if (_lockUntil!.isBefore(DateTime.now())) {
-          _resetQuizAvailability();
-        } else if (_attemptsRemaining <= 0) {
+        final lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
+
+        if (lockUntil.isBefore(DateTime.now())) {
+          // Lock period expired, reset attempts
+          await _resetQuizAvailability();
+        } else if (attempts <= 0) {
+          // Still locked with no attempts
+          setState(() {
+            _isLoading = false;
+            _attemptsRemaining = 0;
+            _lockUntil = lockUntil;
+          });
           _navigateToMainScreen();
           return;
+        } else {
+          // Lock exists but with attempts remaining
+          setState(() {
+            _attemptsRemaining = attempts;
+            _lockUntil = lockUntil;
+          });
         }
+      } else {
+        // No lock exists, just set attempts
+        setState(() {
+          _attemptsRemaining = attempts;
+        });
       }
-    });
 
-    if (_attemptsRemaining > 0) {
+      setState(() {
+        _isLoading = false;
+      });
+
+      if (_attemptsRemaining > 0) {
+        _startTimer();
+      } else {
+        await _lockQuizAndNavigate();
+      }
+    } catch (e) {
+      print('Error loading attempt data: $e');
+      // Default to allowing quiz if there's an error
+      setState(() {
+        _attemptsRemaining = 3;
+        _isLoading = false;
+      });
       _startTimer();
-    } else {
-      _lockQuizAndNavigate();
     }
   }
 
@@ -109,29 +144,65 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<void> _saveAttemptData() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('quiz_attempts_remaining', _attemptsRemaining);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('quiz_attempts_remaining', _attemptsRemaining);
 
-    if (_lockUntil != null) {
-      await prefs.setInt('quiz_lock_until', _lockUntil!.millisecondsSinceEpoch);
+      if (_lockUntil != null) {
+        await prefs.setInt(
+          'quiz_lock_until',
+          _lockUntil!.millisecondsSinceEpoch,
+        );
+      } else if (_attemptsRemaining <= 0) {
+        // If attempts are 0 but no lock is set, set one now
+        _lockUntil = DateTime.now().add(Duration(hours: 24));
+        await prefs.setInt(
+          'quiz_lock_until',
+          _lockUntil!.millisecondsSinceEpoch,
+        );
+      }
+    } catch (e) {
+      print('Error saving attempt data: $e');
     }
   }
 
   Future<void> _resetQuizAvailability() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('quiz_attempts_remaining', 3);
-    await prefs.remove('quiz_lock_until');
-    setState(() {
-      _attemptsRemaining = 3;
-      _lockUntil = null;
-    });
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt('quiz_attempts_remaining', 3);
+      await prefs.remove('quiz_lock_until');
+      setState(() {
+        _attemptsRemaining = 3;
+        _lockUntil = null;
+      });
+    } catch (e) {
+      print('Error resetting quiz availability: $e');
+    }
   }
 
-  void _lockQuizAndNavigate() {
+  Future<bool> _decrementAttempts() async {
+    if (_attemptsRemaining <= 0) return true; // Already at 0
+
+    setState(() {
+      _attemptsRemaining--;
+    });
+
+    await _saveAttemptData();
+
+    if (_attemptsRemaining <= 0) {
+      await _lockQuizAndNavigate();
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> _lockQuizAndNavigate() async {
     setState(() {
       _lockUntil = DateTime.now().add(Duration(hours: 24));
+      _attemptsRemaining = 0; // Ensure attempts are set to 0
     });
-    _saveAttemptData();
+
+    await _saveAttemptData();
 
     showDialog(
       context: context,
@@ -251,48 +322,55 @@ class _TestScreenState extends State<TestScreen> {
     );
   }
 
-  void _restartQuiz() {
+  Future<void> _restartQuiz() async {
+    Navigator.pop(context); // Close results dialog first
+
+    bool wasHandled = await _decrementAttempts();
+    if (wasHandled)
+      return; // If attempts reached 0, the function above handled UI
+
     setState(() {
       _currentQuestionIndex = 0;
       _userAnswers.clear();
       _secondsRemaining = 120;
-      _attemptsRemaining--;
     });
-
-    _saveAttemptData();
-
-    if (_attemptsRemaining <= 0) {
-      _lockQuizAndNavigate();
-      return;
-    }
 
     _timer?.cancel();
     _startTimer();
-    Navigator.pop(context);
   }
 
   void _showResults(BuildContext context) async {
     _timer?.cancel();
     int score = 0;
+
+    // Calculate score
     for (int i = 0; i < _questions.length; i++) {
       if (_userAnswers[i] == _questions[i]['correctAnswer']) {
         score++;
       }
     }
+
     double percentage = (score / _questions.length) * 100;
     int wrongAnswers = _questions.length - score;
+    bool isPassing = percentage >= 80;
+
+    // Save quiz results
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quiz_score', score);
     await prefs.setDouble('quiz_percentage', percentage);
+
+    // Only decrement attempts if failed and not already at 0
+    if (!isPassing) {
+      // Don't await here, we'll handle UI directly below
+      bool wasHandled = await _decrementAttempts();
+      if (wasHandled)
+        return; // If it was handled (attempts reached 0), exit early
+    }
+
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final statBoxHeight = screenHeight * 0.1;
     final statBoxWidth = screenWidth * 0.35;
-    bool isPassing = percentage >= 80;
-    if (!isPassing) {
-      _attemptsRemaining--;
-      await _saveAttemptData();
-    }
 
     String buttonText =
         isPassing
@@ -435,6 +513,7 @@ class _TestScreenState extends State<TestScreen> {
                       } else if (_attemptsRemaining > 0) {
                         _restartQuiz();
                       } else {
+                        Navigator.pop(context);
                         _lockQuizAndNavigate();
                       }
                     },
@@ -521,6 +600,17 @@ class _TestScreenState extends State<TestScreen> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
+
+    if (_isLoading) {
+      return Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.lightGreen),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,

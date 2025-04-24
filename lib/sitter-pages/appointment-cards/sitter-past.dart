@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt/cancelled-appointment.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt/completed-appointmnet.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt/missed-appointment.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt/refunded-appointments.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt/rejected-appointmnets.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-missed.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-rejected.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 
-class PastAppointments extends StatelessWidget {
-  const PastAppointments({super.key});
+class SitterPastAppointments extends StatelessWidget {
+  const SitterPastAppointments({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +19,7 @@ class PastAppointments extends StatelessWidget {
         backgroundColor: AppColors.darkGreen,
         elevation: 0,
         automaticallyImplyLeading: false,
+        centerTitle: true,
         title: Text(
           "Past Appointments",
           style: TextStyle(
@@ -27,7 +28,6 @@ class PastAppointments extends StatelessWidget {
             color: AppColors.cream,
           ),
         ),
-        centerTitle: true,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
           onPressed: () {
@@ -47,7 +47,7 @@ class PastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return CompletedAppointmnet();
+                      return SitterCompleted();
                     },
                   ),
                 );
@@ -66,7 +66,7 @@ class PastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return CancelledAppointment();
+                      return SitterCancelled();
                     },
                   ),
                 );
@@ -85,7 +85,7 @@ class PastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return MissedAppointment();
+                      return SitterMissedAppointment();
                     },
                   ),
                 );
@@ -104,7 +104,7 @@ class PastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return RefundedAppointments();
+                      return SitterRefundedAppointment();
                     },
                   ),
                 );
@@ -123,7 +123,7 @@ class PastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return RejectedAppointmnet();
+                      return SitterRejectedAppointment();
                     },
                   ),
                 );

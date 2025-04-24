@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/confirmed-appointments.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/in-progess.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/past-appt.dart';
-import 'package:leaf_em/parent-pages/appoinments-tabs/requested-appointmnets.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 

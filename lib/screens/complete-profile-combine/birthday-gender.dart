@@ -67,232 +67,177 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: size.width * 0.05,
-            vertical: size.height * 0.02,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    widget.userType == 'Plant Parent'
-                        ? 'Parent Profile Compeletion'
-                        : 'Sitter Profile Compeletion',
-                    style: TextStyle(
-                      fontSize: 18,
-                      // fontWeight: FontWeight.w900,
-                      color: AppColors.lightGreen,
-                      fontFamily: 'Outfit-Bold',
-                    ),
-                  ),
-                  // RadialStepper(
-                  //   currentStep: 1,
-                  //   totalSteps: widget.userType == 'Plant Parent' ? 2 : 4,
-                  //   size: 55,
-                  //   progressColor: Color(0xFF76AF2A),
-                  //   backgroundColor: Colors.grey,
-                  //   textStyle: TextStyle(
-                  //     fontSize: 12,
-                  //     fontWeight: FontWeight.w600,
-                  //   ),
-                  // ),
-                  // InkWell(
-                  //   onTap: () {
-                  //     Navigator.of(context).push(
-                  //       MaterialPageRoute(
-                  //         builder:
-                  //             (context) => AddresstoCompleteProfile(
-                  //               userType: widget.userType,
-                  //             ),
-                  //       ),
-                  //     );
-                  //   },
-                  //   child: Align(
-                  //     alignment: Alignment.topRight,
-                  //     child: Text(
-                  //       "SKIP",
-                  //       style: TextStyle(
-                  //         color: Colors.green[700],
-                  //         fontWeight: FontWeight.w700,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                ],
-              ),
-              SizedBox(height: size.height * 0.01),
-              ProgressDivider(userType: widget.userType, currentStep: 1),
-              SizedBox(height: size.height * 0.01),
-              Center(
-                child: Text(
-                  'Profile Information',
-                  style: TextStyle(
-                    fontSize: 24,
-                    color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Medium',
-                  ),
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  "Set your profile picture",
-                  textAlign: TextAlign.start,
+      body: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: size.width * 0.05,
+          vertical: size.height * 0.02,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  widget.userType == 'Plant Parent'
+                      ? 'Parent Profile Compeletion'
+                      : 'Sitter Profile Compeletion',
                   style: TextStyle(
                     fontSize: 18,
-                    fontFamily: 'Outfit-Medium',
-                    fontWeight: FontWeight.w500,
+                    // fontWeight: FontWeight.w900,
                     color: AppColors.lightGreen,
+                    fontFamily: 'Outfit-Bold',
                   ),
                 ),
+                // RadialStepper(
+                //   currentStep: 1,
+                //   totalSteps: widget.userType == 'Plant Parent' ? 2 : 4,
+                //   size: 55,
+                //   progressColor: Color(0xFF76AF2A),
+                //   backgroundColor: Colors.grey,
+                //   textStyle: TextStyle(
+                //     fontSize: 12,
+                //     fontWeight: FontWeight.w600,
+                //   ),
+                // ),
+                // InkWell(
+                //   onTap: () {
+                //     Navigator.of(context).push(
+                //       MaterialPageRoute(
+                //         builder:
+                //             (context) => AddresstoCompleteProfile(
+                //               userType: widget.userType,
+                //             ),
+                //       ),
+                //     );
+                //   },
+                //   child: Align(
+                //     alignment: Alignment.topRight,
+                //     child: Text(
+                //       "SKIP",
+                //       style: TextStyle(
+                //         color: Colors.green[700],
+                //         fontWeight: FontWeight.w700,
+                //       ),
+                //     ),
+                //   ),
+                // ),
+              ],
+            ),
+            SizedBox(height: size.height * 0.01),
+            ProgressDivider(userType: widget.userType, currentStep: 1),
+            SizedBox(height: size.height * 0.01),
+            Center(
+              child: Text(
+                'Profile Information',
+                style: TextStyle(
+                  fontSize: 24,
+                  color: AppColors.mediumGreen,
+                  fontFamily: 'Unbounded-Medium',
+                ),
               ),
-              SizedBox(height: size.height * 0.01),
-              Text(
-                "This photo will be added to your profile and shared with others during appointments.",
+            ),
+            SizedBox(height: size.height * 0.02),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "Set your profile picture",
                 textAlign: TextAlign.start,
                 style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.gray,
+                  fontSize: 18,
                   fontFamily: 'Outfit-Medium',
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.lightGreen,
                 ),
               ),
-              SizedBox(height: size.height * 0.02),
-              Center(
-                child: GestureDetector(
-                  onTap: _pickImage,
-                  child: SizedBox(
-                    width: size.width * 0.4,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      alignment: Alignment.center,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(size.width * 0.2),
-                          child:
-                              _image != null
-                                  ? Image.file(
-                                    _image!,
-                                    width: 120,
-                                    height: 120,
-                                    fit: BoxFit.cover,
-                                  )
-                                  : Container(
-                                    width: 120,
-                                    height: 120,
-                                    color: Colors.grey[300],
-                                    child: Icon(
-                                      Icons.person_sharp,
-                                      size: size.width * 0.2,
-                                      color: Colors.grey[600],
-                                    ),
+            ),
+            SizedBox(height: size.height * 0.01),
+            Text(
+              "This photo will be added to your profile and shared with others during appointments.",
+              textAlign: TextAlign.start,
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.gray,
+                fontFamily: 'Outfit-Medium',
+              ),
+            ),
+            SizedBox(height: size.height * 0.02),
+            Center(
+              child: GestureDetector(
+                onTap: _pickImage,
+                child: SizedBox(
+                  width: size.width * 0.4,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.center,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(size.width * 0.2),
+                        child:
+                            _image != null
+                                ? Image.file(
+                                  _image!,
+                                  width: 120,
+                                  height: 120,
+                                  fit: BoxFit.cover,
+                                )
+                                : Container(
+                                  width: 120,
+                                  height: 120,
+                                  color: Colors.grey[300],
+                                  child: Icon(
+                                    Icons.person_sharp,
+                                    size: size.width * 0.2,
+                                    color: Colors.grey[600],
                                   ),
+                                ),
+                      ),
+                      Positioned(
+                        bottom: -size.height * 0.001,
+                        right: size.width * 0.1,
+                        child: CircleAvatar(
+                          backgroundColor: Color(0xFFC45600),
+                          radius: size.width * 0.03,
+                          child: Icon(Icons.add, color: Colors.white, size: 22),
                         ),
-                        Positioned(
-                          bottom: -size.height * 0.001,
-                          right: size.width * 0.1,
-                          child: CircleAvatar(
-                            backgroundColor: Color(0xFFC45600),
-                            radius: size.width * 0.03,
-                            child: Icon(
-                              Icons.add,
-                              color: Colors.white,
-                              size: 22,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              SizedBox(height: size.height * 0.03),
-              Container(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.035,
-                  right: size.width * 0.035,
-                  top: size.height * 0.03,
-                  bottom: size.height * 0.03,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "How do you identify?",
-                      style: TextStyle(
-                        color: AppColors.mediumGreen,
-                        fontFamily: 'Unbounded-Bold',
-                        fontSize: 18,
-                      ),
+            ),
+            SizedBox(height: size.height * 0.03),
+            Container(
+              padding: EdgeInsets.only(
+                left: size.width * 0.035,
+                right: size.width * 0.035,
+                top: size.height * 0.03,
+                bottom: size.height * 0.03,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "How do you identify?",
+                    style: TextStyle(
+                      color: AppColors.mediumGreen,
+                      fontFamily: 'Unbounded-Bold',
+                      fontSize: 18,
                     ),
-                    SizedBox(height: size.height * 0.02),
-                    DropdownButtonFormField<String>(
-                      menuMaxHeight: size.height * 0.2,
-                      isExpanded: true,
-                      dropdownColor: Colors.white,
-                      value: selectedGender,
-                      hint: Text(
-                        'Gender',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: Colors.black,
-                          fontFamily: 'Outfit-Thin',
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      decoration: InputDecoration(
-                        border: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green[900]!),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Colors.green[900]!),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        contentPadding: EdgeInsets.symmetric(
-                          horizontal: size.width * 0.03,
-                          vertical: size.height * 0.015,
-                        ),
-                      ),
-                      items:
-                          [
-                            "Male",
-                            "Female",
-                            "Transgender Male",
-                            "Transgender Female",
-                            "Non-Binary",
-                            "Gender not listed",
-                            "Prefer not to share",
-                          ].map((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(
-                                value,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                      onChanged: (newValue) {
-                        setState(() {
-                          selectedGender = newValue;
-                        });
-                      },
-                      icon: Icon(Icons.expand_more, color: Colors.black),
+                  ),
+                  SizedBox(height: size.height * 0.02),
+                  DropdownButtonFormField<String>(
+                    menuMaxHeight: size.height * 0.2,
+                    isExpanded: true,
+                    dropdownColor: Colors.white,
+                    value: selectedGender,
+                    hint: Text(
+                      'Gender',
                       style: TextStyle(
                         fontSize: 18,
                         color: Colors.black,
@@ -300,52 +245,34 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                  ],
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              Container(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.035,
-                  right: size.width * 0.035,
-                  top: size.height * 0.03,
-                  bottom: size.height * 0.03,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Tell us your birthday",
-                      style: TextStyle(
-                        color: AppColors.mediumGreen,
-                        fontFamily: 'Unbounded-Bold',
-                        fontSize: 18,
+                    decoration: InputDecoration(
+                      border: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green[900]!),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.green[900]!),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
                       ),
                     ),
-                    SizedBox(height: size.height * 0.02),
-                    GestureDetector(
-                      onTap: () => _selectDate(context),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          vertical: size.height * 0.015,
-                          horizontal: size.width * 0.03,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.green[900]!),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              selectedDate == null
-                                  ? "Birth Date"
-                                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                    items:
+                        [
+                          "Male",
+                          "Female",
+                          "Transgender Male",
+                          "Transgender Female",
+                          "Non-Binary",
+                          "Gender not listed",
+                          "Prefer not to share",
+                        ].map((String value) {
+                          return DropdownMenuItem<String>(
+                            value: value,
+                            child: Text(
+                              value,
                               style: TextStyle(
                                 fontSize: 18,
                                 color: Colors.black,
@@ -353,79 +280,146 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              color: Colors.black54,
+                          );
+                        }).toList(),
+                    onChanged: (newValue) {
+                      setState(() {
+                        selectedGender = newValue;
+                      });
+                    },
+                    icon: Icon(Icons.expand_more, color: Colors.black),
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.black,
+                      fontFamily: 'Outfit-Thin',
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: size.height * 0.02),
+            Container(
+              padding: EdgeInsets.only(
+                left: size.width * 0.035,
+                right: size.width * 0.035,
+                top: size.height * 0.03,
+                bottom: size.height * 0.03,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Tell us your birthday",
+                    style: TextStyle(
+                      color: AppColors.mediumGreen,
+                      fontFamily: 'Unbounded-Bold',
+                      fontSize: 18,
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.02),
+                  GestureDetector(
+                    onTap: () => _selectDate(context),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        vertical: size.height * 0.015,
+                        horizontal: size.width * 0.03,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Colors.green[900]!),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedDate == null
+                                ? "Birth Date"
+                                : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.black,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
                             ),
-                          ],
-                        ),
+                          ),
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            color: Colors.black54,
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              SizedBox(height: size.height * 0.02),
-              Container(
-                padding: EdgeInsets.only(
-                  left: size.width * 0.035,
-                  right: size.width * 0.035,
-                  top: size.height * 0.03,
-                  bottom: size.height * 0.03,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Apply Coupon Code",
-                      style: TextStyle(
-                        color: AppColors.mediumGreen,
-                        fontFamily: 'Unbounded-Bold',
-                        fontSize: 18,
-                      ),
+            ),
+            SizedBox(height: size.height * 0.02),
+            Container(
+              padding: EdgeInsets.only(
+                left: size.width * 0.035,
+                right: size.width * 0.035,
+                top: size.height * 0.03,
+                bottom: size.height * 0.03,
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4)],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Apply Coupon Code",
+                    style: TextStyle(
+                      color: AppColors.mediumGreen,
+                      fontFamily: 'Unbounded-Bold',
+                      fontSize: 18,
                     ),
-                    SizedBox(height: size.height * 0.02),
-                    CustomTextInput(
-                      placeholder: 'Enter Your Coupon Code',
-                      keyboardType: TextInputType.text,
-                      maxLines: 1,
-                    ),
-                  ],
-                ),
+                  ),
+                  SizedBox(height: size.height * 0.02),
+                  CustomTextInput(
+                    placeholder: 'Enter Your Coupon Code',
+                    keyboardType: TextInputType.text,
+                    maxLines: 1,
+                  ),
+                ],
               ),
-              Spacer(),
-              ButtonAble(
-                text: "NEXT",
-                onPressed:
-                    selectedDate != null && selectedGender != null
-                        ? () {
-                          widget.userType == 'Plant Parent'
-                              ? Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => AddresstoCompleteProfile(
-                                        userType: widget.userType,
-                                      ),
-                                ),
-                              )
-                              : Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => SitterBackground(
-                                        userType: widget.userType,
-                                      ),
-                                ),
-                              );
-                        }
-                        : null,
-              ),
-              SizedBox(height: size.height * 0.001),
-            ],
-          ),
+            ),
+            Spacer(),
+            ButtonAble(
+              text: "NEXT",
+              onPressed:
+                  selectedDate != null && selectedGender != null
+                      ? () {
+                        widget.userType == 'Plant Parent'
+                            ? Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => AddresstoCompleteProfile(
+                                      userType: widget.userType,
+                                    ),
+                              ),
+                            )
+                            : Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => SitterBackground(
+                                      userType: widget.userType,
+                                    ),
+                              ),
+                            );
+                      }
+                      : null,
+            ),
+            SizedBox(height: size.height * 0.001),
+          ],
         ),
       ),
     );

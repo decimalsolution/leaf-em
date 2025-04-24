@@ -3,9 +3,14 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
-class InProgress extends StatelessWidget {
+class InProgress extends StatefulWidget {
   const InProgress({super.key});
 
+  @override
+  State<InProgress> createState() => _InProgressState();
+}
+
+class _InProgressState extends State<InProgress> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;

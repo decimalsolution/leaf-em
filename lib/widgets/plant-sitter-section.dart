@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
@@ -377,39 +382,81 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         //     ),
         //   ],
         // ),
-        ButtonCards(
-          title: 'Pending Appointment',
-          imagePath: 'assets/icons/calendar-date-schedule.svg',
-          backgroundColor: Color(0xFF4A6A7C),
-          showNumber: true,
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PendingAppointments()),
+            );
+          },
+          child: ButtonCards(
+            title: 'Pending Appointment',
+            imagePath: 'assets/icons/calendar-date-schedule.svg',
+            backgroundColor: Color(0xFF4A6A7C),
+            showNumber: true,
+          ),
         ),
         SizedBox(height: size.height * 0.015),
-        ButtonCards(
-          title: 'Completed Appointment',
-          imagePath: 'assets/icons/calendar-date-schedule.svg',
-          backgroundColor: AppColors.teal,
-          showNumber: true,
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SitterCompleted()),
+            );
+          },
+          child: ButtonCards(
+            title: 'Completed Appointment',
+            imagePath: 'assets/icons/calendar-date-schedule.svg',
+            backgroundColor: AppColors.teal,
+            showNumber: true,
+          ),
         ),
         SizedBox(height: size.height * 0.015),
-        ButtonCards(
-          title: 'Upcoming Appointment',
-          imagePath: 'assets/icons/calendar-date-schedule.svg',
-          backgroundColor: AppColors.lightGreen,
-          showNumber: true,
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => UpcomingAppointment()),
+            );
+          },
+          child: ButtonCards(
+            title: 'Upcoming Appointment',
+            imagePath: 'assets/icons/calendar-date-schedule.svg',
+            backgroundColor: AppColors.lightGreen,
+            showNumber: true,
+          ),
         ),
         SizedBox(height: size.height * 0.015),
-        ButtonCards(
-          title: 'Cancelled Appointment',
-          imagePath: 'assets/icons/calendar-date-schedule.svg',
-          backgroundColor: AppColors.coral,
-          showNumber: true,
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SitterCancelled()),
+            );
+          },
+          child: ButtonCards(
+            title: 'Cancelled Appointment',
+            imagePath: 'assets/icons/calendar-date-schedule.svg',
+            backgroundColor: AppColors.coral,
+            showNumber: true,
+          ),
         ),
         SizedBox(height: size.height * 0.015),
-        ButtonCards(
-          title: 'Refunded Appointment',
-          imagePath: 'assets/icons/calendar-date-schedule.svg',
-          backgroundColor: AppColors.yellow,
-          showNumber: true,
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRefundedAppointment(),
+              ),
+            );
+          },
+          child: ButtonCards(
+            title: 'Refunded Appointment',
+            imagePath: 'assets/icons/calendar-date-schedule.svg',
+            backgroundColor: AppColors.yellow,
+            showNumber: true,
+          ),
         ),
         // SizedBox(height: size.height * 0.015),
         // Padding(

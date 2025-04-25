@@ -120,21 +120,47 @@ class _MyPlantsState extends State<MyPlants> {
   }
 
   Widget _buildPlantGrid(Size size) {
-    return Padding(
-      padding: EdgeInsets.all(size.width * 0.04),
-      child: GridView.builder(
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: size.width * 0.04,
-          mainAxisSpacing: size.width * 0.04,
-          childAspectRatio: 0.8,
+    return Stack(
+      children: [
+        Padding(
+          padding: EdgeInsets.all(size.width * 0.04),
+          child: GridView.builder(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: size.width * 0.04,
+              mainAxisSpacing: size.width * 0.04,
+              childAspectRatio: 0.8,
+            ),
+            itemCount: plants.length,
+            itemBuilder: (context, index) {
+              final plant = plants[index];
+              return _buildPlantCard(plant, size);
+            },
+          ),
         ),
-        itemCount: plants.length,
-        itemBuilder: (context, index) {
-          final plant = plants[index];
-          return _buildPlantCard(plant, size);
-        },
-      ),
+        Positioned(
+          bottom: size.height * 0.02,
+          right: size.width * 0.04,
+          child: FloatingActionButton(
+            heroTag: 'add-plant-from-grid',
+            backgroundColor: Color(0xFFED6653),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(size.width * 0.1),
+            ),
+            onPressed: () async {
+              final Plant? newPlant = await Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
+              if (newPlant != null) {
+                setState(() {
+                  plants.add(newPlant);
+                });
+              }
+            },
+            child: Icon(Icons.add, color: Colors.white),
+          ),
+        ),
+      ],
     );
   }
 
@@ -191,7 +217,7 @@ class _MyPlantsState extends State<MyPlants> {
                     fontFamily: 'Outfit',
                     color: Colors.black54,
                   ),
-                  maxLines: 2,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.justify,
                 ),

@@ -66,6 +66,19 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
           children: [
             InkWell(
               onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => BookAppointmnet()),
+                );
+              },
+              child: ButtonCards(
+                title: 'Book an Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: AppColors.primaryButton,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            InkWell(
+              onTap: () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(

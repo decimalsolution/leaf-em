@@ -74,7 +74,6 @@ class _FilterScreenState extends State<FilterScreen> {
               ],
             ),
           ),
-          // Content
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(screenWidth * 0.03),
@@ -94,7 +93,7 @@ class _FilterScreenState extends State<FilterScreen> {
                     icon: const Icon(Icons.keyboard_arrow_down_sharp),
                     iconSize: screenWidth * 0.06,
                     padding: EdgeInsets.all(screenWidth * 0.001),
-                    menuMaxHeight: screenHeight * 0.15,
+                    menuMaxHeight: screenHeight * 0.2,
                     isExpanded: true,
                     dropdownColor: Colors.white,
                     decoration: InputDecoration(
@@ -116,7 +115,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       ),
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: screenWidth * 0.03,
-                        vertical: screenHeight * 0.02,
+                        vertical: screenHeight * 0.01,
                       ),
                     ),
                     hint: Text(

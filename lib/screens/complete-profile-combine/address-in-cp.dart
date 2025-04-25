@@ -253,7 +253,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
-
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: SafeArea(
@@ -585,8 +584,35 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             },
                           ),
                           SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // Row(
+                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          //   children: [
+                          //     Text(
+                          //       "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                          //       style: TextStyle(
+                          //         fontSize: 16,
+                          //         fontFamily: 'Outfit-Regular',
+                          //         color: Colors.black,
+                          //       ),
+                          //     ),
+                          //     Expanded(
+                          //       child: Slider(
+                          //         value: metersToMiles(_radius),
+                          //         min: 0,
+                          //         max: 50,
+                          //         divisions: 10,
+                          //         activeColor: AppColors.primaryButton,
+                          //         onChanged: (newMiles) {
+                          //           setState(() {
+                          //             _radius = milesToMeters(newMiles);
+                          //           });
+                          //         },
+                          //       ),
+                          //     ),
+                          //   ],
+                          // ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
                               Text(
                                 "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
@@ -596,18 +622,50 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   color: Colors.black,
                                 ),
                               ),
-                              Expanded(
+                              SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 4.0,
+                                  thumbShape: RoundSliderThumbShape(
+                                    enabledThumbRadius: 8.0,
+                                  ),
+                                  overlayShape: RoundSliderOverlayShape(
+                                    overlayRadius: 16.0,
+                                  ),
+                                  tickMarkShape: RoundSliderTickMarkShape(
+                                    tickMarkRadius: 2.0,
+                                  ),
+                                  showValueIndicator: ShowValueIndicator.always,
+                                ),
                                 child: Slider(
                                   value: metersToMiles(_radius),
                                   min: 0,
                                   max: 50,
-                                  divisions: 10,
+                                  divisions: 50,
                                   activeColor: AppColors.primaryButton,
+                                  label:
+                                      "${metersToMiles(_radius).toStringAsFixed(0)} miles",
                                   onChanged: (newMiles) {
                                     setState(() {
                                       _radius = milesToMeters(newMiles);
                                     });
                                   },
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    _buildTickLabel("0"),
+                                    _buildTickLabel("10"),
+                                    _buildTickLabel("20"),
+                                    _buildTickLabel("30"),
+                                    _buildTickLabel("40"),
+                                    _buildTickLabel("50"),
+                                  ],
                                 ),
                               ),
                             ],
@@ -727,6 +785,13 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _buildTickLabel(String value) {
+    return Text(
+      "$value mi",
+      style: TextStyle(fontSize: 12, color: Colors.grey),
     );
   }
 

@@ -40,7 +40,6 @@ class _PlantParentSectionState extends State<PlantParentSection> {
     //   AppColors.coral,
     //   AppColors.yellow,
     // ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.center,

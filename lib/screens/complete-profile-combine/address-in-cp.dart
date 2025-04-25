@@ -255,7 +255,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           children: [

@@ -204,7 +204,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                 vertical: screenHeight * 0.02,
               ),
               child: CustomButton(
-                text: 'NEXT',
+                text: 'FINISH',
                 onPressed: () {
                   showDialog(
                     context: context,

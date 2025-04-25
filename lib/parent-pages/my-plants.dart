@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/plant-models/edit-plant-info.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/plant-models/plant-details.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
@@ -173,25 +174,6 @@ class _MyPlantsState extends State<MyPlants> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ClipOval(
-                child: Container(
-                  width: size.width * 0.25,
-                  height: size.width * 0.25,
-                  color: Colors.grey[200],
-                  child:
-                      plant.imagePath != null
-                          ? Image.file(
-                            File(plant.imagePath!),
-                            fit: BoxFit.cover,
-                          )
-                          : Icon(
-                            Icons.spa,
-                            size: size.width * 0.15,
-                            color: AppColors.mediumGreen,
-                          ),
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
               Text(
                 plant.name.toUpperCase(),
                 style: TextStyle(
@@ -211,8 +193,65 @@ class _MyPlantsState extends State<MyPlants> {
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.justify,
                 ),
+              SizedBox(height: size.height * 0.02),
+              ClipOval(
+                child: Container(
+                  width: size.width * 0.25,
+                  height: size.width * 0.25,
+                  color: Colors.grey[200],
+                  child:
+                      plant.imagePath != null
+                          ? Image.file(
+                            File(plant.imagePath!),
+                            fit: BoxFit.cover,
+                          )
+                          : Icon(
+                            Icons.spa,
+                            size: size.width * 0.15,
+                            color: AppColors.mediumGreen,
+                          ),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => PlantDetailScreen(
+                                plant: plant,
+                                onDelete: (Plant) {},
+                              ),
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.remove_red_eye_outlined,
+                      size: size.width * 0.05,
+                      color: AppColors.primaryButton,
+                    ),
+                  ),
+                  SizedBox(width: size.width * 0.01),
+                  IconButton(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) => EditPlantInfo(),
+                        ),
+                      );
+                    },
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      size: size.width * 0.05,
+                      color: AppColors.primaryButton,
+                    ),
+                  ),
+                ],
+              ),
             ],
           ),
         ),

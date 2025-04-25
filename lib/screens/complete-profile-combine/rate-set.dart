@@ -52,9 +52,7 @@ class _SetRateState extends State<SetRate> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.max,
                     children: [
                       Text(
                         'Set Rate',
@@ -80,7 +78,7 @@ class _SetRateState extends State<SetRate> {
                           ),
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.02),
+                      SizedBox(height: screenHeight * 0.015),
                       if (widget.selectedSkills.isEmpty)
                         Container(
                           padding: EdgeInsets.all(16),
@@ -94,149 +92,103 @@ class _SetRateState extends State<SetRate> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.amber[800],
-                              fontFamily: 'Outfit-Regular',
                               fontSize: 16,
                             ),
                           ),
                         ),
-                      ...widget.selectedSkills
-                          .map(
-                            (skill) => Column(
-                              children: [
-                                SizedBox(height: screenHeight * 0.02),
-                                Container(
-                                  padding: EdgeInsets.all(screenWidth * 0.04),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.lightGreen.withOpacity(
-                                      0.1,
-                                    ),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.lightGreen,
-                                      width: 1,
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: widget.selectedSkills.length,
+                        itemBuilder: (context, index) {
+                          final skill = widget.selectedSkills[index];
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: screenHeight * 0.02),
+                              Row(
+                                children: [
+                                  Checkbox(
+                                    value: true,
+                                    onChanged: (value) {},
+                                    fillColor:
+                                        MaterialStateProperty.resolveWith<
+                                          Color
+                                        >((Set<MaterialState> states) {
+                                          return AppColors.lightGreen;
+                                        }),
+                                  ),
+                                  Text(
+                                    skill,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.darkGreen,
                                     ),
                                   ),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        skill,
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.darkGreen,
-                                        ),
-                                      ),
-                                      SizedBox(height: screenHeight * 0.01),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            'USD',
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors.darkGreen,
-                                            ),
-                                          ),
-                                          SizedBox(width: screenWidth * 0.02),
-                                          Expanded(
-                                            child: TextField(
-                                              controller: skillRates[skill],
-                                              keyboardType:
-                                                  TextInputType.number,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 16,
-                                                fontFamily: 'Outfit-Regular',
-                                              ),
-                                              decoration: InputDecoration(
-                                                filled: true,
-                                                fillColor: Colors.white,
-                                                hintText: 'Set Your Rate',
-                                                hintStyle: TextStyle(
-                                                  color: Color(0xff6C6963),
-                                                  fontSize: 16,
-                                                  fontFamily: 'Outfit-Thin',
-                                                ),
-                                                border: OutlineInputBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                        screenWidth * 0.03,
-                                                      ),
-                                                  borderSide: BorderSide(
-                                                    color: Color(0xFF304D0A),
-                                                    width: 1,
-                                                  ),
-                                                ),
-                                                focusedBorder:
-                                                    OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            screenWidth * 0.03,
-                                                          ),
-                                                      borderSide: BorderSide(
-                                                        color: Color(
-                                                          0xFF304D0A,
-                                                        ),
-                                                        width: 1,
-                                                      ),
-                                                    ),
-                                                enabledBorder:
-                                                    OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            screenWidth * 0.03,
-                                                          ),
-                                                      borderSide: BorderSide(
-                                                        color: Color(
-                                                          0xFF304D0A,
-                                                        ),
-                                                        width: 1,
-                                                      ),
-                                                    ),
-                                                contentPadding:
-                                                    EdgeInsets.symmetric(
-                                                      horizontal:
-                                                          screenWidth * 0.03,
-                                                      vertical:
-                                                          screenHeight * 0.015,
-                                                    ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
+                                ],
+                              ),
+                              SizedBox(height: screenHeight * 0.01),
+                              Container(
+                                margin: EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
+                                  bottom: 16,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.05,
+                                  ),
+                                  border: Border.all(
+                                    color: Color(0xFFE87461),
+                                    width: 2,
                                   ),
                                 ),
-                              ],
-                            ),
-                          )
-                          .toList(),
-                      SizedBox(height: screenHeight * 0.03),
-                      Container(
-                        padding: EdgeInsets.all(screenWidth * 0.04),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightGreen.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                          border: Border.all(
-                            color: AppColors.lightGreen,
-                            width: 1,
-                          ),
-                        ),
-                        child: Text(
-                          'Setting competitive rates will help you attract more clients. Consider your experience level and local market rates when determining your prices.',
-                          style: TextStyle(
-                            color: AppColors.darkGreen,
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
+                                child: TextField(
+                                  controller: skillRates[skill],
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontFamily: 'Outfit-Regular',
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Enter service rate',
+                                    hintStyle: TextStyle(
+                                      color: Colors.grey[500],
+                                      fontSize: 18,
+                                    ),
+                                    prefixIcon: Padding(
+                                      padding: EdgeInsets.only(
+                                        left: 16,
+                                        right: 8,
+                                      ),
+                                      child: Text(
+                                        '\$',
+                                        style: TextStyle(
+                                          color: Colors.black,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    prefixIconConstraints: BoxConstraints(
+                                      minWidth: 0,
+                                      minHeight: 0,
+                                    ),
+                                    contentPadding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.02,
+                                      horizontal: screenWidth * 0.05,
+                                    ),
+                                    border: InputBorder.none,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -263,17 +215,7 @@ class _SetRateState extends State<SetRate> {
                 if (!hasRate) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(
-                        'Please set at least one service rate',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Regular',
-                        ),
-                      ),
-                      backgroundColor: Colors.red,
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
+                      content: Text('Please set at least one service rate'),
                     ),
                   );
                   return;

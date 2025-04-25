@@ -27,23 +27,24 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
         automaticallyImplyLeading: false,
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            Text(
-              'Edit Plant Info',
-              style: TextStyle(
-                color: AppColors.mediumGreen,
-                fontSize: 24,
-                fontFamily: 'Unbounded-Bold',
-              ),
-            ),
-          ],
+        titleSpacing: size.width * -0.03,
+        title: Text(
+          'Edit Plant Information',
+          style: TextStyle(
+            color: AppColors.darkGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.darkGreen,
+            size: size.width * 0.05,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
         ),
       ),
       body: SafeArea(

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/privacy-policy-screen.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/our-story.dart';
+import 'package:leaf_em/screens/terms-and-conditions.dart';
 
 class AboutUsScreen extends StatelessWidget {
   @override
@@ -11,7 +13,7 @@ class AboutUsScreen extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Color(0xFF3E5E30),
+        backgroundColor: AppColors.darkGreen,
         titleSpacing: -15,
         leading: IconButton(
           icon: Icon(
@@ -48,6 +50,7 @@ class AboutUsScreen extends StatelessWidget {
             'Privacy Policy',
             'https://leafemapp.com/privacy-policy/',
           ),
+          _buildListTile(context, 'Terms & Conditions', TermsConditions()),
           _buildListTile(context, 'Feedback Form', FeedbackScreen()),
           _buildListTile(context, 'FAQs', FAQsScreen()),
         ],

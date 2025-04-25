@@ -11,11 +11,11 @@ class Wallet extends StatefulWidget {
 class _WalletState extends State<Wallet> {
   TextEditingController dateController = TextEditingController();
   final List<Map<String, dynamic>> earnings = [
-    // {'appointmentNo': 72, 'date': '07-21-2024', 'amount': 8.80},
-    // {'appointmentNo': 62, 'date': '06-14-2024', 'amount': 8.00},
-    // {'appointmentNo': 55, 'date': '06-09-2024', 'amount': 5.00},
-    // {'appointmentNo': 44, 'date': '05-29-2024', 'amount': 0.50},
-    // {'appointmentNo': 33, 'date': '05-16-2024', 'amount': 0.75},
+    {'appointmentNo': 72, 'date': '07-21-2024', 'amount': 8.80},
+    {'appointmentNo': 62, 'date': '06-14-2024', 'amount': 8.00},
+    {'appointmentNo': 55, 'date': '06-09-2024', 'amount': 5.00},
+    {'appointmentNo': 44, 'date': '05-29-2024', 'amount': 0.50},
+    {'appointmentNo': 33, 'date': '05-16-2024', 'amount': 0.75},
   ];
 
   Future<void> _selectDate() async {
@@ -37,7 +37,7 @@ class _WalletState extends State<Wallet> {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: -10,
+        automaticallyImplyLeading: false,
         backgroundColor: AppColors.darkGreen,
         title: Text(
           'View Earnings',
@@ -47,10 +47,6 @@ class _WalletState extends State<Wallet> {
             fontSize: 24,
             fontWeight: FontWeight.w900,
           ),
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_sharp, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
         ),
       ),
       body: Padding(

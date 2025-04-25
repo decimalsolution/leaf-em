@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-cofirmed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-past.dart';
@@ -23,7 +24,6 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         automaticallyImplyLeading: false,
         actionsPadding: EdgeInsets.only(right: screenWidth * 0.01),
         backgroundColor: AppColors.darkGreen,
-        centerTitle: true,
         title: const Text(
           'My Appointments',
           style: TextStyle(
@@ -39,6 +39,23 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PendingAppointments(),
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'Pending Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: Color(0xFF4A6A7C),
+                showNumber: true,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
             InkWell(
               onTap: () {
                 Navigator.push(

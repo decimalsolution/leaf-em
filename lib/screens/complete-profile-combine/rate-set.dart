@@ -215,7 +215,17 @@ class _SetRateState extends State<SetRate> {
                 if (!hasRate) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Please set at least one service rate'),
+                      content: Text(
+                        'Please set at least one service rate',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Colors.white,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
+                      backgroundColor: Colors.red,
+                      duration: Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
                     ),
                   );
                   return;

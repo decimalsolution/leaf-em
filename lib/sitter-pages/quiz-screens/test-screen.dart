@@ -16,7 +16,7 @@ class _TestScreenState extends State<TestScreen> {
   int _currentQuestionIndex = 0;
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
-  int _secondsRemaining = 120;
+  int _secondsRemaining = 60;
   int _attemptsRemaining = 3;
   DateTime? _lockUntil;
   bool _isLoading = true;
@@ -76,19 +76,13 @@ class _TestScreenState extends State<TestScreen> {
   Future<void> _loadAttemptData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-
-      // Load saved attempts and lock time
       int attempts = prefs.getInt('quiz_attempts_remaining') ?? 3;
       final lockUntilMillis = prefs.getInt('quiz_lock_until');
-
       if (lockUntilMillis != null) {
         final lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
-
         if (lockUntil.isBefore(DateTime.now())) {
-          // Lock period expired, reset attempts
           await _resetQuizAvailability();
         } else if (attempts <= 0) {
-          // Still locked with no attempts
           setState(() {
             _isLoading = false;
             _attemptsRemaining = 0;
@@ -97,23 +91,19 @@ class _TestScreenState extends State<TestScreen> {
           _navigateToMainScreen();
           return;
         } else {
-          // Lock exists but with attempts remaining
           setState(() {
             _attemptsRemaining = attempts;
             _lockUntil = lockUntil;
           });
         }
       } else {
-        // No lock exists, just set attempts
         setState(() {
           _attemptsRemaining = attempts;
         });
       }
-
       setState(() {
         _isLoading = false;
       });
-
       if (_attemptsRemaining > 0) {
         _startTimer();
       } else {
@@ -121,7 +111,6 @@ class _TestScreenState extends State<TestScreen> {
       }
     } catch (e) {
       print('Error loading attempt data: $e');
-      // Default to allowing quiz if there's an error
       setState(() {
         _attemptsRemaining = 3;
         _isLoading = false;
@@ -181,7 +170,7 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<bool> _decrementAttempts() async {
-    if (_attemptsRemaining <= 0) return true; // Already at 0
+    if (_attemptsRemaining <= 0) return true;
 
     setState(() {
       _attemptsRemaining--;
@@ -199,7 +188,7 @@ class _TestScreenState extends State<TestScreen> {
   Future<void> _lockQuizAndNavigate() async {
     setState(() {
       _lockUntil = DateTime.now().add(Duration(hours: 24));
-      _attemptsRemaining = 0; // Ensure attempts are set to 0
+      _attemptsRemaining = 0;
     });
 
     await _saveAttemptData();
@@ -323,12 +312,9 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<void> _restartQuiz() async {
-    Navigator.pop(context); // Close results dialog first
-
+    Navigator.pop(context);
     bool wasHandled = await _decrementAttempts();
-    if (wasHandled)
-      return; // If attempts reached 0, the function above handled UI
-
+    if (wasHandled) return;
     setState(() {
       _currentQuestionIndex = 0;
       _userAnswers.clear();
@@ -342,8 +328,6 @@ class _TestScreenState extends State<TestScreen> {
   void _showResults(BuildContext context) async {
     _timer?.cancel();
     int score = 0;
-
-    // Calculate score
     for (int i = 0; i < _questions.length; i++) {
       if (_userAnswers[i] == _questions[i]['correctAnswer']) {
         score++;
@@ -353,18 +337,12 @@ class _TestScreenState extends State<TestScreen> {
     double percentage = (score / _questions.length) * 100;
     int wrongAnswers = _questions.length - score;
     bool isPassing = percentage >= 80;
-
-    // Save quiz results
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quiz_score', score);
     await prefs.setDouble('quiz_percentage', percentage);
-
-    // Only decrement attempts if failed and not already at 0
     if (!isPassing) {
-      // Don't await here, we'll handle UI directly below
       bool wasHandled = await _decrementAttempts();
-      if (wasHandled)
-        return; // If it was handled (attempts reached 0), exit early
+      if (wasHandled) return;
     }
 
     final screenHeight = MediaQuery.of(context).size.height;
@@ -676,6 +654,14 @@ class _TestScreenState extends State<TestScreen> {
                     ),
                   ],
                 ),
+                // Text(
+                //   'Attempts left: $_attemptsRemaining',
+                //   style: TextStyle(
+                //     color: AppColors.darkGray,
+                //     fontFamily: 'Outfit-Bold',
+                //     fontSize: 16,
+                //   ),
+                // ),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: screenWidth * 0.02,
@@ -684,8 +670,8 @@ class _TestScreenState extends State<TestScreen> {
                   decoration: BoxDecoration(
                     color:
                         _secondsRemaining <= 60
-                            ? AppColors.primaryButton
-                            : AppColors.yellow,
+                            ? AppColors.darkGreen
+                            : AppColors.primaryButton,
                     borderRadius: BorderRadius.circular(screenWidth * 0.01),
                   ),
                   child: Row(

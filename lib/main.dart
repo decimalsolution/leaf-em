@@ -27,6 +27,16 @@ class MyApp extends StatelessWidget {
             hintStyle: TextStyle(color: AppColors.darkGreen),
           ),
         ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          contentTextStyle: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontFamily: 'Outfit',
+          ),
+          actionTextColor: AppColors.cream,
+        ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
         primarySwatch: Colors.grey,
         scaffoldBackgroundColor: AppColors.cream,

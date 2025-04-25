@@ -171,29 +171,23 @@ class _AddBankAccountState extends State<AddBankAccount> {
                       maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
-                    // SizedBox(height: screenHeight * 0.02),
-                    // SizedBox(height: screenHeight * 0.02),
-                    // Center(
-                    //   child: InkWell(
-                    //     onTap: () {
-                    //       Navigator.of(context).push(
-                    //         MaterialPageRoute(
-                    //           builder:
-                    //               (context) => Quiz(userType: widget.userType),
-                    //         ),
-                    //       );
-                    //     },
-                    //     child: Text(
-                    //       'NEXT',
-                    //       style: TextStyle(
-                    //         color: AppColors.coral,
-                    //         decoration: TextDecoration.underline,
-                    //         decorationColor: AppColors.coral,
-                    //         decorationThickness: 2,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
+                    SizedBox(height: screenHeight * 0.02),
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.yellow),
+                      ),
+                      child: Text(
+                        "You've Completed Your Profile Successfully take the Quiz to Complete Your Account Setup, If you want to check your profile, you can go to the profile page.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

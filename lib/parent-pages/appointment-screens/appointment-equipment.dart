@@ -11,7 +11,6 @@ class AppointmentEquipment extends StatefulWidget {
 }
 
 class _AppointmentEquipmentState extends State<AppointmentEquipment> {
-  // Map to track the state of each checkbox
   final Map<String, bool> _equipmentSelections = {
     'Watering Can': false,
     'Plant Mister': false,

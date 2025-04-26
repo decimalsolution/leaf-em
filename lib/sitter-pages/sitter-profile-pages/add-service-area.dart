@@ -13,6 +13,15 @@ class AddServiceArea extends StatefulWidget {
 
 class _AddServiceAreaState extends State<AddServiceArea> {
   TextEditingController addnewaddressController = TextEditingController();
+
+  double metersToMiles(double meters) {
+    return meters / 1609.34;
+  }
+
+  double milesToMeters(double miles) {
+    return miles * 1609.34;
+  }
+
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   LatLng? _selectedPosition;
@@ -184,7 +193,7 @@ class _AddServiceAreaState extends State<AddServiceArea> {
 
           _mapController?.animateCamera(
             CameraUpdate.newCameraPosition(
-              CameraPosition(target: newPosition, zoom: 12),
+              CameraPosition(target: newPosition, zoom: 8),
             ),
           );
         } else {
@@ -357,32 +366,75 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                           },
                         ),
                         SizedBox(height: screenHeight * 0.015),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Radius: ${_radius.toStringAsFixed(0)} meters",
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Regular',
-                                color: Colors.black,
-                              ),
+                        // Row(
+                        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        //   children: [
+                        //     Text(
+                        //       "Radius: ${_radius.toStringAsFixed(0)} meters",
+                        //       style: TextStyle(
+                        //         fontSize: 16,
+                        //         fontFamily: 'Outfit-Regular',
+                        //         color: Colors.black,
+                        //       ),
+                        //     ),
+                        //     Expanded(
+                        //       child: Slider(
+                        //         value: _radius,
+                        //         min: 100,
+                        //         max: 5000,
+                        //         divisions: 49,
+                        //         activeColor: AppColors.primaryButton,
+                        //         onChanged: (newRadius) {
+                        //           setState(() {
+                        //             _radius = newRadius;
+                        //           });
+                        //         },
+                        //       ),
+                        //     ),
+                        //   ],
+                        // ),
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 4.0,
+                            thumbShape: RoundSliderThumbShape(
+                              enabledThumbRadius: 8.0,
                             ),
-                            Expanded(
-                              child: Slider(
-                                value: _radius,
-                                min: 100,
-                                max: 5000,
-                                divisions: 49,
-                                activeColor: AppColors.primaryButton,
-                                onChanged: (newRadius) {
-                                  setState(() {
-                                    _radius = newRadius;
-                                  });
-                                },
-                              ),
+                            overlayShape: RoundSliderOverlayShape(
+                              overlayRadius: 16.0,
                             ),
-                          ],
+                            tickMarkShape: RoundSliderTickMarkShape(
+                              tickMarkRadius: 2.0,
+                            ),
+                            showValueIndicator: ShowValueIndicator.always,
+                          ),
+                          child: Slider(
+                            value: metersToMiles(_radius),
+                            min: 0,
+                            max: 50,
+                            divisions: 50,
+                            activeColor: AppColors.primaryButton,
+                            label:
+                                "${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                            onChanged: (newMiles) {
+                              setState(() {
+                                _radius = milesToMeters(newMiles);
+                              });
+                            },
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildTickLabel("0"),
+                              _buildTickLabel("10"),
+                              _buildTickLabel("20"),
+                              _buildTickLabel("30"),
+                              _buildTickLabel("40"),
+                              _buildTickLabel("50"),
+                            ],
+                          ),
                         ),
                         SizedBox(height: screenHeight * 0.02),
                         CustomButton(
@@ -402,4 +454,8 @@ class _AddServiceAreaState extends State<AddServiceArea> {
       ),
     );
   }
+}
+
+Widget _buildTickLabel(String value) {
+  return Text("$value mi", style: TextStyle(fontSize: 12, color: Colors.grey));
 }

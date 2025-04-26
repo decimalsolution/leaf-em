@@ -556,9 +556,9 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       onMapCreated: (GoogleMapController controller) {},
                     ),
                     Positioned(
-                      bottom: screenHeight * 0.02,
-                      left: screenWidth * 0.02,
-                      right: screenWidth * 0.02,
+                      // top: screenHeight * 0.02,
+                      // left: screenWidth * 0.02,
+                      // right: screenWidth * 0.02,
                       child: Container(
                         height: screenHeight * 0.2,
                         padding: EdgeInsets.all(screenWidth * 0.03),

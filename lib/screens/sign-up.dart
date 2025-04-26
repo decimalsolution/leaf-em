@@ -568,6 +568,12 @@ Electronic Communications. You consent to receive electronic communications from
                     onPressed:
                         isChecked && userType != null
                             ? () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => SignIn(userType: userType!),
+                                ),
+                              );
                               showDialog(
                                 context: context,
                                 builder: (BuildContext context) {
@@ -613,25 +619,16 @@ Electronic Communications. You consent to receive electronic communications from
                                         child: ElevatedButton(
                                           onPressed: () {
                                             Navigator.of(context).pop();
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) => SignIn(
-                                                      userType: userType!,
-                                                    ),
-                                              ),
-                                            );
                                           },
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: Color(0xFFC45632),
+                                            backgroundColor:
+                                                AppColors.primaryButton,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
                                                   BorderRadius.circular(8.0),
                                             ),
                                             padding: EdgeInsets.symmetric(
-                                              horizontal:
-                                                  screenWidth *
-                                                  0.2, // Wider button
+                                              horizontal: screenWidth * 0.2,
                                               vertical: screenHeight * 0.015,
                                             ),
                                           ),
@@ -649,13 +646,6 @@ Electronic Communications. You consent to receive electronic communications from
                                   );
                                 },
                               );
-                              // Navigator.of(context).push(
-                              //   MaterialPageRoute(
-                              //     builder:
-                              //         (context) => SignIn(userType: userType!),
-                              //     // BirthdayScreen(userType: userType!),
-                              //   ),
-                              // );
                             }
                             : null,
                   ),
@@ -670,7 +660,6 @@ Electronic Communications. You consent to receive electronic communications from
                           color: Colors.black,
                           fontSize: 16,
                           fontFamily: 'Outfit',
-                          // fontWeight: FontWeight.w900,
                         ),
                         children: [
                           TextSpan(

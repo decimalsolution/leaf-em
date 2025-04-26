@@ -78,7 +78,7 @@ class _SignInState extends State<SignIn> {
                       scale: 1.2,
                       child: Checkbox(
                         checkColor: Colors.white,
-                        activeColor: Color(0xFFC45632),
+                        activeColor: AppColors.primaryButton,
                         side: BorderSide(width: size.width * 0.0025),
                         tristate: true,
                         value: isChecked,
@@ -139,6 +139,76 @@ class _SignInState extends State<SignIn> {
                             (context) =>
                                 BirthdayScreen(userType: widget.userType!),
                       ),
+                    );
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        final double screenWidth =
+                            MediaQuery.of(context).size.width;
+                        final double screenHeight =
+                            MediaQuery.of(context).size.height;
+                        return AlertDialog(
+                          contentPadding: const EdgeInsets.all(16.0),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12.0),
+                          ),
+                          backgroundColor: Colors.white,
+                          title: Column(
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: screenWidth * 0.135,
+                              ),
+                              SizedBox(height: 8.0),
+                              Text(
+                                "Success",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 24,
+                                ),
+                              ),
+                            ],
+                          ),
+                          content: Text(
+                            "You've successfully logged in. Now you will Complete your profile. After that you can use the app.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          actions: [
+                            Center(
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.2,
+                                    vertical: screenHeight * 0.015,
+                                  ),
+                                ),
+                                child: Text(
+                                  'OK',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
                     );
                   },
                 ),
@@ -229,10 +299,7 @@ class _SignInState extends State<SignIn> {
                                 ..onTap = () {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              // Registerscreen(),
-                                              Signup(),
+                                      builder: (context) => Signup(),
                                     ),
                                   );
                                 },

@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AddServiceArea extends StatefulWidget {
   @override
@@ -37,7 +38,29 @@ class _AddServiceAreaState extends State<AddServiceArea> {
   @override
   void initState() {
     super.initState();
+    _loadSavedAddress();
     _getCurrentLocation();
+  }
+
+  Future<void> _loadSavedAddress() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? savedAddress = prefs.getString('service_area_address');
+    double? savedLatitude = prefs.getDouble('service_area_latitude');
+    double? savedLongitude = prefs.getDouble('service_area_longitude');
+    double? savedRadius = prefs.getDouble('service_area_radius');
+
+    if (savedAddress != null &&
+        savedLatitude != null &&
+        savedLongitude != null) {
+      setState(() {
+        addnewaddressController.text = savedAddress;
+        _selectedPosition = LatLng(savedLatitude, savedLongitude);
+        _updateMarker(_selectedPosition!);
+        if (savedRadius != null) {
+          _radius = savedRadius;
+        }
+      });
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -184,13 +207,11 @@ class _AddServiceAreaState extends State<AddServiceArea> {
             double.parse(result['lat']),
             double.parse(result['lon']),
           );
-
           setState(() {
             _selectedPosition = newPosition;
             addnewaddressController.text = result['display_name'] ?? query;
             _updateMarker(newPosition);
           });
-
           _mapController?.animateCamera(
             CameraUpdate.newCameraPosition(
               CameraPosition(target: newPosition, zoom: 8),
@@ -236,7 +257,6 @@ class _AddServiceAreaState extends State<AddServiceArea> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-
     return Scaffold(
       body: Column(
         children: [
@@ -439,8 +459,56 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                         SizedBox(height: screenHeight * 0.02),
                         CustomButton(
                           text: 'ADD SERVICE AREA',
-                          onPressed: () {
-                            Navigator.pop(context);
+                          onPressed: () async {
+                            if (addnewaddressController.text.isNotEmpty &&
+                                _selectedPosition != null) {
+                              SharedPreferences prefs =
+                                  await SharedPreferences.getInstance();
+                              await prefs.setString(
+                                'service_area_address',
+                                addnewaddressController.text,
+                              );
+                              await prefs.setDouble(
+                                'service_area_latitude',
+                                _selectedPosition!.latitude,
+                              );
+                              await prefs.setDouble(
+                                'service_area_longitude',
+                                _selectedPosition!.longitude,
+                              );
+                              await prefs.setDouble(
+                                'service_area_radius',
+                                _radius,
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: Colors.green,
+                                  content: Text(
+                                    'Service area saved successfully!',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'Outfit-Thin',
+                                    ),
+                                  ),
+                                ),
+                              );
+                              Navigator.pop(context);
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  backgroundColor: Colors.red,
+                                  content: Text(
+                                    'Please select a valid address.',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontFamily: 'Outfit-Thin',
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
                           },
                         ),
                       ],

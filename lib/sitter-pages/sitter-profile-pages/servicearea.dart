@@ -50,7 +50,7 @@ class _ServiceAreaState extends State<ServiceArea> {
             ),
             SizedBox(height: screenHeight * 0.01),
             Text(
-              "You haven't added a bank \n account yet!",
+              "You haven't added a Service \n Area yet!",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,

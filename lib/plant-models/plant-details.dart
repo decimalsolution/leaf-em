@@ -8,7 +8,7 @@ import 'package:image_picker/image_picker.dart';
 class PlantDetailScreen extends StatefulWidget {
   final Plant plant;
   final Function(Plant) onDelete;
-  final Function(Plant)? onUpdate; // Added callback for updates
+  final Function(Plant)? onUpdate;
 
   PlantDetailScreen({
     Key? key,

@@ -614,14 +614,14 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text(
-                                "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Regular',
-                                  color: Colors.black,
-                                ),
-                              ),
+                              // Text(
+                              //   "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                              //   style: TextStyle(
+                              //     fontSize: 16,
+                              //     fontFamily: 'Outfit-Regular',
+                              //     color: Colors.black,
+                              //   ),
+                              // ),
                               SliderTheme(
                                 data: SliderTheme.of(context).copyWith(
                                   trackHeight: 4.0,

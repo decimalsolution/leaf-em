@@ -160,6 +160,41 @@ class _MyPlantsState extends State<MyPlants> {
             child: Icon(Icons.add, color: Colors.white),
           ),
         ),
+        // Positioned(
+        //   bottom: size.height * 0.02,
+        //   left: size.width * 0.35,
+        //   child: Column(
+        //     children: [
+        //       FloatingActionButton(
+        //         heroTag: 'add-plant-from-grid',
+        //         backgroundColor: Color(0xFFED6653),
+        //         shape: RoundedRectangleBorder(
+        //           borderRadius: BorderRadius.circular(size.width * 0.1),
+        //         ),
+        //         onPressed: () async {
+        //           final Plant? newPlant = await Navigator.of(context).push(
+        //             MaterialPageRoute(builder: (context) => AddNewPlant()),
+        //           );
+        //           if (newPlant != null) {
+        //             setState(() {
+        //               plants.add(newPlant);
+        //             });
+        //           }
+        //         },
+        //         child: Icon(Icons.add, color: Colors.white),
+        //       ),
+        //       SizedBox(height: size.height * 0.02),
+        //       Text(
+        //         'Add More Plants',
+        //         style: TextStyle(
+        //           fontSize: 14,
+        //           fontFamily: 'Unbounded-Bold',
+        //           color: AppColors.mediumGreen,
+        //         ),
+        //       ),
+        //     ],
+        //   ),
+        // ),
       ],
     );
   }

@@ -106,28 +106,36 @@ class _SetRateState extends State<SetRate> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SizedBox(height: screenHeight * 0.02),
-                              Row(
-                                children: [
-                                  Checkbox(
-                                    value: true,
-                                    onChanged: (value) {},
-                                    fillColor:
-                                        MaterialStateProperty.resolveWith<
-                                          Color
-                                        >((Set<MaterialState> states) {
-                                          return AppColors.lightGreen;
-                                        }),
-                                  ),
-                                  Text(
-                                    skill,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ],
+                              Text(
+                                skill,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.darkGreen,
+                                ),
                               ),
+                              // Row(r
+                              //   children: [
+                              //     Checkbox(
+                              //       value: true,
+                              //       onChanged: (value) {},
+                              //       fillColor:
+                              //           MaterialStateProperty.resolveWith<
+                              //             Color
+                              //           >((Set<MaterialState> states) {
+                              //             return AppColors.lightGreen;
+                              //           }),
+                              //     ),
+                              //     Text(
+                              //       skill,
+                              //       style: TextStyle(
+                              //         fontSize: 18,
+                              //         fontWeight: FontWeight.w500,
+                              //         color: AppColors.darkGreen,
+                              //       ),
+                              //     ),
+                              //   ],
+                              // ),
                               SizedBox(height: screenHeight * 0.01),
                               Container(
                                 margin: EdgeInsets.only(

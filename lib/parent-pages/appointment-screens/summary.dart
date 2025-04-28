@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+
+class Summary extends StatelessWidget {
+  const Summary({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        titleSpacing: -screenWidth * 0.02,
+        title: Text(
+          'Summary',
+          style: TextStyle(
+            color: AppColors.lightGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: AppColors.mediumGreen,
+            size: screenWidth * 0.04,
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            verticalDirection: VerticalDirection.down,
+            children: [
+              Card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'EQUIPMENT/CHEMICALS',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.mediumGreen,
+                        fontSize: 16,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      'Equipments & Chemicals',
+                      style: TextStyle(
+                        color: AppColors.gray,
+                        fontSize: 14,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      'POTTED',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.mediumGreen,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const SummaryItem(title: '6-10 Plants', price: '\$5.00'),
+                    const SummaryItem(title: 'Indoor Potted', price: '\$5.00'),
+                    const SummaryItem(
+                      title: 'Dust Leaves (05 Plants)',
+                      price: '\$5.00',
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'BEDS & GARDEN',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.mediumGreen,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const SummaryItem(title: '1-100 Sq.ft.', price: '\$10.00'),
+                    const SizedBox(height: 16),
+                    Text(
+                      'OUTDOOR GARDEN',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.mediumGreen,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const SummaryItem(
+                      title: 'Harvesting (0100 Sq/FT)',
+                      price: '\$5.00',
+                    ),
+                    const SizedBox(height: 16),
+                    const SummaryItem(
+                      title: 'SUBTOTAL',
+                      price: '\$35.00',
+                      isBold: true,
+                    ),
+                    const SizedBox(height: 8),
+                    const SummaryItem(
+                      title: 'Platform Service Fee',
+                      price: '\$3.50',
+                    ),
+                    const SizedBox(height: 8),
+                    const SummaryItem(
+                      title: 'TOTAL',
+                      price: '\$38.50',
+                      isBold: true,
+                    ),
+                    const Spacer(),
+                  ],
+                ),
+              ),
+              // CustomButton(text: 'SEND YOUR REQUEST', onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class SummaryItem extends StatelessWidget {
+  final String title;
+  final String price;
+  final bool isBold;
+
+  const SummaryItem({
+    super.key,
+    required this.title,
+    required this.price,
+    this.isBold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+          ),
+        ),
+        Text(
+          price,
+          style: TextStyle(
+            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+            fontFamily: 'Outfit',
+          ),
+        ),
+      ],
+    );
+  }
+}

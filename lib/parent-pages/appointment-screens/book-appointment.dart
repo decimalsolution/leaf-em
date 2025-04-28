@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/filters.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
 import 'package:leaf_em/widgets/filter-alert.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -630,7 +630,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                               MaterialPageRoute(
                                                 builder:
                                                     (context) =>
-                                                        SitterProfileInfo(),
+                                                        ViewSitterProfile(),
                                               ),
                                             );
                                           },

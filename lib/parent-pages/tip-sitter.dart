@@ -144,6 +144,9 @@ class _TipScreenState extends State<TipScreen> {
                       padding: EdgeInsets.symmetric(
                         vertical: screenHeight * 0.015,
                       ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                      ),
                     ),
                     child: const Text(
                       "CANCEL",
@@ -151,7 +154,7 @@ class _TipScreenState extends State<TipScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                SizedBox(width: screenWidth * 0.02),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {},
@@ -160,6 +163,9 @@ class _TipScreenState extends State<TipScreen> {
                       foregroundColor: Colors.white,
                       padding: EdgeInsets.symmetric(
                         vertical: screenHeight * 0.015,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
                       ),
                     ),
                     child: const Text(

@@ -5,6 +5,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
 
+// ignore: must_be_immutable
 class AppointmentDateTime extends StatefulWidget {
   const AppointmentDateTime({super.key});
 
@@ -16,6 +17,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   final DateRangePickerController _datePickerController =
       DateRangePickerController();
   bool _isPickerVisible = false;
+  bool _isRecurring = false;
   DateTimeRange _selectedDateRange = DateTimeRange(
     start: DateTime.now(),
     end: DateTime.now().add(Duration(days: 1)),
@@ -439,6 +441,40 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
               "Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
               style: TextStyle(color: AppColors.darkGray, fontSize: 14),
             ),
+            SizedBox(height: screenHeight * 0.02),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Recurring Appointment",
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Switch(
+                  value: _isRecurring,
+                  onChanged: (bool value) {
+                    setState(() {
+                      _isRecurring = value;
+                    });
+                  },
+                  activeColor: AppColors.neutralBeige,
+                  activeTrackColor: AppColors.primaryButton,
+                  inactiveThumbColor: AppColors.neutralBeige,
+                  inactiveTrackColor: AppColors.neutralGray,
+                ),
+              ],
+            ),
+            if (_isRecurring)
+              Padding(
+                padding: EdgeInsets.only(top: screenHeight * 0.01),
+                child: Text(
+                  "Recurring appointments will repeat weekly on the selected days.",
+                  style: TextStyle(color: AppColors.darkGray, fontSize: 14),
+                ),
+              ),
             const Spacer(),
             CustomButton(
               text: 'CONTINUE',

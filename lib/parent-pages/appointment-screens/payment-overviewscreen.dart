@@ -1,0 +1,199 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+
+class PaymentOverviewScreen extends StatelessWidget {
+  const PaymentOverviewScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    final double screenWidth = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        titleSpacing: -screenWidth * 0.02,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.green),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        title: Text(
+          'Payment Overview',
+          style: TextStyle(
+            color: AppColors.lightGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Column(
+            mainAxisSize: MainAxisSize.max,
+            verticalDirection: VerticalDirection.down,
+            children: [
+              _buildSummaryCard(context),
+              SizedBox(height: screenHeight * 0.02),
+              _buildChemicalEquipmentCard(context),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.04),
+        child: Row(
+          children: [
+            Expanded(
+              child: CustomButton(text: 'PROCEED TO PAY', onPressed: () {}),
+            ),
+            SizedBox(width: screenWidth * 0.02),
+            SizedBox(
+              height: screenHeight * 0.045,
+              width: screenWidth * 0.12,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: Colors.green),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                  ),
+                  elevation: 2,
+                ),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return const MainScreen(initialIndex: 3, userType: '');
+                      },
+                    ),
+                  );
+                },
+                child: const Icon(
+                  Icons.chat_bubble_outline,
+                  color: Colors.green,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildRowItem('6-10 Plants', '\$15.00'),
+          _buildRowItem('Indoor Potted', '\$5.00'),
+          Padding(
+            padding: EdgeInsets.only(left: screenWidth * 0.03),
+            child: _buildSubItem('Dust Leaves (5 Plants)', '\$5.00'),
+          ),
+          _buildRowItem('1-100 Sq.ft.', '\$10.00'),
+          _buildRowItem('Outdoor Garden', '\$5.00'),
+          Padding(
+            padding: EdgeInsets.only(left: screenWidth * 0.03),
+            child: _buildSubItem('Harvesting (100 Sq/Ft)', '\$5.00'),
+          ),
+          Divider(height: screenHeight * 0.03, thickness: screenWidth * 0.002),
+          _buildRowItem('Sub Total', '\$35.00', bold: true),
+          _buildRowItem('Platform Fees', '\$3.50', bold: true),
+          const SizedBox(height: 10),
+          _buildRowItem('Total', '\$38.50', bold: true, larger: true),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChemicalEquipmentCard(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          Text(
+            'Chemical/Equipment',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Watering Can',
+            style: TextStyle(fontSize: 14, color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRowItem(
+    String title,
+    String amount, {
+    bool bold = false,
+    bool larger = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+              fontSize: larger ? 18 : 14,
+            ),
+          ),
+          Text(
+            amount,
+            style: TextStyle(
+              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+              fontSize: larger ? 18 : 14,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSubItem(String title, String amount) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
+        Text(
+          amount,
+          style: const TextStyle(fontSize: 13, color: Colors.black54),
+        ),
+      ],
+    );
+  }
+}

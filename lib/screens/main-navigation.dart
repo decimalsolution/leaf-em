@@ -13,7 +13,7 @@ import 'package:leaf_em/widgets/bottom-navigation.dart';
 
 class MainScreen extends StatefulWidget {
   final String userType;
-  final int? initialIndex; // New parameter for initial index
+  final int? initialIndex;
   const MainScreen({super.key, required this.userType, this.initialIndex});
 
   @override

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/stripe-account.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -50,7 +51,18 @@ class PaymentOverviewScreen extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: CustomButton(text: 'PROCEED TO PAY', onPressed: () {}),
+              child: CustomButton(
+                text: 'PROCEED TO PAY',
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return const StripeAccount();
+                      },
+                    ),
+                  );
+                },
+              ),
             ),
             SizedBox(width: screenWidth * 0.02),
             SizedBox(

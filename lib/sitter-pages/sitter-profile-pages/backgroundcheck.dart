@@ -2,8 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
-class Backgroundcheck extends StatelessWidget {
-  const Backgroundcheck({super.key});
+class Backgroundcheck extends StatefulWidget {
+  Backgroundcheck({super.key});
+
+  @override
+  State<Backgroundcheck> createState() => _BackgroundcheckState();
+}
+
+class _BackgroundcheckState extends State<Backgroundcheck> {
+  bool isbackgroundCheckCompleted = true;
 
   @override
   Widget build(BuildContext context) {
@@ -16,7 +23,7 @@ class Backgroundcheck extends StatelessWidget {
         automaticallyImplyLeading: false,
         titleSpacing: -5,
         title: const Text(
-          'Background Checker',
+          'Background Checkr',
           style: TextStyle(
             fontSize: 24,
             color: Colors.white,
@@ -47,7 +54,9 @@ class Backgroundcheck extends StatelessWidget {
             ),
             SizedBox(height: screenHeight * 0.03),
             Text(
-              'Complete your background check!',
+              isbackgroundCheckCompleted
+                  ? 'Background check completed!'
+                  : 'Complete your background check!',
               style: TextStyle(
                 color: AppColors.mediumGreen,
                 fontSize: 24,
@@ -57,7 +66,9 @@ class Backgroundcheck extends StatelessWidget {
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
-              'For everyone’s peace of mind, all sitters need to complete a background check. You won’t be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!',
+              isbackgroundCheckCompleted
+                  ? 'YOur Background Check has been approved successfully. Thank you for your cooperation and trust. You are now eligible to take appointments.'
+                  : 'For everyone’s peace of mind, all sitters need to complete a background check. You won’t be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!',
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 18,
@@ -66,7 +77,9 @@ class Backgroundcheck extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             SizedBox(height: screenHeight * 0.03),
-            CustomButton(text: 'RUN BACKGROUND CHECK', onPressed: () {}),
+            isbackgroundCheckCompleted
+                ? SizedBox()
+                : CustomButton(text: 'RUN BACKGROUND CHECK', onPressed: () {}),
           ],
         ),
       ),

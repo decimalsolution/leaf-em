@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
-// import 'package:leaf_em/parent-pages/appointment-screens/appointments-parent.dart';
+// import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/parent-pages/tip-sitter.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 // import 'package:leaf_em/widgets/bottom-navigation.dart';
 // import 'package:leaf_em/widgets/custom-button.dart';
@@ -429,7 +429,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
                 onTap: () {
                   Navigator.of(
                     context,
-                  ).push(MaterialPageRoute(builder: (context) => InProgress()));
+                  ).push(MaterialPageRoute(builder: (context) => TipScreen()));
                 },
                 child: ButtonCards(
                   title: 'Current Appointments',

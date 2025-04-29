@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class TipScreen extends StatefulWidget {
   const TipScreen({Key? key}) : super(key: key);
@@ -12,13 +13,14 @@ class _TipScreenState extends State<TipScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // final screenHeight = MediaQuery.of(context).size.height;
-    // final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
+        titleSpacing: -screenWidth * 0.02,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: Colors.green[800]),
           onPressed: () => Navigator.pop(context),
@@ -26,56 +28,51 @@ class _TipScreenState extends State<TipScreen> {
         title: Text(
           "Tip your Sitter",
           style: TextStyle(
-            color: Colors.green[800],
-            fontWeight: FontWeight.w500,
+            color: AppColors.mediumGreen,
+            fontSize: 24,
+            fontFamily: 'Unbounded-Medium',
           ),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 20),
-            Container(
-              height: 100,
-              width: 100,
-              decoration: BoxDecoration(
-                color: Colors.amber,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: Icon(Icons.spa, size: 60, color: Colors.green[700]),
-              ),
+            SizedBox(height: screenHeight * 0.05),
+            Image.asset(
+              'assets/images/tip-illustration.png',
+              width: screenWidth * 0.35,
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: screenHeight * 0.02),
             // Tip description
-            const Text(
-              "Do you want to leave a tip for",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+            Text(
+              "Do you want to leave a tip for \n Sitter Name?",
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
             ),
-            const Text(
-              "Daniel Galbraith?",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 8),
+            SizedBox(height: screenHeight * 0.008),
             const Text(
               "Tip your plant sitter to appreciate their care and dedication.",
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: Colors.grey),
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey,
+                fontFamily: 'Outfit-Medium',
+              ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: screenHeight * 0.02),
             // Tip options
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildTipButton("15%"),
-                _buildTipButton("20%"),
-                _buildTipButton("30%"),
-                _buildTipButton("Other"),
+                _buildTipButton("15%", context),
+                _buildTipButton("20%", context),
+                _buildTipButton("30%", context),
+                _buildTipButton("Other", context),
               ],
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: screenHeight * 0.02),
             // Payment method
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,41 +84,48 @@ class _TipScreenState extends State<TipScreen> {
                       "Payment Method",
                       style: TextStyle(
                         fontSize: 16,
-                        fontWeight: FontWeight.w500,
+                        fontFamily: 'Outfit-Medium',
                       ),
                     ),
                     TextButton(
                       onPressed: () {},
                       child: Text(
                         "Change",
-                        style: TextStyle(color: Colors.orange[700]),
+                        style: TextStyle(
+                          color: AppColors.primaryButton,
+                          fontFamily: 'Outfit-Medium',
+                          fontSize: 16,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.03,
+                    vertical: screenHeight * 0.02,
                   ),
                   decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.credit_card, color: Colors.green[800]),
-                      const SizedBox(width: 12),
+                      Icon(Icons.credit_card, color: AppColors.mediumGreen),
+                      SizedBox(width: screenWidth * 0.03),
                       const Expanded(
                         child: Text(
                           "•••• •••• •••• 4865",
-                          style: TextStyle(fontSize: 16),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Medium',
+                          ),
                         ),
                       ),
                       Icon(
                         Icons.radio_button_checked,
-                        color: Colors.orange[700],
-                        size: 20,
+                        color: AppColors.primaryButton,
+                        size: screenWidth * 0.05,
                       ),
                     ],
                   ),
@@ -129,20 +133,21 @@ class _TipScreenState extends State<TipScreen> {
               ],
             ),
             const Spacer(),
-            // Bottom buttons
             Row(
               children: [
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.grey.shade200,
+                      backgroundColor: AppColors.neutralBeige,
                       foregroundColor: Colors.black,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: EdgeInsets.symmetric(
+                        vertical: screenHeight * 0.015,
+                      ),
                     ),
                     child: const Text(
                       "CANCEL",
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
                     ),
                   ),
                 ),
@@ -151,27 +156,30 @@ class _TipScreenState extends State<TipScreen> {
                   child: ElevatedButton(
                     onPressed: () {},
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange[700],
+                      backgroundColor: AppColors.primaryButton,
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      padding: EdgeInsets.symmetric(
+                        vertical: screenHeight * 0.015,
+                      ),
                     ),
                     child: const Text(
                       "SEND TIP",
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: screenHeight * 0.02),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildTipButton(String tipAmount) {
+  Widget _buildTipButton(String tipAmount, BuildContext context) {
     final isSelected = selectedTip == tipAmount;
+    final screenWidth = MediaQuery.of(context).size.width;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -179,11 +187,13 @@ class _TipScreenState extends State<TipScreen> {
         });
       },
       child: Container(
-        width: 65,
+        width: screenWidth * 0.13,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
+          color: isSelected ? AppColors.primaryButton : Colors.white,
           border: Border.all(
-            color: isSelected ? Colors.orange.shade700 : Colors.grey.shade300,
+            color:
+                isSelected ? AppColors.primaryButton : AppColors.primaryButton,
             width: isSelected ? 2 : 1,
           ),
           borderRadius: BorderRadius.circular(8),
@@ -193,7 +203,7 @@ class _TipScreenState extends State<TipScreen> {
           tipAmount,
           style: TextStyle(
             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-            color: isSelected ? Colors.orange.shade700 : Colors.black,
+            color: isSelected ? Colors.white : Colors.black,
           ),
         ),
       ),

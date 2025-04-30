@@ -11,6 +11,7 @@ class SitterAppointmentOverview extends StatefulWidget {
 
 class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   bool _isAccepted = false;
+  bool SaveChanges = true;
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -39,10 +40,48 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Container(
+              padding: EdgeInsets.all(screenWidth * 0.03),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.2),
+                    spreadRadius: 2,
+                    blurRadius: 5,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/icons/infoBadg.png',
+                    width: screenWidth * 0.03,
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  Expanded(
+                    child: Text(
+                      "Please await Parent Name decision on the updated amount \$25.00. for the Appointment No. # Thank you for your patience!",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                      textAlign: TextAlign.left,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.02),
             Row(
               children: [
                 Icon(Icons.location_on, color: AppColors.mediumGreen),
-                const SizedBox(width: 8),
+                SizedBox(width: screenWidth * 0.02),
                 Text(
                   'Appointment Address',
                   style: TextStyle(
@@ -245,7 +284,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                           child: ElevatedButton(
                             onPressed: () {
                               setState(() {
-                                _isAccepted = true;
+                                SaveChanges = true;
                               });
                             },
                             style: ElevatedButton.styleFrom(

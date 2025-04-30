@@ -37,7 +37,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
             color: Colors.black,
             size: screenWidth * 0.035,
           ),
-          onPressed: () {},
+          onPressed: () {
+            Navigator.pop(context);
+          },
         ),
       ),
       body: SingleChildScrollView(
@@ -223,6 +225,25 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
+              Row(
+                children: [
+                  Icon(
+                    Icons.payment_outlined,
+                    color: AppColors.mediumGreen,
+                    size: screenWidth * 0.06,
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  Text(
+                    'Payment Summary',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Unbounded-Medium',
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.02),
               Card(
                 child: Padding(
                   padding: EdgeInsets.all(screenWidth * 0.03),
@@ -270,9 +291,15 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                           width: screenWidth * 0.04,
                         ),
                         SizedBox(width: screenWidth * 0.02),
-                        Text(
-                          "Oops! Looks like the sitter you selected hasn't accepted yet. Once they do, you'll see the option to proceed through the payment process.",
-                          style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                        Expanded(
+                          child: Text(
+                            "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
+                            style: TextStyle(
+                              fontFamily: 'Outfit',
+                              fontSize: 14,
+                            ),
+                            textAlign: TextAlign.justify,
+                          ),
                         ),
                       ],
                     ),

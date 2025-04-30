@@ -72,7 +72,7 @@ class _SitterRequestedAppointmentState
                                 ),
                               ),
                               Text(
-                                'Sitter Name',
+                                'Parent Name',
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontFamily: 'Outfit-Bold',

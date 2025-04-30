@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:leaf_em/sitter-pages/view-parent-profile.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 
 class SitterRequestedAppointment extends StatefulWidget {
   SitterRequestedAppointment({super.key});
@@ -44,7 +44,7 @@ class _SitterRequestedAppointmentState
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => ViewParentProfile(),
+                      builder: (context) => SitterAppointmentOverview(),
                     ),
                   );
                 },
@@ -91,7 +91,10 @@ class _SitterRequestedAppointmentState
                               ],
                             ),
                             Spacer(),
-                            Icon(Icons.more_vert, color: Colors.grey),
+                            IconButton(
+                              icon: Icon(Icons.more_vert_sharp),
+                              onPressed: () {},
+                            ),
                           ],
                         ),
                         SizedBox(height: screenHeight * 0.015),

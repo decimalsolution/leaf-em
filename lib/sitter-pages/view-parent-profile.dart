@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class ViewParentProfile extends StatelessWidget {
   const ViewParentProfile({super.key});
@@ -22,10 +23,13 @@ class ViewParentProfile extends StatelessWidget {
               fontFamily: 'Unbounded-Bold',
             ),
           ),
-          leading: Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.darkGreen,
-            size: screenWidth * 0.04,
+          leading: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: AppColors.darkGreen,
+              size: screenWidth * 0.04,
+            ),
+            onPressed: () => Navigator.pop(context),
           ),
         ),
         body: Column(
@@ -62,12 +66,33 @@ class ViewParentProfile extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Text(
-                'SITTER NAME',
+                'Parent Name',
                 style: TextStyle(
                   fontSize: 20,
                   fontFamily: 'Unbounded-Medium',
                   color: AppColors.mediumGreen,
                 ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.star,
+                    color: Colors.orange,
+                    size: screenWidth * 0.05,
+                  ),
+                  SizedBox(width: screenWidth * 0.01),
+                  Text(
+                    '5.00 (6)',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Outfit',
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
               ),
             ),
             SizedBox(height: screenHeight * 0.01),
@@ -99,29 +124,16 @@ class ViewParentProfile extends StatelessWidget {
                           SizedBox(height: screenHeight * 0.01),
                           _buildReview(
                             context,
-                            name: 'Sarah M.',
-                            rating: 5,
-                            comment:
-                                'Kirsten did an amazing job with my garden beds! They’ve never looked better.',
-                            date: 'April 15, 2025',
+                            name: 'Daniel Galbraith',
+                            rating: 5.0,
+                            comment: 'Great to work with!',
                           ),
-                          const Divider(),
+                          SizedBox(height: screenHeight * 0.02),
                           _buildReview(
                             context,
-                            name: 'John D.',
-                            rating: 4,
-                            comment:
-                                'Great service for my indoor plants. The pest control was very effective.',
-                            date: 'April 10, 2025',
-                          ),
-                          const Divider(),
-                          _buildReview(
-                            context,
-                            name: 'Emily R.',
-                            rating: 5,
-                            comment:
-                                'Kirsten’s consultation was super helpful. My plants are thriving now!',
-                            date: 'April 5, 2025',
+                            name: 'Daniel Galbraith',
+                            rating: 5.0,
+                            comment: 'Excellent service!',
                           ),
                         ],
                       ),
@@ -140,7 +152,7 @@ class ViewParentProfile extends StatelessWidget {
                           SizedBox(height: screenHeight * 0.02),
                           Text(
                             textAlign: TextAlign.center,
-                            "This user has don't have any \nplants",
+                            "This user doesn't have any \nplants",
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Unbounded-Bold',
@@ -148,6 +160,45 @@ class ViewParentProfile extends StatelessWidget {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(screenWidth * 0.03),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: screenWidth * 0.45,
+                    child: CustomButton(text: 'ACCEPT', onPressed: () {}),
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  SizedBox(
+                    width: screenWidth * 0.45,
+                    child: OutlinedButton(
+                      onPressed: () {},
+                      style: OutlinedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.15,
+                          vertical: screenHeight * 0.013,
+                        ),
+                        side: BorderSide(color: AppColors.darkGreen),
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(color: AppColors.darkGreen),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.02,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'REJECT',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.darkGreen,
+                        ),
                       ),
                     ),
                   ),
@@ -163,52 +214,64 @@ class ViewParentProfile extends StatelessWidget {
   Widget _buildReview(
     BuildContext context, {
     required String name,
-    required int rating,
+    required double rating,
     required String comment,
-    required String date,
   }) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.009),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              CircleAvatar(
+                radius: screenWidth * 0.05,
+                backgroundImage: AssetImage('assets/images/profile.png'),
+              ),
+              SizedBox(width: screenWidth * 0.03),
               Text(
                 name,
-                style: const TextStyle(fontSize: 16, fontFamily: 'Unbounded'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Unbounded',
+                  color: AppColors.mediumGreen,
+                ),
               ),
+              Spacer(),
               Row(
-                children: List.generate(
-                  5,
-                  (index) => Icon(
-                    index < rating ? Icons.star : Icons.star_border,
+                children: [
+                  Icon(
+                    Icons.star,
                     color: Colors.orange,
                     size: screenWidth * 0.04,
                   ),
-                ),
+                  SizedBox(width: screenWidth * 0.01),
+                  Text(
+                    rating.toStringAsFixed(1),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: 'Outfit',
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          SizedBox(height: screenHeight * 0.005),
-          Text(
-            comment,
-            style: const TextStyle(fontSize: 14, fontFamily: 'Outfit'),
+        ),
+        SizedBox(height: screenHeight * 0.005),
+        Text(
+          comment,
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit',
+            color: Colors.black,
           ),
-          SizedBox(height: screenHeight * 0.005),
-          Text(
-            date,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.gray,
-              fontFamily: 'Outfit',
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

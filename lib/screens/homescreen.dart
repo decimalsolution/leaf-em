@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/widgets/plant-parent-section.dart';
 import 'package:leaf_em/widgets/plant-sitter-section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -98,7 +99,13 @@ class _HomescreenState extends State<Homescreen> {
                           height: size.height * 0.049,
                           color: AppColors.navy,
                         ),
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const Notifications(),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

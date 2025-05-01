@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/add-bank-account.dart';
+// import 'package:leaf_em/sitter-pages/profile-completion-sitter/add-bank-account.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -28,7 +29,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'Background Check',
@@ -38,25 +39,25 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       fontFamily: 'Outfit-Bold',
                     ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  AddBankAccount(userType: widget.userType),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      'Skip',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: AppColors.lightGreen,
-                        fontFamily: 'Outfit-Bold',
-                      ),
-                    ),
-                  ),
+                  // InkWell(
+                  //   onTap: () {
+                  //     Navigator.of(context).push(
+                  //       MaterialPageRoute(
+                  //         builder:
+                  //             (context) =>
+                  //                 AddBankAccount(userType: widget.userType),
+                  //       ),
+                  //     );
+                  //   },
+                  //   child: Text(
+                  //     'Skip',
+                  //     style: TextStyle(
+                  //       fontSize: 18,
+                  //       color: AppColors.lightGreen,
+                  //       fontFamily: 'Outfit-Bold',
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
             ),
@@ -349,29 +350,23 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       maxLines: 1,
                       keyboardType: TextInputType.text,
                     ),
-                    // SizedBox(height: size.height * 0.05),
-                    // SizedBox(height: size.height * 0.02),
-                    // InkWell(
-                    //   onTap: () {
-                    //     Navigator.of(context).push(
-                    //       MaterialPageRoute(
-                    //         builder:
-                    //             (context) =>
-                    //                 AddBankAccount(userType: widget.userType),
-                    //       ),
-                    //     );
-                    //   },
-                    //   child: Text(
-                    //     'NEXT',
-                    //     style: TextStyle(
-                    //       color: AppColors.coral,
-                    //       decoration: TextDecoration.underline,
-                    //       decorationColor: AppColors.coral,
-                    //       decorationThickness: 2,
-                    //     ),
-                    //   ),
-                    // ),
-                    // SizedBox(height: size.height * 0.02),
+                    SizedBox(height: size.height * 0.02),
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppColors.yellow),
+                      ),
+                      child: Text(
+                        "You've Completed Your Profile Successfully take the Quiz to Complete Your Account Setup, If you want to edit or check your profile, you can go to the profile page.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -381,15 +376,95 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
               child: CustomButton(
                 text: 'RUN BACKGROUND CHECK',
                 onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              AddBankAccount(userType: widget.userType),
-                    ),
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder:
+                        (context) => AlertDialog(
+                          contentPadding: EdgeInsets.all(size.width * 0.05),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              size.width * 0.05,
+                            ),
+                          ),
+                          backgroundColor: Colors.white,
+                          title: Column(
+                            children: [
+                              Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                                size: size.width * 0.135,
+                              ),
+                              SizedBox(height: 8.0),
+                              Text(
+                                "Success",
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                          content: Text(
+                            "You've Completed Your Profile Successfully take the Quiz to Complete Your Account Setup!",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+
+                          actions: [
+                            Center(
+                              child: ElevatedButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => TestScreen(),
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Color(0xFFC45632),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.2,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                ),
+                                child: Text(
+                                  'TAKE QUIZ',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                   );
                 },
               ),
+              // CustomButton(
+              //   text: 'RUN BACKGROUND CHECK',
+              //   onPressed: () {
+              //     Navigator.of(context).push(
+              //       MaterialPageRoute(
+              //         builder:
+              //             (context) =>
+              //                 AddBankAccount(userType: widget.userType),
+              //       ),
+              //     );
+              //   },
+              // ),
             ),
             SizedBox(height: size.height * 0.02),
           ],

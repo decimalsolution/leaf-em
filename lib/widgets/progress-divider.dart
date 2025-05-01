@@ -13,7 +13,7 @@ class ProgressDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int totalSteps = userType == 'Plant Parent' ? 2 : 6;
+    final int totalSteps = userType == 'Plant Parent' ? 2 : 5;
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     return SizedBox(

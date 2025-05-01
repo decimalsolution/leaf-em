@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/appointment-summary.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
@@ -479,9 +479,9 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
             CustomButton(
               text: 'CONTINUE',
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => AppointmentSummary()),
-                );
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (context) => Summary()));
               },
             ),
           ],

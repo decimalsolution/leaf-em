@@ -28,11 +28,11 @@ class MyApp extends StatelessWidget {
           ),
         ),
         snackBarTheme: SnackBarThemeData(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.coral,
           behavior: SnackBarBehavior.floating,
           contentTextStyle: TextStyle(
             color: Colors.white,
-            fontSize: 16,
+            fontSize: 14,
             fontFamily: 'Outfit',
           ),
           actionTextColor: AppColors.cream,

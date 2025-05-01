@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class ViewSitterProfile extends StatelessWidget {
@@ -163,29 +163,16 @@ class ViewSitterProfile extends StatelessWidget {
                           SizedBox(height: screenHeight * 0.01),
                           _buildReview(
                             context,
-                            name: 'Sarah M.',
-                            rating: 5,
-                            comment:
-                                'Kirsten did an amazing job with my garden beds! They’ve never looked better.',
-                            date: 'April 15, 2025',
+                            name: 'Daniel Galbraith',
+                            rating: 5.0,
+                            comment: 'Great to work with!',
                           ),
-                          const Divider(),
+                          SizedBox(height: screenHeight * 0.02),
                           _buildReview(
                             context,
-                            name: 'John D.',
-                            rating: 4,
-                            comment:
-                                'Great service for my indoor plants. The pest control was very effective.',
-                            date: 'April 10, 2025',
-                          ),
-                          const Divider(),
-                          _buildReview(
-                            context,
-                            name: 'Emily R.',
-                            rating: 5,
-                            comment:
-                                'Kirsten’s consultation was super helpful. My plants are thriving now!',
-                            date: 'April 5, 2025',
+                            name: 'Daniel Galbraith',
+                            rating: 5.0,
+                            comment: 'Excellent service!',
                           ),
                         ],
                       ),
@@ -314,7 +301,7 @@ class ViewSitterProfile extends StatelessWidget {
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => Summary(),
+                                builder: (context) => RequestServices(),
                               ),
                             );
                           },
@@ -354,52 +341,64 @@ class ViewSitterProfile extends StatelessWidget {
   Widget _buildReview(
     BuildContext context, {
     required String name,
-    required int rating,
+    required double rating,
     required String comment,
-    required String date,
   }) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.009),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              CircleAvatar(
+                radius: screenWidth * 0.05,
+                backgroundImage: AssetImage('assets/images/profile.png'),
+              ),
+              SizedBox(width: screenWidth * 0.03),
               Text(
                 name,
-                style: const TextStyle(fontSize: 16, fontFamily: 'Unbounded'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Unbounded',
+                  color: AppColors.mediumGreen,
+                ),
               ),
+              Spacer(),
               Row(
-                children: List.generate(
-                  5,
-                  (index) => Icon(
-                    index < rating ? Icons.star : Icons.star_border,
+                children: [
+                  Icon(
+                    Icons.star,
                     color: Colors.orange,
                     size: screenWidth * 0.04,
                   ),
-                ),
+                  SizedBox(width: screenWidth * 0.01),
+                  Text(
+                    rating.toStringAsFixed(1),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: 'Outfit',
+                      color: Colors.black,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-          SizedBox(height: screenHeight * 0.005),
-          Text(
-            comment,
-            style: const TextStyle(fontSize: 14, fontFamily: 'Outfit'),
+        ),
+        SizedBox(height: screenHeight * 0.005),
+        Text(
+          comment,
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit',
+            color: Colors.black,
           ),
-          SizedBox(height: screenHeight * 0.005),
-          Text(
-            date,
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.gray,
-              fontFamily: 'Outfit',
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

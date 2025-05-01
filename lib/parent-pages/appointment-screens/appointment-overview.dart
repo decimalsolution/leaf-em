@@ -12,7 +12,7 @@ class AppointmentOverview extends StatefulWidget {
 
 class _AppointmentOverviewState extends State<AppointmentOverview> {
   bool hasacceptedAppointment = true;
-  bool isaccepted = false;
+  bool isaccepted = true;
 
   @override
   Widget build(BuildContext context) {

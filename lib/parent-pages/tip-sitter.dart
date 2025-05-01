@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
 
 class TipScreen extends StatefulWidget {
   const TipScreen({Key? key}) : super(key: key);
@@ -157,7 +158,27 @@ class _TipScreenState extends State<TipScreen> {
                 SizedBox(width: screenWidth * 0.02),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: const Text(
+                            "Tip sent successfully!",
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 16,
+                            ),
+                          ),
+                          backgroundColor: AppColors.lightGreen,
+                        ),
+                      );
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return CompletedAppointmnet();
+                          },
+                        ),
+                      );
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryButton,
                       foregroundColor: Colors.white,

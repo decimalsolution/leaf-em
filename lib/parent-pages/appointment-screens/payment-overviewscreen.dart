@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class PaymentOverviewScreen extends StatelessWidget {
   const PaymentOverviewScreen({Key? key}) : super(key: key);
@@ -65,18 +66,17 @@ class PaymentOverviewScreen extends StatelessWidget {
               ),
             ),
             SizedBox(width: screenWidth * 0.02),
-            SizedBox(
-              height: screenHeight * 0.045,
-              width: screenWidth * 0.12,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.green),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                  ),
-                  elevation: 2,
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.transparent,
+                shape: BoxShape.rectangle,
+                borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                border: Border.all(
+                  color: AppColors.darkGreen,
+                  width: screenWidth * 0.002,
                 ),
+              ),
+              child: IconButton(
                 onPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
@@ -86,9 +86,9 @@ class PaymentOverviewScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Icon(
-                  Icons.chat_bubble_outline,
-                  color: Colors.green,
+                icon: SvgPicture.asset(
+                  'assets/icons/chat.svg',
+                  color: AppColors.darkGreen,
                 ),
               ),
             ),

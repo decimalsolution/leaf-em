@@ -168,7 +168,8 @@ class _SignInState extends State<SignIn> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.black,
-                                  fontSize: 24,
+                                  fontSize: 20,
+                                  fontFamily: 'Unbounded-Medium',
                                 ),
                               ),
                             ],
@@ -179,7 +180,7 @@ class _SignInState extends State<SignIn> {
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 14,
-                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Outfit-Regular',
                             ),
                           ),
                           actions: [
@@ -194,7 +195,7 @@ class _SignInState extends State<SignIn> {
                                     borderRadius: BorderRadius.circular(8.0),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.2,
+                                    horizontal: screenWidth * 0.1,
                                     vertical: screenHeight * 0.015,
                                   ),
                                 ),
@@ -203,7 +204,7 @@ class _SignInState extends State<SignIn> {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Outfit-Regular',
                                   ),
                                 ),
                               ),

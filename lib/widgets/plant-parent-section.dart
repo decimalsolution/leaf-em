@@ -373,36 +373,21 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         //     ],
         //   ),
         // ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "Welcome to ",
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Outfit-Medium',
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(width: size.width * 0.01),
-            Text(
-              "Leaf'Em!",
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.w900,
-                fontFamily: 'Outfit-Medium',
-                color: AppColors.darkGreen,
-              ),
-            ),
-          ],
+        Text(
+          "Welcome to Leaf'Em!",
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
         ),
         SizedBox(height: size.height * 0.02),
         Text(
           "We are here to help you with your plant care needs.",
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontFamily: 'Outfit-Medium',
             color: AppColors.darkGreen,
           ),

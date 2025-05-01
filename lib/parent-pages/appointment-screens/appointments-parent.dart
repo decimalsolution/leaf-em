@@ -60,99 +60,101 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            InkWell(
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => BookAppointmnet()),
-                );
-              },
-              child: ButtonCards(
-                title: 'Book an Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.primaryButton,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => BookAppointmnet()),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Book an Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.primaryButton,
+                ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return InProgress();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'In Progress Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.teal,
-                showNumber: true,
+              SizedBox(height: screenHeight * 0.015),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return InProgress();
+                      },
+                    ),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'In Progress Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.teal,
+                  showNumber: true,
+                ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return RequestedAppointment();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Requested Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.lightGreen,
-                showNumber: true,
+              SizedBox(height: screenHeight * 0.015),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return RequestedAppointment();
+                      },
+                    ),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Requested Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.lightGreen,
+                  showNumber: true,
+                ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return ConfirmedAppointments();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Confrimed Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.coral,
-                showNumber: true,
+              SizedBox(height: screenHeight * 0.015),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return ConfirmedAppointments();
+                      },
+                    ),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Confrimed Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.coral,
+                  showNumber: true,
+                ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return PastAppointments();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Past Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.yellow,
-                showNumber: true,
+              SizedBox(height: screenHeight * 0.015),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return PastAppointments();
+                      },
+                    ),
+                  );
+                },
+                child: ButtonCards(
+                  title: 'Past Appointment',
+                  imagePath: 'assets/icons/calendar-date-schedule.svg',
+                  backgroundColor: AppColors.yellow,
+                  showNumber: true,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

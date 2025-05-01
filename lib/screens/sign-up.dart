@@ -320,7 +320,7 @@ Electronic Communications. You consent to receive electronic communications from
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.black,
               fontFamily: 'Outfit-Regular',
-              fontSize: 16,
+              fontSize: 15,
             ),
           ),
         ),
@@ -555,12 +555,11 @@ Electronic Communications. You consent to receive electronic communications from
                     ],
                   ),
                 ),
-                SizedBox(height: size.height * 0.015),
                 Padding(
                   padding: EdgeInsets.only(
                     left: size.width * 0.05,
                     right: size.width * 0.05,
-                    bottom: size.height * 0.013,
+                    bottom: size.height * 0.01,
                   ),
                   child: ButtonAble(
                     text: 'CONTINUE',
@@ -581,9 +580,13 @@ Electronic Communications. You consent to receive electronic communications from
                                   final double screenHeight =
                                       MediaQuery.of(context).size.height;
                                   return AlertDialog(
-                                    contentPadding: const EdgeInsets.all(16.0),
+                                    contentPadding: EdgeInsets.all(
+                                      screenWidth * 0.03,
+                                    ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12.0),
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.03,
+                                      ),
                                     ),
                                     backgroundColor: Colors.white,
                                     title: Column(
@@ -593,13 +596,14 @@ Electronic Communications. You consent to receive electronic communications from
                                           color: Colors.green,
                                           size: screenWidth * 0.135,
                                         ),
-                                        SizedBox(height: 8.0),
+                                        SizedBox(height: screenHeight * 0.01),
                                         Text(
                                           "Success",
                                           textAlign: TextAlign.center,
                                           style: TextStyle(
                                             color: Colors.black,
-                                            fontSize: 24,
+                                            fontSize: 20,
+                                            fontFamily: 'Unbounded-Medium',
                                           ),
                                         ),
                                       ],
@@ -610,7 +614,7 @@ Electronic Communications. You consent to receive electronic communications from
                                       style: TextStyle(
                                         color: Colors.black,
                                         fontSize: 14,
-                                        fontWeight: FontWeight.w400,
+                                        fontFamily: 'Outfit-Regular',
                                       ),
                                     ),
                                     actions: [
@@ -627,7 +631,7 @@ Electronic Communications. You consent to receive electronic communications from
                                                   BorderRadius.circular(8.0),
                                             ),
                                             padding: EdgeInsets.symmetric(
-                                              horizontal: screenWidth * 0.2,
+                                              horizontal: screenWidth * 0.1,
                                               vertical: screenHeight * 0.015,
                                             ),
                                           ),
@@ -636,7 +640,7 @@ Electronic Communications. You consent to receive electronic communications from
                                             style: TextStyle(
                                               color: Colors.white,
                                               fontSize: 16,
-                                              fontWeight: FontWeight.w600,
+                                              fontFamily: 'Outfit-Regular',
                                             ),
                                           ),
                                         ),

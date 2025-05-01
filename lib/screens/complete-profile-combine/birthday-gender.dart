@@ -76,9 +76,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ? 'Parent Profile Compeletion'
                                 : 'Sitter Profile Compeletion',
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 14,
                               color: AppColors.lightGreen,
-                              fontFamily: 'Outfit-Bold',
+                              fontFamily: 'Unbounded-Medium',
                             ),
                           ),
                         ],
@@ -93,7 +93,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         child: Text(
                           'Profile Information',
                           style: TextStyle(
-                            fontSize: 24,
+                            fontSize: 20,
                             color: AppColors.mediumGreen,
                             fontFamily: 'Unbounded-Medium',
                           ),
@@ -106,9 +106,8 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           "Set your profile picture",
                           textAlign: TextAlign.start,
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 16,
                             fontFamily: 'Outfit-Medium',
-                            fontWeight: FontWeight.w500,
                             color: AppColors.lightGreen,
                           ),
                         ),
@@ -118,12 +117,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         "This photo will be added to your profile and shared with others during appointments.",
                         textAlign: TextAlign.start,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           color: AppColors.gray,
                           fontFamily: 'Outfit-Medium',
                         ),
                       ),
-                      SizedBox(height: size.height * 0.02),
+                      SizedBox(height: size.height * 0.01),
                       Center(
                         child: GestureDetector(
                           onTap: _pickImage,
@@ -165,7 +164,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     child: Icon(
                                       Icons.add,
                                       color: Colors.white,
-                                      size: 22,
+                                      size: 20,
                                     ),
                                   ),
                                 ),
@@ -174,7 +173,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: size.height * 0.03),
+                      SizedBox(height: size.height * 0.02),
                       Container(
                         padding: EdgeInsets.only(
                           left: size.width * 0.035,
@@ -197,10 +196,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 18,
+                                fontSize: 16,
                               ),
                             ),
-                            SizedBox(height: size.height * 0.015),
+                            SizedBox(height: size.height * 0.01),
                             DropdownButtonFormField<String>(
                               menuMaxHeight: size.height * 0.2,
                               isExpanded: true,
@@ -209,7 +208,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               hint: Text(
                                 'Gender',
                                 style: TextStyle(
-                                  fontSize: 18,
+                                  fontSize: 16,
                                   color: Colors.black,
                                   fontFamily: 'Outfit-Thin',
                                   fontWeight: FontWeight.w900,
@@ -248,7 +247,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                       child: Text(
                                         value,
                                         style: TextStyle(
-                                          fontSize: 18,
+                                          fontSize: 16,
                                           color: Colors.black,
                                           fontFamily: 'Outfit-Thin',
                                           fontWeight: FontWeight.w900,
@@ -266,10 +265,9 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 color: Colors.black,
                               ),
                               style: TextStyle(
-                                fontSize: 18,
+                                fontSize: 16,
                                 color: Colors.black,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
+                                fontFamily: 'Outfit',
                               ),
                             ),
                           ],
@@ -298,7 +296,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 18,
+                                fontSize: 16,
                               ),
                             ),
                             SizedBox(height: size.height * 0.015),
@@ -322,7 +320,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                           ? "Birth Date"
                                           : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
                                       style: TextStyle(
-                                        fontSize: 18,
+                                        fontSize: 16,
                                         color: Colors.black,
                                         fontFamily: 'Outfit-Thin',
                                         fontWeight: FontWeight.w900,
@@ -362,7 +360,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 18,
+                                fontSize: 16,
                               ),
                             ),
                             SizedBox(height: size.height * 0.015),

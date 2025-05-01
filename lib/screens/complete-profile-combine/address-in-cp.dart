@@ -275,9 +275,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               ? 'Add Parent Address'
                               : 'Add Sitter Address',
                           style: TextStyle(
-                            fontSize: 18,
+                            fontSize: 14,
                             color: AppColors.lightGreen,
-                            fontFamily: 'Outfit-Bold',
+                            fontFamily: 'Unbounded-Medium',
                           ),
                         ),
                       ],
@@ -294,7 +294,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             ? 'Add Parent Address'
                             : 'Add Sitter Address',
                         style: TextStyle(
-                          fontSize: 24,
+                          fontSize: 20,
                           color: AppColors.mediumGreen,
                           fontFamily: 'Unbounded-Medium',
                         ),
@@ -307,15 +307,15 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         Row(
                           children: [
                             Text(
-                              '*',
-                              style: TextStyle(color: Colors.red, fontSize: 20),
+                              '* ',
+                              style: TextStyle(color: Colors.red, fontSize: 16),
                             ),
                             Text(
                               'Indicates a required field',
                               style: TextStyle(
                                 color: Colors.black,
-                                fontSize: 18,
-                                fontFamily: 'Outfit-Medium',
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Regular',
                               ),
                             ),
                           ],
@@ -414,7 +414,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             'Entry Instructions',
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 18,
+                              fontSize: 16,
                               fontFamily: 'Outfit-Medium',
                             ),
                           ),
@@ -435,7 +435,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   'Let your sitter know how to get into your home/office...',
                               hintStyle: TextStyle(
                                 color: Color(0xff6C6963),
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontFamily: 'Outfit-Thin',
                               ),
                               border: OutlineInputBorder(
@@ -525,15 +525,15 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             maxLines: 1,
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 20,
+                              fontSize: 16,
                               fontFamily: 'Outfit-Thin',
                               fontWeight: FontWeight.w900,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Search service area address',
                               hintStyle: TextStyle(
-                                color: Colors.black,
-                                fontSize: 20,
+                                color: AppColors.gray,
+                                fontSize: 16,
                                 fontFamily: 'Outfit-Thin',
                                 fontWeight: FontWeight.w900,
                               ),
@@ -717,19 +717,19 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: Colors.black,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 20,
+                                  fontFamily: 'Unbounded-Medium',
                                 ),
                               ),
                             ],
                           ),
                           content: Text(
-                            "You've Completed Your Profile Successfully!",
+                            "You've Completed Your Profile\n Successfully!",
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
-                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Outfit-Regular',
                             ),
                           ),
                           actions: [
@@ -753,7 +753,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                     borderRadius: BorderRadius.circular(8.0),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.2,
+                                    horizontal: screenWidth * 0.1,
                                     vertical: screenHeight * 0.015,
                                   ),
                                 ),
@@ -762,7 +762,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Outfit-Regular',
                                   ),
                                 ),
                               ),

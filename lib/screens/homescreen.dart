@@ -76,9 +76,8 @@ class _HomescreenState extends State<Homescreen> {
                           Text(
                             'Hi 🌿',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Outfit-Regular',
-                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
                               color: AppColors.darkGray,
                             ),
                           ),
@@ -87,8 +86,8 @@ class _HomescreenState extends State<Homescreen> {
                             'Abdul Rehman',
                             style: TextStyle(
                               fontFamily: 'Unbounded-Bold',
-                              fontSize: 18,
-                              color: AppColors.navy,
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
                             ),
                           ),
                         ],
@@ -166,8 +165,7 @@ class _HomescreenState extends State<Homescreen> {
             text,
             style: TextStyle(
               color: isSelected ? Colors.black : Colors.white,
-              fontFamily: 'Outfit-Thin',
-              fontWeight: FontWeight.w900,
+              fontFamily: 'Outfit-Regular',
               fontSize: 16,
             ),
           ),

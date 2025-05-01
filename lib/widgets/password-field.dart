@@ -50,7 +50,7 @@ class _PasswordFieldState extends State<PasswordField> {
           onEditingComplete: widget.onEditingComplete,
           style: TextStyle(
             color: Colors.black,
-            fontSize: 18,
+            fontSize: 16,
             fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
           ),
@@ -60,7 +60,7 @@ class _PasswordFieldState extends State<PasswordField> {
             hintStyle: TextStyle(
               fontFamily: 'Outfit-Thin',
               color: Color(0xff6C6963),
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w900,
             ),
             contentPadding: EdgeInsets.symmetric(
@@ -111,9 +111,9 @@ class _PasswordFieldState extends State<PasswordField> {
                         });
                       },
                       child: Padding(
-                        padding: EdgeInsets.only(
-                          right: screenWidth * 0.05,
-                          top: screenWidth * 0.02,
+                        padding: EdgeInsets.symmetric(
+                          vertical: screenHeight * 0.02,
+                          horizontal: screenWidth * 0.04,
                         ),
                         child: Text(
                           _passwordVisible ? 'Hide' : 'Show',
@@ -122,7 +122,7 @@ class _PasswordFieldState extends State<PasswordField> {
                             fontFamily: 'Outfit-Thin',
                             fontWeight: FontWeight.w900,
                             decoration: TextDecoration.underline,
-                            fontSize: 18,
+                            fontSize: 16,
                           ),
                         ),
                       ),

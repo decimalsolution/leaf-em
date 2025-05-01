@@ -52,10 +52,9 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       TextSpan(
                         text: 'Leaf',
                         style: TextStyle(
-                          fontFamily: 'Unbounded',
-                          fontSize: 40,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.green[900],
+                          fontFamily: 'Unbounded-Medium',
+                          fontSize: 32,
+                          color: AppColors.darkGreen,
                         ),
                       ),
                       WidgetSpan(
@@ -64,29 +63,27 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                             horizontal: size.width * 0.005,
                             vertical: size.height * 0.015,
                           ),
-                          child: Text('🍀', style: TextStyle(fontSize: 20)),
+                          child: Text('🍀', style: TextStyle(fontSize: 16)),
                         ),
                       ),
                       TextSpan(
                         text: 'Em',
                         style: TextStyle(
-                          fontSize: 40,
-                          fontFamily: 'Unbounded',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 32,
+                          fontFamily: 'Unbounded-Medium',
                           color: AppColors.lightGreen,
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: size.height * 0.05),
+                SizedBox(height: size.height * 0.03),
                 Text(
                   'Create New Password',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 18,
                     color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Semibold',
-                    fontWeight: FontWeight.w900,
+                    fontFamily: 'Unbounded-Medium',
                   ),
                 ),
                 SizedBox(height: size.height * 0.015),
@@ -95,7 +92,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: AppColors.gray,
-                    fontSize: 16,
+                    fontSize: 14,
                     fontFamily: 'Outfit-Regular',
                     fontWeight: FontWeight.w400,
                   ),
@@ -109,14 +106,14 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       child: Text(
                         'Password',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontFamily: 'Outfit-Regular',
                         ),
                       ),
                     ),
                     Text(
                       '*',
-                      style: TextStyle(color: Colors.red, fontSize: 18),
+                      style: TextStyle(color: Colors.red, fontSize: 16),
                     ),
                   ],
                 ),
@@ -133,14 +130,14 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       child: Text(
                         'Confirm Password',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           fontFamily: 'Outfit-Regular',
                         ),
                       ),
                     ),
                     Text(
                       '*',
-                      style: TextStyle(color: Colors.red, fontSize: 18),
+                      style: TextStyle(color: Colors.red, fontSize: 16),
                     ),
                   ],
                 ),

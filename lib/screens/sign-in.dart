@@ -23,7 +23,8 @@ class _SignInState extends State<SignIn> {
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
@@ -33,7 +34,7 @@ class _SignInState extends State<SignIn> {
             children: [
               Image.asset(
                 'assets/icons/leaf-circle.png',
-                height: size.height * 0.12,
+                height: screenHeight * 0.12,
               ),
               // Container(
               //   height: size.height * 0.1,
@@ -46,17 +47,16 @@ class _SignInState extends State<SignIn> {
               //     ),
               //   ),
               // ),
-              SizedBox(height: size.height * 0.03),
+              SizedBox(height: screenHeight * 0.03),
               Text(
                 'Welcome to Leaf\'Em',
                 style: TextStyle(
                   fontSize: 24,
                   color: AppColors.mediumGreen,
                   fontFamily: 'Unbounded-Bold',
-                  fontWeight: FontWeight.w500,
                 ),
               ),
-              SizedBox(height: size.height * 0.01),
+              SizedBox(height: screenHeight * 0.01),
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
                 maxLines: 1,
@@ -68,18 +68,18 @@ class _SignInState extends State<SignIn> {
               ),
               Padding(
                 padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  top: size.height * 0.01,
+                  left: screenWidth * 0.05,
+                  top: screenHeight * 0.01,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Transform.scale(
-                      scale: 1.2,
+                      scale: 0.9,
                       child: Checkbox(
                         checkColor: Colors.white,
                         activeColor: AppColors.primaryButton,
-                        side: BorderSide(width: size.width * 0.0025),
+                        side: BorderSide(width: screenWidth * 0.0025),
                         tristate: true,
                         value: isChecked,
                         onChanged: (bool? value) {
@@ -92,14 +92,14 @@ class _SignInState extends State<SignIn> {
                     Text(
                       'Remember me',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         color: Color(0xff6C6963),
                         fontFamily: 'Outfit-Medium',
                       ),
                     ),
                     Spacer(),
                     Padding(
-                      padding: EdgeInsets.only(right: size.width * 0.07),
+                      padding: EdgeInsets.only(right: screenWidth * 0.07),
                       child: InkWell(
                         onTap: () {
                           Navigator.of(context).push(
@@ -112,7 +112,7 @@ class _SignInState extends State<SignIn> {
                           text: TextSpan(
                             text: 'Forgot Password',
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14,
                               color: AppColors.mediumGreen,
                               fontFamily: 'Outfit-Medium',
                             ),
@@ -123,12 +123,12 @@ class _SignInState extends State<SignIn> {
                   ],
                 ),
               ),
-              SizedBox(height: size.height * 0.02),
+              SizedBox(height: screenHeight * 0.02),
               Padding(
                 padding: EdgeInsets.only(
-                  left: size.width * 0.05,
-                  right: size.width * 0.05,
-                  bottom: size.height * 0.02,
+                  left: screenWidth * 0.05,
+                  right: screenWidth * 0.05,
+                  bottom: screenHeight * 0.02,
                 ),
                 child: CustomButton(
                   text: 'LOGIN',
@@ -148,9 +148,11 @@ class _SignInState extends State<SignIn> {
                         final double screenHeight =
                             MediaQuery.of(context).size.height;
                         return AlertDialog(
-                          contentPadding: const EdgeInsets.all(16.0),
+                          contentPadding: EdgeInsets.all(screenWidth * 0.03),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.0),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
                           ),
                           backgroundColor: Colors.white,
                           title: Column(
@@ -160,7 +162,7 @@ class _SignInState extends State<SignIn> {
                                 color: Colors.green,
                                 size: screenWidth * 0.135,
                               ),
-                              SizedBox(height: 8.0),
+                              SizedBox(height: screenHeight * 0.01),
                               Text(
                                 "Success",
                                 textAlign: TextAlign.center,
@@ -213,13 +215,13 @@ class _SignInState extends State<SignIn> {
                   },
                 ),
               ),
-              SizedBox(height: size.height * 0.01),
+              SizedBox(height: screenHeight * 0.01),
               Row(
                 children: [
                   Expanded(
                     child: Divider(
                       thickness: 0.9,
-                      indent: size.width * 0.06,
+                      indent: screenWidth * 0.06,
                       color: Colors.black,
                     ),
                   ),
@@ -229,21 +231,21 @@ class _SignInState extends State<SignIn> {
                       'or sign in with',
                       style: TextStyle(
                         color: Color(0xff6C6963),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
                       ),
                     ),
                   ),
                   Expanded(
                     child: Divider(
                       thickness: 0.9,
-                      endIndent: size.width * 0.06,
+                      endIndent: screenWidth * 0.06,
                       color: Colors.black,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: size.height * 0.03),
+              SizedBox(height: screenHeight * 0.03),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -256,10 +258,10 @@ class _SignInState extends State<SignIn> {
                     ),
                     child: SvgPicture.asset(
                       'assets/images/facebook.svg',
-                      height: size.height * 0.025,
+                      height: screenHeight * 0.025,
                     ),
                   ),
-                  SizedBox(width: size.width * 0.03),
+                  SizedBox(width: screenWidth * 0.03),
                   Container(
                     padding: EdgeInsets.all(15),
                     decoration: BoxDecoration(
@@ -269,7 +271,7 @@ class _SignInState extends State<SignIn> {
                     ),
                     child: SvgPicture.asset(
                       'assets/images/google.svg',
-                      height: size.height * 0.025,
+                      height: screenHeight * 0.025,
                     ),
                     // Icon(
                     //   Icons.g_mobiledata_outlined,
@@ -279,7 +281,7 @@ class _SignInState extends State<SignIn> {
                   ),
                 ],
               ),
-              SizedBox(height: size.height * 0.06),
+              SizedBox(height: screenHeight * 0.06),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -288,7 +290,7 @@ class _SignInState extends State<SignIn> {
                       text: 'Don\'t have an account yet?',
                       style: TextStyle(
                         color: Colors.black,
-                        fontSize: 16,
+                        fontSize: 14,
                         fontFamily: 'Outfit-Thin',
                         fontWeight: FontWeight.w900,
                       ),
@@ -306,7 +308,7 @@ class _SignInState extends State<SignIn> {
                           text: ' Sign up',
                           style: TextStyle(
                             color: AppColors.coral,
-                            fontSize: 18,
+                            fontSize: 16,
                             fontFamily: 'Outfit-Medium',
                             fontWeight: FontWeight.w600,
                           ),

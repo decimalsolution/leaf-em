@@ -32,8 +32,8 @@ class CustomTextInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.of(context).size;
-
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -46,7 +46,7 @@ class CustomTextInput extends StatelessWidget {
           onChanged: onChanged,
           style: TextStyle(
             color: Colors.black,
-            fontSize: 20,
+            fontSize: 16,
             fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
           ),
@@ -54,45 +54,45 @@ class CustomTextInput extends StatelessWidget {
             hintText: placeholder,
             hintStyle: TextStyle(
               color: AppColors.gray,
-              fontSize: 18,
+              fontSize: 16,
               fontFamily: 'Outfit-Thin',
             ),
             contentPadding: EdgeInsets.symmetric(
-              vertical: size.height * 0.02,
-              horizontal: size.width * 0.04,
+              vertical: screenHeight * 0.02,
+              horizontal: screenWidth * 0.04,
             ),
             constraints: BoxConstraints(
-              maxHeight: size.height * 0.06,
-              maxWidth: size.width * 0.88,
+              maxHeight: screenHeight * 0.06,
+              maxWidth: screenWidth * 0.88,
             ),
             filled: true,
             fillColor: Colors.white,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.025),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: const Color(0xFF304D0A),
-                width: size.width * 0.003,
+                width: screenWidth * 0.003,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.025),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: hasError ? Colors.red : const Color(0xFF304D0A),
-                width: size.width * 0.003,
+                width: screenWidth * 0.003,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.025),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: hasError ? Colors.red : const Color(0xFF304D0A),
-                width: size.width * 0.003,
+                width: screenWidth * 0.003,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.025),
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
                 color: Colors.red,
-                width: size.width * 0.003,
+                width: screenWidth * 0.003,
               ),
             ),
             isDense: true,
@@ -100,12 +100,12 @@ class CustomTextInput extends StatelessWidget {
         ),
         if (hasError && errorText != null)
           Padding(
-            padding: EdgeInsets.only(left: size.width * 0.03, top: 4),
+            padding: EdgeInsets.only(left: screenWidth * 0.03, top: 4),
             child: Text(
               errorText!,
               style: TextStyle(
                 color: AppColors.coral,
-                fontSize: 16,
+                fontSize: 14,
                 fontFamily: 'Outfit-Thin',
               ),
             ),

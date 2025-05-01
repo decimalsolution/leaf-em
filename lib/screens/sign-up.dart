@@ -72,8 +72,8 @@ class _SignupState extends State<Signup> {
                   Text(
                     'Terms and Conditions',
                     style: TextStyle(
-                      fontSize: 24,
-                      fontFamily: 'Unbounded-Bold',
+                      fontSize: 22,
+                      fontFamily: 'Unbounded-Medium',
                       color: AppColors.mediumGreen,
                     ),
                   ),
@@ -263,8 +263,7 @@ Electronic Communications. You consent to receive electronic communications from
 ''',
                         style: TextStyle(
                           fontSize: 14,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w400,
+                          fontFamily: 'Outfit-Regular',
                           color: Colors.black,
                           height: 1.5,
                         ),
@@ -300,7 +299,7 @@ Electronic Communications. You consent to receive electronic communications from
           alignment: Alignment.center,
           padding: EdgeInsets.symmetric(vertical: size.height * 0.015),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.green[900] : Colors.white,
+            color: isSelected ? AppColors.darkGreen : Colors.white,
             borderRadius: BorderRadius.circular(size.width * 0.03),
             border: Border.all(
               color: isSelected ? Colors.white : Color(0xFFC45632),
@@ -320,9 +319,8 @@ Electronic Communications. You consent to receive electronic communications from
             text,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.black,
-              fontFamily: 'Outfit-Thin',
+              fontFamily: 'Outfit-Regular',
               fontSize: 16,
-              fontWeight: FontWeight.w900,
             ),
           ),
         ),
@@ -338,18 +336,22 @@ Electronic Communications. You consent to receive electronic communications from
       appBar: AppBar(
         backgroundColor: Colors.green[900],
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+            size: size.width * 0.045,
+          ),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
-        titleSpacing: -15,
+        titleSpacing: -size.width * 0.03,
         title: Text(
           'Sign Up',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            fontFamily: 'Unbounded-Medium',
           ),
         ),
       ),
@@ -367,17 +369,17 @@ Electronic Communications. You consent to receive electronic communications from
                       Text(
                         'Leaf\'',
                         style: TextStyle(
-                          fontSize: 26,
-                          color: Colors.green[900],
-                          fontWeight: FontWeight.w900,
+                          fontSize: 22,
+                          color: AppColors.darkGreen,
+                          fontFamily: 'Unbounded-Medium',
                         ),
                       ),
                       Text(
                         ' Em',
                         style: TextStyle(
-                          fontSize: 26,
+                          fontSize: 22,
                           color: AppColors.lightGreen,
-                          fontWeight: FontWeight.w900,
+                          fontFamily: 'Unbounded-Medium',
                         ),
                       ),
                     ],
@@ -386,9 +388,9 @@ Electronic Communications. You consent to receive electronic communications from
                 Text(
                   'Sign Up With Us',
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 20,
                     color: AppColors.mediumGreen,
-                    fontWeight: FontWeight.w700,
+                    fontFamily: 'Unbounded-Medium',
                   ),
                 ),
                 Padding(
@@ -401,15 +403,14 @@ Electronic Communications. You consent to receive electronic communications from
                     children: [
                       Text(
                         '* ',
-                        style: TextStyle(color: Colors.red, fontSize: 20),
+                        style: TextStyle(color: Colors.red, fontSize: 16),
                       ),
                       Text(
                         'Indicates a required field',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          fontFamily: 'Outfit',
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Regular',
                         ),
                       ),
                     ],
@@ -430,14 +431,14 @@ Electronic Communications. You consent to receive electronic communications from
                             'Sign Up as a: ',
                             style: TextStyle(
                               color: Colors.black,
-                              fontSize: 18,
+                              fontSize: 16,
                               fontWeight: FontWeight.w500,
                               fontFamily: 'Outfit',
                             ),
                           ),
                           Text(
                             '*',
-                            style: TextStyle(color: Colors.red, fontSize: 20),
+                            style: TextStyle(color: Colors.red, fontSize: 16),
                           ),
                         ],
                       ),
@@ -520,7 +521,7 @@ Electronic Communications. You consent to receive electronic communications from
                     children: [
                       Checkbox(
                         checkColor: Colors.white,
-                        activeColor: Color(0xFFC45632),
+                        activeColor: AppColors.primaryButton,
                         tristate: true,
                         value: isChecked,
                         onChanged: (bool? value) {
@@ -533,9 +534,8 @@ Electronic Communications. You consent to receive electronic communications from
                         'I agree to the',
                         style: TextStyle(
                           color: Colors.black,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Light',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Regular',
                         ),
                       ),
                       TextButton(
@@ -546,17 +546,16 @@ Electronic Communications. You consent to receive electronic communications from
                           'Terms and Conditions',
                           style: TextStyle(
                             color: Colors.black,
-                            fontSize: 16,
+                            fontSize: 14,
                             decoration: TextDecoration.underline,
-                            fontFamily: 'Outfit-Light',
-                            fontWeight: FontWeight.w900,
+                            fontFamily: 'Outfit-Regular',
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: size.height * 0.02),
+                SizedBox(height: size.height * 0.015),
                 Padding(
                   padding: EdgeInsets.only(
                     left: size.width * 0.05,

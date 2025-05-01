@@ -42,7 +42,8 @@ class _HomescreenState extends State<Homescreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       extendBodyBehindAppBar: true,
       body: Stack(
@@ -52,7 +53,7 @@ class _HomescreenState extends State<Homescreen> {
             maintainBottomViewPadding: true,
             child: SingleChildScrollView(
               scrollDirection: Axis.vertical,
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(screenWidth * 0.05),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 // crossAxisAlignment: CrossAxisAlignment.center,
@@ -60,15 +61,15 @@ class _HomescreenState extends State<Homescreen> {
                   Row(
                     children: [
                       CircleAvatar(
-                        radius: size.width * 0.09,
+                        radius: screenWidth * 0.08,
                         backgroundColor: Colors.grey,
                         child: Icon(
                           Icons.person,
-                          size: size.width * 0.1,
+                          size: screenWidth * 0.1,
                           color: Colors.white,
                         ),
                       ),
-                      SizedBox(width: size.width * 0.04),
+                      SizedBox(width: screenWidth * 0.04),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -81,7 +82,7 @@ class _HomescreenState extends State<Homescreen> {
                               color: AppColors.darkGray,
                             ),
                           ),
-                          SizedBox(height: size.height * 0.003),
+                          SizedBox(height: screenHeight * 0.003),
                           Text(
                             'Abdul Rehman',
                             style: TextStyle(
@@ -96,7 +97,7 @@ class _HomescreenState extends State<Homescreen> {
                       IconButton(
                         icon: SvgPicture.asset(
                           'assets/icons/Bell.svg',
-                          height: size.height * 0.049,
+                          height: screenHeight * 0.049,
                           color: AppColors.navy,
                         ),
                         onPressed: () {
@@ -109,26 +110,32 @@ class _HomescreenState extends State<Homescreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: size.height * 0.03),
+                  SizedBox(height: screenHeight * 0.03),
                   Container(
-                    width: size.width * 0.7,
-                    height: size.height * 0.075,
-                    margin: EdgeInsets.symmetric(horizontal: size.width * 0.07),
+                    width: screenWidth * 0.7,
+                    height: screenHeight * 0.075,
+                    margin: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.07,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.darkGreen,
-                      borderRadius: BorderRadius.circular(size.width * 0.04),
+                      borderRadius: BorderRadius.circular(screenWidth * 0.04),
                     ),
                     child: Row(
                       children: [
-                        _buildTabButton('Plant Parent', !isPlantSitter),
-                        _buildTabButton('Plant Sitter', isPlantSitter),
+                        _buildTabButton(
+                          'Plant Parent',
+                          !isPlantSitter,
+                          context,
+                        ),
+                        _buildTabButton('Plant Sitter', isPlantSitter, context),
                       ],
                     ),
                   ),
-                  SizedBox(height: size.height * 0.02),
+                  SizedBox(height: screenWidth * 0.02),
                   isPlantSitter
-                      ? _buildPlantSitterSection(size)
-                      : _buildPlantParentSection(size),
+                      ? _buildPlantSitterSection(context)
+                      : _buildPlantParentSection(context),
                 ],
               ),
             ),
@@ -138,8 +145,8 @@ class _HomescreenState extends State<Homescreen> {
     );
   }
 
-  Widget _buildTabButton(String text, bool isSelected) {
-    final size = MediaQuery.of(context).size;
+  Widget _buildTabButton(String text, bool isSelected, BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -149,7 +156,7 @@ class _HomescreenState extends State<Homescreen> {
           widget.onUserTypeChanged(isPlantSitter);
         },
         child: Container(
-          margin: EdgeInsets.all(size.width * 0.015),
+          margin: EdgeInsets.all(screenWidth * 0.015),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? Colors.white : Colors.transparent,
@@ -169,11 +176,11 @@ class _HomescreenState extends State<Homescreen> {
     );
   }
 
-  Widget _buildPlantParentSection(Size size) {
+  Widget _buildPlantParentSection(BuildContext context) {
     return PlantParentSection(onTabChange: widget.onTabChange, userType: '');
   }
 
-  Widget _buildPlantSitterSection(Size size) {
+  Widget _buildPlantSitterSection(BuildContext context) {
     return PlantSitterSection(score: _quizScore ?? 0.0);
   }
 }

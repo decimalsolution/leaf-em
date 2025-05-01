@@ -23,10 +23,9 @@ class PasswordChanged extends StatelessWidget {
                       TextSpan(
                         text: 'Leaf',
                         style: TextStyle(
-                          fontFamily: 'Unbounded',
-                          fontSize: 40,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.green[900],
+                          fontFamily: 'Unbounded-Medium',
+                          fontSize: 32,
+                          color: AppColors.darkGreen,
                         ),
                       ),
                       WidgetSpan(
@@ -35,15 +34,14 @@ class PasswordChanged extends StatelessWidget {
                             horizontal: size.width * 0.005,
                             vertical: size.height * 0.015,
                           ),
-                          child: Text('🍀', style: TextStyle(fontSize: 20)),
+                          child: Text('🍀', style: TextStyle(fontSize: 16)),
                         ),
                       ),
                       TextSpan(
                         text: 'Em',
                         style: TextStyle(
-                          fontSize: 40,
-                          fontFamily: 'Unbounded',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 32,
+                          fontFamily: 'Unbounded-Medium',
                           color: AppColors.lightGreen,
                         ),
                       ),
@@ -60,9 +58,9 @@ class PasswordChanged extends StatelessWidget {
                   'Password Creation \n Successful',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 24,
                     color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Bold',
+                    fontFamily: 'Unbounded-Medium',
                   ),
                 ),
                 SizedBox(height: size.height * 0.05),

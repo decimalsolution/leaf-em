@@ -38,7 +38,7 @@ class ForgotPassword extends StatelessWidget {
                           text: 'Leaf',
                           style: TextStyle(
                             fontFamily: 'Unbounded',
-                            fontSize: 45,
+                            fontSize: 32,
                             fontWeight: FontWeight.w900,
                             color: Colors.green[900],
                           ),
@@ -49,13 +49,13 @@ class ForgotPassword extends StatelessWidget {
                               horizontal: size.width * 0.005,
                               vertical: size.height * 0.015,
                             ),
-                            child: Text('🍀', style: TextStyle(fontSize: 24)),
+                            child: Text('🍀', style: TextStyle(fontSize: 18)),
                           ),
                         ),
                         TextSpan(
                           text: 'Em',
                           style: TextStyle(
-                            fontSize: 45,
+                            fontSize: 32,
                             fontFamily: 'Unbounded',
                             fontWeight: FontWeight.w900,
                             color: Colors.green[400],
@@ -70,17 +70,16 @@ class ForgotPassword extends StatelessWidget {
               Text(
                 'Forgot Password?',
                 style: TextStyle(
-                  fontSize: 26,
+                  fontSize: 24,
                   color: AppColors.mediumGreen,
                   fontFamily: 'Unbounded-Semibold',
-                  fontWeight: FontWeight.w900,
                 ),
               ),
               SizedBox(height: size.height * 0.01),
               Text(
                 'No worries, we will send you reset instructions.',
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: 16,
                   color: Colors.black,
                   fontFamily: 'Outfit-Thin',
                   fontWeight: FontWeight.w900,
@@ -115,10 +114,9 @@ class ForgotPassword extends StatelessWidget {
                   Text(
                     'Back to',
                     style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Outfit-Thin',
+                      color: Colors.black,
+                      fontSize: 14,
+                      fontFamily: 'Outfit',
                     ),
                   ),
                   SizedBox(width: size.width * 0.01),
@@ -135,9 +133,8 @@ class ForgotPassword extends StatelessWidget {
                       'Login',
                       style: TextStyle(
                         color: AppColors.coral,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'Outfit-Medium',
+                        fontSize: 14,
+                        fontFamily: 'Outfit',
                       ),
                     ),
                   ),

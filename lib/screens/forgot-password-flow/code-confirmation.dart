@@ -130,10 +130,9 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                     TextSpan(
                       text: 'Leaf',
                       style: TextStyle(
-                        fontFamily: 'Unbounded',
-                        fontSize: 40,
-                        fontWeight: FontWeight.w900,
-                        color: Colors.green[900],
+                        fontFamily: 'Unbounded-Medium',
+                        fontSize: 32,
+                        color: AppColors.darkGreen,
                       ),
                     ),
                     WidgetSpan(
@@ -142,15 +141,14 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                           horizontal: size.width * 0.005,
                           vertical: size.height * 0.015,
                         ),
-                        child: Text('🍀', style: TextStyle(fontSize: 20)),
+                        child: Text('🍀', style: TextStyle(fontSize: 16)),
                       ),
                     ),
                     TextSpan(
                       text: 'Em',
                       style: TextStyle(
-                        fontSize: 40,
-                        fontFamily: 'Unbounded',
-                        fontWeight: FontWeight.w900,
+                        fontSize: 32,
+                        fontFamily: 'Unbounded-Medium',
                         color: AppColors.lightGreen,
                       ),
                     ),
@@ -161,10 +159,9 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
               Text(
                 'Confirm 4 Digit Code',
                 style: TextStyle(
-                  fontSize: 24,
+                  fontSize: 18,
                   color: AppColors.mediumGreen,
                   fontFamily: 'Unbounded-Medium',
-                  fontWeight: FontWeight.w600,
                 ),
               ),
               SizedBox(height: size.height * 0.05),
@@ -179,8 +176,8 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                       border: Border.all(
                         color:
                             focusedIndex == index
-                                ? Color(0xFFC45632)
-                                : Colors.green.shade300,
+                                ? AppColors.primaryButton
+                                : AppColors.lightGreen,
                         width: 1.5,
                       ),
                       borderRadius: BorderRadius.circular(12),
@@ -239,8 +236,9 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                 style: TextStyle(
                   color:
                       (minutes == 0 && seconds < 10)
-                          ? Color(0xFFC45632)
-                          : Colors.green,
+                          ? AppColors.coral
+                          : AppColors.lightGreen,
+                  fontSize: 12,
                 ),
               ),
               SizedBox(height: size.height * 0.03),
@@ -263,10 +261,9 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                   Text(
                     'Didn\'t receive the code?',
                     style: TextStyle(
-                      color: Colors.black54,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w900,
-                      fontFamily: 'Outfit-Thin',
+                      color: Colors.black,
+                      fontSize: 14,
+                      fontFamily: 'Outfit',
                     ),
                   ),
                   SizedBox(width: size.width * 0.01),
@@ -283,9 +280,8 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                       'Resend a new code',
                       style: TextStyle(
                         color: AppColors.coral,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        fontFamily: 'Outfit-Medium',
+                        fontSize: 14,
+                        fontFamily: 'Outfit',
                       ),
                     ),
                   ),

@@ -8,6 +8,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:leaf_em/utils/validators.dart'; // Import your Validators class
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -18,13 +19,162 @@ class SignIn extends StatefulWidget {
 }
 
 class _SignInState extends State<SignIn> {
+  final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+
   bool isChecked = false;
+  bool _isLoading = false;
+
+  String? _emailError;
+  String? _passwordError; // Add password error state
+
+  @override
+  void initState() {
+    super.initState();
+    // Add listeners to validate fields when text changes
+    _emailController.addListener(_validateEmail);
+    _passwordController.addListener(_validatePassword);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  // Use the Validators class to validate email
+  void _validateEmail() {
+    setState(() {
+      _emailError = Validators.validateEmail(_emailController.text);
+    });
+  }
+
+  // Use the Validators class to validate password
+  void _validatePassword() {
+    setState(() {
+      _passwordError = Validators.validatePassword(_passwordController.text);
+    });
+  }
+
+  // Function to check if form is valid
+  bool _validateForm() {
+    // Validate both fields
+    _validateEmail();
+    _validatePassword();
+
+    // Return true only if both validations pass
+    return _emailError == null && _passwordError == null;
+  }
+
+  // Function to handle login
+  void _handleLogin() async {
+    if (!_validateForm()) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // Simulate API call with a delay
+    await Future.delayed(const Duration(seconds: 1));
+
+    setState(() {
+      _isLoading = false;
+    });
+
+    if (!mounted) return;
+
+    // Navigate to the next screen
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => BirthdayScreen(userType: widget.userType!),
+      ),
+    );
+
+    // Show success dialog
+    _showSuccessDialog();
+  }
+
+  // Show success dialog
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        final double screenWidth = MediaQuery.of(context).size.width;
+        final double screenHeight = MediaQuery.of(context).size.height;
+        return AlertDialog(
+          contentPadding: EdgeInsets.all(screenWidth * 0.03),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          ),
+          backgroundColor: Colors.white,
+          title: Column(
+            children: [
+              Icon(
+                Icons.check_circle,
+                color: Colors.green,
+                size: screenWidth * 0.135,
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              Text(
+                "Success",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 20,
+                  fontFamily: 'Unbounded-Medium',
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            "You've successfully logged in. Now you will Complete your profile. After that you can use the app.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 14,
+              fontFamily: 'Outfit-Regular',
+            ),
+          ),
+          actions: [
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.1,
+                    vertical: screenHeight * 0.015,
+                  ),
+                ),
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Regular',
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
@@ -36,17 +186,6 @@ class _SignInState extends State<SignIn> {
                 'assets/icons/leaf-circle.png',
                 height: screenHeight * 0.12,
               ),
-              // Container(
-              //   height: size.height * 0.1,
-              //   width: size.width * 0.22,
-              //   decoration: BoxDecoration(
-              //     borderRadius: BorderRadius.circular(66),
-              //     image: DecorationImage(
-              //       image: AssetImage('assets/images/icon.png'),
-              //       fit: BoxFit.fill,
-              //     ),
-              //   ),
-              // ),
               SizedBox(height: screenHeight * 0.03),
               Text(
                 'Welcome to Leaf\'Em',
@@ -57,15 +196,44 @@ class _SignInState extends State<SignIn> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.01),
+
+              // Email Input Field with Validation
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
                 maxLines: 1,
                 keyboardType: TextInputType.emailAddress,
+                controller: _emailController,
+                hasError: _emailError != null,
+                errorText: _emailError,
+                textInputAction: TextInputAction.next,
+                onChanged: (value) {
+                  // Clear error when user types
+                  if (_emailError != null) {
+                    setState(() {
+                      _emailError = null;
+                    });
+                  }
+                },
               ),
+
+              // Password Field with validation
               PasswordField(
                 hintText: 'Password*',
                 controller: _passwordController,
+                hasError: _passwordError != null,
+                errorText: _passwordError,
+                onChanged: (value) {
+                  // Clear error when user types
+                  if (_passwordError != null) {
+                    setState(() {
+                      _passwordError = null;
+                    });
+                  }
+                },
+                textInputAction: TextInputAction.done,
+                onEditingComplete: _handleLogin,
               ),
+
               Padding(
                 padding: EdgeInsets.only(
                   left: screenWidth * 0.05,
@@ -80,7 +248,6 @@ class _SignInState extends State<SignIn> {
                         checkColor: Colors.white,
                         activeColor: AppColors.primaryButton,
                         side: BorderSide(width: screenWidth * 0.0025),
-                        tristate: true,
                         value: isChecked,
                         onChanged: (bool? value) {
                           setState(() {
@@ -130,91 +297,12 @@ class _SignInState extends State<SignIn> {
                   right: screenWidth * 0.05,
                   bottom: screenHeight * 0.02,
                 ),
-                child: CustomButton(
-                  text: 'LOGIN',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder:
-                            (context) =>
-                                BirthdayScreen(userType: widget.userType!),
-                      ),
-                    );
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        final double screenWidth =
-                            MediaQuery.of(context).size.width;
-                        final double screenHeight =
-                            MediaQuery.of(context).size.height;
-                        return AlertDialog(
-                          contentPadding: EdgeInsets.all(screenWidth * 0.03),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.03,
-                            ),
-                          ),
-                          backgroundColor: Colors.white,
-                          title: Column(
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: Colors.green,
-                                size: screenWidth * 0.135,
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Text(
-                                "Success",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 20,
-                                  fontFamily: 'Unbounded-Medium',
-                                ),
-                              ),
-                            ],
-                          ),
-                          content: Text(
-                            "You've successfully logged in. Now you will Complete your profile. After that you can use the app.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Regular',
-                            ),
-                          ),
-                          actions: [
-                            Center(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8.0),
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.015,
-                                  ),
-                                ),
-                                child: Text(
-                                  'OK',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Regular',
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  },
-                ),
+                child:
+                    _isLoading
+                        ? CircularProgressIndicator(
+                          color: AppColors.primaryButton,
+                        )
+                        : CustomButton(text: 'LOGIN', onPressed: _handleLogin),
               ),
               SizedBox(height: screenHeight * 0.01),
               Row(
@@ -274,11 +362,6 @@ class _SignInState extends State<SignIn> {
                       'assets/images/google.svg',
                       height: screenHeight * 0.025,
                     ),
-                    // Icon(
-                    //   Icons.g_mobiledata_outlined,
-                    //   size: 28,
-                    //   color: Colors.green[600],
-                    // ),
                   ),
                 ],
               ),

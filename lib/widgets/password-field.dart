@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 typedef ValidationFunction = String? Function(String?);
 
@@ -135,7 +136,11 @@ class _PasswordFieldState extends State<PasswordField> {
             padding: EdgeInsets.only(left: screenWidth * 0.03, top: 4),
             child: Text(
               widget.errorText!,
-              style: TextStyle(color: Colors.red, fontSize: 12),
+              style: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit-Regular',
+              ),
             ),
           ),
       ],

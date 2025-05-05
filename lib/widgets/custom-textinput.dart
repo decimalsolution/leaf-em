@@ -14,6 +14,7 @@ class CustomTextInput extends StatelessWidget {
   final FocusNode? focusNode;
   final TextInputAction? textInputAction;
   final Function()? onEditingComplete;
+  final int maxLines;
 
   const CustomTextInput({
     super.key,
@@ -27,7 +28,7 @@ class CustomTextInput extends StatelessWidget {
     this.focusNode,
     this.textInputAction,
     this.onEditingComplete,
-    required int maxLines,
+    required this.maxLines,
   });
 
   @override
@@ -44,6 +45,7 @@ class CustomTextInput extends StatelessWidget {
           textInputAction: textInputAction,
           onEditingComplete: onEditingComplete,
           onChanged: onChanged,
+          maxLines: maxLines,
           style: TextStyle(
             color: Colors.black,
             fontSize: 16,
@@ -70,28 +72,28 @@ class CustomTextInput extends StatelessWidget {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
-                color: const Color(0xFF304D0A),
+                color: AppColors.darkGreen,
                 width: screenWidth * 0.003,
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
-                color: hasError ? Colors.red : const Color(0xFF304D0A),
+                color: hasError ? AppColors.coral : AppColors.darkGreen,
                 width: screenWidth * 0.003,
               ),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
-                color: hasError ? Colors.red : const Color(0xFF304D0A),
+                color: hasError ? AppColors.coral : AppColors.darkGreen,
                 width: screenWidth * 0.003,
               ),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
-                color: Colors.red,
+                color: AppColors.coral,
                 width: screenWidth * 0.003,
               ),
             ),
@@ -106,10 +108,11 @@ class CustomTextInput extends StatelessWidget {
               style: TextStyle(
                 color: AppColors.coral,
                 fontSize: 14,
-                fontFamily: 'Outfit-Thin',
+                fontFamily: 'Outfit-Regular',
               ),
             ),
           ),
+        SizedBox(height: screenHeight * 0.015),
       ],
     );
   }

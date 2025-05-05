@@ -28,11 +28,12 @@ class _FilterDialogState extends State<FilterDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
     return AlertDialog(
       title: Text(
         "Select Services",
         style: TextStyle(
-          fontSize: 18,
+          fontSize: 16,
           fontFamily: 'Outfit-Medium',
           color: AppColors.darkGreen,
         ),
@@ -48,7 +49,7 @@ class _FilterDialogState extends State<FilterDialog> {
               title: Text(
                 service,
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontFamily: 'Outfit-Light',
                 ),
               ),
@@ -62,7 +63,7 @@ class _FilterDialogState extends State<FilterDialog> {
                   }
                 });
               },
-              activeColor: Colors.red,
+              activeColor: AppColors.primaryButton,
               checkColor: Colors.white,
             );
           },
@@ -76,8 +77,8 @@ class _FilterDialogState extends State<FilterDialog> {
           child: Text(
             "CANCEL",
             style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Bold',
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
               color: AppColors.darkGreen,
             ),
           ),
@@ -88,16 +89,16 @@ class _FilterDialogState extends State<FilterDialog> {
             Navigator.pop(context);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color.fromRGBO(189, 82, 65, 1),
+            backgroundColor: AppColors.primaryButton,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(screenWidth * 0.03),
             ),
           ),
           child: Text(
             "SAVE CHANGES",
             style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Bold',
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
               color: Colors.white,
             ),
           ),

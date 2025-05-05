@@ -373,6 +373,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         //     ],
         //   ),
         // ),
+        SizedBox(height: size.height * 0.01),
         Text(
           "Welcome to Leaf'Em!",
           style: TextStyle(
@@ -382,7 +383,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
             color: AppColors.darkGreen,
           ),
         ),
-        SizedBox(height: size.height * 0.02),
+        SizedBox(height: size.height * 0.01),
         Text(
           "We are here to help you with your plant care needs.",
           textAlign: TextAlign.center,
@@ -392,7 +393,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
             color: AppColors.darkGreen,
           ),
         ),
-        SizedBox(height: size.height * 0.02),
+        SizedBox(height: size.height * 0.01),
         Padding(
           padding: EdgeInsets.all(size.width * 0.04),
           child: Column(

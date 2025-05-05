@@ -96,8 +96,8 @@ class _HomescreenState extends State<Homescreen> {
                       IconButton(
                         icon: SvgPicture.asset(
                           'assets/icons/Bell.svg',
-                          height: screenHeight * 0.049,
-                          color: AppColors.navy,
+                          height: screenHeight * 0.04,
+                          color: AppColors.darkGreen,
                         ),
                         onPressed: () {
                           Navigator.of(context).push(

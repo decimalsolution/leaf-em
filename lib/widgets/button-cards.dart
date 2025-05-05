@@ -38,7 +38,7 @@ class ButtonCards extends StatelessWidget {
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: 16,
                     fontFamily: 'Outfit-Medium',
                     color: Colors.white,
                   ),
@@ -48,7 +48,7 @@ class ButtonCards extends StatelessWidget {
                   Text(
                     '00',
                     style: TextStyle(
-                      fontSize: 36,
+                      fontSize: 24,
                       fontFamily: 'Outfit-Medium',
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
@@ -58,8 +58,8 @@ class ButtonCards extends StatelessWidget {
             ),
             SvgPicture.asset(
               imagePath,
-              width: screenWidth * 0.2,
-              height: screenHeight * 0.1,
+              width: screenWidth * 0.1,
+              height: screenHeight * 0.05,
               fit: BoxFit.contain,
               colorFilter: ColorFilter.mode(
                 Colors.white.withOpacity(0.8),

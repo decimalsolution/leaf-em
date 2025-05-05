@@ -66,6 +66,38 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
     return Column(
       children: [
         SizedBox(height: size.height * 0.01),
+        Text(
+          "Welcome to Leaf'Em!",
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: size.height * 0.01),
+        if (widget.isParentViewingSitterSide) ...[
+          Text(
+            "You are now viewing the sitter side of the app.",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
+              color: AppColors.darkGreen,
+            ),
+          ),
+        ],
+        SizedBox(height: size.height * 0.01),
+        Text(
+          "Your Quizz score is ${widget.score.toStringAsFixed(2)} ",
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: size.height * 0.01),
         if (widget.isParentViewingSitterSide) ...[
           Row(
             mainAxisAlignment: MainAxisAlignment.center,

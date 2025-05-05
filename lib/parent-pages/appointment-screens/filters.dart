@@ -121,9 +121,8 @@ class _FilterScreenState extends State<FilterScreen> {
                     hint: Text(
                       selectedLocation,
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: 16,
                         fontFamily: 'Outfit-Light',
-                        fontWeight: FontWeight.w500,
                         color: AppColors.gray,
                       ),
                     ),
@@ -137,7 +136,6 @@ class _FilterScreenState extends State<FilterScreen> {
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Light',
-                                    fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                   ),
                                 ),
@@ -149,7 +147,6 @@ class _FilterScreenState extends State<FilterScreen> {
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Light',
-                                    fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                   ),
                                 ),
@@ -161,7 +158,6 @@ class _FilterScreenState extends State<FilterScreen> {
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Light',
-                                    fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                   ),
                                 ),
@@ -253,6 +249,11 @@ class _FilterScreenState extends State<FilterScreen> {
                               ),
                             ),
                             hintText: _currentRangeStart.toString(),
+                            hintStyle: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.gray,
+                            ),
                           ),
                         ),
                       ),
@@ -295,6 +296,11 @@ class _FilterScreenState extends State<FilterScreen> {
                               ),
                             ),
                             hintText: _currentRangeEnd.toString(),
+                            hintStyle: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.gray,
+                            ),
                           ),
                         ),
                       ),
@@ -360,7 +366,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       ),
                     ),
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 16,
                       fontFamily: 'Outfit-Light',
                       fontWeight: FontWeight.w500,
                       color: AppColors.gray,
@@ -386,8 +392,8 @@ class _FilterScreenState extends State<FilterScreen> {
                             "CANCEL",
                             style: TextStyle(
                               color: AppColors.darkGreen,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Bold',
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
                         ),
@@ -409,8 +415,8 @@ class _FilterScreenState extends State<FilterScreen> {
                             "SAVE CHANGES",
                             style: TextStyle(
                               color: AppColors.neutralBeige,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Bold',
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
                         ),

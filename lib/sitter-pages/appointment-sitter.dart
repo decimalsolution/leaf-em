@@ -35,105 +35,103 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PendingAppointments(),
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Pending Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: Color(0xFF4A6A7C),
-                  showNumber: true,
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => PendingAppointments(),
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'Pending Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: Color(0xFF4A6A7C),
+                showNumber: true,
               ),
-              SizedBox(height: screenHeight * 0.015),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return SitterInProgress();
-                      },
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'In Progress Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: AppColors.teal,
-                  showNumber: true,
-                ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return SitterInProgress();
+                    },
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'In Progress Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: AppColors.teal,
+                showNumber: true,
               ),
-              SizedBox(height: screenHeight * 0.015),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return SitterRequestedAppointment();
-                      },
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Requested Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: AppColors.lightGreen,
-                  showNumber: true,
-                ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return SitterRequestedAppointment();
+                    },
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'Requested Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: AppColors.lightGreen,
+                showNumber: true,
               ),
-              SizedBox(height: screenHeight * 0.015),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return SitterConfirmedAppointment();
-                      },
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Confrimed Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: AppColors.coral,
-                  showNumber: true,
-                ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return SitterConfirmedAppointment();
+                    },
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'Confrimed Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: AppColors.coral,
+                showNumber: true,
               ),
-              SizedBox(height: screenHeight * 0.015),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return SitterPastAppointments();
-                      },
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Past Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: AppColors.yellow,
-                  showNumber: true,
-                ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return SitterPastAppointments();
+                    },
+                  ),
+                );
+              },
+              child: ButtonCards(
+                title: 'Past Appointment',
+                imagePath: 'assets/icons/calendar-date-schedule.svg',
+                backgroundColor: AppColors.yellow,
+                showNumber: true,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

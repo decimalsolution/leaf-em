@@ -47,7 +47,11 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
         automaticallyImplyLeading: false,
         titleSpacing: screenWidth * -0.03,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+          icon: Icon(
+            Icons.arrow_back_ios,
+            color: Colors.white,
+            size: screenWidth * 0.04,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -55,7 +59,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
+            fontFamily: 'Unbounded-Medium',
           ),
         ),
       ),
@@ -72,9 +76,8 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                     "Your Location",
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 18,
+                      fontSize: 16,
                       fontFamily: 'Outfit-Medium',
-                      fontWeight: FontWeight.w500,
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.005),
@@ -83,25 +86,24 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       "Click on edit to add your location",
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 16,
                         fontFamily: 'Outfit-Medium',
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.01),
                     Text(
-                      'Filter by services',
+                      'Filter Sitters By Services',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 16,
                         fontFamily: 'Outfit-Medium',
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    SizedBox(height: screenHeight * 0.01),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.symmetric(vertical: 10),
+                      padding: EdgeInsets.symmetric(
+                        vertical: screenHeight * 0.015,
+                      ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -111,7 +113,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                               Text(
                                 'Filters',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontFamily: 'Outfit-Light',
                                   color: Colors.white,
                                 ),
@@ -177,7 +179,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                               Text(
                                 "Location",
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontFamily: 'Outfit-Light',
                                   color: Colors.white,
                                 ),
@@ -297,7 +299,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                               Text(
                                 "Select services",
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontFamily: 'Outfit-Light',
                                   color: Colors.white,
                                 ),
@@ -477,9 +479,8 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       selectedLocation,
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 18,
+                        fontSize: 16,
                         fontFamily: 'Outfit-Medium',
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.01),
@@ -497,7 +498,9 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                               ),
                               backgroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.06,
+                                ),
                               ),
                             );
                           }).toList(),
@@ -523,7 +526,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       child: Text(
                         'Be sure to select a saved address to use your saved entry instructions! Otherwise, you\'ll need to tell your sitter via chat how to enter your property.',
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 14,
                           color: AppColors.darkGreen,
                           fontFamily: 'Outfit-Medium',
                         ),
@@ -538,7 +541,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       child: Icon(
                         Icons.close,
                         color: Colors.black,
-                        size: screenWidth * 0.06,
+                        size: screenWidth * 0.04,
                       ),
                     ),
                   ],
@@ -556,9 +559,6 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                       onMapCreated: (GoogleMapController controller) {},
                     ),
                     Positioned(
-                      // top: screenHeight * 0.02,
-                      // left: screenWidth * 0.02,
-                      // right: screenWidth * 0.02,
                       child: Container(
                         height: screenHeight * 0.2,
                         padding: EdgeInsets.all(screenWidth * 0.03),
@@ -600,7 +600,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                         sitter["name"]![0],
                                         style: TextStyle(
                                           color: Colors.white,
-                                          fontSize: 20,
+                                          fontSize: 18,
                                           fontFamily: 'Outfit-Medium',
                                         ),
                                       ),
@@ -619,11 +619,10 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontFamily: 'Outfit-Medium',
-                                            fontWeight: FontWeight.w600,
                                             color: Colors.black,
                                           ),
                                         ),
-                                        SizedBox(height: 5),
+                                        SizedBox(height: screenHeight * 0.005),
                                         InkWell(
                                           onTap: () {
                                             Navigator.of(context).push(
@@ -656,7 +655,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                               Icon(
                                                 Icons.arrow_forward_ios,
                                                 color: Colors.black54,
-                                                size: screenWidth * 0.04,
+                                                size: screenWidth * 0.03,
                                               ),
                                             ],
                                           ),
@@ -681,15 +680,17 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                                     AppColors.primaryButton,
                                                 shape: RoundedRectangleBorder(
                                                   borderRadius:
-                                                      BorderRadius.circular(10),
+                                                      BorderRadius.circular(
+                                                        screenWidth * 0.03,
+                                                      ),
                                                 ),
                                               ),
                                               child: Text(
                                                 "SEND A REQUEST",
                                                 style: TextStyle(
                                                   color: Colors.white,
-                                                  fontSize: 16,
-                                                  fontFamily: 'Outfit-Bold',
+                                                  fontSize: 14,
+                                                  fontFamily: 'Outfit-Medium',
                                                 ),
                                               ),
                                             ),

@@ -10,9 +10,6 @@ import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-// import 'package:leaf_em/widgets/sitter-earnings-card.dart';
-// ignore: depend_on_referenced_packages
-// import 'package:pie_chart/pie_chart.dart';
 
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
@@ -48,18 +45,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
     });
   }
 
-  Map<String, double> dataMap = {
-    "Completed": 33.33,
-    "Cancelled": 33.33,
-    "Refunded": 33.34,
-  };
-
-  final List<Color> colorList = [
-    AppColors.teal,
-    AppColors.primaryButton,
-    AppColors.yellow,
-  ];
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -87,16 +72,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
             ),
           ),
         ],
-        SizedBox(height: size.height * 0.01),
-        Text(
-          "Your Quizz score is ${widget.score.toStringAsFixed(2)} ",
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14,
-            fontFamily: 'Outfit-Medium',
-            color: AppColors.darkGreen,
-          ),
-        ),
         SizedBox(height: size.height * 0.01),
         if (widget.isParentViewingSitterSide) ...[
           Row(
@@ -320,102 +295,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
           ),
         ],
         SizedBox(height: size.height * 0.02),
-        // Container(
-        //   decoration: BoxDecoration(
-        //     color: Color(0xFF4A6A7C),
-        //     borderRadius: BorderRadius.circular(size.width * 0.05),
-        //   ),
-        //   child: Stack(
-        //     children: [
-        //       Positioned(
-        //         top: 0,
-        //         right: 0,
-        //         child: Container(
-        //           width: size.width * 0.3,
-        //           height: size.height * 0.08,
-        //           decoration: BoxDecoration(
-        //             color: Colors.white.withOpacity(0.1),
-        //             borderRadius: BorderRadius.only(
-        //               topRight: Radius.circular(size.width * 0.05),
-        //               bottomLeft: Radius.circular(size.width * 0.15),
-        //             ),
-        //           ),
-        //         ),
-        //       ),
-        //       Padding(
-        //         padding: EdgeInsets.symmetric(
-        //           vertical: size.height * 0.025,
-        //           horizontal: size.width * 0.07,
-        //         ),
-        //         child: Row(
-        //           children: [
-        //             Text(
-        //               '0',
-        //               style: TextStyle(
-        //                 fontSize: 32,
-        //                 fontWeight: FontWeight.w900,
-        //                 fontFamily: 'Outfit-Medium',
-        //                 color: Colors.white,
-        //               ),
-        //             ),
-        //             SizedBox(width: size.width * 0.03),
-        //             Text(
-        //               'Pending Appointment Requests',
-        //               style: TextStyle(
-        //                 fontSize: 16,
-        //                 fontFamily: 'Outfit-Medium',
-        //                 color: Colors.white,
-        //               ),
-        //             ),
-        //           ],
-        //         ),
-        //       ),
-        //     ],
-        //   ),
-        // ),
-        // SizedBox(height: size.height * 0.02),
-        // GridView.count(
-        //   crossAxisCount: 2,
-        //   shrinkWrap: true,
-        //   physics: NeverScrollableScrollPhysics(),
-        //   mainAxisSpacing: size.height * 0.018,
-        //   crossAxisSpacing: size.width * 0.04,
-        //   childAspectRatio: 1.3,
-        //   children: [
-        //     _buildStatsCard(
-        //       context: context,
-        //       count: "00",
-        //       label: "Completed Appointments",
-        //       color: Color(0xFF2DC5D3),
-        //       textColor: Colors.black,
-        //       overlayColor: Colors.white.withOpacity(0.1),
-        //     ),
-        //     _buildStatsCard(
-        //       context: context,
-        //       count: "00",
-        //       label: "Upcoming Appointments",
-        //       color: Color(0xFFA7D676),
-        //       textColor: Colors.black,
-        //       overlayColor: Colors.white.withOpacity(0.1),
-        //     ),
-        //     _buildStatsCard(
-        //       context: context,
-        //       count: "00",
-        //       label: "Cancelled Appointments",
-        //       color: Color(0xFFED6653),
-        //       textColor: Colors.black,
-        //       overlayColor: Colors.white.withOpacity(0.1),
-        //     ),
-        //     _buildStatsCard(
-        //       context: context,
-        //       count: "00",
-        //       label: "Refunded Appointments",
-        //       color: Color(0xFFFEBD0B),
-        //       textColor: Colors.black,
-        //       overlayColor: Colors.white.withOpacity(0.2),
-        //     ),
-        //   ],
-        // ),
         InkWell(
           onTap: () {
             Navigator.push(
@@ -492,101 +371,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
             showNumber: true,
           ),
         ),
-        // SizedBox(height: size.height * 0.015),
-        // Padding(
-        //   padding: EdgeInsets.all(size.width * 0.04),
-        //   child: Column(
-        //     crossAxisAlignment: CrossAxisAlignment.start,
-        //     children: [
-        //       Text(
-        //         'Last 30 Days Activity',
-        //         style: TextStyle(
-        //           fontSize: 16,
-        //           fontFamily: 'Outfit-Medium',
-        //           color: Colors.black,
-        //         ),
-        //       ),
-        //       Row(
-        //         mainAxisAlignment: MainAxisAlignment.start,
-        //         mainAxisSize: MainAxisSize.min,
-        //         children: [
-        //           SizedBox(
-        //             height: size.height * 0.2,
-        //             width: size.width * 0.37,
-        //             child: Stack(
-        //               alignment: Alignment.center,
-        //               children: [
-        //                 PieChart(
-        //                   dataMap: dataMap,
-        //                   colorList: colorList,
-        //                   chartType: ChartType.ring,
-        //                   ringStrokeWidth: size.width / 25,
-        //                   chartRadius: size.width / 2.3,
-        //                   legendOptions: LegendOptions(showLegends: false),
-        //                   chartValuesOptions: ChartValuesOptions(
-        //                     showChartValues: false,
-        //                   ),
-        //                   totalValue: 100,
-        //                 ),
-        //                 Column(
-        //                   mainAxisSize: MainAxisSize.min,
-        //                   mainAxisAlignment: MainAxisAlignment.center,
-        //                   children: [
-        //                     Text(
-        //                       'Total Appt.',
-        //                       style: TextStyle(
-        //                         fontSize: 16,
-        //                         color: Colors.black,
-        //                         fontFamily: 'Outfit-Thin',
-        //                         fontWeight: FontWeight.w900,
-        //                       ),
-        //                     ),
-        //                     Text(
-        //                       '0',
-        //                       style: TextStyle(
-        //                         fontSize: 34,
-        //                         fontWeight: FontWeight.w700,
-        //                         fontFamily: 'Outfit-Medium',
-        //                       ),
-        //                     ),
-        //                   ],
-        //                 ),
-        //               ],
-        //             ),
-        //           ),
-        //           SizedBox(width: size.width * 0.2),
-        //           Column(
-        //             mainAxisAlignment: MainAxisAlignment.start,
-        //             children: [
-        //               _buildLegendItem(
-        //                 'Completed',
-        //                 '33.33%',
-        //                 Color(0xFF2DC5D3),
-        //                 context,
-        //               ),
-        //               SizedBox(height: 16),
-        //               _buildLegendItem(
-        //                 'Cancelled',
-        //                 '33.33%',
-        //                 Color(0xFFED6653),
-        //                 context,
-        //               ),
-        //               SizedBox(height: 16),
-        //               _buildLegendItem(
-        //                 'Refunded',
-        //                 '33.34%',
-        //                 Color(0xFFFEBD0B),
-        //                 context,
-        //               ),
-        //             ],
-        //           ),
-        //         ],
-        //       ),
-        //     ],
-        //   ),
-        // ),
-        // SizedBox(height: size.height * 0.02),
-        // EarningsCard(),
         SizedBox(height: size.height * 0.02),
         if (_quizPercentage != null && _quizPercentage! < 79)
           FutureBuilder<SharedPreferences>(

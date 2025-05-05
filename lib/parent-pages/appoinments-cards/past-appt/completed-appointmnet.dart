@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -163,7 +164,16 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                             width: screenWidth * 0.7,
                             child: CustomButton(
                               text: 'RESCHEDULE',
-                              onPressed: () {},
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return MainScreen(userType: '');
+                                    },
+                                  ),
+                                );
+                              },
                             ),
                           ),
                           SizedBox(width: screenWidth * 0.02),

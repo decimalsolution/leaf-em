@@ -29,8 +29,8 @@ class Validators {
     if (value == null || value.isEmpty) {
       return 'Password is required';
     }
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters';
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters';
     }
     return null;
   }
@@ -108,12 +108,45 @@ class Validators {
   }
 
   // Username validation
-  static String? validateUsername(String? value) {
+  static String? validateFristname(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Username is required';
+      return 'First Name is required';
     }
     if (value.length < 4) {
-      return 'Username must be at least 4 characters';
+      return 'First Name must be at least 4 characters';
+    }
+    return null;
+  }
+
+  // Lastname validation
+  static String? validateLastname(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Last Name is required';
+    }
+    if (value.length < 4) {
+      return 'Last Name must be at least 4 characters';
+    }
+    return null;
+  }
+
+  // Address validation
+  static String? validateAddress(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Address is required';
+    }
+    if (value.length < 10) {
+      return 'Address must be at least 10 characters';
+    }
+    return null;
+  }
+
+  //Zip code validation
+  static String? validateZipCode(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'Zip code is required';
+    }
+    if (value.length < 5) {
+      return 'Zip code must be at least 5 characters';
     }
     return null;
   }

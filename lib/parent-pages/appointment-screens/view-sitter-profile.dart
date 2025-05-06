@@ -24,10 +24,15 @@ class ViewSitterProfile extends StatelessWidget {
               fontFamily: 'Unbounded-Bold',
             ),
           ),
-          leading: Icon(
-            Icons.arrow_back_ios_new,
-            color: AppColors.darkGreen,
-            size: screenWidth * 0.04,
+          leading: IconButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: AppColors.darkGreen,
+              size: screenWidth * 0.04,
+            ),
           ),
         ),
         body: Column(

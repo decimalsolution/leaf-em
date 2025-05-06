@@ -20,7 +20,6 @@ class BirthdayScreen extends StatefulWidget {
 
 class _BirthdayScreenState extends State<BirthdayScreen> {
   DateTime? selectedDate;
-  String? selectedGender;
   File? _image;
 
   Future<void> _selectDate(BuildContext context) async {
@@ -49,6 +48,23 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       });
     }
   }
+
+  List<String> selectedGenders = [];
+  bool isGenderDropdownOpen = false;
+  final genderOptions = [
+    "Male",
+    "Female",
+    "Gender Non-Confirming",
+    "Agender",
+    "Gender Queer",
+    "Non-Binary",
+    "Transgender",
+    "Two-Spirit",
+    "Not Listed",
+    "Prefer Not to Say",
+    "Unsure/Questioning",
+    "Other",
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -159,12 +175,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                   bottom: -size.height * 0.001,
                                   right: size.width * 0.1,
                                   child: CircleAvatar(
-                                    backgroundColor: Color(0xFFC45600),
+                                    backgroundColor: AppColors.primaryButton,
                                     radius: size.width * 0.03,
                                     child: Icon(
                                       Icons.add,
                                       color: Colors.white,
-                                      size: 20,
+                                      size: size.width * 0.05,
                                     ),
                                   ),
                                 ),
@@ -183,93 +199,157 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.03,
+                          ),
                           boxShadow: [
-                            BoxShadow(color: Colors.black12, blurRadius: 4),
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: size.width * 0.01,
+                            ),
                           ],
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "How do you identify?",
+                              "Select all that apply",
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 16,
+                                fontSize: 14,
                               ),
                             ),
                             SizedBox(height: size.height * 0.01),
-                            DropdownButtonFormField<String>(
-                              menuMaxHeight: size.height * 0.2,
-                              isExpanded: true,
-                              dropdownColor: Colors.white,
-                              value: selectedGender,
-                              hint: Text(
-                                'Gender',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.black,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
-                                ),
+                            Text(
+                              "These questions are only intended to define the user demographics, and will not be shared.",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit-Medium',
                               ),
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Colors.green[900]!,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Colors.green[900]!,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
+                            ),
+                            SizedBox(height: size.height * 0.01),
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  isGenderDropdownOpen = !isGenderDropdownOpen;
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
                                   horizontal: size.width * 0.03,
                                   vertical: size.height * 0.015,
                                 ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    size.width * 0.03,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Text(
+                                          selectedGenders.isEmpty
+                                              ? 'Gender'
+                                              : selectedGenders.join(', '),
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: Colors.black,
+                                            fontFamily: 'Outfit-Thin',
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      isGenderDropdownOpen
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.expand_more,
+                                      color: Colors.black,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              items:
-                                  [
-                                    "Male",
-                                    "Female",
-                                    "Transgender Male",
-                                    "Transgender Female",
-                                    "Non-Binary",
-                                    "Gender not listed",
-                                    "Prefer not to share",
-                                  ].map((String value) {
-                                    return DropdownMenuItem<String>(
-                                      value: value,
-                                      child: Text(
-                                        value,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: Colors.black,
-                                          fontFamily: 'Outfit-Thin',
-                                          fontWeight: FontWeight.w900,
+                            ),
+                            if (isGenderDropdownOpen)
+                              Container(
+                                constraints: BoxConstraints(
+                                  maxHeight: size.height * 0.15,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    size.width * 0.03,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: size.width * 0.01,
+                                    ),
+                                  ],
+                                ),
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: AlwaysScrollableScrollPhysics(),
+                                  itemCount: genderOptions.length,
+                                  itemBuilder: (context, index) {
+                                    final option = genderOptions[index];
+                                    final isSelected = selectedGenders.contains(
+                                      option,
+                                    );
+                                    return InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          if (isSelected) {
+                                            selectedGenders.remove(option);
+                                          } else {
+                                            selectedGenders.add(option);
+                                          }
+                                        });
+                                      },
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: size.width * 0.03,
+                                          vertical: size.height * 0.01,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                option,
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  color: Colors.black,
+                                                  fontFamily: 'Outfit-Thin',
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                            if (isSelected)
+                                              Icon(
+                                                Icons.check,
+                                                color: AppColors.mediumGreen,
+                                                size: size.width * 0.035,
+                                              ),
+                                          ],
                                         ),
                                       ),
                                     );
-                                  }).toList(),
-                              onChanged: (newValue) {
-                                setState(() {
-                                  selectedGender = newValue;
-                                });
-                              },
-                              icon: Icon(
-                                Icons.expand_more,
-                                color: Colors.black,
+                                  },
+                                ),
                               ),
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Colors.black,
-                                fontFamily: 'Outfit',
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -283,9 +363,14 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.03,
+                          ),
                           boxShadow: [
-                            BoxShadow(color: Colors.black12, blurRadius: 4),
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: size.width * 0.01,
+                            ),
                           ],
                         ),
                         child: Column(
@@ -296,7 +381,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 16,
+                                fontSize: 14,
                               ),
                             ),
                             SizedBox(height: size.height * 0.015),
@@ -360,7 +445,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',
-                                fontSize: 16,
+                                fontSize: 14,
                               ),
                             ),
                             SizedBox(height: size.height * 0.015),
@@ -385,7 +470,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               child: ButtonAble(
                 text: "NEXT",
                 onPressed:
-                    selectedDate != null && selectedGender != null
+                    selectedDate != null && selectedGenders.isNotEmpty
                         ? () {
                           widget.userType == 'Plant Parent'
                               ? Navigator.of(context).push(

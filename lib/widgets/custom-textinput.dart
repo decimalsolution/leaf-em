@@ -112,7 +112,6 @@ class CustomTextInput extends StatelessWidget {
               ),
             ),
           ),
-        SizedBox(height: screenHeight * 0.015),
       ],
     );
   }

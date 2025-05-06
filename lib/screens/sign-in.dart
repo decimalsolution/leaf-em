@@ -21,17 +21,14 @@ class SignIn extends StatefulWidget {
 class _SignInState extends State<SignIn> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
   bool isChecked = false;
   bool _isLoading = false;
-
   String? _emailError;
-  String? _passwordError; // Add password error state
+  String? _passwordError;
 
   @override
   void initState() {
     super.initState();
-    // Add listeners to validate fields when text changes
     _emailController.addListener(_validateEmail);
     _passwordController.addListener(_validatePassword);
   }
@@ -43,31 +40,24 @@ class _SignInState extends State<SignIn> {
     super.dispose();
   }
 
-  // Use the Validators class to validate email
   void _validateEmail() {
     setState(() {
       _emailError = Validators.validateEmail(_emailController.text);
     });
   }
 
-  // Use the Validators class to validate password
   void _validatePassword() {
     setState(() {
       _passwordError = Validators.validatePassword(_passwordController.text);
     });
   }
 
-  // Function to check if form is valid
   bool _validateForm() {
-    // Validate both fields
     _validateEmail();
     _validatePassword();
-
-    // Return true only if both validations pass
     return _emailError == null && _passwordError == null;
   }
 
-  // Function to handle login
   void _handleLogin() async {
     if (!_validateForm()) {
       return;
@@ -76,28 +66,20 @@ class _SignInState extends State<SignIn> {
     setState(() {
       _isLoading = true;
     });
-
-    // Simulate API call with a delay
     await Future.delayed(const Duration(seconds: 1));
-
     setState(() {
       _isLoading = false;
     });
 
     if (!mounted) return;
-
-    // Navigate to the next screen
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => BirthdayScreen(userType: widget.userType!),
       ),
     );
-
-    // Show success dialog
     _showSuccessDialog();
   }
 
-  // Show success dialog
   void _showSuccessDialog() {
     showDialog(
       context: context,
@@ -196,8 +178,6 @@ class _SignInState extends State<SignIn> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.01),
-
-              // Email Input Field with Validation
               CustomTextInput(
                 placeholder: 'Enter your Email Address',
                 maxLines: 1,
@@ -207,7 +187,6 @@ class _SignInState extends State<SignIn> {
                 errorText: _emailError,
                 textInputAction: TextInputAction.next,
                 onChanged: (value) {
-                  // Clear error when user types
                   if (_emailError != null) {
                     setState(() {
                       _emailError = null;
@@ -215,8 +194,6 @@ class _SignInState extends State<SignIn> {
                   }
                 },
               ),
-
-              // Password Field with validation
               PasswordField(
                 hintText: 'Password*',
                 controller: _passwordController,

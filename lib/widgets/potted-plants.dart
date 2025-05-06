@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/dialogue-boxes/addtional-services-dialog.dart';
+import 'package:leaf_em/dialogue-boxes/indoor-potted-dialog.dart';
+import 'package:leaf_em/dialogue-boxes/outdoor-potted-dialog.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class PottedPlants extends StatefulWidget {
-  const PottedPlants({super.key});
+  final List<String> selectedItems;
+  final ValueChanged<List<String>> onSelectionChanged;
+  const PottedPlants({
+    super.key,
+    required this.selectedItems,
+    required this.onSelectionChanged,
+  });
 
   @override
   State<PottedPlants> createState() => _PottedPlantsState();
@@ -51,460 +60,44 @@ class _PottedPlantsState extends State<PottedPlants> {
     });
   }
 
-  void _showAdditionalServicesDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(screenWidth * 0.01),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    icon: Icon(Icons.close, size: screenWidth * 0.05),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _showIndoorPottedDialog();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.mediumGreen,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        "INDOOR POTTED",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _showOutdoorPottedDialog();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.mediumGreen,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        "OUTDOOR POTTED",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _showIndoorPottedDialog() {
-    List<String> tempSelectedServices = List.from(_selectedAdditionalServices);
-    int tempNumberOfPlants = _numberOfPlantsForAdditionalServices;
-    TextEditingController plantsController = TextEditingController(
-      text: tempNumberOfPlants.toString(),
-    );
-
-    showDialog(
+    showIndoorPottedDialog(
       context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            double dialogCost = tempSelectedServices.fold(
-              0.0,
-              (sum, service) =>
-                  sum +
-                  (_additionalServicesPricing[service]! * tempNumberOfPlants),
-            );
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.05),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Indoor Potted",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ],
-                      ),
-                      Text(
-                        "Please select services that your plants need",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Light',
-                          color: AppColors.gray,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      ..._additionalServicesPricing.keys.map((service) {
-                        return CheckboxListTile(
-                          title: Text(
-                            service,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit-Light',
-                              fontSize: 16,
-                            ),
-                          ),
-                          value: tempSelectedServices.contains(service),
-                          onChanged: (bool? value) {
-                            setDialogState(() {
-                              if (value == true) {
-                                tempSelectedServices.add(service);
-                              } else {
-                                tempSelectedServices.remove(service);
-                              }
-                              dialogCost = tempSelectedServices.fold(
-                                0.0,
-                                (sum, service) =>
-                                    sum +
-                                    (_additionalServicesPricing[service]! *
-                                        tempNumberOfPlants),
-                              );
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                        );
-                      }).toList(),
-                      SizedBox(height: screenHeight * 0.02),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: plantsController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "Enter no. of plants",
-                                labelStyle: const TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempNumberOfPlants = int.tryParse(value) ?? 0;
-                                  dialogCost = tempSelectedServices.fold(
-                                    0.0,
-                                    (sum, service) =>
-                                        sum +
-                                        (_additionalServicesPricing[service]! *
-                                            tempNumberOfPlants),
-                                  );
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: screenHeight * 0.015,
-                              horizontal: screenWidth * 0.03,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkGreen,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '\$${dialogCost.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.03),
-                      ButtonAble(
-                        text: 'CONFIRM',
-                        onPressed: () {
-                          setState(() {
-                            _selectedAdditionalServices = tempSelectedServices;
-                            _numberOfPlantsForAdditionalServices =
-                                tempNumberOfPlants;
-                            _additionalServicesCost = dialogCost;
-                            _updateTotalCost();
-                          });
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
+      selectedServices: _selectedAdditionalServices,
+      pricing: _additionalServicesPricing,
+      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      onConfirm: (selected, count, cost) {
+        setState(() {
+          _selectedAdditionalServices = selected;
+          _numberOfPlantsForAdditionalServices = count;
+          _additionalServicesCost = cost;
+          _updateTotalCost();
+        });
       },
     );
   }
 
-  void _showOutdoorPottedDialog() {
-    List<String> tempSelectedServices = List.from(_selectedAdditionalServices);
-    int tempNumberOfPlants = _numberOfPlantsForAdditionalServices;
-    TextEditingController plantsController = TextEditingController(
-      text: tempNumberOfPlants.toString(),
+  void _openOutdoorPottedDialog() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => OutdoorPottedDialogScreen(
+              initialSelectedServices: _selectedAdditionalServices,
+              initialNumberOfPlants: _numberOfPlantsForAdditionalServices,
+              servicePricing: _additionalServicesPricing,
+            ),
+      ),
     );
 
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            double dialogCost = tempSelectedServices.fold(
-              0.0,
-              (sum, service) =>
-                  sum +
-                  (_additionalServicesPricing[service]! * tempNumberOfPlants),
-            );
-
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.05),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Outdoor Potted",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ],
-                      ),
-                      Text(
-                        "Please select services that your plants need",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Light',
-                          color: AppColors.gray,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      ..._additionalServicesPricing.keys.map((service) {
-                        return CheckboxListTile(
-                          title: Text(
-                            service,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit-Light',
-                              fontSize: 16,
-                            ),
-                          ),
-                          value: tempSelectedServices.contains(service),
-                          onChanged: (bool? value) {
-                            setDialogState(() {
-                              if (value == true) {
-                                tempSelectedServices.add(service);
-                              } else {
-                                tempSelectedServices.remove(service);
-                              }
-                              dialogCost = tempSelectedServices.fold(
-                                0.0,
-                                (sum, service) =>
-                                    sum +
-                                    (_additionalServicesPricing[service]! *
-                                        tempNumberOfPlants),
-                              );
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                        );
-                      }).toList(),
-                      SizedBox(height: screenHeight * 0.02),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              style: const TextStyle(
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                              controller: plantsController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "Enter no. of plants",
-                                labelStyle: const TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempNumberOfPlants = int.tryParse(value) ?? 0;
-                                  dialogCost = tempSelectedServices.fold(
-                                    0.0,
-                                    (sum, service) =>
-                                        sum +
-                                        (_additionalServicesPricing[service]! *
-                                            tempNumberOfPlants),
-                                  );
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: screenHeight * 0.015,
-                              horizontal: screenWidth * 0.03,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkGreen,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '\$${dialogCost.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.03),
-                      ButtonAble(
-                        text: 'CONFIRM',
-                        onPressed: () {
-                          setState(() {
-                            _selectedAdditionalServices = tempSelectedServices;
-                            _numberOfPlantsForAdditionalServices =
-                                tempNumberOfPlants;
-                            _additionalServicesCost = dialogCost;
-                            _updateTotalCost();
-                          });
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+    if (result != null) {
+      setState(() {
+        _selectedAdditionalServices = result['selectedServices'];
+        _numberOfPlantsForAdditionalServices = result['numberOfPlants'];
+        _additionalServicesCost = result['cost'];
+        _updateTotalCost();
+      });
+    }
   }
 
   @override
@@ -600,7 +193,13 @@ class _PottedPlantsState extends State<PottedPlants> {
           SizedBox(height: screenHeight * 0.03),
           Center(
             child: TextButton.icon(
-              onPressed: _showAdditionalServicesDialog,
+              onPressed: () {
+                showAdditionalServicesDialog(
+                  context,
+                  onIndoorPressed: _showIndoorPottedDialog,
+                  onOutdoorPressed: _openOutdoorPottedDialog,
+                );
+              },
               icon: Icon(
                 Icons.add,
                 color: AppColors.darkGreen,

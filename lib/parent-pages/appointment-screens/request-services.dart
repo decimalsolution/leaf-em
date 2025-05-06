@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/bed-garden.dart';
 import 'package:leaf_em/widgets/potted-plants.dart';
 
@@ -12,10 +13,12 @@ class RequestServices extends StatefulWidget {
 
 class _RequestServicesState extends State<RequestServices> {
   bool isPotted = true;
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -37,33 +40,48 @@ class _RequestServicesState extends State<RequestServices> {
         ),
       ),
       body: SafeArea(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            SizedBox(height: screenHeight * 0.02),
-            Center(
-              child: Container(
-                width: screenWidth * 0.7,
-                height: screenHeight * 0.075,
-                margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.07),
-                decoration: BoxDecoration(
-                  color: AppColors.darkGreen,
-                  borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                ),
-                child: Row(
-                  children: [
-                    _buildTabButton('Potted', isPotted),
-                    _buildTabButton('Bed & Garden', !isPotted),
-                  ],
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: screenWidth * 0.7,
+                  height: screenHeight * 0.075,
+                  margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.07),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkGreen,
+                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                  ),
+                  child: Row(
+                    children: [
+                      _buildTabButton('Potted', isPotted),
+                      _buildTabButton('Bed & Garden', !isPotted),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Expanded(
-              child:
-                  isPotted ? _buildPottedSection() : _buildBedGardenSection(),
-            ),
-          ],
+              SizedBox(height: screenHeight * 0.02),
+              Expanded(
+                child:
+                    isPotted
+                        ? PottedPlants(
+                          selectedItems: ServiceSelectionState().selectedPotted,
+                          onSelectionChanged: (items) {
+                            ServiceSelectionState().selectedPotted = items;
+                          },
+                        )
+                        : BedGarden(
+                          selectedItems:
+                              ServiceSelectionState().selectedBedGarden,
+                          onSelectionChanged: (items) {
+                            ServiceSelectionState().selectedBedGarden = items;
+                          },
+                        ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -98,12 +116,4 @@ class _RequestServicesState extends State<RequestServices> {
       ),
     );
   }
-}
-
-Widget _buildPottedSection() {
-  return PottedPlants();
-}
-
-Widget _buildBedGardenSection() {
-  return BedGarden();
 }

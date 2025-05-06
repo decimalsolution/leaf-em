@@ -402,7 +402,14 @@ class _FilterScreenState extends State<FilterScreen> {
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
-                            Navigator.pop(context, selectedServices);
+                            final result = {
+                              'services': selectedServices,
+                              'location':
+                                  selectedLocation != "Location"
+                                      ? selectedLocation
+                                      : null,
+                            };
+                            Navigator.pop(context, result);
                           },
                           style: ElevatedButton.styleFrom(
                             minimumSize: const Size(155, 50),

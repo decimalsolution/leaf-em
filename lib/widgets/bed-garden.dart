@@ -4,7 +4,13 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.d
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class BedGarden extends StatefulWidget {
-  const BedGarden({super.key});
+  final List<String> selectedItems;
+  final ValueChanged<List<String>> onSelectionChanged;
+  const BedGarden({
+    super.key,
+    required this.selectedItems,
+    required this.onSelectionChanged,
+  });
 
   @override
   State<BedGarden> createState() => _BedGardenState();

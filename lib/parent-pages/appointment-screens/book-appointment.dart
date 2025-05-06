@@ -3,8 +3,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/filters.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
-// import 'package:leaf_em/widgets/filter-alert.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
 
 class BookAppointmnet extends StatefulWidget {
   const BookAppointmnet({super.key});
@@ -14,10 +14,11 @@ class BookAppointmnet extends StatefulWidget {
 }
 
 class _BookAppointmnetState extends State<BookAppointmnet> {
+  LatLng? _currentLocation;
   bool showInfoBox = true;
   bool showMapView = false;
   List<String> selectedServices = [];
-  String selectedLocation = "Selected Location";
+  String selectedLocation = "Location";
   final List<String> availableServices = [
     "Propagation",
     "Frost Prep - Beds",
@@ -34,6 +35,30 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
     {"name": "Alex Green", "experience": "2 years of Experience"},
     {"name": "Sam Leaf", "experience": "5 years of Experience"},
   ];
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) return;
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.deniedForever) return;
+    }
+
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+      _currentLocation = LatLng(position.latitude, position.longitude);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentLocation();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +91,7 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
         children: [
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(screenWidth * 0.03),
+            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
             color: AppColors.darkGreen,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -83,6 +108,15 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                 if (!showMapView) ...[
                   Text(
                     "Click on edit to add your location",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    "You've to choose from the filters to search the Sitters",
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 16,
@@ -134,7 +168,17 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                             if (result != null) {
                               setState(() {
                                 showMapView = true;
-                                selectedServices = result as List<String>;
+                                if (result is Map) {
+                                  selectedServices =
+                                      (result['services'] as List<dynamic>)
+                                          .cast<String>();
+                                  if (result['location'] != null) {
+                                    selectedLocation =
+                                        result['location'] as String;
+                                  }
+                                } else {
+                                  selectedServices = result as List<String>;
+                                }
                               });
                             }
                           });
@@ -159,29 +203,68 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
-                  Wrap(
-                    children:
-                        selectedServices.map((service) {
-                          return Padding(
-                            padding: EdgeInsets.all(screenWidth * 0.01),
-                            child: Chip(
-                              label: Text(
-                                service,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
+                  Row(
+                    children: [
+                      Wrap(
+                        children:
+                            selectedServices.map((service) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.007,
                                 ),
-                              ),
-                              backgroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.06,
+                                child: Chip(
+                                  label: Text(
+                                    service,
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.06,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
+                              );
+                            }).toList(),
+                      ),
+                      // Spacer(),
+                      // IconButton(
+                      //   onPressed: () {
+                      //     showModalBottomSheet(
+                      //       context: context,
+                      //       isScrollControlled: true,
+                      //       backgroundColor: Colors.transparent,
+                      //       builder: (context) => FilterScreen(),
+                      //     ).then((result) {
+                      //       if (result != null) {
+                      //         setState(() {
+                      //           showMapView = true;
+                      //           if (result is Map) {
+                      //             selectedServices =
+                      //                 (result['services'] as List<dynamic>)
+                      //                     .cast<String>();
+                      //             if (result['location'] != null) {
+                      //               selectedLocation =
+                      //                   result['location'] as String;
+                      //             }
+                      //           } else {
+                      //             selectedServices = result as List<String>;
+                      //           }
+                      //         });
+                      //       }
+                      //     });
+                      //   },
+                      //   icon: Image.asset(
+                      //     'assets/icons/Filter.png',
+                      //     width: screenWidth * 0.07,
+                      //     height: screenHeight * 0.04,
+                      //   ),
+                      // ),
+                    ],
                   ),
                   SizedBox(height: screenHeight * 0.01),
                 ],
@@ -231,10 +314,28 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                 children: [
                   GoogleMap(
                     initialCameraPosition: CameraPosition(
-                      target: LatLng(37.42796133580664, -122.085749655962),
+                      target: _currentLocation ?? LatLng(0, 0),
                       zoom: 14.4746,
                     ),
-                    onMapCreated: (GoogleMapController controller) {},
+                    onMapCreated: (GoogleMapController controller) {
+                      if (_currentLocation != null) {
+                        controller.animateCamera(
+                          CameraUpdate.newLatLng(_currentLocation!),
+                        );
+                      }
+                    },
+                    myLocationEnabled: true,
+                    myLocationButtonEnabled: true,
+                    markers:
+                        _currentLocation != null
+                            ? {
+                              Marker(
+                                markerId: MarkerId("currentLocation"),
+                                position: _currentLocation!,
+                                infoWindow: InfoWindow(title: "You are here"),
+                              ),
+                            }
+                            : {},
                   ),
                   Positioned(
                     child: Container(

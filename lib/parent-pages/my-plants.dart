@@ -19,7 +19,6 @@ class _MyPlantsState extends State<MyPlants> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -138,28 +137,6 @@ class _MyPlantsState extends State<MyPlants> {
             },
           ),
         ),
-        // Positioned(
-        //   bottom: size.height * 0.02,
-        //   right: size.width * 0.04,
-        //   child: FloatingActionButton(
-        //     heroTag: 'add-plant-from-grid',
-        //     backgroundColor: Color(0xFFED6653),
-        //     shape: RoundedRectangleBorder(
-        //       borderRadius: BorderRadius.circular(size.width * 0.1),
-        //     ),
-        //     onPressed: () async {
-        //       final Plant? newPlant = await Navigator.of(
-        //         context,
-        //       ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-        //       if (newPlant != null) {
-        //         setState(() {
-        //           plants.add(newPlant);
-        //         });
-        //       }
-        //     },
-        //     child: Icon(Icons.add, color: Colors.white),
-        //   ),
-        // ),
         Positioned(
           bottom: size.height * 0.02,
           left: size.width * 0.35,

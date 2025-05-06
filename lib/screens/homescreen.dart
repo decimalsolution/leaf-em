@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/notifications.dart';
-import 'package:leaf_em/widgets/plant-parent-section.dart';
-import 'package:leaf_em/widgets/plant-sitter-section.dart';
+import 'package:leaf_em/tab-pages/plant-parent-section.dart';
+import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Homescreen extends StatefulWidget {

@@ -5,6 +5,7 @@ import 'package:leaf_em/dialogue-boxes/indoor-potted-dialog.dart';
 import 'package:leaf_em/dialogue-boxes/outdoor-potted-dialog.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class PottedPlants extends StatefulWidget {
   final List<String> selectedItems;
@@ -46,17 +47,34 @@ class _PottedPlantsState extends State<PottedPlants> {
   };
   List<String> _selectedAdditionalServices = [];
   int _numberOfPlantsForAdditionalServices = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
+    _selectedAdditionalServices =
+        ServiceSelectionState().selectedAdditionalServices;
+    _numberOfPlantsForAdditionalServices =
+        ServiceSelectionState().numberOfPlantsForAdditionalServices;
+    _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
+    _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
+    _updateTotalCost();
+  }
+
   void _updateWateringCost(String? option) {
     setState(() {
       _selectedOption = option;
       _wateringCost = option != null ? _pricing[option]! : 0.0;
       _updateTotalCost();
+      ServiceSelectionState().selectedPottedPlantOption = option;
+      ServiceSelectionState().wateringCost = _wateringCost;
     });
   }
 
   void _updateTotalCost() {
     setState(() {
       _totalCost = _wateringCost + _additionalServicesCost;
+      ServiceSelectionState().totalPottedCost = _totalCost;
     });
   }
 
@@ -72,6 +90,10 @@ class _PottedPlantsState extends State<PottedPlants> {
           _numberOfPlantsForAdditionalServices = count;
           _additionalServicesCost = cost;
           _updateTotalCost();
+
+          ServiceSelectionState().selectedAdditionalServices = selected;
+          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
+          ServiceSelectionState().additionalServicesCost = cost;
         });
       },
     );
@@ -96,8 +118,27 @@ class _PottedPlantsState extends State<PottedPlants> {
         _numberOfPlantsForAdditionalServices = result['numberOfPlants'];
         _additionalServicesCost = result['cost'];
         _updateTotalCost();
+        ServiceSelectionState().selectedAdditionalServices =
+            result['selectedServices'];
+        ServiceSelectionState().numberOfPlantsForAdditionalServices =
+            result['numberOfPlants'];
+        ServiceSelectionState().additionalServicesCost = result['cost'];
       });
     }
+  }
+
+  void _saveAndNavigate() {
+    ServiceSelectionState().selectedPottedPlantOption = _selectedOption;
+    ServiceSelectionState().wateringCost = _wateringCost;
+    ServiceSelectionState().selectedAdditionalServices =
+        _selectedAdditionalServices;
+    ServiceSelectionState().numberOfPlantsForAdditionalServices =
+        _numberOfPlantsForAdditionalServices;
+    ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
+    ServiceSelectionState().totalPottedCost = _totalCost;
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => AppointmentEquipment()));
   }
 
   @override
@@ -218,16 +259,7 @@ class _PottedPlantsState extends State<PottedPlants> {
           SizedBox(height: screenHeight * 0.03),
           ButtonAble(
             text: 'CONTINUE',
-            onPressed:
-                _selectedOption == null
-                    ? null
-                    : () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => AppointmentEquipment(),
-                        ),
-                      );
-                    },
+            onPressed: _selectedOption == null ? null : _saveAndNavigate,
           ),
           SizedBox(height: screenHeight * 0.02),
         ],

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
-import 'package:leaf_em/widgets/bed-garden.dart';
-import 'package:leaf_em/widgets/potted-plants.dart';
+import 'package:leaf_em/tab-pages/bed-garden.dart';
+import 'package:leaf_em/tab-pages/potted-plants.dart';
 
 class RequestServices extends StatefulWidget {
   const RequestServices({super.key});
@@ -15,72 +15,92 @@ class _RequestServicesState extends State<RequestServices> {
   bool isPotted = true;
 
   @override
+  void initState() {
+    super.initState();
+    final hasPottedSelection =
+        ServiceSelectionState().selectedPottedPlantOption != null;
+    if (hasPottedSelection) {
+      isPotted = true;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        titleSpacing: screenWidth * -0.03,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          "Request Services",
-          style: TextStyle(
-            color: AppColors.mediumGreen,
-            fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
+    return WillPopScope(
+      onWillPop: () async {
+        return true;
+      },
+      child: Scaffold(
+        resizeToAvoidBottomInset: false,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          automaticallyImplyLeading: false,
+          titleSpacing: screenWidth * -0.03,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          title: Text(
+            "Request Services",
+            style: TextStyle(
+              color: AppColors.mediumGreen,
+              fontSize: 24,
+              fontFamily: 'Unbounded-Bold',
+            ),
           ),
         ),
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(screenWidth * 0.03),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: screenWidth * 0.7,
-                  height: screenHeight * 0.075,
-                  margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.07),
-                  decoration: BoxDecoration(
-                    color: AppColors.darkGreen,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildTabButton('Potted', isPotted),
-                      _buildTabButton('Bed & Garden', !isPotted),
-                    ],
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.all(screenWidth * 0.03),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: screenWidth * 0.7,
+                    height: screenHeight * 0.075,
+                    margin: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.07,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.darkGreen,
+                      borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                    ),
+                    child: Row(
+                      children: [
+                        _buildTabButton('Potted', isPotted),
+                        _buildTabButton('Bed & Garden', !isPotted),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Expanded(
-                child:
-                    isPotted
-                        ? PottedPlants(
-                          selectedItems: ServiceSelectionState().selectedPotted,
-                          onSelectionChanged: (items) {
-                            ServiceSelectionState().selectedPotted = items;
-                          },
-                        )
-                        : BedGarden(
-                          selectedItems:
-                              ServiceSelectionState().selectedBedGarden,
-                          onSelectionChanged: (items) {
-                            ServiceSelectionState().selectedBedGarden = items;
-                          },
-                        ),
-              ),
-            ],
+                SizedBox(height: screenHeight * 0.02),
+                Expanded(
+                  child:
+                      isPotted
+                          ? PottedPlants(
+                            selectedItems:
+                                ServiceSelectionState().selectedPotted,
+                            onSelectionChanged: (items) {
+                              ServiceSelectionState().selectedPotted = items;
+                            },
+                          )
+                          : BedGarden(
+                            selectedItems:
+                                ServiceSelectionState().selectedBedGarden,
+                            onSelectionChanged: (items) {
+                              ServiceSelectionState().selectedBedGarden = items;
+                            },
+                          ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

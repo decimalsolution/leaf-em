@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/widgets/filter-alert.dart';
+import 'package:leaf_em/dialogue-boxes/filter-alert.dart';
 
 class FilterScreen extends StatefulWidget {
   const FilterScreen({super.key});

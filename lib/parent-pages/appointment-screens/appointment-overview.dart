@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/stripe-account.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -11,62 +14,80 @@ class AppointmentOverview extends StatefulWidget {
 }
 
 class _AppointmentOverviewState extends State<AppointmentOverview> {
-  bool hasacceptedAppointment = true;
   bool isaccepted = true;
+  late GoogleMapController mapController;
+  LatLng? _currentLatLng;
+  String? _currentAddress;
+
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentLocation();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return;
+    }
+
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+      _currentLatLng = LatLng(position.latitude, position.longitude);
+    });
+
+    List<Placemark> placemarks = await placemarkFromCoordinates(
+      position.latitude,
+      position.longitude,
+    );
+    if (placemarks.isNotEmpty) {
+      final place = placemarks.first;
+      setState(() {
+        _currentAddress =
+            "${place.street}, ${place.locality}, ${place.administrativeArea}";
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
+      backgroundColor: const Color(0xFFF6F7F9),
       appBar: AppBar(
-        titleSpacing: -screenWidth * 0.03,
-        title: Text(
-          'Appointment Overview',
-          style: TextStyle(
-            color: AppColors.mediumGreen,
-            fontSize: 24,
-            fontFamily: 'Unbounded-Medium',
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: Colors.black,
-            size: screenWidth * 0.035,
-          ),
+          icon: const Icon(Icons.arrow_back_ios_new),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.of(context).pop();
           },
         ),
+        title: const Text('Appointment Overview'),
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        elevation: 1,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.all(screenWidth * 0.03),
+      body: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.04),
+        child: SingleChildScrollView(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Icon(
-                    Icons.location_on_outlined,
-                    color: AppColors.mediumGreen,
-                    size: screenWidth * 0.06,
-                  ),
-                  SizedBox(width: screenWidth * 0.02),
-                  Text(
-                    'Appointment Address',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.mediumGreen,
-                      fontFamily: 'Unbounded-Medium',
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.01),
               Card(
                 elevation: 2,
                 shape: RoundedRectangleBorder(
@@ -81,23 +102,46 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                         height: screenHeight * 0.2,
                         width: double.infinity,
                         decoration: BoxDecoration(
-                          color: Colors.grey[300],
                           borderRadius: BorderRadius.circular(
                             screenWidth * 0.03,
                           ),
                         ),
-                        child: const Center(
-                          child: Text(
-                            'Map Placeholder',
-                            style: TextStyle(color: Colors.grey, fontSize: 16),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
+                        child:
+                            _currentLatLng == null
+                                ? const Center(
+                                  child: CircularProgressIndicator(),
+                                )
+                                : ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.03,
+                                  ),
+                                  child: GoogleMap(
+                                    initialCameraPosition: CameraPosition(
+                                      target: _currentLatLng!,
+                                      zoom: 15,
+                                    ),
+                                    markers: {
+                                      Marker(
+                                        markerId: const MarkerId(
+                                          'currentLocation',
+                                        ),
+                                        position: _currentLatLng!,
+                                      ),
+                                    },
+                                    onMapCreated: (
+                                      GoogleMapController controller,
+                                    ) {
+                                      mapController = controller;
+                                    },
+                                    zoomControlsEnabled: false,
+                                    myLocationButtonEnabled: false,
+                                  ),
+                                ),
                       ),
                       SizedBox(height: screenHeight * 0.01),
                       Text(
-                        'Address',
-                        style: TextStyle(
+                        _currentAddress ?? 'Fetching location...',
+                        style: const TextStyle(
                           color: Colors.grey,
                           fontSize: 16,
                           fontFamily: 'Outfit',

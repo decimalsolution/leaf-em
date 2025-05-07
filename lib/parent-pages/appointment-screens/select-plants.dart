@@ -6,6 +6,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.d
 import 'package:leaf_em/plant-models/plant-service.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 
 class SelectPlants extends StatefulWidget {
   const SelectPlants({super.key});
@@ -56,31 +57,6 @@ class _SelectPlantsState extends State<SelectPlants> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
-        // actions: [
-        //   Padding(
-        //     padding: EdgeInsets.only(right: size.width * 0.06),
-        //     child: FloatingActionButton(
-        //       heroTag: 'add-plant',
-        //       mini: true,
-        //       backgroundColor: Color(0xFFED6653),
-        //       shape: RoundedRectangleBorder(
-        //         borderRadius: BorderRadius.circular(size.width * 0.1),
-        //       ),
-        //       onPressed: () async {
-        //         final Plant? newPlant = await Navigator.of(
-        //           context,
-        //         ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-        //         if (newPlant != null) {
-        //           setState(() {
-        //             _plantService.addPlant(newPlant);
-        //             _refreshPlants();
-        //           });
-        //         }
-        //       },
-        //       child: Icon(Icons.add, color: Colors.white),
-        //     ),
-        //   ),
-        // ],
       ),
       floatingActionButton:
           selectedPlants.isNotEmpty
@@ -103,7 +79,19 @@ class _SelectPlantsState extends State<SelectPlants> {
                 ),
                 icon: Icon(Icons.check, color: Colors.white),
               )
-              : null,
+              : SizedBox(
+                width: size.width * 0.9,
+                child: CustomButton(
+                  text: 'CONTINUE',
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => AppointmentEquipment(),
+                      ),
+                    );
+                  },
+                ),
+              ),
       body: SafeArea(
         child: plants.isEmpty ? _buildEmptyState(size) : _buildPlantList(size),
       ),
@@ -172,17 +160,6 @@ class _SelectPlantsState extends State<SelectPlants> {
       padding: EdgeInsets.all(size.width * 0.03),
       child: Column(
         children: [
-          // Padding(
-          //   padding: EdgeInsets.only(bottom: 8),
-          //   child: Text(
-          //     "Plants available: ${plants.length}",
-          //     style: TextStyle(
-          //       fontFamily: 'Outfit',
-          //       fontSize: 14,
-          //       color: Colors.grey[600],
-          //     ),
-          //   ),
-          // ),
           Expanded(
             child: ListView.builder(
               itemCount: plants.length,

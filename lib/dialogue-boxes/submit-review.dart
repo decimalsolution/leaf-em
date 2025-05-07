@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/tip-sitter.dart';
 
 class SubmitReview extends StatelessWidget {
   const SubmitReview({super.key});
@@ -28,7 +29,9 @@ class SubmitReview extends StatelessWidget {
           SizedBox(height: screenHeight * 0.02),
           ElevatedButton(
             onPressed: () {
-              Navigator.of(context).pop();
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => TipScreen()));
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryButton,

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/flow-screens/write-review.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   CompletedAppointmnet({super.key});
@@ -160,117 +159,49 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          OutlinedButton(
+                            onPressed: () {},
+                            style: OutlinedButton.styleFrom(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.1,
+                                vertical: screenHeight * 0.014,
+                              ),
+                              side: BorderSide(color: AppColors.darkGreen),
+                              shape: RoundedRectangleBorder(
+                                side: BorderSide(color: AppColors.darkGreen),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.02,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              'BOOK AGAIN',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
                           SizedBox(
-                            width: screenWidth * 0.7,
+                            width: screenWidth * 0.4,
                             child: CustomButton(
-                              text: 'RESCHEDULE',
+                              text: 'REVIEW & TIP',
                               onPressed: () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return MainScreen(userType: '');
+                                      return WriteReviewScreen();
                                     },
                                   ),
                                 );
                               },
                             ),
                           ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              shape: BoxShape.rectangle,
-                              borderRadius: BorderRadius.circular(
-                                screenWidth * 0.02,
-                              ),
-                              border: Border.all(
-                                color: AppColors.darkGreen,
-                                width: screenWidth * 0.002,
-                              ),
-                            ),
-                            child: IconButton(
-                              onPressed: () {},
-                              icon: SvgPicture.asset(
-                                'assets/icons/chat.svg',
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
-                      // Row(
-                      //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //   children: [
-                      //     ElevatedButton(
-                      //       onPressed: () {},
-                      //       style: ElevatedButton.styleFrom(
-                      //         backgroundColor: AppColors.primaryButton,
-                      //         padding: EdgeInsets.symmetric(
-                      //           horizontal: screenWidth * 0.1,
-                      //           vertical: screenHeight * 0.01,
-                      //         ),
-                      //         shape: RoundedRectangleBorder(
-                      //           borderRadius: BorderRadius.circular(
-                      //             screenWidth * 0.02,
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       child: Text(
-                      //         'ACCEPT',
-                      //         style: TextStyle(
-                      //           fontSize: 16,
-                      //           fontFamily: 'Outfit-Medium',
-                      //           color: Colors.white,
-                      //         ),
-                      //       ),
-                      //     ),
-                      //     OutlinedButton(
-                      //       onPressed: () {},
-                      //       style: OutlinedButton.styleFrom(
-                      //         padding: EdgeInsets.symmetric(
-                      //           horizontal: screenWidth * 0.1,
-                      //           vertical: screenHeight * 0.01,
-                      //         ),
-                      //         side: BorderSide(color: AppColors.darkGreen),
-                      //         shape: RoundedRectangleBorder(
-                      //           side: BorderSide(color: AppColors.darkGreen),
-                      //           borderRadius: BorderRadius.circular(
-                      //             screenWidth * 0.02,
-                      //           ),
-                      //         ),
-                      //       ),
-                      //       child: Text(
-                      //         'REJECT',
-                      //         style: TextStyle(
-                      //           fontSize: 16,
-                      //           fontFamily: 'Outfit-Medium',
-                      //           color: AppColors.darkGreen,
-                      //         ),
-                      //       ),
-                      //     ),
-                      // Container(
-                      //   decoration: BoxDecoration(
-                      //     color: Colors.transparent,
-                      //     shape: BoxShape.rectangle,
-                      //     borderRadius: BorderRadius.circular(
-                      //       screenWidth * 0.02,
-                      //     ),
-                      //     border: Border.all(
-                      //       color: AppColors.darkGreen,
-                      //       width: screenWidth * 0.002,
-                      //     ),
-                      //   ),
-                      //   child: IconButton(
-                      //     onPressed: () {},
-                      //     icon: SvgPicture.asset(
-                      //       'assets/icons/chat.svg',
-                      //       color: AppColors.darkGreen,
-                      //     ),
-                      //   ),
-                      // ),
-                      //   ],
-                      // ),
                     ],
                   ),
                 ),

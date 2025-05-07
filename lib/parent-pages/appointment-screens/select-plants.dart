@@ -5,7 +5,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/plant-models/plant-service.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/parent-pages/add-new-plant.dart';
+// import 'package:leaf_em/parent-pages/add-new-plant.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class SelectPlants extends StatefulWidget {
@@ -40,6 +40,7 @@ class _SelectPlantsState extends State<SelectPlants> {
     _refreshPlants();
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
         titleSpacing: -size.width * 0.03,
@@ -119,37 +120,37 @@ class _SelectPlantsState extends State<SelectPlants> {
               color: AppColors.mediumGreen,
             ),
           ),
-          SizedBox(height: size.height * 0.02),
-          Text(
-            'Add a plant to get started',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.mediumGreen,
-            ),
-          ),
-          SizedBox(height: size.height * 0.02),
-          FloatingActionButton(
-            heroTag: 'add-plant-from-body',
-            mini: false,
-            backgroundColor: AppColors.coral,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.1),
-            ),
-            onPressed: () async {
-              final Plant? newPlant = await Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-              if (newPlant != null) {
-                setState(() {
-                  _plantService.addPlant(newPlant);
-                  _refreshPlants();
-                });
-              }
-            },
-            child: Icon(Icons.add, color: Colors.white, size: size.width * 0.1),
-          ),
+          // SizedBox(height: size.height * 0.02),
+          // Text(
+          //   'Add a plant to get started',
+          //   textAlign: TextAlign.center,
+          //   style: TextStyle(
+          //     fontSize: 18,
+          //     fontFamily: 'Unbounded-Bold',
+          //     color: AppColors.mediumGreen,
+          //   ),
+          // ),
+          // SizedBox(height: size.height * 0.02),
+          // FloatingActionButton(
+          //   heroTag: 'add-plant-from-body',
+          //   mini: false,
+          //   backgroundColor: AppColors.coral,
+          //   shape: RoundedRectangleBorder(
+          //     borderRadius: BorderRadius.circular(size.width * 0.1),
+          //   ),
+          //   onPressed: () async {
+          //     final Plant? newPlant = await Navigator.of(
+          //       context,
+          //     ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
+          //     if (newPlant != null) {
+          //       setState(() {
+          //         _plantService.addPlant(newPlant);
+          //         _refreshPlants();
+          //       });
+          //     }
+          //   },
+          //   child: Icon(Icons.add, color: Colors.white, size: size.width * 0.1),
+          // ),
         ],
       ),
     );

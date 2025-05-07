@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
   const SitterAppointmentOverview({super.key});
@@ -13,6 +16,54 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   bool _isAccepted = false;
   bool _saveChanges = false;
   bool _isEditing = false;
+  late GoogleMapController mapController;
+  LatLng? _currentLatLng;
+  String? _currentAddress;
+
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentLocation();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      return;
+    }
+
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+      _currentLatLng = LatLng(position.latitude, position.longitude);
+    });
+
+    List<Placemark> placemarks = await placemarkFromCoordinates(
+      position.latitude,
+      position.longitude,
+    );
+    if (placemarks.isNotEmpty) {
+      final place = placemarks.first;
+      setState(() {
+        _currentAddress =
+            "${place.street}, ${place.locality}, ${place.administrativeArea}";
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -118,23 +169,40 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      color: Colors.grey[300],
                     ),
-                    child: const Center(
-                      child: Text(
-                        'Map Placeholder',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.black54),
-                      ),
-                    ),
+                    child:
+                        _currentLatLng == null
+                            ? const Center(child: CircularProgressIndicator())
+                            : ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                              child: GoogleMap(
+                                initialCameraPosition: CameraPosition(
+                                  target: _currentLatLng!,
+                                  zoom: 15,
+                                ),
+                                markers: {
+                                  Marker(
+                                    markerId: const MarkerId('currentLocation'),
+                                    position: _currentLatLng!,
+                                  ),
+                                },
+                                onMapCreated: (GoogleMapController controller) {
+                                  mapController = controller;
+                                },
+                                zoomControlsEnabled: false,
+                                myLocationButtonEnabled: false,
+                              ),
+                            ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
-                  const Text(
-                    '5699 Brodie Ln, Austin, TX 78745, USA',
-                    style: TextStyle(
-                      fontSize: 14,
+                  Text(
+                    _currentAddress ?? 'Fetching location...',
+                    style: const TextStyle(
                       color: Colors.grey,
-                      fontFamily: 'Outfit-Medium',
+                      fontSize: 16,
+                      fontFamily: 'Outfit',
                     ),
                   ),
                 ],

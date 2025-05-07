@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
   final double score;
-  final bool isParentViewingSitterSide = true;
+  final bool isParentViewingSitterSide = false;
 
   const PlantSitterSection({super.key, required this.score});
 

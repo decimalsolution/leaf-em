@@ -3,7 +3,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/dialogue-boxes/addtional-services-dialog.dart';
 import 'package:leaf_em/dialogue-boxes/indoor-potted-dialog.dart';
 import 'package:leaf_em/dialogue-boxes/outdoor-potted-dialog.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
+// import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-plants.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 
@@ -138,7 +139,7 @@ class _PottedPlantsState extends State<PottedPlants> {
     ServiceSelectionState().totalPottedCost = _totalCost;
     Navigator.of(
       context,
-    ).push(MaterialPageRoute(builder: (context) => AppointmentEquipment()));
+    ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
   }
 
   @override

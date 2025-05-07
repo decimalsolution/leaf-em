@@ -1,7 +1,9 @@
+import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/edit-plant-info.dart';
+import 'package:leaf_em/plant-models/plant-service.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/plant-models/plant-details.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
@@ -14,11 +16,30 @@ class MyPlants extends StatefulWidget {
 }
 
 class _MyPlantsState extends State<MyPlants> {
-  List<Plant> plants = [];
+  final PlantService _plantService = PlantService();
+  late List<Plant> plants;
+
+  @override
+  void initState() {
+    super.initState();
+    plants = _plantService.plants;
+    developer.log("MyPlants initialized with ${plants.length} plants");
+  }
+
+  void _refreshPlants() {
+    setState(() {
+      plants = _plantService.plants;
+      developer.log(
+        "Plants refreshed in MyPlants, now have ${plants.length} plants",
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    _refreshPlants();
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -47,7 +68,8 @@ class _MyPlantsState extends State<MyPlants> {
                 ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
                 if (newPlant != null) {
                   setState(() {
-                    plants.add(newPlant);
+                    _plantService.addPlant(newPlant);
+                    _refreshPlants();
                   });
                 }
               },
@@ -57,7 +79,16 @@ class _MyPlantsState extends State<MyPlants> {
         ],
       ),
       body: SafeArea(
-        child: plants.isEmpty ? _buildEmptyState(size) : _buildPlantGrid(size),
+        child: Column(
+          children: [
+            Expanded(
+              child:
+                  plants.isEmpty
+                      ? _buildEmptyState(size)
+                      : _buildPlantGrid(size),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -107,7 +138,9 @@ class _MyPlantsState extends State<MyPlants> {
               ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
               if (newPlant != null) {
                 setState(() {
-                  plants.add(newPlant);
+                  // Use the service instead of direct list manipulation
+                  _plantService.addPlant(newPlant);
+                  _refreshPlants();
                 });
               }
             },
@@ -154,7 +187,9 @@ class _MyPlantsState extends State<MyPlants> {
                   );
                   if (newPlant != null) {
                     setState(() {
-                      plants.add(newPlant);
+                      // Use the service instead of direct list manipulation
+                      _plantService.addPlant(newPlant);
+                      _refreshPlants();
                     });
                   }
                 },
@@ -186,15 +221,16 @@ class _MyPlantsState extends State<MyPlants> {
                   plant: plant,
                   onDelete: (plant) {
                     setState(() {
-                      plants.remove(plant);
+                      // Use the service instead of direct list manipulation
+                      _plantService.removePlant(plant);
+                      _refreshPlants();
                     });
                   },
                   onUpdate: (updatedPlant) {
                     setState(() {
-                      int index = plants.indexOf(plant);
-                      if (index != -1) {
-                        plants[index] = updatedPlant;
-                      }
+                      // Use the service instead of direct list manipulation
+                      _plantService.updatePlant(plant, updatedPlant);
+                      _refreshPlants();
                     });
                   },
                 ),
@@ -262,7 +298,21 @@ class _MyPlantsState extends State<MyPlants> {
                           builder:
                               (context) => PlantDetailScreen(
                                 plant: plant,
-                                onDelete: (Plant) {},
+                                onDelete: (plant) {
+                                  setState(() {
+                                    _plantService.removePlant(plant);
+                                    _refreshPlants();
+                                  });
+                                },
+                                onUpdate: (updatedPlant) {
+                                  setState(() {
+                                    _plantService.updatePlant(
+                                      plant,
+                                      updatedPlant,
+                                    );
+                                    _refreshPlants();
+                                  });
+                                },
                               ),
                         ),
                       );

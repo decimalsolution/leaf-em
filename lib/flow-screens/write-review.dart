@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/dialogue-boxes/submit-review.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class WriteReviewScreen extends StatefulWidget {
@@ -175,7 +176,15 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                 SizedBox(width: screenWidth * 0.05),
                 SizedBox(
                   width: screenWidth * 0.4,
-                  child: CustomButton(text: 'SUBMIT', onPressed: () {}),
+                  child: CustomButton(
+                    text: 'SUBMIT',
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => SubmitReview(),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),

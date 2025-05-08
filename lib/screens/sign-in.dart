@@ -23,6 +23,8 @@ class _SignInState extends State<SignIn> {
   final _passwordController = TextEditingController();
   bool isChecked = false;
   bool _isLoading = false;
+  // String? _email;
+  // String? _password;
   String? _emailError;
   String? _passwordError;
 
@@ -200,7 +202,6 @@ class _SignInState extends State<SignIn> {
                 hasError: _passwordError != null,
                 errorText: _passwordError,
                 onChanged: (value) {
-                  // Clear error when user types
                   if (_passwordError != null) {
                     setState(() {
                       _passwordError = null;

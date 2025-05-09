@@ -20,10 +20,29 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   LatLng? _currentLatLng;
   String? _currentAddress;
 
+  // Service details
+  double _baseRate = 15.00;
+  double _serviceFeePercentage = 0.10;
+  String _serviceDescription = '1-5 Plants';
+
+  // Calculate service fee
+  double get _serviceFee => _baseRate * _serviceFeePercentage;
+  // Calculate total
+  double get _total => _baseRate + _serviceFee;
+
+  final TextEditingController _rateController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
     _getCurrentLocation();
+    _rateController.text = _baseRate.toStringAsFixed(2);
+  }
+
+  @override
+  void dispose() {
+    _rateController.dispose();
+    super.dispose();
   }
 
   Future<void> _getCurrentLocation() async {
@@ -63,6 +82,88 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
             "${place.street}, ${place.locality}, ${place.administrativeArea}";
       });
     }
+  }
+
+  void _showEditRateDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        _rateController.text = _baseRate.toStringAsFixed(2);
+        return AlertDialog(
+          title: Text(
+            'Edit Service Rate',
+            style: TextStyle(
+              fontFamily: 'Unbounded-Medium',
+              fontSize: 18,
+              color: AppColors.mediumGreen,
+            ),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: _rateController,
+                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  hintText: 'Rate (\$)',
+                  hintStyle: TextStyle(
+                    color: AppColors.mediumGreen,
+                    fontFamily: 'Outfit',
+                  ),
+                  border: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: AppColors.darkGreen,
+                      width: 1,
+                    ),
+                  ),
+                  prefixIcon: Icon(Icons.attach_money),
+                ),
+              ),
+              SizedBox(height: 12),
+              Text(
+                'Current Service: $_serviceDescription',
+                style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'CANCEL',
+                style: TextStyle(
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                double? newRate = double.tryParse(_rateController.text);
+                if (newRate != null && newRate > 0) {
+                  setState(() {
+                    _baseRate = newRate;
+                  });
+                }
+                Navigator.of(context).pop();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryButton,
+              ),
+              child: Text(
+                'SAVE',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -119,7 +220,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     SizedBox(width: screenWidth * 0.02),
                     Expanded(
                       child: Text(
-                        "Please await Parent Name decision on the updated amount \$25.00. for the Appointment No. # Thank you for your patience!",
+                        "Please await Parent Name decision on the updated amount \$${_total.toStringAsFixed(2)}. for the Appointment No. # Thank you for your patience!",
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColors.mediumGreen,
@@ -259,26 +360,45 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      if (_isAccepted)
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: Colors.green,
-                          size: screenWidth * 0.03,
+                  InkWell(
+                    onTap: _isEditing ? _showEditRateDialog : null,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        if (_isAccepted)
+                          Icon(
+                            _isEditing ? Icons.edit : Icons.arrow_forward_ios,
+                            color:
+                                _isEditing
+                                    ? AppColors.primaryButton
+                                    : Colors.green,
+                            size: screenWidth * 0.03,
+                          ),
+                        SizedBox(width: screenWidth * 0.015),
+                        Text(
+                          _serviceDescription,
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                         ),
-                      SizedBox(width: screenWidth * 0.015),
-                      Text(
-                        '1-5 Plants',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                      const Spacer(),
-                      Text(
-                        '\$15.00',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                    ],
+                        const Spacer(),
+                        Text(
+                          '\$${_baseRate.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit',
+                            color:
+                                _isEditing
+                                    ? AppColors.primaryButton
+                                    : Colors.black,
+                          ),
+                        ),
+                        if (_isEditing)
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            color: AppColors.primaryButton,
+                            size: screenWidth * 0.03,
+                          ),
+                      ],
+                    ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Divider(color: Colors.grey[300], thickness: 1),
@@ -291,7 +411,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                       Text(
-                        '\$15.00',
+                        '\$${_baseRate.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                     ],
@@ -305,7 +425,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                       Text(
-                        '\$1.50',
+                        '\$${_serviceFee.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                     ],
@@ -313,15 +433,15 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                   SizedBox(height: screenHeight * 0.01),
                   Divider(color: Colors.grey[300], thickness: 1),
                   SizedBox(height: screenHeight * 0.01),
-                  const Row(
+                  Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
+                      const Text(
                         'Total',
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                       Text(
-                        '\$16.50',
+                        '\$${_total.toStringAsFixed(2)}',
                         style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                       ),
                     ],
@@ -335,6 +455,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                             onPressed: () {
                               setState(() {
                                 _isEditing = false;
+                                // Reset to original values if needed
+                                _rateController.text = _baseRate
+                                    .toStringAsFixed(2);
                               });
                             },
                             style: OutlinedButton.styleFrom(

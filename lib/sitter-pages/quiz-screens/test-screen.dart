@@ -110,7 +110,6 @@ class _TestScreenState extends State<TestScreen> {
         await _lockQuizAndNavigate();
       }
     } catch (e) {
-      print('Error loading attempt data: $e');
       setState(() {
         _attemptsRemaining = 3;
         _isLoading = false;

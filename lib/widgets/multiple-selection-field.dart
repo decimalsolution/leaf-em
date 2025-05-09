@@ -59,7 +59,7 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
         Container(
           decoration: BoxDecoration(
             border: Border.all(
-              color: Color(0xFF304D0A),
+              color: AppColors.darkGreen,
               width: size.width * 0.003,
             ),
             borderRadius: BorderRadius.circular(size.width * 0.035),
@@ -87,30 +87,31 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                               ),
                             )
                             : SizedBox(
-                              height: size.height * 0.05,
+                              height: size.height * 0.035,
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: _selectedItems.length,
                                 separatorBuilder:
                                     (context, index) =>
-                                        SizedBox(width: size.width * 0.01),
+                                        SizedBox(width: size.width * 0.015),
                                 itemBuilder: (context, index) {
                                   final item = _selectedItems[index];
                                   return Container(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: size.width * 0.02,
-                                      vertical: size.height * 0.001,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Color(0xFFEF6A59),
-                                      borderRadius: BorderRadius.circular(50),
+                                      color: AppColors.primaryButton,
+                                      borderRadius: BorderRadius.circular(
+                                        size.width * 0.06,
+                                      ),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Container(
                                           width: size.width * 0.03,
-                                          height: size.height * 0.015,
+                                          height: size.height * 0.01,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             shape: BoxShape.circle,
@@ -136,7 +137,7 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                     _isDropdownOpen
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Colors.black54,
+                    color: Colors.black,
                   ),
                 ],
               ),
@@ -182,10 +183,12 @@ class _MultipleSelectionFieldState extends State<MultipleSelectionField>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isSelected ? Color(0xFFEF6A59) : Colors.grey,
+                        color:
+                            isSelected ? AppColors.primaryButton : Colors.grey,
                         width: size.width * 0.006,
                       ),
-                      color: isSelected ? Color(0xFFEF6A59) : Colors.white,
+                      color:
+                          isSelected ? AppColors.primaryButton : Colors.white,
                     ),
                     child:
                         isSelected

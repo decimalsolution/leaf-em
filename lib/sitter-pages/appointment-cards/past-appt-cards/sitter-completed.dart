@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/flow-screens/dispute.dart';
-import 'package:leaf_em/flow-screens/write-review.dart';
+import 'package:leaf_em/screens/dispute.dart';
+import 'package:leaf_em/screens/write-review.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 

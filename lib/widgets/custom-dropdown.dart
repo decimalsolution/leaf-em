@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
 
 class CustomSearchableDropdown extends StatefulWidget {
   final String hintText;
@@ -131,8 +132,8 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                       width: size.width * 0.88,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(size.width * 0.035),
-                        border: Border.all(color: Color(0xFF304D0A)),
+                        borderRadius: BorderRadius.circular(size.width * 0.03),
+                        border: Border.all(color: AppColors.darkGreen),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.1),

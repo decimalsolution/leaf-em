@@ -11,6 +11,7 @@ class SitterCompleted extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
+        titleSpacing: -screenWidth * 0.03,
         title: Text(
           'Completed Appointment',
           style: TextStyle(
@@ -19,7 +20,6 @@ class SitterCompleted extends StatelessWidget {
             color: AppColors.cream,
           ),
         ),
-        centerTitle: true,
         titleTextStyle: TextStyle(
           fontSize: 20,
           fontFamily: 'Unbounded-Bold',

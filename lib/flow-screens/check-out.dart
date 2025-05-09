@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:leaf_em/dialogue-boxes/check-out-dialog.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:path/path.dart' as path;
 
@@ -301,21 +302,6 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                                           ],
                                         ),
                                       ),
-                                    // else
-                                    //   Padding(
-                                    //     padding: const EdgeInsets.only(
-                                    //       top: 8.0,
-                                    //     ),
-                                    //     child: Align(
-                                    //       alignment: Alignment.centerRight,
-                                    //       child: Text(
-                                    //         "100%",
-                                    //         style: TextStyle(
-                                    //           fontWeight: FontWeight.bold,
-                                    //         ),
-                                    //       ),
-                                    //     ),
-                                    //   ),
                                   ],
                                 ),
                               );
@@ -329,7 +315,17 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
               ),
             ],
             SizedBox(height: screenHeight * 0.02),
-            CustomButton(text: 'CONTINUE', onPressed: () {}),
+            CustomButton(
+              text: 'CONTINUE',
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return const CheckOutDialog();
+                  },
+                );
+              },
+            ),
           ],
         ),
       ),

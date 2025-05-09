@@ -143,7 +143,6 @@ class _TestScreenState extends State<TestScreen> {
           _lockUntil!.millisecondsSinceEpoch,
         );
       } else if (_attemptsRemaining <= 0) {
-        // If attempts are 0 but no lock is set, set one now
         _lockUntil = DateTime.now().add(Duration(hours: 24));
         await prefs.setInt(
           'quiz_lock_until',

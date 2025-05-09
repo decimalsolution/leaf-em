@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 // import 'package:leaf_em/screens/main-navigation.dart';
 // import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -50,7 +52,6 @@ class _QuizDetailsState extends State<QuizDetails> {
           final userAnswer = widget.userAnswers[index];
           final correctAnswer = question['correctAnswer'];
           final options = question['options'];
-
           return Container(
             margin: EdgeInsets.only(bottom: screenHeight * 0.02),
             padding: EdgeInsets.all(screenWidth * 0.04),
@@ -153,6 +154,21 @@ class _QuizDetailsState extends State<QuizDetails> {
             ),
           );
         },
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.04),
+        child: CustomButton(
+          text: 'NEXT',
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        MainScreen(userType: 'sitter', initialIndex: 0),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

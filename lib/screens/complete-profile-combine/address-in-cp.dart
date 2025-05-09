@@ -699,75 +699,84 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         final double screenHeight =
                             MediaQuery.of(context).size.height;
                         return AlertDialog(
-                          contentPadding: const EdgeInsets.all(16.0),
+                          contentPadding: EdgeInsets.all(screenWidth * 0.05),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.0),
-                          ),
-                          backgroundColor: Colors.white,
-                          title: Column(
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: Colors.green,
-                                size: screenWidth * 0.135,
-                              ),
-                              SizedBox(height: 8.0),
-                              Text(
-                                "Success",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 20,
-                                  fontFamily: 'Unbounded-Medium',
-                                ),
-                              ),
-                            ],
-                          ),
-                          content: Text(
-                            "You've Completed Your Profile\n Successfully!",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Regular',
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
                             ),
                           ),
-                          actions: [
-                            Center(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => MainScreen(
-                                            userType: widget.userType,
-                                            initialIndex: 0,
-                                          ),
-                                    ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8.0),
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.015,
+                          backgroundColor: Colors.white,
+                          content: SizedBox(
+                            width: screenWidth * 0.8,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.check_circle,
+                                  color: Colors.green,
+                                  size: screenWidth * 0.135,
+                                ),
+                                SizedBox(height: screenHeight * 0.01),
+                                Text(
+                                  "Success",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontFamily: 'Unbounded-Medium',
                                   ),
                                 ),
-                                child: Text(
-                                  'OK',
+                                SizedBox(height: screenHeight * 0.01),
+                                Text(
+                                  "You've Completed Your Profile Successfully!",
+                                  textAlign: TextAlign.center,
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: Colors.black,
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Regular',
                                   ),
                                 ),
-                              ),
+                                SizedBox(height: screenHeight * 0.02),
+                                SizedBox(
+                                  width: screenWidth * 0.3,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => MainScreen(
+                                                userType: widget.userType,
+                                                initialIndex: 0,
+                                              ),
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primaryButton,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          8.0,
+                                        ),
+                                      ),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.1,
+                                        vertical: screenHeight * 0.015,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'OK',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontFamily: 'Outfit-Regular',
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
+                          ),
                         );
                       },
                     );

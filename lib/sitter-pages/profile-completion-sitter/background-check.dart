@@ -395,7 +395,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                 color: Colors.green,
                                 size: size.width * 0.135,
                               ),
-                              SizedBox(height: 8.0),
+                              SizedBox(height: size.height * 0.01),
                               Text(
                                 "Success",
                                 textAlign: TextAlign.center,
@@ -413,10 +413,9 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
-                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Outfit-Medium',
                             ),
                           ),
-
                           actions: [
                             Center(
                               child: ElevatedButton(
@@ -429,9 +428,11 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                   );
                                 },
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: Color(0xFFC45632),
+                                  backgroundColor: AppColors.primaryButton,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8.0),
+                                    borderRadius: BorderRadius.circular(
+                                      size.width * 0.03,
+                                    ),
                                   ),
                                   padding: EdgeInsets.symmetric(
                                     horizontal: size.width * 0.2,
@@ -443,7 +444,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w600,
+                                    fontFamily: 'Outfit-Medium',
                                   ),
                                 ),
                               ),
@@ -453,18 +454,6 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                   );
                 },
               ),
-              // CustomButton(
-              //   text: 'RUN BACKGROUND CHECK',
-              //   onPressed: () {
-              //     Navigator.of(context).push(
-              //       MaterialPageRoute(
-              //         builder:
-              //             (context) =>
-              //                 AddBankAccount(userType: widget.userType),
-              //       ),
-              //     );
-              //   },
-              // ),
             ),
             SizedBox(height: size.height * 0.02),
           ],

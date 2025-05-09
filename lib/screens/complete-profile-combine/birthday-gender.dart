@@ -322,10 +322,31 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                       child: Padding(
                                         padding: EdgeInsets.symmetric(
                                           horizontal: size.width * 0.03,
-                                          vertical: size.height * 0.01,
                                         ),
                                         child: Row(
                                           children: [
+                                            Checkbox(
+                                              value: isSelected,
+                                              activeColor:
+                                                  AppColors.mediumGreen,
+                                              onChanged: (bool? value) {
+                                                setState(() {
+                                                  if (value == true) {
+                                                    if (!selectedGenders
+                                                        .contains(option)) {
+                                                      selectedGenders.add(
+                                                        option,
+                                                      );
+                                                    }
+                                                  } else {
+                                                    selectedGenders.remove(
+                                                      option,
+                                                    );
+                                                  }
+                                                });
+                                              },
+                                            ),
+                                            SizedBox(width: size.width * 0.01),
                                             Expanded(
                                               child: Text(
                                                 option,
@@ -337,12 +358,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                                 ),
                                               ),
                                             ),
-                                            if (isSelected)
-                                              Icon(
-                                                Icons.check,
-                                                color: AppColors.mediumGreen,
-                                                size: size.width * 0.035,
-                                              ),
                                           ],
                                         ),
                                       ),

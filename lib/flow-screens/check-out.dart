@@ -37,11 +37,7 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
 
     if (pickedFile != null) {
       final File imageFile = File(pickedFile.path);
-
-      // Get the file name from path
       final String fileName = path.basename(imageFile.path);
-
-      // Get the file size and convert to appropriate unit
       final int fileSize = await imageFile.length();
       final String formattedSize = _formatFileSize(fileSize);
 
@@ -54,8 +50,6 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
       setState(() {
         _images.add(newImage);
       });
-
-      // Simulate upload progress for this specific image
       final int imageIndex = _images.length - 1;
       Timer.periodic(Duration(milliseconds: 300), (timer) {
         setState(() {
@@ -103,7 +97,7 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
           'Check-Out',
           style: TextStyle(color: AppColors.darkGreen, fontSize: 24),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
       ),
@@ -223,104 +217,110 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                           ),
                         ),
                         SizedBox(height: screenHeight * 0.015),
-                        ListView.builder(
-                          itemCount: _images.length,
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            final ImageItem image = _images[index];
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                bottom: screenHeight * 0.02,
-                              ),
-                              child: Column(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.all(screenWidth * 0.03),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: _images.length,
+                            shrinkWrap: true,
+                            itemBuilder: (context, index) {
+                              final ImageItem image = _images[index];
+                              return Padding(
+                                padding: EdgeInsets.only(
+                                  bottom: screenHeight * 0.02,
+                                ),
+                                child: Column(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(
                                         screenWidth * 0.03,
                                       ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        CircleAvatar(
-                                          backgroundImage: FileImage(
-                                            image.file,
-                                          ),
-                                          radius: screenWidth * 0.07,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey.shade100,
+                                        borderRadius: BorderRadius.circular(
+                                          screenWidth * 0.03,
                                         ),
-                                        SizedBox(width: screenWidth * 0.03),
-                                        Expanded(
-                                          child: Text(
-                                            "${image.fileName}\n${image.fileSize}",
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontFamily: 'Outfit-Medium',
-                                              fontWeight: FontWeight.w500,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          CircleAvatar(
+                                            backgroundImage: FileImage(
+                                              image.file,
+                                            ),
+                                            radius: screenWidth * 0.07,
+                                          ),
+                                          SizedBox(width: screenWidth * 0.03),
+                                          Expanded(
+                                            child: Text(
+                                              "${image.fileName}\n${image.fileSize}",
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontFamily: 'Outfit-Medium',
+                                                fontWeight: FontWeight.w500,
+                                              ),
                                             ),
                                           ),
-                                        ),
-                                        IconButton(
-                                          onPressed: () => _deleteImage(index),
-                                          icon: Icon(
-                                            Icons.delete_outline,
-                                            color: AppColors.primaryButton,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (image.isUploading)
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: screenHeight * 0.01,
-                                      ),
-                                      child: Column(
-                                        children: [
-                                          LinearProgressIndicator(
-                                            value: image.uploadProgress,
-                                            backgroundColor: Colors.grey[300],
-                                            valueColor:
-                                                AlwaysStoppedAnimation<Color>(
-                                                  AppColors.lightGreen,
-                                                ),
-                                          ),
-                                          SizedBox(height: screenHeight * 0.01),
-                                          Align(
-                                            alignment: Alignment.centerRight,
-                                            child: Text(
-                                              "${(image.uploadProgress * 100).toInt()}%",
-                                              style: TextStyle(
-                                                fontFamily: 'Outfit-Medium',
-                                                fontSize: 12,
-                                                color: Colors.grey,
-                                              ),
+                                          IconButton(
+                                            onPressed:
+                                                () => _deleteImage(index),
+                                            icon: Icon(
+                                              Icons.delete_outline,
+                                              color: AppColors.primaryButton,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  // else
-                                  //   Padding(
-                                  //     padding: const EdgeInsets.only(
-                                  //       top: 8.0,
-                                  //     ),
-                                  //     child: Align(
-                                  //       alignment: Alignment.centerRight,
-                                  //       child: Text(
-                                  //         "100%",
-                                  //         style: TextStyle(
-                                  //           fontWeight: FontWeight.bold,
-                                  //         ),
-                                  //       ),
-                                  //     ),
-                                  //   ),
-                                ],
-                              ),
-                            );
-                          },
+                                    if (image.isUploading)
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: screenHeight * 0.01,
+                                        ),
+                                        child: Column(
+                                          children: [
+                                            LinearProgressIndicator(
+                                              value: image.uploadProgress,
+                                              backgroundColor: Colors.grey[300],
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    AppColors.lightGreen,
+                                                  ),
+                                            ),
+                                            SizedBox(
+                                              height: screenHeight * 0.01,
+                                            ),
+                                            Align(
+                                              alignment: Alignment.centerRight,
+                                              child: Text(
+                                                "${(image.uploadProgress * 100).toInt()}%",
+                                                style: TextStyle(
+                                                  fontFamily: 'Outfit-Medium',
+                                                  fontSize: 12,
+                                                  color: Colors.grey,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    // else
+                                    //   Padding(
+                                    //     padding: const EdgeInsets.only(
+                                    //       top: 8.0,
+                                    //     ),
+                                    //     child: Align(
+                                    //       alignment: Alignment.centerRight,
+                                    //       child: Text(
+                                    //         "100%",
+                                    //         style: TextStyle(
+                                    //           fontWeight: FontWeight.bold,
+                                    //         ),
+                                    //       ),
+                                    //     ),
+                                    //   ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
                         ),
                       ],
                     ),
@@ -328,7 +328,7 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                 ),
               ),
             ],
-            Spacer(),
+            SizedBox(height: screenHeight * 0.02),
             CustomButton(text: 'CONTINUE', onPressed: () {}),
           ],
         ),

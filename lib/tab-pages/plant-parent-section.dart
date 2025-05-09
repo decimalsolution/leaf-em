@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/flow-screens/check-out.dart';
+import 'package:leaf_em/flow-screens/appointment-overview-check-in.dart';
+// import 'package:leaf_em/flow-screens/check-out.dart';
 // import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
@@ -68,7 +69,9 @@ class _PlantParentSectionState extends State<PlantParentSection> {
               InkWell(
                 onTap: () {
                   Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => CheckOutScreen()),
+                    MaterialPageRoute(
+                      builder: (context) => AppointmentOverviewCheckIn(),
+                    ),
                   );
                 },
                 child: ButtonCards(

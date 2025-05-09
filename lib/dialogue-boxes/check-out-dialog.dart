@@ -73,7 +73,8 @@ class CheckOutDialog extends StatelessWidget {
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const SitterCompleted(),
+                            builder:
+                                (context) => const SitterCompletedAppointment(),
                           ),
                         );
                       },

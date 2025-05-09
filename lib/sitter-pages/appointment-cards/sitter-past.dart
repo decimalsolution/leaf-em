@@ -47,7 +47,7 @@ class SitterPastAppointments extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return SitterCompleted();
+                      return SitterCompletedAppointment();
                     },
                   ),
                 );

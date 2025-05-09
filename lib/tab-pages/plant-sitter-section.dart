@@ -314,7 +314,9 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => SitterCompleted()),
+              MaterialPageRoute(
+                builder: (context) => SitterCompletedAppointment(),
+              ),
             );
           },
           child: ButtonCards(

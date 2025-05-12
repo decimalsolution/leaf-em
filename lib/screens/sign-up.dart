@@ -3,6 +3,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
@@ -21,21 +22,29 @@ class _SignupState extends State<Signup> {
   final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+
   bool isChecked = false;
   String? userType;
-  // String? _firstNameError;
-  // String? _lastNameError;
-  // String? _emailError;
-  // String? _phoneError;
-  // String? _passwordError;
-  // String? _confirmPasswordError;
+
+  String? _firstNameError;
+  String? _lastNameError;
+  String? _emailError;
+  String? _phoneError;
+  String? _passwordError;
+  String? _confirmPasswordError;
+
   @override
   void initState() {
-    // _firstNameController.addListener(_validateFirstName);
-    // _lastNameController.addListener(_validateLastName);
+    _firstNameController.addListener(_validateFirstName);
+    _lastNameController.addListener(_validateLastName);
+    _emailController.addListener(_validateEmail);
+    _phoneController.addListener(_validatePhone);
+    _passwordController.addListener(_validatePassword);
+    _confirmPasswordController.addListener(_validateConfirmPassword);
     super.initState();
   }
 
+  @override
   void dispose() {
     _firstNameController.dispose();
     _lastNameController.dispose();
@@ -46,12 +55,68 @@ class _SignupState extends State<Signup> {
     super.dispose();
   }
 
-  // void _validateFirstName() {
-  //   setState(() {
-  //     _firstNameError =
-  //         _firstNameController.text.isEmpty ? 'First name is required' : null;
-  //   });
-  // }
+  void _validateFirstName() {
+    setState(() {
+      _firstNameError = Validators.validateFristname(_firstNameController.text);
+    });
+  }
+
+  void _validateLastName() {
+    setState(() {
+      _lastNameError = Validators.validateLastname(_lastNameController.text);
+    });
+  }
+
+  void _validateEmail() {
+    setState(() {
+      _emailError = Validators.validateEmail(_emailController.text);
+    });
+  }
+
+  void _validatePhone() {
+    setState(() {
+      _phoneError = Validators.validatePhone(_phoneController.text);
+    });
+  }
+
+  void _validatePassword() {
+    setState(() {
+      _passwordError = Validators.validateStrongPassword(
+        _passwordController.text,
+      );
+      _confirmPasswordError = Validators.validatePasswordMatch(
+        _passwordController.text,
+        _confirmPasswordController.text,
+      );
+    });
+  }
+
+  void _validateConfirmPassword() {
+    setState(() {
+      _confirmPasswordError = Validators.validatePasswordMatch(
+        _passwordController.text,
+        _confirmPasswordController.text,
+      );
+    });
+  }
+
+  bool _validateAllFields() {
+    _validateFirstName();
+    _validateLastName();
+    _validateEmail();
+    _validatePhone();
+    _validatePassword();
+    _validateConfirmPassword();
+
+    return _firstNameError == null &&
+        _lastNameError == null &&
+        _emailError == null &&
+        _phoneError == null &&
+        _passwordError == null &&
+        _confirmPasswordError == null &&
+        isChecked &&
+        userType != null;
+  }
 
   void _showModelSheet() {
     final size = MediaQuery.of(context).size;
@@ -175,7 +240,7 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back_ios,
@@ -317,6 +382,12 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'First Name*',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
+                  errorText: _firstNameError,
+                  onChanged: (value) {
+                    setState(() {
+                      _firstNameError = Validators.validateFristname(value);
+                    });
+                  },
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
@@ -324,6 +395,12 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Last Name*',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
+                  errorText: _lastNameError,
+                  onChanged: (value) {
+                    setState(() {
+                      _lastNameError = Validators.validateLastname(value);
+                    });
+                  },
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
@@ -331,6 +408,12 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Email Address*',
                   maxLines: 1,
                   keyboardType: TextInputType.emailAddress,
+                  errorText: _emailError,
+                  onChanged: (value) {
+                    setState(() {
+                      _emailError = Validators.validateEmail(value);
+                    });
+                  },
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
@@ -338,14 +421,40 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Cell Number (+1 415 555 0132)*',
                   maxLines: 1,
                   keyboardType: TextInputType.phone,
+                  errorText: _phoneError,
+                  onChanged: (value) {
+                    setState(() {
+                      _phoneError = Validators.validatePhone(value);
+                    });
+                  },
                 ),
                 PasswordField(
                   hintText: 'Password*',
                   controller: _passwordController,
+                  errorText: _passwordError,
+                  onChanged: (value) {
+                    setState(() {
+                      _passwordError = Validators.validateStrongPassword(value);
+                      // Revalidate confirm password when password changes
+                      _confirmPasswordError = Validators.validatePasswordMatch(
+                        _passwordController.text,
+                        _confirmPasswordController.text,
+                      );
+                    });
+                  },
                 ),
                 PasswordField(
                   hintText: 'Confirm Password*',
                   controller: _confirmPasswordController,
+                  errorText: _confirmPasswordError,
+                  onChanged: (value) {
+                    setState(() {
+                      _confirmPasswordError = Validators.validatePasswordMatch(
+                        _passwordController.text,
+                        value,
+                      );
+                    });
+                  },
                 ),
                 Padding(
                   padding: EdgeInsets.only(
@@ -362,6 +471,7 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                         onChanged: (bool? value) {
                           setState(() {
                             isChecked = value ?? false;
+                            _validateAllFields();
                           });
                         },
                       ),

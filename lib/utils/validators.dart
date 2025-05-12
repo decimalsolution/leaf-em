@@ -1,30 +1,83 @@
 class Validators {
-  //Email Validations
-  static final RegExp _emailRegExp = RegExp(
-    r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-  );
-  // Password Validations
-  static final RegExp _hasUppercase = RegExp(r'[A-Z]');
-  static final RegExp _hasLowercase = RegExp(r'[a-z]');
-  static final RegExp _hasNumber = RegExp(r'[0-9]');
-  static final RegExp _hasSpecialChar = RegExp(r'[!@#$%^&*(),.?":{}|<>]');
-  // Name Validations
-  static final RegExp _nameRegExp = RegExp(r'^[a-zA-Z\s]+$');
-  // Phone number Validations
-  static final RegExp _phoneRegExp = RegExp(r'^[0-9]{10,}$');
+  // First Name Validation
+  static String? validateFristname(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'First name is required';
+    }
 
-  // Email validation
-  static String? validateEmail(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Email is required';
+    // Check if name contains only letters and spaces
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
+      return 'First name should contain only letters';
     }
-    if (!_emailRegExp.hasMatch(value)) {
-      return 'Enter a valid email address';
+
+    // Optional: Minimum and maximum name length
+    if (value.trim().length < 2) {
+      return 'First name must be at least 2 characters long';
     }
+
+    if (value.trim().length > 50) {
+      return 'First name cannot exceed 50 characters';
+    }
+
     return null;
   }
 
-  // Basic password validation for login
+  // Last Name Validation
+  static String? validateLastname(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Last name is required';
+    }
+
+    // Check if name contains only letters and spaces
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
+      return 'Last name should contain only letters';
+    }
+
+    // Optional: Minimum and maximum name length
+    if (value.trim().length < 2) {
+      return 'Last name must be at least 2 characters long';
+    }
+
+    if (value.trim().length > 50) {
+      return 'Last name cannot exceed 50 characters';
+    }
+
+    return null;
+  }
+
+  // Email Validation for Signup
+  static String? validateEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Email address is required';
+    }
+
+    // Comprehensive email validation regex
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      caseSensitive: false,
+    );
+
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid email address';
+    }
+
+    final validDomains = [
+      'gmail.com',
+      'yahoo.com',
+      'hotmail.com',
+      'outlook.com',
+      'icloud.com',
+      'protonmail.com',
+    ];
+
+    final domain = value.trim().split('@').last.toLowerCase();
+    if (!validDomains.contains(domain)) {
+      return 'Please use a common email provider';
+    }
+
+    return null;
+  }
+
   static String? validatePassword(String? value) {
     if (value == null || value.isEmpty) {
       return 'Password is required';
@@ -35,138 +88,171 @@ class Validators {
     return null;
   }
 
-  // Strong password validation for registration
-  static String? validateStrongPassword(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password is required';
-    }
-    if (value.length < 8) {
-      return 'Password must be at least 8 characters';
+  // Email Validation for Sign In
+  static String? validateSignInEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email address';
     }
 
-    // Create a list of password problems
-    List<String> problems = [];
+    // Basic email format validation
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      caseSensitive: false,
+    );
 
-    if (!_hasUppercase.hasMatch(value)) {
-      problems.add('uppercase letter');
-    }
-    if (!_hasLowercase.hasMatch(value)) {
-      problems.add('lowercase letter');
-    }
-    if (!_hasNumber.hasMatch(value)) {
-      problems.add('number');
-    }
-    if (!_hasSpecialChar.hasMatch(value)) {
-      problems.add('special character');
-    }
-
-    // If there are problems, return them
-    if (problems.isNotEmpty) {
-      return 'Password must include at least one ${problems.join(', ')}';
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid email address';
     }
 
     return null;
   }
 
-  // Password matching validation
+  // Phone Number Validation
+  static String? validatePhone(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Phone number is required';
+    }
+
+    // Remove all non-digit characters
+    final cleanedNumber = value.replaceAll(RegExp(r'\D'), '');
+
+    // Validate US phone number format (10 digits)
+    if (cleanedNumber.length != 10) {
+      return 'Please enter a valid 10-digit phone number';
+    }
+
+    // Optional: Additional checks for area codes, etc.
+    final areaCode = cleanedNumber.substring(0, 3);
+    final invalidAreaCodes = ['000', '911'];
+
+    if (invalidAreaCodes.contains(areaCode)) {
+      return 'Invalid area code';
+    }
+
+    return null;
+  }
+
+  // Strong Password Validation for Signup
+  static String? validateStrongPassword(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Password is required';
+    }
+
+    // Minimum password length
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters long';
+    }
+
+    // Check for at least one uppercase letter
+    if (!value.contains(RegExp(r'[A-Z]'))) {
+      return 'Password must contain at least one uppercase letter';
+    }
+
+    // Check for at least one lowercase letter
+    if (!value.contains(RegExp(r'[a-z]'))) {
+      return 'Password must contain at least one lowercase letter';
+    }
+
+    // Check for at least one number
+    if (!value.contains(RegExp(r'[0-9]'))) {
+      return 'Password must contain at least one number';
+    }
+
+    // Check for at least one special character
+    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+      return 'Password must contain at least one special character';
+    }
+
+    // Optional: Check for common passwords
+    final commonPasswords = [
+      'password',
+      '123456',
+      'qwerty',
+      'admin',
+      'letmein',
+    ];
+
+    if (commonPasswords.contains(value.toLowerCase())) {
+      return 'This password is too common. Please choose a different one.';
+    }
+
+    return null;
+  }
+
+  // Password Validation for Sign In
+  static String? validateSignInPassword(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your password';
+    }
+
+    // Minimum length check
+    if (value.length < 6) {
+      return 'Password must be at least 6 characters long';
+    }
+
+    return null;
+  }
+
+  // Password Match Validation
   static String? validatePasswordMatch(
     String? password,
     String? confirmPassword,
   ) {
-    if (confirmPassword == null || confirmPassword.isEmpty) {
+    if (password == null || confirmPassword == null) {
       return 'Please confirm your password';
     }
-    if (password != confirmPassword) {
+
+    if (password.trim() != confirmPassword.trim()) {
       return 'Passwords do not match';
     }
-    return null;
-  }
-
-  // Name validation
-  static String? validateName(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Name is required';
-    }
-    if (value.length < 2) {
-      return 'Name must be at least 2 characters';
-    }
-    if (!_nameRegExp.hasMatch(value)) {
-      return 'Name should only contain letters';
-    }
-    return null;
-  }
-
-  // Phone number validation
-  static String? validatePhone(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Phone number is required';
-    }
-    if (!_phoneRegExp.hasMatch(value)) {
-      return 'Enter a valid 10-digit phone number';
-    }
-    return null;
-  }
-
-  // Username validation
-  static String? validateFristname(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'First Name is required';
-    }
-    if (value.length < 4) {
-      return 'First Name must be at least 4 characters';
-    }
-    return null;
-  }
-
-  // Lastname validation
-  static String? validateLastname(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Last Name is required';
-    }
-    if (value.length < 4) {
-      return 'Last Name must be at least 4 characters';
-    }
-    return null;
-  }
-
-  // Address validation
-  static String? validateAddress(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Address is required';
-    }
-    if (value.length < 10) {
-      return 'Address must be at least 10 characters';
-    }
-    return null;
-  }
-
-  //Zip code validation
-  static String? validateZipCode(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Zip code is required';
-    }
-    if (value.length < 5) {
-      return 'Zip code must be at least 5 characters';
-    }
-    return null;
-  }
-
-  // Date validation
-  static String? validateDate(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Date is required';
-    }
-
-    // Add more complex date validation logic if needed
 
     return null;
   }
 
-  // Required field validation
-  static String? validateRequired(String? value, String fieldName) {
-    if (value == null || value.isEmpty) {
-      return '$fieldName is required';
+  // Validate Remembered Email Format
+  static bool isValidRememberedEmail(String? email) {
+    if (email == null || email.trim().isEmpty) {
+      return false;
     }
+
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      caseSensitive: false,
+    );
+
+    return emailRegex.hasMatch(email.trim());
+  }
+
+  // Validate Password Reset Email
+  static String? validatePasswordResetEmail(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please enter your email address';
+    }
+
+    final emailRegex = RegExp(
+      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
+      caseSensitive: false,
+    );
+
+    if (!emailRegex.hasMatch(value.trim())) {
+      return 'Please enter a valid email address';
+    }
+
     return null;
+  }
+
+  // Sanitize Input
+  static String sanitizeInput(String input) {
+    // Remove leading and trailing whitespace
+    return input.trim();
+  }
+
+  // Check if Sign In Credentials Seem Valid
+  static bool areSignInCredentialsBasicallyValid(
+    String email,
+    String password,
+  ) {
+    return validateSignInEmail(email) == null &&
+        validateSignInPassword(password) == null;
   }
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class Summary extends StatelessWidget {
@@ -171,7 +171,7 @@ class Summary extends StatelessWidget {
                                     MaterialPageRoute(
                                       builder:
                                           (context) =>
-                                              const PaymentOverviewScreen(),
+                                              const RequestedAppointment(),
                                     ),
                                   );
                                 },

@@ -194,8 +194,8 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                 ),
               ),
             ),
-            if (_images.isNotEmpty) ...[
-              SizedBox(height: screenHeight * 0.02),
+            SizedBox(height: screenHeight * 0.02),
+            if (_images.isNotEmpty)
               Expanded(
                 child: Card(
                   shape: RoundedRectangleBorder(
@@ -207,7 +207,6 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                     padding: EdgeInsets.all(screenWidth * 0.03),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           'Uploaded Images',
@@ -221,7 +220,6 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                         Expanded(
                           child: ListView.builder(
                             itemCount: _images.length,
-                            shrinkWrap: true,
                             itemBuilder: (context, index) {
                               final ImageItem image = _images[index];
                               return Padding(
@@ -229,6 +227,7 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                                   bottom: screenHeight * 0.02,
                                 ),
                                 child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Container(
                                       padding: EdgeInsets.all(
@@ -312,8 +311,9 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
                     ),
                   ),
                 ),
-              ),
-            ],
+              )
+            else
+              Expanded(child: SizedBox()),
             SizedBox(height: screenHeight * 0.02),
             CustomButton(
               text: 'CONTINUE',

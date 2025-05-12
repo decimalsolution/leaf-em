@@ -50,6 +50,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (widget.userType == 'Plant Parent') {
       currentStep = 2;
       totalSteps = 2;
+      _getCurrentLocation();
     } else {
       currentStep = 2;
       totalSteps = 6;
@@ -443,7 +444,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   screenWidth * 0.035,
                                 ),
                                 borderSide: BorderSide(
-                                  color: Color(0xFF304D0A),
+                                  color: AppColors.darkGreen,
                                   width: screenWidth * 0.003,
                                 ),
                               ),
@@ -452,7 +453,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   screenWidth * 0.035,
                                 ),
                                 borderSide: BorderSide(
-                                  color: Color(0xFF304D0A),
+                                  color: AppColors.darkGreen,
                                   width: screenWidth * 0.003,
                                 ),
                               ),
@@ -461,11 +462,37 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   screenWidth * 0.035,
                                 ),
                                 borderSide: BorderSide(
-                                  color: Color(0xFF304D0A),
+                                  color: AppColors.darkGreen,
                                   width: screenWidth * 0.003,
                                 ),
                               ),
                             ),
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Container(
+                            height: screenHeight * 0.3,
+                            child:
+                                _selectedPosition == null
+                                    ? Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primaryButton,
+                                      ),
+                                    )
+                                    : GoogleMap(
+                                      scrollGesturesEnabled: false,
+                                      initialCameraPosition: CameraPosition(
+                                        target: _selectedPosition!,
+                                        zoom: 14,
+                                      ),
+                                      markers: _markers,
+                                      onMapCreated: (
+                                        GoogleMapController controller,
+                                      ) {
+                                        _mapController = controller;
+                                      },
+                                      myLocationEnabled: true,
+                                      myLocationButtonEnabled: true,
+                                    ),
                           ),
                         ],
                         if (widget.userType != 'Plant Parent') ...[
@@ -483,7 +510,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             height: screenHeight * 0.3,
                             child:
                                 _selectedPosition == null
-                                    ? Center(child: CircularProgressIndicator())
+                                    ? Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primaryButton,
+                                      ),
+                                    )
                                     : GoogleMap(
                                       initialCameraPosition: CameraPosition(
                                         target: _selectedPosition!,
@@ -584,33 +615,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             },
                           ),
                           SizedBox(height: screenHeight * 0.015),
-                          // Row(
-                          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          //   children: [
-                          //     Text(
-                          //       "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                          //       style: TextStyle(
-                          //         fontSize: 16,
-                          //         fontFamily: 'Outfit-Regular',
-                          //         color: Colors.black,
-                          //       ),
-                          //     ),
-                          //     Expanded(
-                          //       child: Slider(
-                          //         value: metersToMiles(_radius),
-                          //         min: 0,
-                          //         max: 50,
-                          //         divisions: 10,
-                          //         activeColor: AppColors.primaryButton,
-                          //         onChanged: (newMiles) {
-                          //           setState(() {
-                          //             _radius = milesToMeters(newMiles);
-                          //           });
-                          //         },
-                          //       ),
-                          //     ),
-                          //   ],
-                          // ),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [

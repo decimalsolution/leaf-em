@@ -117,7 +117,12 @@ class _AppointmentOverviewCheckInState
         backgroundColor: Colors.transparent,
         elevation: 0,
         titleSpacing: -screenWidth * 0.03,
-        leading: Icon(Icons.arrow_back_ios, color: AppColors.darkGreen),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: AppColors.darkGreen),
+          onPressed: () {
+            Navigator.of(context).pop();
+          },
+        ),
         title: Text(
           'Appointment overview',
           style: TextStyle(

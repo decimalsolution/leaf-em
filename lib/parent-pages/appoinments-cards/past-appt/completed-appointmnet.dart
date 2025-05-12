@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/completed-appointment%20overview.dart';
+import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -13,6 +15,63 @@ class CompletedAppointmnet extends StatefulWidget {
 
 class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
   bool iscompleted = true;
+  void _showPopupMenu(BuildContext context, Offset offset) async {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+
+    await showMenu(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromPoints(offset, offset),
+        Rect.fromPoints(Offset.zero, overlay.size.bottomRight(Offset.zero)),
+      ),
+      color: Colors.white,
+      items: [
+        PopupMenuItem(
+          value: 'dispute',
+          child: Row(
+            children: [
+              Text(
+                'Dispute',
+                style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'view_details',
+          child: Row(
+            children: [
+              Text(
+                'View Details',
+                style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ).then((value) {
+      if (value == 'dispute') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return DisputeScreen();
+            },
+          ),
+        );
+      } else if (value == 'view_details') {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) {
+              return CompletedAppointmentOverview();
+            },
+          ),
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +141,14 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                             ],
                           ),
                           Spacer(),
-                          Icon(Icons.more_vert, color: Colors.grey),
+                          GestureDetector(
+                            onTapDown:
+                                (details) => _showPopupMenu(
+                                  context,
+                                  details.globalPosition,
+                                ),
+                            child: Icon(Icons.more_vert, color: Colors.grey),
+                          ),
                         ],
                       ),
                       SizedBox(height: screenHeight * 0.015),

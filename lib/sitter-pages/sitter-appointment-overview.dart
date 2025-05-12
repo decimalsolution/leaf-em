@@ -19,15 +19,10 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   late GoogleMapController mapController;
   LatLng? _currentLatLng;
   String? _currentAddress;
-
-  // Service details
   double _baseRate = 15.00;
   double _serviceFeePercentage = 0.10;
   String _serviceDescription = '1-5 Plants';
-
-  // Calculate service fee
   double get _serviceFee => _baseRate * _serviceFeePercentage;
-  // Calculate total
   double get _total => _baseRate + _serviceFee;
 
   final TextEditingController _rateController = TextEditingController();

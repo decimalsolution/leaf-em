@@ -14,7 +14,7 @@ class AppointmentOverview extends StatefulWidget {
 }
 
 class _AppointmentOverviewState extends State<AppointmentOverview> {
-  bool isaccepted = true;
+  bool isaccepted = false;
   late GoogleMapController mapController;
   LatLng? _currentLatLng;
   String? _currentAddress;

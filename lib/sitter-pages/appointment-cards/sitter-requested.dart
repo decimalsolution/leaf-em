@@ -90,11 +90,11 @@ class _SitterRequestedAppointmentState
                                 ),
                               ],
                             ),
-                            Spacer(),
-                            IconButton(
-                              icon: Icon(Icons.more_vert_sharp),
-                              onPressed: () {},
-                            ),
+                            // Spacer(),
+                            // IconButton(
+                            //   icon: Icon(Icons.more_vert_sharp),
+                            //   onPressed: () {},
+                            // ),
                           ],
                         ),
                         SizedBox(height: screenHeight * 0.015),

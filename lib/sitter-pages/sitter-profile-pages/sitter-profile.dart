@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/availability.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/backgroundcheck.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/bank-info.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/servicearea.dart';
@@ -35,6 +36,7 @@ class SitterProfile extends StatelessWidget {
           _buildListTile(context, 'Profile', SitterProfileInfo()),
           _buildListTile(context, 'Service Area', ServiceArea()),
           _buildListTile(context, 'Set My Rate', SetMyRate()),
+          _buildListTile(context, 'Availability', Availability()),
           _buildListTile(context, 'Bank Information', BankInfo()),
           _buildListTile(context, 'Background Checkr', Backgroundcheck()),
           _buildListTile(context, 'Earnings', Wallet()),

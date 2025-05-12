@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/sitter-background.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';

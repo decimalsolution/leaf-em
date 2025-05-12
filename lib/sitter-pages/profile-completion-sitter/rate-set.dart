@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
@@ -65,7 +65,7 @@ class _SetRateState extends State<SetRate> {
                       SizedBox(height: screenHeight * 0.015),
                       ProgressDivider(
                         userType: widget.userType,
-                        currentStep: 3,
+                        currentStep: 4,
                       ),
                       SizedBox(height: screenHeight * 0.01),
                       Center(
@@ -84,7 +84,9 @@ class _SetRateState extends State<SetRate> {
                           padding: EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: Colors.amber.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
                             border: Border.all(color: Colors.amber),
                           ),
                           child: Text(
@@ -243,7 +245,7 @@ class _SetRateState extends State<SetRate> {
                   MaterialPageRoute(
                     builder:
                         (context) =>
-                            AddresstoCompleteProfile(userType: widget.userType),
+                            SitterOnboarding(userType: widget.userType),
                   ),
                 );
               },

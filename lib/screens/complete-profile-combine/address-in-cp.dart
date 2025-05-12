@@ -4,8 +4,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -51,7 +51,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       currentStep = 2;
       totalSteps = 2;
     } else {
-      currentStep = 4;
+      currentStep = 2;
       totalSteps = 6;
       _getCurrentLocation();
     }
@@ -285,7 +285,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     SizedBox(height: screenHeight * 0.01),
                     ProgressDivider(
                       userType: widget.userType,
-                      currentStep: widget.userType == 'Plant Parent' ? 2 : 4,
+                      currentStep: widget.userType == 'Plant Parent' ? 2 : 2,
                     ),
                     SizedBox(height: screenHeight * 0.01),
                     Center(
@@ -784,7 +784,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => SitterOnboarding(userType: ''),
+                        builder:
+                            (context) =>
+                                SitterBackground(userType: widget.userType),
                       ),
                     );
                   }

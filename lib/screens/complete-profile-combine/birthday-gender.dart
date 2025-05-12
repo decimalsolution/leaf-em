@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
-import 'package:leaf_em/screens/complete-profile-combine/sitter-background.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -499,7 +498,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               : Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder:
-                                      (context) => SitterBackground(
+                                      (context) => AddresstoCompleteProfile(
                                         userType: widget.userType,
                                       ),
                                 ),

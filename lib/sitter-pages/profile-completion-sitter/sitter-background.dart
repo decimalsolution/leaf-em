@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/rate-set.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-set.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
@@ -51,7 +51,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       SizedBox(height: screenHeight * 0.015),
                       ProgressDivider(
                         userType: widget.userType,
-                        currentStep: 2,
+                        currentStep: 3,
                       ),
                       SizedBox(height: screenHeight * 0.01),
                       Center(

@@ -14,7 +14,7 @@ class RefundedAppointments extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
         title: Text(
-          'Completed Appointment',
+          'Refunded Appointment',
           style: TextStyle(
             fontSize: 24,
             fontFamily: 'Unbounded-Bold',

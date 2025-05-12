@@ -70,15 +70,23 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF6F7F9),
+      backgroundColor: Colors.white,
       appBar: AppBar(
+        titleSpacing: -screenWidth * 0.03,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new),
           onPressed: () {
             Navigator.of(context).pop();
           },
         ),
-        title: const Text('Appointment Overview'),
+        title: Text(
+          'Appointment Overview',
+          style: TextStyle(
+            fontSize: 20,
+            fontFamily: 'Unbounded-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 1,
@@ -88,7 +96,93 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         child: SingleChildScrollView(
           child: Column(
             children: [
+              if (!isaccepted)
+                Container(
+                  padding: EdgeInsets.all(screenWidth * 0.03),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: Colors.blue,
+                            size: screenWidth * 0.05,
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
+                          Expanded(
+                            child: Text(
+                              "Kirsten Michelle has updated your Appointment No. APT1 amount to \$20.00. Do you accept the changes?",
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 14,
+                              ),
+                              textAlign: TextAlign.justify,
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
+                        ],
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () {
+                              setState(() {
+                                isaccepted = false;
+                              });
+                            },
+                            child: Text(
+                              "REJECT",
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Colors.black,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                isaccepted = true;
+                              });
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryButton,
+                              padding: EdgeInsets.symmetric(
+                                vertical: screenHeight * 0.005,
+                                horizontal: screenWidth * 0.03,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              "ACCEPT",
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              SizedBox(height: screenHeight * 0.02),
               Card(
+                color: Colors.white,
                 elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
@@ -172,6 +266,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
               ),
               SizedBox(height: screenHeight * 0.01),
               Card(
+                color: Colors.white,
                 elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
@@ -188,11 +283,11 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                             backgroundColor: Colors.grey,
                             child: Icon(
                               Icons.person,
-                              size: 40,
+                              size: screenWidth * 0.07,
                               color: Colors.white,
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          SizedBox(width: screenWidth * 0.02),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -289,6 +384,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
               ),
               SizedBox(height: screenHeight * 0.02),
               Card(
+                color: Colors.white,
                 child: Padding(
                   padding: EdgeInsets.all(screenWidth * 0.03),
                   child: Column(

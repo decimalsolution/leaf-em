@@ -111,6 +111,14 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       width: 1,
                     ),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: AppColors.darkGreen,
+                      width: 1,
+                    ),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
                   prefixIcon: Icon(Icons.attach_money),
                 ),
               ),
@@ -176,7 +184,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
             fontSize: 20,
           ),
         ),
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
@@ -186,15 +194,68 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
       ),
       body: Padding(
         padding: EdgeInsets.all(screenWidth * 0.03),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (_saveChanges)
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_saveChanges)
+                Container(
+                  padding: EdgeInsets.all(screenWidth * 0.03),
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        spreadRadius: 2,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset(
+                        'assets/icons/infoBadg.png',
+                        width: screenWidth * 0.03,
+                      ),
+                      SizedBox(width: screenWidth * 0.02),
+                      Expanded(
+                        child: Text(
+                          "Please await Parent Name decision on the updated amount \$${_total.toStringAsFixed(2)}. for the Appointment No. # Thank you for your patience!",
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.mediumGreen,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                          textAlign: TextAlign.left,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              if (_saveChanges) SizedBox(height: screenHeight * 0.02),
+              Row(
+                children: [
+                  Icon(Icons.location_on, color: AppColors.mediumGreen),
+                  SizedBox(width: screenWidth * 0.02),
+                  Text(
+                    'Appointment Address',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: AppColors.mediumGreen,
+                      fontFamily: 'Unbounded-Medium',
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.02),
               Container(
                 padding: EdgeInsets.all(screenWidth * 0.03),
-                width: double.infinity,
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen.withOpacity(0.3),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
                   boxShadow: [
                     BoxShadow(
@@ -205,357 +266,320 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     ),
                   ],
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Image.asset(
-                      'assets/icons/infoBadg.png',
-                      width: screenWidth * 0.03,
+                    Container(
+                      height: screenHeight * 0.2,
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      ),
+                      child:
+                          _currentLatLng == null
+                              ? const Center(child: CircularProgressIndicator())
+                              : ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
+                                child: GoogleMap(
+                                  initialCameraPosition: CameraPosition(
+                                    target: _currentLatLng!,
+                                    zoom: 15,
+                                  ),
+                                  markers: {
+                                    Marker(
+                                      markerId: const MarkerId(
+                                        'currentLocation',
+                                      ),
+                                      position: _currentLatLng!,
+                                    ),
+                                  },
+                                  onMapCreated: (
+                                    GoogleMapController controller,
+                                  ) {
+                                    mapController = controller;
+                                  },
+                                  zoomControlsEnabled: false,
+                                  myLocationButtonEnabled: false,
+                                ),
+                              ),
                     ),
-                    SizedBox(width: screenWidth * 0.02),
-                    Expanded(
-                      child: Text(
-                        "Please await Parent Name decision on the updated amount \$${_total.toStringAsFixed(2)}. for the Appointment No. # Thank you for your patience!",
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: AppColors.mediumGreen,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                        textAlign: TextAlign.left,
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      _currentAddress ?? 'Fetching location...',
+                      style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
                       ),
                     ),
                   ],
                 ),
               ),
-            if (_saveChanges) SizedBox(height: screenHeight * 0.02),
-            Row(
-              children: [
-                Icon(Icons.location_on, color: AppColors.mediumGreen),
-                SizedBox(width: screenWidth * 0.02),
-                Text(
-                  'Appointment Address',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Medium',
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Container(
-              padding: EdgeInsets.all(screenWidth * 0.03),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    height: screenHeight * 0.2,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    child:
-                        _currentLatLng == null
-                            ? const Center(child: CircularProgressIndicator())
-                            : ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                screenWidth * 0.03,
-                              ),
-                              child: GoogleMap(
-                                initialCameraPosition: CameraPosition(
-                                  target: _currentLatLng!,
-                                  zoom: 15,
-                                ),
-                                markers: {
-                                  Marker(
-                                    markerId: const MarkerId('currentLocation'),
-                                    position: _currentLatLng!,
-                                  ),
-                                },
-                                onMapCreated: (GoogleMapController controller) {
-                                  mapController = controller;
-                                },
-                                zoomControlsEnabled: false,
-                                myLocationButtonEnabled: false,
-                              ),
-                            ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Text(
-                    _currentAddress ?? 'Fetching location...',
-                    style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 16,
-                      fontFamily: 'Outfit',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Row(
-              children: [
-                Icon(
-                  Icons.calendar_month_outlined,
-                  color: AppColors.mediumGreen,
-                ),
-                SizedBox(width: screenWidth * 0.02),
-                Text(
-                  'Appointment Summary',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Medium',
-                  ),
-                ),
-                Spacer(),
-                if (_isAccepted)
-                  IconButton(
-                    icon: Image.asset(
-                      'assets/images/edit.png',
-                      width: screenWidth * 0.04,
-                      color: AppColors.primaryButton,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _isEditing = true;
-                      });
-                    },
-                  ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(screenWidth * 0.03),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  InkWell(
-                    onTap: _isEditing ? _showEditRateDialog : null,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        if (_isAccepted)
-                          Icon(
-                            _isEditing ? Icons.edit : Icons.arrow_forward_ios,
-                            color:
-                                _isEditing
-                                    ? AppColors.primaryButton
-                                    : Colors.green,
-                            size: screenWidth * 0.03,
-                          ),
-                        SizedBox(width: screenWidth * 0.015),
-                        Text(
-                          _serviceDescription,
-                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                        ),
-                        const Spacer(),
-                        Text(
-                          '\$${_baseRate.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Outfit',
-                            color:
-                                _isEditing
-                                    ? AppColors.primaryButton
-                                    : Colors.black,
-                          ),
-                        ),
-                        if (_isEditing)
-                          Icon(
-                            Icons.arrow_forward_ios,
-                            color: AppColors.primaryButton,
-                            size: screenWidth * 0.03,
-                          ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Divider(color: Colors.grey[300], thickness: 1),
-                  SizedBox(height: screenHeight * 0.01),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Subtotal',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                      Text(
-                        '\$${_baseRate.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: screenHeight * 0.005),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Platform Service Fee',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                      Text(
-                        '\$${_serviceFee.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Divider(color: Colors.grey[300], thickness: 1),
-                  SizedBox(height: screenHeight * 0.01),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Total',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                      Text(
-                        '\$${_total.toStringAsFixed(2)}',
-                        style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                  if (_isEditing)
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () {
-                              setState(() {
-                                _isEditing = false;
-                                // Reset to original values if needed
-                                _rateController.text = _baseRate
-                                    .toStringAsFixed(2);
-                              });
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: AppColors.darkGreen),
-                              padding: EdgeInsets.symmetric(
-                                vertical: screenHeight * 0.015,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.03,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              'DISCARD',
-                              style: TextStyle(
-                                color: AppColors.darkGreen,
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.02),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              setState(() {
-                                _saveChanges = true;
-                                _isEditing = false;
-                              });
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: const Text(
-                              'SAVE CHANGES',
-                              style: TextStyle(color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  SizedBox(height: screenHeight * 0.01),
-                ],
-              ),
-            ),
-            const Spacer(),
-            if (!_isAccepted)
+              SizedBox(height: screenHeight * 0.02),
               Row(
                 children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          _isAccepted = true;
-                        });
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryButton,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        'ACCEPT',
-                        style: TextStyle(color: Colors.white),
-                      ),
+                  Icon(
+                    Icons.calendar_month_outlined,
+                    color: AppColors.mediumGreen,
+                  ),
+                  SizedBox(width: screenWidth * 0.02),
+                  Text(
+                    'Appointment Summary',
+                    style: TextStyle(
+                      fontSize: 18,
+                      color: AppColors.mediumGreen,
+                      fontFamily: 'Unbounded-Medium',
                     ),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {},
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(color: AppColors.darkGreen),
-                        padding: EdgeInsets.symmetric(
-                          vertical: screenHeight * 0.015,
+                  Spacer(),
+                  if (_isAccepted)
+                    IconButton(
+                      icon: Image.asset(
+                        'assets/images/edit.png',
+                        width: screenWidth * 0.04,
+                        color: AppColors.primaryButton,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _isEditing = true;
+                        });
+                      },
+                    ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(screenWidth * 0.03),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.2),
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: _isEditing ? _showEditRateDialog : null,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          if (_isAccepted)
+                            Icon(
+                              _isEditing ? Icons.edit : Icons.arrow_forward_ios,
+                              color:
+                                  _isEditing
+                                      ? AppColors.primaryButton
+                                      : Colors.green,
+                              size: screenWidth * 0.03,
+                            ),
+                          SizedBox(width: screenWidth * 0.015),
+                          Text(
+                            _serviceDescription,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit',
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '\$${_baseRate.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit',
+                              color:
+                                  _isEditing
+                                      ? AppColors.primaryButton
+                                      : Colors.black,
+                            ),
+                          ),
+                          if (_isEditing)
+                            Icon(
+                              Icons.arrow_forward_ios,
+                              color: AppColors.primaryButton,
+                              size: screenWidth * 0.03,
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Divider(color: Colors.grey[300], thickness: 1),
+                    SizedBox(height: screenHeight * 0.01),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Subtotal',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
+                        Text(
+                          '\$${_baseRate.toStringAsFixed(2)}',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: screenHeight * 0.005),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Platform Service Fee',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                        ),
+                        Text(
+                          '\$${_serviceFee.toStringAsFixed(2)}',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Divider(color: Colors.grey[300], thickness: 1),
+                    SizedBox(height: screenHeight * 0.01),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Total',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                        ),
+                        Text(
+                          '\$${_total.toStringAsFixed(2)}',
+                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    if (_isEditing)
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _isEditing = false;
+                                  _rateController.text = _baseRate
+                                      .toStringAsFixed(2);
+                                });
+                              },
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(color: AppColors.darkGreen),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: screenHeight * 0.015,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.03,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                'DISCARD',
+                                style: TextStyle(
+                                  color: AppColors.darkGreen,
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _saveChanges = true;
+                                  _isEditing = false;
+                                });
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryButton,
+                                padding: EdgeInsets.symmetric(
+                                  vertical: screenHeight * 0.015,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.03,
+                                  ),
+                                ),
+                              ),
+                              child: const Text(
+                                'SAVE CHANGES',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    SizedBox(height: screenHeight * 0.01),
+                  ],
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              if (!_isAccepted)
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _isAccepted = true;
+                          });
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: const Text(
+                          'ACCEPT',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.02),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {},
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppColors.darkGreen),
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.015,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                          ),
+                        ),
+                        child: Text(
+                          'REJECT',
+                          style: TextStyle(
+                            color: AppColors.darkGreen,
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 16,
                           ),
                         ),
                       ),
-                      child: Text(
-                        'REJECT',
-                        style: TextStyle(
-                          color: AppColors.darkGreen,
-                          fontFamily: 'Outfit-Medium',
-                          fontSize: 16,
-                        ),
-                      ),
                     ),
-                  ),
-                ],
-              ),
-          ],
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -269,7 +269,7 @@ class _SitterCompletedAppointmentState
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return WriteReviewScreen();
+                                      return WriteReviewScreen(userType: '');
                                     },
                                   ),
                                 );

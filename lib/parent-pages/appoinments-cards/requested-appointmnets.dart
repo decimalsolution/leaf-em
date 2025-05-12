@@ -155,7 +155,13 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                           children: [
                             ElevatedButton(
                               onPressed: () {
-                                AppointmentDateTime();
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return AppointmentDateTime();
+                                    },
+                                  ),
+                                );
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryButton,

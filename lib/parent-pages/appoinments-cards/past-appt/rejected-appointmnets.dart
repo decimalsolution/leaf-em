@@ -14,7 +14,7 @@ class RejectedAppointmnet extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
         title: Text(
-          'Completed Appointment',
+          'Rejected Appointment',
           style: TextStyle(
             fontSize: 24,
             fontFamily: 'Unbounded-Bold',

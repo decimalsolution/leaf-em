@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/tip-sitter.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
 
 class StripeAccount extends StatelessWidget {
   const StripeAccount({super.key});
@@ -60,7 +60,7 @@ class StripeAccount extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
-                        return const TipScreen();
+                        return ConfirmedAppointments();
                       },
                     ),
                   );

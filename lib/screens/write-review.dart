@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/dialogue-boxes/submit-review.dart';
+import 'package:leaf_em/parent-pages/tip-sitter.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class WriteReviewScreen extends StatefulWidget {
+  final String userType;
+
+  const WriteReviewScreen({super.key, required this.userType});
   @override
   _WriteReviewScreenState createState() => _WriteReviewScreenState();
 }
@@ -16,6 +21,21 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
     setState(() {
       _rating = rating;
     });
+  }
+
+  void _submitReview() {
+    showDialog(context: context, builder: (context) => SubmitReview());
+    if (widget.userType == 'parent') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => TipScreen()),
+      );
+    } else if (widget.userType == 'sitter') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => MainScreen(userType: '')),
+      );
+    }
   }
 
   @override
@@ -72,7 +92,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     ),
                     SizedBox(height: screenHeight * 0.02),
                     Text(
-                      'How was your experience with\nKirsten Michelle?',
+                      'How was your experience with\n Sitter/Parent Name?',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
@@ -179,10 +199,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                   child: CustomButton(
                     text: 'SUBMIT',
                     onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => SubmitReview(),
-                      );
+                      _submitReview();
                     },
                   ),
                 ),

@@ -16,6 +16,13 @@ class ServiceSelectionState {
   double additionalServicesCost = 0.0;
   double totalPottedCost = 0.0;
 
+  String? selectedBedGardenOption;
+  double bedGardenWateringCost = 0.0;
+  List<String> selectedBedGardenAdditionalServices = [];
+  double areaForAdditionalServices = 0.0;
+  double bedGardenAdditionalServicesCost = 0.0;
+  double totalBedGardenCost = 0.0;
+
   void clearSelections() {
     selectedPotted = [];
     selectedBedGarden = [];
@@ -25,5 +32,12 @@ class ServiceSelectionState {
     numberOfPlantsForAdditionalServices = 0;
     additionalServicesCost = 0.0;
     totalPottedCost = 0.0;
+
+    selectedBedGardenOption = null;
+    bedGardenWateringCost = 0.0;
+    selectedBedGardenAdditionalServices = [];
+    areaForAdditionalServices = 0.0;
+    bedGardenAdditionalServicesCost = 0.0;
+    totalBedGardenCost = 0.0;
   }
 }

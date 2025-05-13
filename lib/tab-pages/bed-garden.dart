@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-plants.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class BedGarden extends StatefulWidget {
@@ -40,6 +41,19 @@ class _BedGardenState extends State<BedGarden> {
   };
   List<String> _selectedAdditionalServices = [];
   int _areaForAdditionalServices = 0;
+
+  void _saveAndNavigate() {
+    ServiceSelectionState().selectedBedGardenOption = _selectedOption;
+    ServiceSelectionState().wateringCost = _wateringCost;
+    ServiceSelectionState().selectedAdditionalServices =
+        _selectedAdditionalServices;
+    ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
+    ServiceSelectionState().totalBedGardenCost = _totalCost;
+
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
+  }
 
   void _updateWateringCost(String? option) {
     setState(() {
@@ -600,16 +614,7 @@ class _BedGardenState extends State<BedGarden> {
           const Spacer(),
           ButtonAble(
             text: 'CONTINUE',
-            onPressed:
-                _selectedOption == null
-                    ? null
-                    : () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => AppointmentEquipment(),
-                        ),
-                      );
-                    },
+            onPressed: _selectedOption == null ? null : _saveAndNavigate,
           ),
           SizedBox(height: screenHeight * 0.02),
         ],

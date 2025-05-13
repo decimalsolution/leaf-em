@@ -45,13 +45,13 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
       if (permission == LocationPermission.deniedForever) return;
     }
 
-    // Position position = await Geolocator.getCurrentPosition(
-    //   desiredAccuracy: LocationAccuracy.high,
-    // );
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
 
-    // setState(() {
-    //   _currentLocation = LatLng(position.latitude, position.longitude);
-    // });
+    setState(() {
+      _currentLocation = LatLng(position.latitude, position.longitude);
+    });
   }
 
   @override

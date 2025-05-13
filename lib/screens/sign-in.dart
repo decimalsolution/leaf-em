@@ -8,7 +8,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:leaf_em/utils/validators.dart'; // Import your Validators class
+// ignore: unused_import
+import 'package:leaf_em/utils/validators.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -31,8 +32,8 @@ class _SignInState extends State<SignIn> {
   @override
   void initState() {
     super.initState();
-    _emailController.addListener(_validateEmail);
-    _passwordController.addListener(_validatePassword);
+    // _emailController.addListener(_validateEmail);
+    // _passwordController.addListener(_validatePassword);
   }
 
   @override
@@ -42,28 +43,28 @@ class _SignInState extends State<SignIn> {
     super.dispose();
   }
 
-  void _validateEmail() {
-    setState(() {
-      _emailError = Validators.validateEmail(_emailController.text);
-    });
-  }
+  // void _validateEmail() {
+  //   setState(() {
+  //     _emailError = Validators.validateEmail(_emailController.text);
+  //   });
+  // }
 
-  void _validatePassword() {
-    setState(() {
-      _passwordError = Validators.validatePassword(_passwordController.text);
-    });
-  }
+  // void _validatePassword() {
+  //   setState(() {
+  //     _passwordError = Validators.validatePassword(_passwordController.text);
+  //   });
+  // }
 
-  bool _validateForm() {
-    _validateEmail();
-    _validatePassword();
-    return _emailError == null && _passwordError == null;
-  }
+  // bool _validateForm() {
+  //   _validateEmail();
+  //   _validatePassword();
+  //   return _emailError == null && _passwordError == null;
+  // }
 
   void _handleLogin() async {
-    if (!_validateForm()) {
-      return;
-    }
+    // if (!_validateForm()) {
+    //   return;
+    // }
 
     setState(() {
       _isLoading = true;
@@ -189,11 +190,11 @@ class _SignInState extends State<SignIn> {
                 errorText: _emailError,
                 textInputAction: TextInputAction.next,
                 onChanged: (value) {
-                  if (_emailError != null) {
-                    setState(() {
-                      _emailError = null;
-                    });
-                  }
+                  // if (_emailError != null) {
+                  //   setState(() {
+                  //     _emailError = null;
+                  //   });
+                  // }
                 },
               ),
               PasswordField(
@@ -202,16 +203,15 @@ class _SignInState extends State<SignIn> {
                 hasError: _passwordError != null,
                 errorText: _passwordError,
                 onChanged: (value) {
-                  if (_passwordError != null) {
-                    setState(() {
-                      _passwordError = null;
-                    });
-                  }
+                  // if (_passwordError != null) {
+                  //   setState(() {
+                  //     _passwordError = null;
+                  //   });
+                  // }
                 },
                 textInputAction: TextInputAction.done,
                 onEditingComplete: _handleLogin,
               ),
-
               Padding(
                 padding: EdgeInsets.only(
                   left: screenWidth * 0.05,

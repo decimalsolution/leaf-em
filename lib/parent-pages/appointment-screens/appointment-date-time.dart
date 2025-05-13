@@ -20,8 +20,12 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   TimeOfDay _startTime = const TimeOfDay(hour: 12, minute: 0);
   TimeOfDay _endTime = const TimeOfDay(hour: 23, minute: 0);
   bool _isRecurring = false;
-
   bool _hasSelectedDate = false;
+  String _recurrencePattern = '';
+  String _endCondition = '';
+  DateTime? _selectedEndDate;
+  // ignore: unused_field
+  int? _occurrenceCount;
 
   @override
   void initState() {
@@ -128,219 +132,406 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
           ),
         ),
       ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.03),
+        child: CustomButton(
+          text: 'CONTINUE',
+          onPressed: () {
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => const Summary()));
+          },
+        ),
+      ),
       body: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.05,
-          vertical: screenHeight * 0.02,
+          horizontal: screenWidth * 0.03,
+          vertical: screenHeight * 0.01,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "When do you need a sitter?",
-              style: TextStyle(
-                color: AppColors.darkGreen,
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            Text(
-              "Select Appointment Date Range",
-              style: TextStyle(color: AppColors.darkGray, fontSize: 14),
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            InkWell(
-              onTap: () => _selectDateRange(context),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.035),
-                  border: Border.all(
-                    color: AppColors.darkGreen,
-                    width: screenWidth * 0.003,
-                  ),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.03,
-                    vertical: screenHeight * 0.02,
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        _dateRangeText,
-                        style: TextStyle(
-                          fontSize: 18,
-                          color:
-                              _hasSelectedDate ? Colors.black : AppColors.gray,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      const Spacer(),
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: screenWidth * 0.065,
-                        color: AppColors.darkGreen,
-                      ),
-                    ],
-                  ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "When do you need a sitter?",
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontSize: 14,
+                  fontFamily: 'Unbounded-Medium',
                 ),
               ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Text(
-              "Do you have a preferred window when you'd like your sitter to arrive? If you don't have a preference, just select the entire day.",
-              style: TextStyle(color: AppColors.gray, fontSize: 14),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Start Time",
-                        style: TextStyle(
-                          color: AppColors.darkGray,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      GestureDetector(
-                        onTap: () => _selectStartTime(context),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.05,
-                            vertical: screenHeight * 0.02,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: AppColors.darkGreen),
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.025,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatTime(_startTime),
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Icon(
-                                Icons.keyboard_arrow_down_sharp,
-                                color: AppColors.darkGray,
-                              ),
-                            ],
+              SizedBox(height: screenHeight * 0.015),
+              Text(
+                "Select Appointment Date Range",
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              InkWell(
+                onTap: () => _selectDateRange(context),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(screenWidth * 0.035),
+                    border: Border.all(
+                      color: AppColors.darkGreen,
+                      width: screenWidth * 0.003,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.03,
+                      vertical: screenHeight * 0.02,
+                    ),
+                    child: Row(
+                      children: [
+                        Text(
+                          _dateRangeText,
+                          style: TextStyle(
+                            fontSize: 18,
+                            color:
+                                _hasSelectedDate
+                                    ? Colors.black
+                                    : AppColors.gray,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.w400,
                           ),
                         ),
-                      ),
-                    ],
+                        const Spacer(),
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: screenWidth * 0.065,
+                          color: AppColors.darkGreen,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "End Time",
-                        style: TextStyle(
-                          color: AppColors.darkGray,
-                          fontSize: 14,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      GestureDetector(
-                        onTap: () => _selectEndTime(context),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.05,
-                            vertical: screenHeight * 0.02,
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Text(
+                "Do you have a preferred window when you'd like your sitter to arrive? If you don't have a preference, just select the entire day.",
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Start Time",
+                          style: TextStyle(
+                            color: AppColors.darkGray,
+                            fontSize: 14,
+                            fontFamily: 'Outfit-Medium',
                           ),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: AppColors.darkGreen),
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.025,
+                        ),
+                        SizedBox(height: screenHeight * 0.01),
+                        GestureDetector(
+                          onTap: () => _selectStartTime(context),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.05,
+                              vertical: screenHeight * 0.02,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.darkGreen),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatTime(_startTime),
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.keyboard_arrow_down_sharp,
+                                  color: AppColors.darkGray,
+                                ),
+                              ],
                             ),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatTime(_endTime),
-                                style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              Icon(
-                                Icons.keyboard_arrow_down_sharp,
-                                color: AppColors.darkGray,
-                              ),
-                            ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(width: screenWidth * 0.05),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "End Time",
+                          style: TextStyle(
+                            color: AppColors.darkGray,
+                            fontSize: 14,
+                            fontFamily: 'Outfit-Medium',
                           ),
                         ),
-                      ),
-                    ],
+                        SizedBox(height: screenHeight * 0.01),
+                        GestureDetector(
+                          onTap: () => _selectEndTime(context),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.05,
+                              vertical: screenHeight * 0.02,
+                            ),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.darkGreen),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatTime(_endTime),
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.keyboard_arrow_down_sharp,
+                                  color: AppColors.darkGray,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Text(
+                "Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Recurring Appointment",
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 16,
+                      fontFamily: 'Unbounded-Medium',
+                    ),
+                  ),
+                  Switch(
+                    value: _isRecurring,
+                    onChanged: (bool value) {
+                      setState(() {
+                        _isRecurring = value;
+                      });
+                    },
+                    activeColor: AppColors.neutralBeige,
+                    activeTrackColor: AppColors.primaryButton,
+                    inactiveThumbColor: AppColors.neutralBeige,
+                    inactiveTrackColor: AppColors.neutralGray,
+                  ),
+                ],
+              ),
+              if (_isRecurring) ...[
+                Padding(
+                  padding: EdgeInsets.only(top: screenHeight * 0.01),
+                  child: Text(
+                    "Recurring appointments will repeat on the selected pattern.",
+                    style: TextStyle(
+                      color: AppColors.darkGray,
+                      fontSize: 14,
+                      fontFamily: 'Outfit-Medium',
+                    ),
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Text(
-              "Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
-              style: TextStyle(color: AppColors.darkGray, fontSize: 14),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
+                SizedBox(height: screenHeight * 0.015),
                 Text(
-                  "Recurring Appointment",
+                  "Recurrence Pattern",
                   style: TextStyle(
                     color: AppColors.darkGreen,
                     fontSize: 16,
-                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Unbounded-Medium',
                   ),
                 ),
-                Switch(
-                  value: _isRecurring,
-                  onChanged: (bool value) {
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: RadioListTile(
+                        title: Text(
+                          'Weekly',
+                          style: TextStyle(fontFamily: 'Outfit-Medium'),
+                        ),
+                        value: 'Weekly',
+                        groupValue: _recurrencePattern,
+                        activeColor: AppColors.primaryButton,
+                        onChanged: (String? value) {
+                          setState(() {
+                            _recurrencePattern = value!;
+                          });
+                        },
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.05),
+                    Expanded(
+                      child: RadioListTile(
+                        title: Text(
+                          'Fortnightly',
+                          style: TextStyle(fontFamily: 'Outfit-Medium'),
+                        ),
+                        value: 'Fortnightly',
+                        groupValue: _recurrencePattern,
+                        activeColor: AppColors.primaryButton,
+                        onChanged: (String? value) {
+                          setState(() {
+                            _recurrencePattern = value!;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: screenHeight * 0.015),
+                Text(
+                  "End Condition",
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 16,
+                    fontFamily: 'Unbounded-Medium',
+                  ),
+                ),
+                RadioListTile(
+                  title: Text(
+                    'End by Date',
+                    style: TextStyle(fontFamily: 'Outfit-Medium'),
+                  ),
+                  value: 'Date',
+                  groupValue: _endCondition,
+                  activeColor: AppColors.primaryButton,
+                  onChanged: (String? value) {
                     setState(() {
-                      _isRecurring = value;
+                      _endCondition = value!;
                     });
                   },
-                  activeColor: AppColors.neutralBeige,
-                  activeTrackColor: AppColors.primaryButton,
-                  inactiveThumbColor: AppColors.neutralBeige,
-                  inactiveTrackColor: AppColors.neutralGray,
                 ),
+                if (_endCondition == 'Date')
+                  ListTile(
+                    title: Text(
+                      _selectedEndDate == null
+                          ? 'Select End Date'
+                          : 'End Date: ${DateFormat('MMM d, yyyy').format(_selectedEndDate!)}',
+                      style: TextStyle(fontFamily: 'Outfit-Medium'),
+                    ),
+                    trailing: Icon(
+                      Icons.calendar_today,
+                      color: AppColors.darkGreen,
+                    ),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          _selectedEndDate = picked;
+                        });
+                      }
+                    },
+                  ),
+                RadioListTile(
+                  title: Text(
+                    'End after number of occurrences',
+                    style: TextStyle(fontFamily: 'Outfit-Medium'),
+                  ),
+                  value: 'Occurrences',
+                  groupValue: _endCondition,
+                  activeColor: AppColors.primaryButton,
+                  onChanged: (String? value) {
+                    setState(() {
+                      _endCondition = value!;
+                    });
+                  },
+                ),
+                if (_endCondition == 'Occurrences')
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.05,
+                    ),
+                    child: TextField(
+                      keyboardType: TextInputType.number,
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.darkGray,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Number of Occurrences',
+                        hintStyle: TextStyle(fontFamily: 'Outfit-Medium'),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                          borderSide: BorderSide(
+                            color: AppColors.darkGreen,
+                            width: screenWidth * 0.003,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                          borderSide: BorderSide(
+                            color: AppColors.darkGreen,
+                            width: screenWidth * 0.003,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                          borderSide: BorderSide(
+                            color: AppColors.darkGreen,
+                            width: screenWidth * 0.003,
+                          ),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          _occurrenceCount = int.tryParse(value);
+                        });
+                      },
+                    ),
+                  ),
               ],
-            ),
-            if (_isRecurring)
-              Padding(
-                padding: EdgeInsets.only(top: screenHeight * 0.01),
-                child: Text(
-                  "Recurring appointments will repeat weekly on the selected days.",
-                  style: TextStyle(color: AppColors.darkGray, fontSize: 14),
-                ),
-              ),
-            const Spacer(),
-            CustomButton(
-              text: 'CONTINUE',
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => const Summary()),
-                );
-              },
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

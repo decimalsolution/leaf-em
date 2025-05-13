@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
@@ -15,6 +16,78 @@ class RequestedAppointment extends StatefulWidget {
 
 class _RequestedAppointmentState extends State<RequestedAppointment> {
   bool hasrequuestedAppointment = true;
+  void _showCancelDialog(BuildContext context) {
+    DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
+    DateTime now = DateTime.now();
+    Duration difference = appointmentDateTime.difference(now);
+
+    String refundPolicy;
+    if (difference.inHours >= 48) {
+      refundPolicy =
+          'Since the appointment is more than 48 hours away, you will receive a 100% refund of service charges (platform fees retained).';
+    } else {
+      refundPolicy =
+          'Since the appointment is less than 48 hours away, you will receive a 50% refund of service charges. Platform fees are retained, and of the retained service charges, 20% will be kept by the platform and 80% will go to the sitter.';
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Text(
+            'Confirm Cancellation',
+            style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
+          ),
+          content: Text(
+            refundPolicy,
+            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'No, Keep',
+                style: TextStyle(
+                  color: AppColors.gray,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryButton,
+              ),
+              onPressed: () {
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Appointment cancelled successfully.'),
+                  ),
+                );
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => CancelledAppointment(),
+                  ),
+                );
+              },
+              child: Text(
+                'Yes, Cancel',
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +259,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                             ),
                             OutlinedButton(
                               onPressed: () {
-                                Navigator.of(context).pop();
+                                _showCancelDialog(context);
                               },
                               style: OutlinedButton.styleFrom(
                                 padding: EdgeInsets.symmetric(
@@ -197,7 +270,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                 shape: RoundedRectangleBorder(
                                   side: BorderSide(color: AppColors.darkGreen),
                                   borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
+                                    screenWidth * 0.03,
                                   ),
                                 ),
                               ),

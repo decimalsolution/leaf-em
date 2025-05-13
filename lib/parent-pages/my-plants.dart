@@ -128,7 +128,7 @@ class _MyPlantsState extends State<MyPlants> {
           FloatingActionButton(
             heroTag: 'add-plant-from-body',
             mini: false,
-            backgroundColor: Color(0xFFED6653),
+            backgroundColor: AppColors.coral,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(size.width * 0.1),
             ),
@@ -138,7 +138,6 @@ class _MyPlantsState extends State<MyPlants> {
               ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
               if (newPlant != null) {
                 setState(() {
-                  // Use the service instead of direct list manipulation
                   _plantService.addPlant(newPlant);
                   _refreshPlants();
                 });

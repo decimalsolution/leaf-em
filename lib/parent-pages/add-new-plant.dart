@@ -18,6 +18,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController locationController = TextEditingController();
   final TextEditingController careInstructionsController =
       TextEditingController();
+  final TextEditingController categorycontroller = TextEditingController();
 
   String? selectedAddress;
   File? _image;
@@ -37,7 +38,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
     if (plantNameController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Please enter a plant name'),
+          content: Text('Please enter a plant name', style: TextStyle()),
           backgroundColor: Colors.red,
         ),
       );
@@ -397,6 +398,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 "Enter your Plant Name",
                 "e.g. Snake Plant",
                 plantNameController,
+              ),
+              buildTextField(
+                'Select a Category',
+                'Category',
+                categorycontroller,
               ),
               buildTextArea(
                 "Description",

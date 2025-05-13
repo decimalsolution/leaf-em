@@ -11,6 +11,7 @@ class AddAddressScreen extends StatefulWidget {
 
 class _AddAddressScreenState extends State<AddAddressScreen> {
   TextEditingController _addressController = TextEditingController();
+  TextEditingController _addressNameController = TextEditingController();
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   Marker? _marker;
@@ -116,9 +117,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     ),
                   ),
                   DraggableScrollableSheet(
-                    initialChildSize: 0.28,
-                    minChildSize: 0.28,
-                    maxChildSize: 0.5,
+                    initialChildSize: 0.4,
+                    minChildSize: 0.4,
+                    maxChildSize: 0.6,
                     builder: (context, scrollController) {
                       return Container(
                         decoration: BoxDecoration(
@@ -143,6 +144,18 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             ),
                             SizedBox(height: screenHeight * 0.015),
                             TextField(
+                              controller: _addressNameController,
+                              decoration: InputDecoration(
+                                labelText: 'Address Name (e.g. Home, Office)',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.07,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.015),
+                            TextField(
                               controller: _addressController,
                               readOnly: true,
                               decoration: InputDecoration(
@@ -152,32 +165,6 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                   borderRadius: BorderRadius.circular(
                                     screenWidth * 0.07,
                                   ),
-                                  borderSide: BorderSide(
-                                    color: Colors.green.shade900,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.07,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: Colors.green.shade900,
-                                    width: screenWidth * 0.0045,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.07,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: Colors.green.shade900,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.05,
-                                  vertical: screenHeight * 0.02,
                                 ),
                               ),
                             ),
@@ -185,16 +172,23 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                             CustomButton(
                               text: 'ADD ADDRESS',
                               onPressed: () {
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    backgroundColor: Colors.green,
-                                    content: Text(
-                                      "Address Added Successfully",
-                                      style: TextStyle(fontSize: 14),
+                                if (_addressNameController.text.isEmpty ||
+                                    _addressController.text.isEmpty) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text(
+                                        "Please enter address name and select a location",
+                                      ),
                                     ),
-                                  ),
-                                );
+                                  );
+                                  return;
+                                }
+
+                                Navigator.pop(context, {
+                                  'name': _addressNameController.text,
+                                  'address': _addressController.text,
+                                });
                               },
                             ),
                             SizedBox(height: screenHeight * 0.02),

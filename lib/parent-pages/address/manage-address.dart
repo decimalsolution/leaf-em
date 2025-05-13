@@ -9,12 +9,28 @@ class ManageAddress extends StatefulWidget {
 }
 
 class _ManageAddressState extends State<ManageAddress> {
-  bool hasAddress = true;
+  bool hasAddress = false;
+  String addressName = '';
+  String addressDetails = '';
 
   void deleteAddress() {
     setState(() {
       hasAddress = false;
     });
+  }
+
+  Future<void> _goToAddAddress() async {
+    final result = await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => AddAddressScreen()));
+
+    if (result != null && result is Map) {
+      setState(() {
+        hasAddress = true;
+        addressName = result['name'];
+        addressDetails = result['address'];
+      });
+    }
   }
 
   @override
@@ -64,7 +80,7 @@ class _ManageAddressState extends State<ManageAddress> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'home',
+                                    addressName,
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 18,
@@ -72,16 +88,14 @@ class _ManageAddressState extends State<ManageAddress> {
                                     ),
                                   ),
                                   Text(
-                                    'I-8 Islamabad, Islamabad Capital Territory, Pakistan\n44790',
+                                    addressDetails,
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
                                     ),
-                                    softWrap: screenWidth < 600,
                                   ),
                                 ],
                               ),
-                              SizedBox(width: screenWidth * 0.009),
                               PopupMenuButton<String>(
                                 icon: const Icon(
                                   Icons.more_vert,
@@ -91,25 +105,15 @@ class _ManageAddressState extends State<ManageAddress> {
                                 itemBuilder: (BuildContext context) {
                                   return [
                                     PopupMenuItem<String>(
-                                      padding: EdgeInsets.all(
-                                        screenWidth * 0.03,
-                                      ),
                                       value: 'edit',
                                       child: Row(
                                         children: [
                                           Icon(
                                             Icons.mode_edit_outline_outlined,
                                             color: AppColors.coral,
-                                            size: screenWidth * 0.06,
                                           ),
                                           SizedBox(width: screenWidth * 0.03),
-                                          Text(
-                                            'Edit',
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontFamily: 'Outfit-Medium',
-                                            ),
-                                          ),
+                                          Text('Edit'),
                                         ],
                                       ),
                                     ),
@@ -120,34 +124,19 @@ class _ManageAddressState extends State<ManageAddress> {
                                           Icon(
                                             Icons.delete_outline,
                                             color: AppColors.coral,
-                                            size: screenWidth * 0.06,
                                           ),
                                           SizedBox(width: screenWidth * 0.03),
-                                          Text(
-                                            'Delete',
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              fontFamily: 'Outfit-Medium',
-                                            ),
-                                          ),
+                                          Text('Delete'),
                                         ],
                                       ),
                                     ),
                                   ];
                                 },
                                 onSelected: (String value) {
-                                  switch (value) {
-                                    case 'edit':
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => AddAddressScreen(),
-                                        ),
-                                      );
-                                      break;
-                                    case 'delete':
-                                      deleteAddress();
-                                      break;
+                                  if (value == 'edit') {
+                                    _goToAddAddress();
+                                  } else if (value == 'delete') {
+                                    deleteAddress();
                                   }
                                 },
                               ),
@@ -180,11 +169,7 @@ class _ManageAddressState extends State<ManageAddress> {
             padding: const EdgeInsets.all(16.0),
             child: CustomButton(
               text: '+ Add New Address',
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => AddAddressScreen()),
-                );
-              },
+              onPressed: _goToAddAddress,
             ),
           ),
           SizedBox(height: screenHeight * 0.02),

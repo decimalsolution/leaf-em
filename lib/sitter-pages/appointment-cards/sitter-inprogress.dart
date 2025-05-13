@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/flow-screens/check-in.dart';
+import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 // ignore: must_be_immutable
@@ -176,7 +176,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               onPressed: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (context) => CheckInScreen(),
+                                    builder: (context) => CheckOutScreen(),
                                   ),
                                 );
                               },

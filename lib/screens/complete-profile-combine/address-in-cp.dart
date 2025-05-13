@@ -48,12 +48,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   void initState() {
     super.initState();
     if (widget.userType == 'Plant Parent') {
-      currentStep = 2;
-      totalSteps = 2;
       _getCurrentLocation();
     } else {
-      currentStep = 2;
-      totalSteps = 6;
       _getCurrentLocation();
     }
   }

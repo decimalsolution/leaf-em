@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/dispute.dart';
-import 'package:leaf_em/screens/write-review.dart';
+import 'package:leaf_em/screens/write-parent-review.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
@@ -269,7 +269,7 @@ class _SitterCompletedAppointmentState
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return WriteReviewScreen(userType: '');
+                                      return WriteParentReviewScreen();
                                     },
                                   ),
                                 );

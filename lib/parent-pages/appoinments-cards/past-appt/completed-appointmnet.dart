@@ -259,7 +259,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return WriteReviewScreen(userType: '');
+                                      return WriteReviewScreen();
                                     },
                                   ),
                                 );

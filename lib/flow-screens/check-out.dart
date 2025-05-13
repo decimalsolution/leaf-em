@@ -34,8 +34,97 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
   final ImagePicker _picker = ImagePicker();
 
   Future<void> _pickImage() async {
-    final pickedFile = await _picker.pickImage(source: ImageSource.gallery);
+    final size = MediaQuery.of(context).size;
 
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(size.width * 0.05),
+        ),
+      ),
+      builder: (BuildContext context) {
+        return SizedBox(
+          height: size.height * 0.2,
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.coral,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          _getImage(ImageSource.camera);
+                        },
+                        icon: Icon(
+                          Icons.camera_alt_outlined,
+                          size: size.width * 0.1,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    const Text(
+                      'Camera',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                  ],
+                ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.coral,
+                        shape: BoxShape.circle,
+                      ),
+                      child: IconButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          _getImage(ImageSource.gallery);
+                        },
+                        icon: Icon(
+                          Icons.image,
+                          size: size.width * 0.1,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    const Text(
+                      'Gallery',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.black,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       final File imageFile = File(pickedFile.path);
       final String fileName = path.basename(imageFile.path);
@@ -47,7 +136,6 @@ class _CheckOutScreenState extends State<CheckOutScreen> {
         fileName: fileName,
         fileSize: formattedSize,
       );
-
       setState(() {
         _images.add(newImage);
       });

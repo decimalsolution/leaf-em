@@ -9,28 +9,40 @@ class ManageAddress extends StatefulWidget {
 }
 
 class _ManageAddressState extends State<ManageAddress> {
-  bool hasAddress = false;
-  String addressName = '';
-  String addressDetails = '';
+  List<Map<String, String>> addresses = [];
 
-  void deleteAddress() {
-    setState(() {
-      hasAddress = false;
-    });
-  }
-
-  Future<void> _goToAddAddress() async {
-    final result = await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => AddAddressScreen()));
+  Future<void> _goToAddAddress({int? editIndex}) async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder:
+            (context) => AddAddressScreen(
+              initialAddress: editIndex != null ? addresses[editIndex] : null,
+              editIndex: editIndex,
+            ),
+      ),
+    );
 
     if (result != null && result is Map) {
       setState(() {
-        hasAddress = true;
-        addressName = result['name'];
-        addressDetails = result['address'];
+        if (editIndex != null) {
+          addresses[editIndex] = {
+            'name': result['name'] as String,
+            'address': result['address'] as String,
+          };
+        } else {
+          addresses.add({
+            'name': result['name'] as String,
+            'address': result['address'] as String,
+          });
+        }
       });
     }
+  }
+
+  void _deleteAddress(int index) {
+    setState(() {
+      addresses.removeAt(index);
+    });
   }
 
   @override
@@ -65,84 +77,91 @@ class _ManageAddressState extends State<ManageAddress> {
         children: [
           Expanded(
             child:
-                hasAddress
+                addresses.isNotEmpty
                     ? Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: screenWidth * 0.03,
                         vertical: screenHeight * 0.02,
                       ),
-                      child: ListView(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    addressName,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Medium',
+                      child: ListView.builder(
+                        itemCount: addresses.length,
+                        itemBuilder: (context, index) {
+                          final address = addresses[index];
+                          return Padding(
+                            padding: EdgeInsets.only(
+                              bottom: screenHeight * 0.02,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      address['name']!,
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 18,
+                                        fontFamily: 'Outfit-Medium',
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    addressDetails,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
+                                    Text(
+                                      address['address']!,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit',
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                              PopupMenuButton<String>(
-                                icon: const Icon(
-                                  Icons.more_vert,
-                                  color: Colors.black,
+                                  ],
                                 ),
-                                color: Colors.white,
-                                itemBuilder: (BuildContext context) {
-                                  return [
-                                    PopupMenuItem<String>(
-                                      value: 'edit',
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.mode_edit_outline_outlined,
-                                            color: AppColors.coral,
-                                          ),
-                                          SizedBox(width: screenWidth * 0.03),
-                                          Text('Edit'),
-                                        ],
+                                PopupMenuButton<String>(
+                                  icon: const Icon(
+                                    Icons.more_vert,
+                                    color: Colors.black,
+                                  ),
+                                  color: Colors.white,
+                                  itemBuilder: (BuildContext context) {
+                                    return [
+                                      PopupMenuItem<String>(
+                                        value: 'edit',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.mode_edit_outline_outlined,
+                                              color: AppColors.coral,
+                                            ),
+                                            SizedBox(width: screenWidth * 0.03),
+                                            Text('Edit'),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    PopupMenuItem<String>(
-                                      value: 'delete',
-                                      child: Row(
-                                        children: [
-                                          Icon(
-                                            Icons.delete_outline,
-                                            color: AppColors.coral,
-                                          ),
-                                          SizedBox(width: screenWidth * 0.03),
-                                          Text('Delete'),
-                                        ],
+                                      PopupMenuItem<String>(
+                                        value: 'delete',
+                                        child: Row(
+                                          children: [
+                                            Icon(
+                                              Icons.delete_outline,
+                                              color: AppColors.coral,
+                                            ),
+                                            SizedBox(width: screenWidth * 0.03),
+                                            Text('Delete'),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ];
-                                },
-                                onSelected: (String value) {
-                                  if (value == 'edit') {
-                                    _goToAddAddress();
-                                  } else if (value == 'delete') {
-                                    deleteAddress();
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                        ],
+                                    ];
+                                  },
+                                  onSelected: (String value) {
+                                    if (value == 'edit') {
+                                      _goToAddAddress(editIndex: index);
+                                    } else if (value == 'delete') {
+                                      _deleteAddress(index);
+                                    }
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     )
                     : Column(
@@ -169,7 +188,7 @@ class _ManageAddressState extends State<ManageAddress> {
             padding: const EdgeInsets.all(16.0),
             child: CustomButton(
               text: '+ Add New Address',
-              onPressed: _goToAddAddress,
+              onPressed: () => _goToAddAddress(),
             ),
           ),
           SizedBox(height: screenHeight * 0.02),

@@ -8,12 +8,19 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AddServiceArea extends StatefulWidget {
+  final Map<String, dynamic>? serviceArea; // For editing existing service area
+  final int? index; // Index of the service area being edited
+
+  const AddServiceArea({Key? key, this.serviceArea, this.index})
+    : super(key: key);
+
   @override
   _AddServiceAreaState createState() => _AddServiceAreaState();
 }
 
 class _AddServiceAreaState extends State<AddServiceArea> {
   TextEditingController addnewaddressController = TextEditingController();
+  TextEditingController addressnameController = TextEditingController();
 
   double metersToMiles(double meters) {
     return meters / 1609.34;
@@ -38,28 +45,19 @@ class _AddServiceAreaState extends State<AddServiceArea> {
   @override
   void initState() {
     super.initState();
-    _loadSavedAddress();
-    _getCurrentLocation();
-  }
-
-  Future<void> _loadSavedAddress() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? savedAddress = prefs.getString('service_area_address');
-    double? savedLatitude = prefs.getDouble('service_area_latitude');
-    double? savedLongitude = prefs.getDouble('service_area_longitude');
-    double? savedRadius = prefs.getDouble('service_area_radius');
-
-    if (savedAddress != null &&
-        savedLatitude != null &&
-        savedLongitude != null) {
+    if (widget.serviceArea != null) {
       setState(() {
-        addnewaddressController.text = savedAddress;
-        _selectedPosition = LatLng(savedLatitude, savedLongitude);
+        addressnameController.text = widget.serviceArea!['name'] ?? '';
+        addnewaddressController.text = widget.serviceArea!['address'] ?? '';
+        _selectedPosition = LatLng(
+          widget.serviceArea!['latitude'] ?? 0,
+          widget.serviceArea!['longitude'] ?? 0,
+        );
+        _radius = widget.serviceArea!['radius'] ?? 1000;
         _updateMarker(_selectedPosition!);
-        if (savedRadius != null) {
-          _radius = savedRadius;
-        }
       });
+    } else {
+      _getCurrentLocation();
     }
   }
 
@@ -253,6 +251,34 @@ class _AddServiceAreaState extends State<AddServiceArea> {
     }
   }
 
+  Future<void> _saveServiceArea() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    List<String> serviceAreas = prefs.getStringList('service_areas') ?? [];
+
+    Map<String, dynamic> newServiceArea = {
+      'name': addressnameController.text,
+      'address': addnewaddressController.text,
+      'latitude': _selectedPosition!.latitude,
+      'longitude': _selectedPosition!.longitude,
+      'radius': _radius,
+    };
+
+    if (widget.index != null) {
+      serviceAreas[widget.index!] = jsonEncode(newServiceArea);
+    } else {
+      serviceAreas.add(jsonEncode(newServiceArea));
+    }
+
+    await prefs.setStringList('service_areas', serviceAreas);
+  }
+
+  @override
+  void dispose() {
+    addnewaddressController.dispose();
+    addressnameController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -322,6 +348,67 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         TextField(
+                          controller: addressnameController,
+                          keyboardType: TextInputType.streetAddress,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 20,
+                            fontFamily: 'Outfit-Thin',
+                            fontWeight: FontWeight.w900,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Name Address (e.g. Home, Office)',
+                            hintStyle: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.025,
+                              ),
+                              borderSide: BorderSide(
+                                color: Colors.red,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.04,
+                              vertical: screenHeight * 0.015,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: screenHeight * 0.015),
+                        TextField(
                           controller: addnewaddressController,
                           keyboardType: TextInputType.streetAddress,
                           maxLines: 1,
@@ -386,33 +473,6 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                           },
                         ),
                         SizedBox(height: screenHeight * 0.015),
-                        // Row(
-                        //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        //   children: [
-                        //     Text(
-                        //       "Radius: ${_radius.toStringAsFixed(0)} meters",
-                        //       style: TextStyle(
-                        //         fontSize: 16,
-                        //         fontFamily: 'Outfit-Regular',
-                        //         color: Colors.black,
-                        //       ),
-                        //     ),
-                        //     Expanded(
-                        //       child: Slider(
-                        //         value: _radius,
-                        //         min: 100,
-                        //         max: 5000,
-                        //         divisions: 49,
-                        //         activeColor: AppColors.primaryButton,
-                        //         onChanged: (newRadius) {
-                        //           setState(() {
-                        //             _radius = newRadius;
-                        //           });
-                        //         },
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
                         SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 4.0,
@@ -458,33 +518,21 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                         ),
                         SizedBox(height: screenHeight * 0.02),
                         CustomButton(
-                          text: 'ADD SERVICE AREA',
+                          text:
+                              widget.index != null
+                                  ? 'UPDATE SERVICE AREA'
+                                  : 'ADD SERVICE AREA',
                           onPressed: () async {
                             if (addnewaddressController.text.isNotEmpty &&
                                 _selectedPosition != null) {
-                              SharedPreferences prefs =
-                                  await SharedPreferences.getInstance();
-                              await prefs.setString(
-                                'service_area_address',
-                                addnewaddressController.text,
-                              );
-                              await prefs.setDouble(
-                                'service_area_latitude',
-                                _selectedPosition!.latitude,
-                              );
-                              await prefs.setDouble(
-                                'service_area_longitude',
-                                _selectedPosition!.longitude,
-                              );
-                              await prefs.setDouble(
-                                'service_area_radius',
-                                _radius,
-                              );
+                              await _saveServiceArea();
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   backgroundColor: Colors.green,
                                   content: Text(
-                                    'Service area saved successfully!',
+                                    widget.index != null
+                                        ? 'Service area updated successfully!'
+                                        : 'Service area saved successfully!',
                                     style: TextStyle(
                                       fontSize: 16,
                                       color: Colors.white,
@@ -493,7 +541,7 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                                   ),
                                 ),
                               );
-                              Navigator.pop(context);
+                              Navigator.pop(context, true);
                             } else {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -522,8 +570,11 @@ class _AddServiceAreaState extends State<AddServiceArea> {
       ),
     );
   }
-}
 
-Widget _buildTickLabel(String value) {
-  return Text("$value mi", style: TextStyle(fontSize: 12, color: Colors.grey));
+  Widget _buildTickLabel(String value) {
+    return Text(
+      "$value mi",
+      style: TextStyle(fontSize: 12, color: Colors.grey),
+    );
+  }
 }

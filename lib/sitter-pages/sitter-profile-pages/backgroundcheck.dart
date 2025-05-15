@@ -10,7 +10,7 @@ class Backgroundcheck extends StatefulWidget {
 }
 
 class _BackgroundcheckState extends State<Backgroundcheck> {
-  bool isbackgroundCheckCompleted = true;
+  bool isbackgroundCheckCompleted = false;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +67,7 @@ class _BackgroundcheckState extends State<Backgroundcheck> {
             SizedBox(height: screenHeight * 0.02),
             Text(
               isbackgroundCheckCompleted
-                  ? 'YOur Background Check has been approved successfully. Thank you for your cooperation and trust. You are now eligible to take appointments.'
+                  ? 'Your Background Check has been approved successfully. Thank you for your cooperation and trust. You are now eligible to take appointments.'
                   : 'For everyone’s peace of mind, all sitters need to complete a background check. You won’t be able to start accepting appointments until this is completed and cleared. Thanks for doing your part to keep our community safe!',
               style: TextStyle(
                 color: Colors.black,

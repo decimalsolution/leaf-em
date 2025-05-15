@@ -1,6 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/screens/register-screen.dart';
+import 'package:leaf_em/extras/register-screen.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 

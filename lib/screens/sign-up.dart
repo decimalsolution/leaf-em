@@ -1,4 +1,3 @@
-// import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
@@ -35,13 +34,13 @@ class _SignupState extends State<Signup> {
 
   @override
   void initState() {
+    super.initState();
     _firstNameController.addListener(_validateFirstName);
     _lastNameController.addListener(_validateLastName);
     _emailController.addListener(_validateEmail);
     _phoneController.addListener(_validatePhone);
     _passwordController.addListener(_validatePassword);
     _confirmPasswordController.addListener(_validateConfirmPassword);
-    super.initState();
   }
 
   @override
@@ -162,16 +161,7 @@ class _SignupState extends State<Signup> {
                     children: [
                       Text(
                         '''Leaf’Em, Inc. Terms of Service
-
-These Terms of Service were last updated on August 23, 2023.
-
-INTRODUCTION
-1.1 Terms of Service. These Terms of Service (the “Terms of Service,” “Terms,” or “Agreement”) govern your use of our website at www.leafemapp.com (the “Website”), software applications, social media channels, content, resources, plant care services, and any other services or products we may offer from time to time (individually and collectively each, the “Platform” or “Platforms”) operated by Leaf’Em, Inc., a Texas corporation, and its parent, subsidiaries, and affiliated companies (collectively, “Leaf’Em,” “we,” “us,” or “our”). Further, these Terms apply to all visitors to any of our Platforms, and persons who sign up as a plant care service provider or a plant owner. PLEASE READ THESE TERMS CAREFULLY, AS THEY CONSTITUTE A LEGAL AND BINDING AGREEMENT BETWEEN YOU AND LEAF’EM.
-
-1.2 Acceptance of Terms and Modifications. By creating an account or by viewing, using, or accessing any of our Platforms, with or without an account, you (“you,” “your,” or “User”) confirm your agreement to be bound by these Terms, including the information set forth in our privacy policy, located at www.leafmapp.com/privacy (the “Privacy Policy”). Further, you expressly represent that you are legally competent to enter into this agreement and agree to be bound by these Terms. Leaf’Em reserves the right to make any changes, from time to time, to these Terms of Service and/or our Privacy Policy (which is incorporated herein by reference) without prior notification to you. It is your responsibility to review these Terms periodically. If we make changes to our Terms of Service or Privacy Policy and you continue to use our Platforms, such as continuing to maintain an account with Leaf’Em, you are impliedly agreeing to the Terms expressed herein and our Privacy Policy. This version of the Terms of Service supersedes any prior existing versions of the Terms of Service.  If you do not agree to these outlined Terms, your only recourse is to discontinue your use of all Platforms operated by Leaf’Em and cancel any current account or refrain from obtaining an account. If your use of any Platform or account is terminated for any reason, then these Terms will continue to apply and be binding upon you in respect of your prior use of the Platforms (and any unauthorized further use of your account), including your indemnification obligations. 
-
-IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT WILL REQUIRE YOU TO RESOLVE DISPUTES WITH LEAF’EM ON AN INDIVIDUAL BASIS THROUGH FINAL AND BINDING ARBITRATION. BY ENTERING THIS AGREEMENT, YOU EXPRESSLY ACKNOWLEDGE THAT YOU HAVE READ AND UNDERSTAND ALL OF THE TERMS OF THIS AGREEMENT AND HAVE TAKEN TIME TO CONSIDER THE CONSEQUENCES OF THIS IMPORTANT DECISION.
-''',
+These Terms of Service were last updated on August 23, 2023.''',
                         style: TextStyle(
                           fontSize: 14,
                           fontFamily: 'Outfit-Regular',
@@ -208,7 +198,7 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
             color: isSelected ? AppColors.darkGreen : Colors.white,
             borderRadius: BorderRadius.circular(size.width * 0.03),
             border: Border.all(
-              color: isSelected ? Colors.white : Color(0xFFC45632),
+              color: isSelected ? Colors.white : AppColors.primaryButton,
               width: isSelected ? size.width * 0.005 : size.width * 0.002,
             ),
             boxShadow: [
@@ -382,11 +372,10 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'First Name*',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
+                  hasError: _firstNameError != null,
                   errorText: _firstNameError,
                   onChanged: (value) {
-                    setState(() {
-                      _firstNameError = Validators.validateFristname(value);
-                    });
+                    _validateFirstName();
                   },
                 ),
                 SizedBox(height: size.height * 0.02),
@@ -395,11 +384,10 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Last Name*',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
+                  hasError: _lastNameError != null,
                   errorText: _lastNameError,
                   onChanged: (value) {
-                    setState(() {
-                      _lastNameError = Validators.validateLastname(value);
-                    });
+                    _validateLastName();
                   },
                 ),
                 SizedBox(height: size.height * 0.02),
@@ -408,11 +396,10 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Email Address*',
                   maxLines: 1,
                   keyboardType: TextInputType.emailAddress,
+                  hasError: _emailError != null,
                   errorText: _emailError,
                   onChanged: (value) {
-                    setState(() {
-                      _emailError = Validators.validateEmail(value);
-                    });
+                    _validateEmail();
                   },
                 ),
                 SizedBox(height: size.height * 0.02),
@@ -421,39 +408,28 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   placeholder: 'Cell Number (+1 415 555 0132)*',
                   maxLines: 1,
                   keyboardType: TextInputType.phone,
+                  hasError: _phoneError != null,
                   errorText: _phoneError,
                   onChanged: (value) {
-                    setState(() {
-                      _phoneError = Validators.validatePhone(value);
-                    });
+                    _validatePhone();
                   },
                 ),
                 PasswordField(
                   hintText: 'Password*',
                   controller: _passwordController,
+                  hasError: _passwordError != null,
                   errorText: _passwordError,
                   onChanged: (value) {
-                    setState(() {
-                      _passwordError = Validators.validateStrongPassword(value);
-                      // Revalidate confirm password when password changes
-                      _confirmPasswordError = Validators.validatePasswordMatch(
-                        _passwordController.text,
-                        _confirmPasswordController.text,
-                      );
-                    });
+                    _validatePassword();
                   },
                 ),
                 PasswordField(
                   hintText: 'Confirm Password*',
                   controller: _confirmPasswordController,
+                  hasError: _confirmPasswordError != null,
                   errorText: _confirmPasswordError,
                   onChanged: (value) {
-                    setState(() {
-                      _confirmPasswordError = Validators.validatePasswordMatch(
-                        _passwordController.text,
-                        value,
-                      );
-                    });
+                    _validateConfirmPassword();
                   },
                 ),
                 Padding(
@@ -466,12 +442,10 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                       Checkbox(
                         checkColor: Colors.white,
                         activeColor: AppColors.primaryButton,
-                        tristate: true,
                         value: isChecked,
                         onChanged: (bool? value) {
                           setState(() {
                             isChecked = value ?? false;
-                            _validateAllFields();
                           });
                         },
                       ),
@@ -509,7 +483,7 @@ IMPORTANT: PLEASE REVIEW THE ARBITRATION CLAUSE SET FORTH BELOW CAREFULLY, AS IT
                   child: ButtonAble(
                     text: 'CONTINUE',
                     onPressed:
-                        isChecked && userType != null
+                        _validateAllFields()
                             ? () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(

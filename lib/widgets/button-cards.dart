@@ -8,12 +8,14 @@ class ButtonCards extends StatelessWidget {
   final String imagePath;
   final Color backgroundColor;
   final bool showNumber;
+  final String? number;
 
   const ButtonCards({
     required this.title,
     required this.imagePath,
     required this.backgroundColor,
     this.showNumber = false,
+    this.number,
     super.key,
   });
 
@@ -37,8 +39,8 @@ class ButtonCards extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 16,
+                  style: const TextStyle(
+                    fontSize: 14,
                     fontFamily: 'Outfit-Medium',
                     color: Colors.white,
                   ),
@@ -46,9 +48,9 @@ class ButtonCards extends StatelessWidget {
                 SizedBox(height: screenHeight * 0.005),
                 if (showNumber)
                   Text(
-                    '00',
-                    style: TextStyle(
-                      fontSize: 24,
+                    number ?? '00',
+                    style: const TextStyle(
+                      fontSize: 18,
                       fontFamily: 'Outfit-Medium',
                       fontWeight: FontWeight.w900,
                       color: Colors.white,
@@ -59,7 +61,7 @@ class ButtonCards extends StatelessWidget {
             SvgPicture.asset(
               imagePath,
               width: screenWidth * 0.1,
-              height: screenHeight * 0.05,
+              height: screenHeight * 0.04,
               fit: BoxFit.contain,
               colorFilter: ColorFilter.mode(
                 Colors.white.withOpacity(0.8),

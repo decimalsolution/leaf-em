@@ -142,11 +142,6 @@ class Registerscreen extends StatelessWidget {
                       'assets/images/google.svg',
                       height: size.height * 0.03,
                     ),
-                    // Icon(
-                    //   Icons.g_mobiledata_outlined,
-                    //   size: 28,
-                    //   color: Colors.green[600],
-                    // ),
                   ),
                 ],
               ),

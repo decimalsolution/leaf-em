@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -21,19 +22,23 @@ class AddresstoCompleteProfile extends StatefulWidget {
 }
 
 class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
+  final TextEditingController addressController = TextEditingController();
+  final TextEditingController locationController = TextEditingController();
+  final TextEditingController stateController = TextEditingController();
+  final TextEditingController cityController = TextEditingController();
+  final TextEditingController zipCodeController = TextEditingController();
   final TextEditingController apartmentNumberController =
       TextEditingController();
   final TextEditingController entryInstructionsController =
       TextEditingController();
   final TextEditingController addnewaddressController = TextEditingController();
-
   late int currentStep;
   late int totalSteps;
-
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   LatLng? _selectedPosition;
   double _radius = 8046.7;
+
   Set<Marker> _markers = {
     Marker(
       markerId: MarkerId('selectedLocation'),
@@ -54,6 +59,19 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     }
   }
 
+  @override
+  void dispose() {
+    apartmentNumberController.dispose();
+    addressController.dispose();
+    locationController.dispose();
+    stateController.dispose();
+    cityController.dispose();
+    zipCodeController.dispose();
+    _mapController?.dispose();
+    super.dispose();
+  }
+
+  // Function to get the current location and set the initial position
   Future<void> _getCurrentLocation() async {
     bool serviceEnabled;
     LocationPermission permission;
@@ -126,6 +144,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     });
   }
 
+  // Function to update the marker on the map
   void _updateMarker(LatLng position) {
     setState(() {
       _markers = {
@@ -141,6 +160,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     });
   }
 
+  // Function to update the address from latitude and longitude
   Future<void> _updateAddressFromLatLng(LatLng position) async {
     try {
       final url = Uri.parse(
@@ -178,6 +198,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     }
   }
 
+  // Function to search for an address using Nominatim API
   Future<void> _searchAddress(String query) async {
     if (query.isEmpty) return;
 
@@ -322,6 +343,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           placeholder: 'Enter Address*',
                           maxLines: 1,
                           keyboardType: TextInputType.text,
+                          validator: Validators.validateAddress,
+                          controller: addressController,
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
@@ -493,16 +516,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         ],
                         if (widget.userType != 'Plant Parent') ...[
                           SizedBox(height: screenHeight * 0.02),
-                          // Text(
-                          //   'Add Service Area',
-                          //   style: TextStyle(
-                          //     fontSize: 18,
-                          //     color: AppColors.lightGreen,
-                          //     fontFamily: 'Outfit-Bold',
-                          //   ),
-                          // ),
-                          // SizedBox(height: screenHeight * 0.015),
-                          Container(
+                          SizedBox(
                             height: screenHeight * 0.3,
                             child:
                                 _selectedPosition == null
@@ -680,8 +694,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             ),
             Padding(
               padding: EdgeInsets.only(
-                left: screenWidth * 0.05,
-                right: screenWidth * 0.05,
+                left: screenWidth * 0.03,
+                right: screenWidth * 0.03,
                 bottom:
                     MediaQuery.of(context).viewInsets.bottom > 0
                         ? screenHeight * 0.02
@@ -804,14 +818,5 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       "$value mi",
       style: TextStyle(fontSize: 12, color: Colors.grey),
     );
-  }
-
-  @override
-  void dispose() {
-    apartmentNumberController.dispose();
-    entryInstructionsController.dispose();
-    addnewaddressController.dispose();
-    _mapController?.dispose();
-    super.dispose();
   }
 }

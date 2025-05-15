@@ -255,4 +255,96 @@ class Validators {
     return validateSignInEmail(email) == null &&
         validateSignInPassword(password) == null;
   }
+
+  // ADDED ADDRESS FORM VALIDATION METHODS BELOW
+
+  // Address validation
+  static String? validateAddress(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Address is required';
+    }
+
+    if (value.trim().length < 5) {
+      return 'Address must be at least 5 characters';
+    }
+
+    return null;
+  }
+
+  // Location validation (Home/Office)
+  static String? validateLocation(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Location is required';
+    }
+
+    // Optional: Check against allowed location types
+    List<String> allowedLocations = ['Home', 'Office', 'Other'];
+    if (!allowedLocations.any(
+      (loc) => value.toLowerCase().contains(loc.toLowerCase()),
+    )) {
+      return 'Please enter a valid location type (Home, Office, or Other)';
+    }
+
+    return null;
+  }
+
+  // State validation
+  static String? validateState(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'State selection is required';
+    }
+
+    return null;
+  }
+
+  // City validation
+  static String? validateCity(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'City is required';
+    }
+
+    if (!RegExp(r'^[a-zA-Z\s-]+$').hasMatch(value.trim())) {
+      return 'City should contain only letters, spaces, and hyphens';
+    }
+
+    if (value.trim().length < 2) {
+      return 'City must be at least 2 characters';
+    }
+
+    return null;
+  }
+
+  // Zip code validation
+  static String? validateZipCode(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Zip code is required';
+    }
+
+    // US zip code pattern: either 5 digits or 5+4 format
+    if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
+      return 'Enter a valid zip code (e.g., 12345 or 12345-6789)';
+    }
+
+    return null;
+  }
+
+  // Apartment number validation
+  static String? validateApartmentNumber(String? value) {
+    // Optional field, so null or empty is fine
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    // Check if it contains only digits
+    if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
+      return 'Apartment number should contain only digits';
+    }
+
+    // Maximum length check
+    if (value.trim().length > 4) {
+      return 'Apartment number should not exceed 4 digits';
+    }
+
+    return null;
+  }
 }

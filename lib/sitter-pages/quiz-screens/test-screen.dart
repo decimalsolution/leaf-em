@@ -81,19 +81,36 @@ class _TestScreenState extends State<TestScreen> {
       int attempts = prefs.getInt('quiz_attempts_remaining') ?? 2;
       int totalAttempts = prefs.getInt('quiz_total_attempts_remaining') ?? 6;
 
+      // Check if all total attempts are exhausted first
+      if (totalAttempts <= 0) {
+        setState(() {
+          _isLoading = false;
+          _attemptsRemaining = 0;
+          _totalAttemptsRemaining = 0;
+        });
+        _navigateToSignInScreen();
+        return;
+      }
+
       final lockUntilMillis = prefs.getInt('quiz_lock_until');
       if (lockUntilMillis != null) {
         final lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
         if (lockUntil.isBefore(DateTime.now())) {
+          // Time-based lock expired, reset attempts
           await _resetTimeBasedAttempts();
-        } else if (attempts <= 0 && totalAttempts > 0) {
+        } else if (attempts <= 0) {
+          // Still in time-lock period
           setState(() {
             _isLoading = false;
             _attemptsRemaining = 0;
             _totalAttemptsRemaining = totalAttempts;
             _lockUntil = lockUntil;
           });
-          _navigateToMainScreen();
+          if (totalAttempts > 0) {
+            _navigateToMainScreen(); // Only navigate to main if we have attempts left
+          } else {
+            _navigateToSignInScreen(); // Navigate to sign in if all attempts exhausted
+          }
           return;
         } else {
           setState(() {
@@ -112,6 +129,7 @@ class _TestScreenState extends State<TestScreen> {
       setState(() {
         _isLoading = false;
       });
+
       if (_attemptsRemaining > 0 && _totalAttemptsRemaining > 0) {
         _startTimer();
       } else if (_totalAttemptsRemaining <= 0) {
@@ -183,7 +201,7 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<bool> _decrementAttempts() async {
-    if (_attemptsRemaining <= 0 || _totalAttemptsRemaining <= 0) return true;
+    if (_totalAttemptsRemaining <= 0) return true;
 
     setState(() {
       _attemptsRemaining--;
@@ -192,15 +210,18 @@ class _TestScreenState extends State<TestScreen> {
 
     await _saveAttemptData();
 
-    if (_attemptsRemaining <= 0) {
-      if (_totalAttemptsRemaining <= 0) {
-        _navigateToSignInScreen();
-        return true;
-      } else {
-        await _lockQuizAndNavigate();
-        return true;
-      }
+    // Check if all total attempts are exhausted
+    if (_totalAttemptsRemaining <= 0) {
+      _navigateToSignInScreen();
+      return true;
     }
+
+    // Check if current time-based attempts are exhausted
+    if (_attemptsRemaining <= 0) {
+      await _lockQuizAndNavigate();
+      return true;
+    }
+
     return false;
   }
 
@@ -270,47 +291,51 @@ class _TestScreenState extends State<TestScreen> {
       MaterialPageRoute(builder: (context) => SignIn(userType: '')),
       (route) => false,
     );
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder:
-          (context) => AlertDialog(
-            title: Center(
-              child: Text(
-                'All Quiz Attempts Exhausted',
-                style: TextStyle(
-                  color: AppColors.coral,
-                  fontSize: 18,
-                  fontFamily: 'Unbounded',
-                ),
-              ),
-            ),
-            content: Text(
-              'You have used all 6 of your quiz attempts. Please contact support for assistance.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.darkGray,
-                fontFamily: 'Outfit-Medium',
-                fontSize: 16,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+
+    // Only show this dialog if total attempts are truly exhausted
+    if (_totalAttemptsRemaining <= 0) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (context) => AlertDialog(
+              title: Center(
                 child: Text(
-                  'OK',
+                  'All Quiz Attempts Exhausted',
                   style: TextStyle(
                     color: AppColors.coral,
-                    fontFamily: 'Outfit-Bold',
-                    fontSize: 16,
+                    fontSize: 18,
+                    fontFamily: 'Unbounded',
                   ),
                 ),
               ),
-            ],
-          ),
-    );
+              content: Text(
+                'You have used all 6 of your quiz attempts. Please contact support for assistance.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.darkGray,
+                  fontFamily: 'Outfit-Medium',
+                  fontSize: 16,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    'OK',
+                    style: TextStyle(
+                      color: AppColors.coral,
+                      fontFamily: 'Outfit-Bold',
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+      );
+    }
   }
 
   @override
@@ -413,6 +438,7 @@ class _TestScreenState extends State<TestScreen> {
     int totalAttemptsBefore = _totalAttemptsRemaining;
 
     if (!isPassing) {
+      // Only decrement if the user failed
       bool wasHandled = await _decrementAttempts();
       if (wasHandled) return;
     }
@@ -425,7 +451,7 @@ class _TestScreenState extends State<TestScreen> {
     String buttonText =
         isPassing
             ? 'DONE'
-            : (attemptsBefore > 1 && totalAttemptsBefore > 1
+            : (attemptsBefore > 1
                 ? 'RETAKE QUIZ'
                 : totalAttemptsBefore <= 1
                 ? 'SIGN IN'
@@ -455,11 +481,11 @@ class _TestScreenState extends State<TestScreen> {
                 Text(
                   isPassing
                       ? 'Here\'s how you performed in the quiz.'
-                      : attemptsBefore > 1 && totalAttemptsBefore > 1
-                      ? 'You need to score at least 80% to get appointments. (${attemptsBefore - 1} attempts remaining now, ${totalAttemptsBefore - 1} total attempts remaining)'
-                      : totalAttemptsBefore <= 1
+                      : _attemptsRemaining > 0
+                      ? 'You need to score at least 80% to get appointments. (${_attemptsRemaining} attempts remaining now, ${_totalAttemptsRemaining} total attempts remaining)'
+                      : _totalAttemptsRemaining <= 0
                       ? 'You have used all 6 quiz attempts. Please contact support for assistance.'
-                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. (${totalAttemptsBefore - 1} total attempts remaining)',
+                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. (${_totalAttemptsRemaining} total attempts remaining)',
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Outfit-Light',

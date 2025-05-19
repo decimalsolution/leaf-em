@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quizz-details.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 // ignore: depend_on_referenced_packages
@@ -16,8 +17,9 @@ class _TestScreenState extends State<TestScreen> {
   int _currentQuestionIndex = 0;
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
-  int _secondsRemaining = 60;
-  int _attemptsRemaining = 3;
+  int _secondsRemaining = 180;
+  int _attemptsRemaining = 2;
+  int _totalAttemptsRemaining = 6;
   DateTime? _lockUntil;
   bool _isLoading = true;
 
@@ -76,16 +78,19 @@ class _TestScreenState extends State<TestScreen> {
   Future<void> _loadAttemptData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      int attempts = prefs.getInt('quiz_attempts_remaining') ?? 3;
+      int attempts = prefs.getInt('quiz_attempts_remaining') ?? 2;
+      int totalAttempts = prefs.getInt('quiz_total_attempts_remaining') ?? 6;
+
       final lockUntilMillis = prefs.getInt('quiz_lock_until');
       if (lockUntilMillis != null) {
         final lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
         if (lockUntil.isBefore(DateTime.now())) {
-          await _resetQuizAvailability();
-        } else if (attempts <= 0) {
+          await _resetTimeBasedAttempts();
+        } else if (attempts <= 0 && totalAttempts > 0) {
           setState(() {
             _isLoading = false;
             _attemptsRemaining = 0;
+            _totalAttemptsRemaining = totalAttempts;
             _lockUntil = lockUntil;
           });
           _navigateToMainScreen();
@@ -93,25 +98,31 @@ class _TestScreenState extends State<TestScreen> {
         } else {
           setState(() {
             _attemptsRemaining = attempts;
+            _totalAttemptsRemaining = totalAttempts;
             _lockUntil = lockUntil;
           });
         }
       } else {
         setState(() {
           _attemptsRemaining = attempts;
+          _totalAttemptsRemaining = totalAttempts;
         });
       }
+
       setState(() {
         _isLoading = false;
       });
-      if (_attemptsRemaining > 0) {
+      if (_attemptsRemaining > 0 && _totalAttemptsRemaining > 0) {
         _startTimer();
+      } else if (_totalAttemptsRemaining <= 0) {
+        _navigateToSignInScreen();
       } else {
         await _lockQuizAndNavigate();
       }
     } catch (e) {
       setState(() {
-        _attemptsRemaining = 3;
+        _attemptsRemaining = 2;
+        _totalAttemptsRemaining = 6;
         _isLoading = false;
       });
       _startTimer();
@@ -135,6 +146,10 @@ class _TestScreenState extends State<TestScreen> {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('quiz_attempts_remaining', _attemptsRemaining);
+      await prefs.setInt(
+        'quiz_total_attempts_remaining',
+        _totalAttemptsRemaining,
+      );
 
       if (_lockUntil != null) {
         await prefs.setInt(
@@ -142,7 +157,7 @@ class _TestScreenState extends State<TestScreen> {
           _lockUntil!.millisecondsSinceEpoch,
         );
       } else if (_attemptsRemaining <= 0) {
-        _lockUntil = DateTime.now().add(Duration(hours: 24));
+        _lockUntil = DateTime.now().add(Duration(hours: 12));
         await prefs.setInt(
           'quiz_lock_until',
           _lockUntil!.millisecondsSinceEpoch,
@@ -153,13 +168,13 @@ class _TestScreenState extends State<TestScreen> {
     }
   }
 
-  Future<void> _resetQuizAvailability() async {
+  Future<void> _resetTimeBasedAttempts() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('quiz_attempts_remaining', 3);
+      await prefs.setInt('quiz_attempts_remaining', 2);
       await prefs.remove('quiz_lock_until');
       setState(() {
-        _attemptsRemaining = 3;
+        _attemptsRemaining = 2;
         _lockUntil = null;
       });
     } catch (e) {
@@ -168,29 +183,33 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<bool> _decrementAttempts() async {
-    if (_attemptsRemaining <= 0) return true;
+    if (_attemptsRemaining <= 0 || _totalAttemptsRemaining <= 0) return true;
 
     setState(() {
       _attemptsRemaining--;
+      _totalAttemptsRemaining--;
     });
 
     await _saveAttemptData();
 
     if (_attemptsRemaining <= 0) {
-      await _lockQuizAndNavigate();
-      return true;
+      if (_totalAttemptsRemaining <= 0) {
+        _navigateToSignInScreen();
+        return true;
+      } else {
+        await _lockQuizAndNavigate();
+        return true;
+      }
     }
     return false;
   }
 
   Future<void> _lockQuizAndNavigate() async {
     setState(() {
-      _lockUntil = DateTime.now().add(Duration(hours: 24));
+      _lockUntil = DateTime.now().add(Duration(hours: 12));
       _attemptsRemaining = 0;
     });
-
     await _saveAttemptData();
-
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -207,7 +226,7 @@ class _TestScreenState extends State<TestScreen> {
               ),
             ),
             content: Text(
-              'You have used all 3 attempts. You can try again in 24 hours.',
+              'You have used your 2 attempts. You can try again in 12 hours.\n\nTotal attempts remaining: $_totalAttemptsRemaining',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: AppColors.darkGray,
@@ -219,7 +238,7 @@ class _TestScreenState extends State<TestScreen> {
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  _navigateToMainScreen();
+                  _navigateToSignInScreen();
                 },
                 child: Text(
                   'OK',
@@ -242,6 +261,55 @@ class _TestScreenState extends State<TestScreen> {
         builder: (context) => MainScreen(userType: 'sitter', initialIndex: 0),
       ),
       (route) => false,
+    );
+  }
+
+  void _navigateToSignInScreen() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => SignIn(userType: '')),
+      (route) => false,
+    );
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            title: Center(
+              child: Text(
+                'All Quiz Attempts Exhausted',
+                style: TextStyle(
+                  color: AppColors.coral,
+                  fontSize: 18,
+                  fontFamily: 'Unbounded',
+                ),
+              ),
+            ),
+            content: Text(
+              'You have used all 6 of your quiz attempts. Please contact support for assistance.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.darkGray,
+                fontFamily: 'Outfit-Medium',
+                fontSize: 16,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    color: AppColors.coral,
+                    fontFamily: 'Outfit-Bold',
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
     );
   }
 
@@ -311,12 +379,13 @@ class _TestScreenState extends State<TestScreen> {
 
   Future<void> _restartQuiz() async {
     Navigator.pop(context);
-    bool wasHandled = await _decrementAttempts();
-    if (wasHandled) return;
+    // Remove this line to prevent double decrement:
+    // bool wasHandled = await _decrementAttempts();
+    // if (wasHandled) return;
     setState(() {
       _currentQuestionIndex = 0;
       _userAnswers.clear();
-      _secondsRemaining = 120;
+      _secondsRemaining = 180; // Reset to initial value
     });
 
     _timer?.cancel();
@@ -338,6 +407,11 @@ class _TestScreenState extends State<TestScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quiz_score', score);
     await prefs.setDouble('quiz_percentage', percentage);
+
+    // Capture attempts BEFORE decrement for dialog logic
+    int attemptsBefore = _attemptsRemaining;
+    int totalAttemptsBefore = _totalAttemptsRemaining;
+
     if (!isPassing) {
       bool wasHandled = await _decrementAttempts();
       if (wasHandled) return;
@@ -351,7 +425,11 @@ class _TestScreenState extends State<TestScreen> {
     String buttonText =
         isPassing
             ? 'DONE'
-            : (_attemptsRemaining > 0 ? 'RETAKE QUIZ' : 'VIEW MAIN SCREEN');
+            : (attemptsBefore > 1 && totalAttemptsBefore > 1
+                ? 'RETAKE QUIZ'
+                : totalAttemptsBefore <= 1
+                ? 'SIGN IN'
+                : 'VIEW MAIN SCREEN');
 
     showDialog(
       context: context,
@@ -377,9 +455,11 @@ class _TestScreenState extends State<TestScreen> {
                 Text(
                   isPassing
                       ? 'Here\'s how you performed in the quiz.'
-                      : _attemptsRemaining > 0
-                      ? 'You need to score at least 80% to get appointments. (${_attemptsRemaining} attempts remaining)'
-                      : 'You need to score at least 80% to get appointments. No attempts remaining.',
+                      : attemptsBefore > 1 && totalAttemptsBefore > 1
+                      ? 'You need to score at least 80% to get appointments. (${attemptsBefore - 1} attempts remaining now, ${totalAttemptsBefore - 1} total attempts remaining)'
+                      : totalAttemptsBefore <= 1
+                      ? 'You have used all 6 quiz attempts. Please contact support for assistance.'
+                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. (${totalAttemptsBefore - 1} total attempts remaining)',
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Outfit-Light',
@@ -486,8 +566,12 @@ class _TestScreenState extends State<TestScreen> {
                                 ),
                           ),
                         );
-                      } else if (_attemptsRemaining > 0) {
+                      } else if (_attemptsRemaining > 0 &&
+                          _totalAttemptsRemaining > 0) {
                         _restartQuiz();
+                      } else if (_totalAttemptsRemaining <= 0) {
+                        Navigator.pop(context);
+                        _navigateToSignInScreen();
                       } else {
                         Navigator.pop(context);
                         _lockQuizAndNavigate();
@@ -600,7 +684,7 @@ class _TestScreenState extends State<TestScreen> {
             padding: EdgeInsets.only(right: 16.0),
             child: Center(
               child: Text(
-                'Attempts left: $_attemptsRemaining',
+                'Attempts left: $_attemptsRemaining / $_totalAttemptsRemaining',
                 style: TextStyle(
                   color: AppColors.darkGray,
                   fontFamily: 'Outfit-Bold',
@@ -623,7 +707,7 @@ class _TestScreenState extends State<TestScreen> {
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: Colors.green,
+                color: AppColors.mediumGreen,
               ),
             ),
             SizedBox(height: screenHeight * 0.02),
@@ -638,7 +722,7 @@ class _TestScreenState extends State<TestScreen> {
                       style: TextStyle(
                         fontSize: 20,
                         fontFamily: 'Outfit-Bold',
-                        color: AppColors.lightGreen,
+                        color: AppColors.mediumGreen,
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.01),
@@ -652,14 +736,6 @@ class _TestScreenState extends State<TestScreen> {
                     ),
                   ],
                 ),
-                // Text(
-                //   'Attempts left: $_attemptsRemaining',
-                //   style: TextStyle(
-                //     color: AppColors.darkGray,
-                //     fontFamily: 'Outfit-Bold',
-                //     fontSize: 16,
-                //   ),
-                // ),
                 Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: screenWidth * 0.02,
@@ -668,8 +744,8 @@ class _TestScreenState extends State<TestScreen> {
                   decoration: BoxDecoration(
                     color:
                         _secondsRemaining <= 60
-                            ? AppColors.darkGreen
-                            : AppColors.primaryButton,
+                            ? AppColors.primaryButton
+                            : AppColors.lightGreen,
                     borderRadius: BorderRadius.circular(screenWidth * 0.01),
                   ),
                   child: Row(

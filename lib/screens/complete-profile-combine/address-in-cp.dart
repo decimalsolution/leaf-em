@@ -352,7 +352,25 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
-                        SizedBox(height: screenHeight * 0.01),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
+                          placeholder: 'Enter City*',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
+                        // SizedBox(height: screenHeight * 0.015),
+                        // CustomTextInput(
+                        //   placeholder: 'Enter Street 1*',
+                        //   maxLines: 1,
+                        //   keyboardType: TextInputType.text,
+                        // ),
+                        // SizedBox(height: screenHeight * 0.015),
+                        // CustomTextInput(
+                        //   placeholder: 'Enter Street 2',
+                        //   maxLines: 1,
+                        //   keyboardType: TextInputType.text,
+                        // ),
+                        SizedBox(height: screenHeight * 0.015),
                         CustomSearchableDropdown(
                           hintText: 'Select States*',
                           items: [
@@ -411,12 +429,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
-                          placeholder: 'Enter City*',
-                          maxLines: 1,
-                          keyboardType: TextInputType.text,
-                        ),
-                        SizedBox(height: screenHeight * 0.015),
-                        CustomTextInput(
                           placeholder: 'Enter Zip Code*',
                           maxLines: 1,
                           keyboardType: TextInputType.number,
@@ -429,66 +441,66 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             controller: apartmentNumberController,
                             keyboardType: TextInputType.number,
                           ),
+                          // SizedBox(height: screenHeight * 0.015),
+                          // Text(
+                          //   'Entry Instructions',
+                          //   style: TextStyle(
+                          //     color: Colors.black,
+                          //     fontSize: 16,
+                          //     fontFamily: 'Outfit-Medium',
+                          //   ),
+                          // ),
+                          // SizedBox(height: screenHeight * 0.01),
+                          // TextField(
+                          //   controller: entryInstructionsController,
+                          //   maxLines: 3,
+                          //   style: TextStyle(
+                          //     color: Colors.black,
+                          //     fontSize: 20,
+                          //     fontFamily: 'Outfit-Thin',
+                          //     fontWeight: FontWeight.w900,
+                          //   ),
+                          //   decoration: InputDecoration(
+                          //     filled: true,
+                          //     fillColor: Colors.white,
+                          //     hintText:
+                          //         'Let your sitter know how to get into your home/office...',
+                          //     hintStyle: TextStyle(
+                          //       color: Color(0xff6C6963),
+                          //       fontSize: 16,
+                          //       fontFamily: 'Outfit-Thin',
+                          //     ),
+                          //     border: OutlineInputBorder(
+                          //       borderRadius: BorderRadius.circular(
+                          //         screenWidth * 0.035,
+                          //       ),
+                          //       borderSide: BorderSide(
+                          //         color: AppColors.darkGreen,
+                          //         width: screenWidth * 0.003,
+                          //       ),
+                          //     ),
+                          //     enabledBorder: OutlineInputBorder(
+                          //       borderRadius: BorderRadius.circular(
+                          //         screenWidth * 0.035,
+                          //       ),
+                          //       borderSide: BorderSide(
+                          //         color: AppColors.darkGreen,
+                          //         width: screenWidth * 0.003,
+                          //       ),
+                          //     ),
+                          //     focusedBorder: OutlineInputBorder(
+                          //       borderRadius: BorderRadius.circular(
+                          //         screenWidth * 0.035,
+                          //       ),
+                          //       borderSide: BorderSide(
+                          //         color: AppColors.darkGreen,
+                          //         width: screenWidth * 0.003,
+                          //       ),
+                          //     ),
+                          //   ),
+                          // ),
                           SizedBox(height: screenHeight * 0.015),
-                          Text(
-                            'Entry Instructions',
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Medium',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          TextField(
-                            controller: entryInstructionsController,
-                            maxLines: 3,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 20,
-                              fontFamily: 'Outfit-Thin',
-                              fontWeight: FontWeight.w900,
-                            ),
-                            decoration: InputDecoration(
-                              filled: true,
-                              fillColor: Colors.white,
-                              hintText:
-                                  'Let your sitter know how to get into your home/office...',
-                              hintStyle: TextStyle(
-                                color: Color(0xff6C6963),
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Thin',
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.035,
-                                ),
-                                borderSide: BorderSide(
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.003,
-                                ),
-                              ),
-                              enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.035,
-                                ),
-                                borderSide: BorderSide(
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.003,
-                                ),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.035,
-                                ),
-                                borderSide: BorderSide(
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.003,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Container(
+                          SizedBox(
                             height: screenHeight * 0.3,
                             child:
                                 _selectedPosition == null
@@ -515,51 +527,67 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           ),
                         ],
                         if (widget.userType != 'Plant Parent') ...[
-                          SizedBox(height: screenHeight * 0.02),
-                          SizedBox(
-                            height: screenHeight * 0.3,
-                            child:
-                                _selectedPosition == null
-                                    ? Center(
-                                      child: CircularProgressIndicator(
-                                        color: AppColors.primaryButton,
-                                      ),
-                                    )
-                                    : GoogleMap(
-                                      initialCameraPosition: CameraPosition(
-                                        target: _selectedPosition!,
-                                        zoom: 14,
-                                      ),
-                                      circles: {
-                                        Circle(
-                                          circleId: CircleId('serviceArea'),
-                                          center: _selectedPosition!,
-                                          radius: _radius,
-                                          fillColor: Colors.green.withOpacity(
-                                            0.3,
-                                          ),
-                                          strokeWidth: 2,
-                                          strokeColor: Colors.green,
-                                        ),
-                                      },
-                                      markers: _markers,
-                                      onMapCreated: (
-                                        GoogleMapController controller,
-                                      ) {
-                                        _mapController = controller;
-                                      },
-                                      onTap: (LatLng position) {
-                                        setState(() {
-                                          _selectedPosition = position;
-                                          _updateAddressFromLatLng(position);
-                                          _updateMarker(position);
-                                        });
-                                      },
-                                      myLocationEnabled: true,
-                                      myLocationButtonEnabled: true,
-                                    ),
-                          ),
                           SizedBox(height: screenHeight * 0.015),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text(
+                                "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontFamily: 'Outfit-Regular',
+                                  color: Colors.black,
+                                ),
+                              ),
+                              SliderTheme(
+                                data: SliderTheme.of(context).copyWith(
+                                  trackHeight: 4.0,
+                                  thumbShape: RoundSliderThumbShape(
+                                    enabledThumbRadius: 8.0,
+                                  ),
+                                  overlayShape: RoundSliderOverlayShape(
+                                    overlayRadius: 16.0,
+                                  ),
+                                  tickMarkShape: RoundSliderTickMarkShape(
+                                    tickMarkRadius: 2.0,
+                                  ),
+                                  showValueIndicator: ShowValueIndicator.always,
+                                ),
+                                child: Slider(
+                                  value: metersToMiles(_radius),
+                                  min: 0,
+                                  max: 50,
+                                  divisions: 50,
+                                  activeColor: AppColors.primaryButton,
+                                  label:
+                                      "${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                                  onChanged: (newMiles) {
+                                    setState(() {
+                                      _radius = milesToMeters(newMiles);
+                                    });
+                                  },
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    _buildTickLabel("0"),
+                                    _buildTickLabel("10"),
+                                    _buildTickLabel("20"),
+                                    _buildTickLabel("30"),
+                                    _buildTickLabel("40"),
+                                    _buildTickLabel("50"),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
                           TextField(
                             controller: addnewaddressController,
                             keyboardType: TextInputType.streetAddress,
@@ -625,64 +653,48 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             },
                           ),
                           SizedBox(height: screenHeight * 0.015),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Regular',
-                                  color: Colors.black,
-                                ),
-                              ),
-                              SliderTheme(
-                                data: SliderTheme.of(context).copyWith(
-                                  trackHeight: 4.0,
-                                  thumbShape: RoundSliderThumbShape(
-                                    enabledThumbRadius: 8.0,
-                                  ),
-                                  overlayShape: RoundSliderOverlayShape(
-                                    overlayRadius: 16.0,
-                                  ),
-                                  tickMarkShape: RoundSliderTickMarkShape(
-                                    tickMarkRadius: 2.0,
-                                  ),
-                                  showValueIndicator: ShowValueIndicator.always,
-                                ),
-                                child: Slider(
-                                  value: metersToMiles(_radius),
-                                  min: 0,
-                                  max: 50,
-                                  divisions: 50,
-                                  activeColor: AppColors.primaryButton,
-                                  label:
-                                      "${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                  onChanged: (newMiles) {
-                                    setState(() {
-                                      _radius = milesToMeters(newMiles);
-                                    });
-                                  },
-                                ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16.0,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    _buildTickLabel("0"),
-                                    _buildTickLabel("10"),
-                                    _buildTickLabel("20"),
-                                    _buildTickLabel("30"),
-                                    _buildTickLabel("40"),
-                                    _buildTickLabel("50"),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          SizedBox(
+                            height: screenHeight * 0.3,
+                            child:
+                                _selectedPosition == null
+                                    ? Center(
+                                      child: CircularProgressIndicator(
+                                        color: AppColors.primaryButton,
+                                      ),
+                                    )
+                                    : GoogleMap(
+                                      initialCameraPosition: CameraPosition(
+                                        target: _selectedPosition!,
+                                        zoom: 14,
+                                      ),
+                                      circles: {
+                                        Circle(
+                                          circleId: CircleId('serviceArea'),
+                                          center: _selectedPosition!,
+                                          radius: _radius,
+                                          fillColor: Colors.green.withOpacity(
+                                            0.3,
+                                          ),
+                                          strokeWidth: 2,
+                                          strokeColor: Colors.green,
+                                        ),
+                                      },
+                                      markers: _markers,
+                                      onMapCreated: (
+                                        GoogleMapController controller,
+                                      ) {
+                                        _mapController = controller;
+                                      },
+                                      onTap: (LatLng position) {
+                                        setState(() {
+                                          _selectedPosition = position;
+                                          _updateAddressFromLatLng(position);
+                                          _updateMarker(position);
+                                        });
+                                      },
+                                      myLocationEnabled: true,
+                                      myLocationButtonEnabled: true,
+                                    ),
                           ),
                         ],
                         SizedBox(height: screenHeight * 0.03),

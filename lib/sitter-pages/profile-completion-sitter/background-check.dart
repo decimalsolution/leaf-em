@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
-// import 'package:leaf_em/sitter-pages/profile-completion-sitter/add-bank-account.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-// import 'package:leaf_em/widgets/radial-stepper.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class SitterOnboarding extends StatefulWidget {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/quiz-screens/quiz.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -36,13 +35,7 @@ class _AddBankAccountState extends State<AddBankAccount> {
                     ),
                   ),
                   InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => Quiz(userType: ''),
-                        ),
-                      );
-                    },
+                    onTap: () {},
                     child: Text(
                       'Skip',
                       style: TextStyle(
@@ -246,11 +239,6 @@ class _AddBankAccountState extends State<AddBankAccount> {
                               child: ElevatedButton(
                                 onPressed: () {
                                   Navigator.of(context).pop();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => Quiz(userType: ''),
-                                    ),
-                                  );
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Color(0xFFC45632),

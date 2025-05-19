@@ -6,7 +6,6 @@ import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-// import 'package:leaf_em/widgets/radial-stepper.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
@@ -455,7 +454,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Apply Coupon Code",
+                              "Affiliation Code",
                               style: TextStyle(
                                 color: AppColors.mediumGreen,
                                 fontFamily: 'Unbounded-Bold',

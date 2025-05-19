@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
   final double score;
-  final bool isParentViewingSitterSide = true;
+  final bool isParentViewingSitterSide = false;
 
   const PlantSitterSection({super.key, required this.score});
 
@@ -449,13 +449,12 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                         Text(
                           isLocked
                               ? lockMessage
-                              : attemptsRemaining > 0
-                              ? '${_feedbackMessage}\nAttempts remaining: $attemptsRemaining'
-                              : _feedbackMessage,
+                              : '${_feedbackMessage}${attemptsRemaining > 0 ? '\nAttempts remaining: $attemptsRemaining' : ''}',
                           style: TextStyle(
                             fontSize: 16,
-                            fontFamily: 'Outfit-Light',
-                            color: AppColors.darkGray,
+                            fontFamily: 'Outfit-Medium',
+                            color:
+                                isLocked ? AppColors.coral : AppColors.darkGray,
                           ),
                           textAlign: TextAlign.center,
                         ),

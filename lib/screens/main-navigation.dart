@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/parent-pages/parent-chats.dart';
+import 'package:leaf_em/parent-pages/chats/parent-chats.dart';
 import 'package:leaf_em/parent-pages/my-plants.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';

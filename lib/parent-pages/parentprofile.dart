@@ -20,7 +20,7 @@ class Parentprofile extends StatefulWidget {
 }
 
 class _ParentprofileState extends State<Parentprofile> {
-  bool _isOnline = true; // Default status is Online
+  // bool _isOnline = true;
 
   @override
   Widget build(BuildContext context) {
@@ -42,64 +42,64 @@ class _ParentprofileState extends State<Parentprofile> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            Column(
-              children: [
-                ListTile(
-                  title: Text(
-                    'Profile Status: ${_isOnline ? "Online" : "Offline"}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: 'Outfit',
-                    ),
-                  ),
-                  trailing: Switch(
-                    value: _isOnline,
-                    activeColor: AppColors.lightGreen,
-                    inactiveTrackColor: Colors.grey[300],
-                    onChanged: (value) {
-                      setState(() {
-                        _isOnline = value;
-                      });
-                    },
-                  ),
-                ),
-                Divider(
-                  height: screenHeight * 0.01,
-                  color: Colors.grey.shade300,
-                ),
-              ],
-            ),
-            Column(
-              children: [
-                ListTile(
-                  leading: Icon(
-                    Icons.circle,
-                    color: _isOnline ? AppColors.lightGreen : AppColors.gray,
-                    size: screenHeight * 0.02,
-                  ),
-                  title: Text(
-                    'Profile Status: ${_isOnline ? "Online" : "Offline"}',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                      fontWeight: FontWeight.w500,
-                      fontFamily: 'Outfit',
-                    ),
-                  ),
-                  onTap: () {
-                    setState(() {
-                      _isOnline = !_isOnline;
-                    });
-                  },
-                ),
-                Divider(
-                  height: screenHeight * 0.01,
-                  color: Colors.grey.shade300,
-                ),
-              ],
-            ),
+            // Column(
+            //   children: [
+            //     ListTile(
+            //       title: Text(
+            //         'Profile Status: ${_isOnline ? "Online" : "Offline"}',
+            //         style: TextStyle(
+            //           fontSize: 16,
+            //           color: Colors.black,
+            //           fontWeight: FontWeight.w500,
+            //           fontFamily: 'Outfit',
+            //         ),
+            //       ),
+            //       trailing: Switch(
+            //         value: _isOnline,
+            //         activeColor: AppColors.lightGreen,
+            //         inactiveTrackColor: Colors.grey[300],
+            //         onChanged: (value) {
+            //           setState(() {
+            //             _isOnline = value;
+            //           });
+            //         },
+            //       ),
+            //     ),
+            //     Divider(
+            //       height: screenHeight * 0.01,
+            //       color: Colors.grey.shade300,
+            //     ),
+            //   ],
+            // ),
+            // Column(
+            //   children: [
+            //     ListTile(
+            //       leading: Icon(
+            //         Icons.circle,
+            //         color: _isOnline ? AppColors.lightGreen : AppColors.gray,
+            //         size: screenHeight * 0.02,
+            //       ),
+            //       title: Text(
+            //         'Profile Status: ${_isOnline ? "Online" : "Offline"}',
+            //         style: TextStyle(
+            //           fontSize: 16,
+            //           color: Colors.black,
+            //           fontWeight: FontWeight.w500,
+            //           fontFamily: 'Outfit',
+            //         ),
+            //       ),
+            //       onTap: () {
+            //         setState(() {
+            //           _isOnline = !_isOnline;
+            //         });
+            //       },
+            //     ),
+            //     Divider(
+            //       height: screenHeight * 0.01,
+            //       color: Colors.grey.shade300,
+            //     ),
+            //   ],
+            // ),
             _buildListTile(context, 'Profile', ParentProfileInfo()),
             _buildListTile(context, 'Manage Addresses', ManageAddress()),
             _buildListTile(context, 'View Coupon Code', CouponCode()),

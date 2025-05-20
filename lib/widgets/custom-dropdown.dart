@@ -6,6 +6,7 @@ class CustomSearchableDropdown extends StatefulWidget {
   final List<String> items;
   final Function(String?)? onChanged;
   final String? initialValue;
+  final bool enableSearch;
 
   const CustomSearchableDropdown({
     super.key,
@@ -14,6 +15,7 @@ class CustomSearchableDropdown extends StatefulWidget {
     this.onChanged,
     this.initialValue,
     required List<String> selectedItems,
+    this.enableSearch = true,
   });
 
   @override
@@ -34,7 +36,8 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
   }
 
   List<String> get _filteredItems {
-    if (_searchController.text.isEmpty) {
+    // If search is disabled or search text is empty, return all items
+    if (!widget.enableSearch || _searchController.text.isEmpty) {
       return widget.items;
     }
     return widget.items
@@ -144,47 +147,49 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: size.width * 0.03,
-                              vertical: size.height * 0.01,
-                            ),
-                            child: Container(
-                              height: size.height * 0.03,
-                              decoration: BoxDecoration(
-                                color: Colors.grey.shade50,
-                                borderRadius: BorderRadius.circular(
-                                  size.width * 0.035,
-                                ),
-                              ),
+                          if (widget.enableSearch)
+                            Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: size.width * 0.01,
+                                horizontal: size.width * 0.03,
+                                vertical: size.height * 0.01,
                               ),
-                              alignment: Alignment.centerLeft,
-                              child: TextFormField(
-                                controller: _searchController,
-                                onChanged: (value) => setState(() {}),
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
+                              child: Container(
+                                height: size.height * 0.03,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade50,
+                                  borderRadius: BorderRadius.circular(
+                                    size.width * 0.035,
+                                  ),
                                 ),
-                                decoration: const InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle: TextStyle(
-                                    color: Color(0xff6C6963),
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: size.width * 0.01,
+                                ),
+                                alignment: Alignment.centerLeft,
+                                child: TextFormField(
+                                  controller: _searchController,
+                                  onChanged: (value) => setState(() {}),
+                                  style: TextStyle(
+                                    color: Colors.black,
                                     fontSize: 18,
                                     fontFamily: 'Outfit-Thin',
+                                    fontWeight: FontWeight.w900,
                                   ),
-                                  border: InputBorder.none,
-                                  contentPadding: EdgeInsets.zero,
-                                  isDense: true,
+                                  decoration: const InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                      color: Color(0xff6C6963),
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Thin',
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding: EdgeInsets.zero,
+                                    isDense: true,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          Divider(height: size.height * 0.01),
+                          if (widget.enableSearch)
+                            Divider(height: size.height * 0.01),
                           ConstrainedBox(
                             constraints: BoxConstraints(
                               maxHeight: size.height * 0.15,

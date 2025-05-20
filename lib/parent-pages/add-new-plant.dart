@@ -4,6 +4,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/widgets/custom-dropdown.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -19,6 +20,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController careInstructionsController =
       TextEditingController();
   final TextEditingController categorycontroller = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
 
   String? selectedAddress;
   File? _image;
@@ -399,17 +401,59 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 "e.g. Snake Plant",
                 plantNameController,
               ),
-              buildTextField(
-                'Select a Category',
-                'Category',
-                categorycontroller,
+              Text(
+                'Select Plant Category',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Outfit',
+                ),
               ),
+              SizedBox(height: size.height * 0.01),
+              CustomSearchableDropdown(
+                hintText: 'Select a Category',
+                items: [
+                  'Thallophyta',
+                  'Bryophyta',
+                  'Pteridophyta',
+                  'Gymnosperms',
+                  'Angiosperms',
+                ],
+                selectedItems: [],
+                enableSearch: false,
+                onChanged: (value) {
+                  setState(() {
+                    categorycontroller.text = value!;
+                  });
+                },
+              ),
+              SizedBox(height: size.height * 0.01),
               buildTextArea(
                 "Description",
                 "Type your text here...",
                 descriptionController,
               ),
-              buildDropdownField(),
+              Text(
+                'Add Plant Address',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
+              CustomSearchableDropdown(
+                hintText: 'e.g. Home',
+                items: ['Home', ' Office'],
+                selectedItems: [],
+                enableSearch: false,
+                onChanged: (value) {
+                  setState(() {
+                    addressController.text = value!;
+                  });
+                },
+              ),
+              SizedBox(height: size.height * 0.01),
               buildTextField(
                 "Enter your Plant Location",
                 "e.g. Living Room",
@@ -429,10 +473,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         Navigator.pop(context);
                       },
                       style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.white,
                         side: BorderSide(color: AppColors.mediumGreen),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
-                            size.width * 0.01,
+                            size.width * 0.03,
                           ),
                         ),
                       ),
@@ -469,7 +514,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         backgroundColor: AppColors.primaryButton,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
-                            size.width * 0.01,
+                            size.width * 0.03,
                           ),
                         ),
                       ),
@@ -521,8 +566,19 @@ class _AddNewPlantState extends State<AddNewPlant> {
               fontFamily: 'Outfit',
             ),
             decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide(color: AppColors.darkGreen),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               hintText: hint,
               hintStyle: TextStyle(
@@ -565,13 +621,20 @@ class _AddNewPlantState extends State<AddNewPlant> {
           SizedBox(height: size.height * 0.01),
           TextField(
             controller: controller,
-            maxLines: 4,
+            maxLines: 3,
             style: TextStyle(
               color: Colors.black,
               fontSize: 18,
               fontFamily: 'Outfit',
             ),
             decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+
               hintText: hint,
               hintStyle: TextStyle(
                 color: AppColors.gray,
@@ -579,84 +642,21 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 fontFamily: 'Outfit-Light',
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
+                borderSide: BorderSide(
+                  color: AppColors.darkGreen,
+                  width: size.width * 0.3,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.green[900]!),
+                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: size.width * 0.03,
                 vertical: size.height * 0.01,
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildDropdownField() {
-    final size = MediaQuery.of(context).size;
-    return Padding(
-      padding: EdgeInsets.only(bottom: size.height * 0.015),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Add Plant Address",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          SizedBox(height: size.height * 0.01),
-          DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.green[900]!),
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
-              ),
-            ),
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            hint: Text(
-              "e.g. Home",
-              style: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit',
-              ),
-            ),
-            items:
-                ["Home", "Office", "Garden", "Other"]
-                    .map(
-                      (address) => DropdownMenuItem(
-                        value: address,
-                        child: Text(
-                          address,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                            fontFamily: 'Outfit',
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-            onChanged: (value) {
-              setState(() {
-                selectedAddress = value;
-              });
-            },
           ),
         ],
       ),

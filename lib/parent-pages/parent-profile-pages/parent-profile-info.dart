@@ -13,7 +13,7 @@ class ParentProfileInfo extends StatefulWidget {
 }
 
 class _ParentProfileInfoState extends State<ParentProfileInfo> {
-  bool isOnline = false;
+  bool isOnline = true;
   File? _coverImage;
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();

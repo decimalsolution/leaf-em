@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
+import 'package:leaf_em/parent-pages/payment/edit-card.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:provider/provider.dart';
 
 class PaymentMethods extends StatefulWidget {
   @override
@@ -10,17 +12,13 @@ class PaymentMethods extends StatefulWidget {
 }
 
 class _PaymentMethodsScreenState extends State<PaymentMethods> {
-  bool hasCard = true;
-  void deleteCard() {
-    setState(() {
-      hasCard = false;
-    });
-  }
+  bool _isDeleting = false;
 
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -33,7 +31,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'Payment Methods',
           style: TextStyle(
@@ -51,122 +49,59 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
             Text(
               'My Cards',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 18,
                 fontFamily: 'Outfit-Medium',
                 color: Colors.black,
               ),
             ),
-            hasCard
-                ? SizedBox(height: screenHeight * 0.02)
-                : SizedBox(height: screenHeight * 0.05),
-            hasCard
-                ? Container(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        spreadRadius: 2,
-                        blurRadius: 5,
+            SizedBox(height: screenHeight * 0.02),
+            Consumer<PaymentCardProvider>(
+              builder: (context, cardProvider, child) {
+                final hasCards = cardProvider.cards.isNotEmpty;
+                return hasCards
+                    ? Expanded(
+                      child: ListView.builder(
+                        itemCount: cardProvider.cards.length,
+                        itemBuilder: (context, index) {
+                          final card = cardProvider.cards[index];
+                          return CardItem(
+                            card: card,
+                            onEdit:
+                                () => _showEditCardBottomSheet(context, card),
+                            onDelete:
+                                () => _confirmDeleteCard(context, card.id),
+                          );
+                        },
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Icon(Icons.credit_card, size: screenWidth * 0.12),
-                      SizedBox(width: screenWidth * 0.03),
-                      Expanded(
+                    )
+                    : Expanded(
+                      child: Center(
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              '**** **** **** 1234',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Medium',
-                                fontWeight: FontWeight.w500,
-                              ),
+                            Image.asset(
+                              'assets/images/plant.png',
+                              width: screenWidth * 0.6,
                             ),
                             Text(
-                              'Card Expires at: 12/26',
+                              "You haven't put a card on file \n yet",
+                              textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 14,
-                                color: AppColors.gray,
-                                fontFamily: 'Outfit',
+                                fontSize: 18,
+                                fontFamily: 'Unbounded-Bold',
+                                color: AppColors.mediumGreen,
                               ),
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  'Default',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: AppColors.gray,
-                                    fontFamily: 'Outfit',
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    showEditCardBottomSheet(context);
-                                  },
-                                  child: Text(
-                                    "Edit",
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                      fontFamily: 'Outfit',
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    deleteCard();
-                                  },
-                                  child: Text(
-                                    "Delete",
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                      fontFamily: 'Outfit',
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
                       ),
-                    ],
-                  ),
-                )
-                : Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        'assets/images/plant.png',
-                        width: screenWidth * 0.6,
-                      ),
-                      Text(
-                        "You haven't put a card on a file \n yet",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Unbounded-Bold',
-                          color: AppColors.mediumGreen,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            Spacer(),
+                    );
+              },
+            ),
+            SizedBox(height: screenHeight * 0.02),
             CustomButton(
               onPressed: () {
-                showAddCardBottomSheet(context);
+                _showAddCardBottomSheet(context);
               },
               text: '+ ADD NEW CARD',
             ),
@@ -177,268 +112,231 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
     );
   }
 
-  void showEditCardBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.8,
-          minChildSize: 0.6,
-          maxChildSize: 1.0,
-          expand: false,
-          builder: (context, scrollController) {
-            return SingleChildScrollView(
-              controller: scrollController,
-              child: editCardBottomSheet(context),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget editCardBottomSheet(BuildContext context) {
-    final double screenHeight = MediaQuery.of(context).size.height;
+  void _showAddCardBottomSheet(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: screenWidth * 0.04,
-        right: screenWidth * 0.04,
-        top: screenHeight * 0.04,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "Edit Payment Methods",
-            style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          Text(
-            "Update details of your payment methods.",
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.gray,
-            ),
-          ),
-          SizedBox(height: screenHeight * 0.03),
-          Text(
-            "Card Holder Name",
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
-              color: AppColors.gray,
-            ),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          CustomTextInput(
-            placeholder: 'Card Holder Name',
-            maxLines: 1,
-            keyboardType: TextInputType.text,
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          Text(
-            "Card Number",
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
-              color: AppColors.gray,
-            ),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          CustomTextInput(
-            placeholder: '**** **** **** 1234',
-            maxLines: 1,
-            keyboardType: TextInputType.number,
-          ),
-          SizedBox(height: screenHeight * 0.02),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Card Expiry Date",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Outfit-Light',
-                        color: AppColors.gray,
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.01,
-                      ),
-                      child: CustomTextInput(
-                        placeholder: 'MM/YY',
-                        maxLines: 1,
-                        keyboardType: TextInputType.datetime,
-                      ),
-                    ),
-                    // TextField(
-                    //   decoration: InputDecoration(
-                    //     filled: true,
-                    //     fillColor: Colors.white,
-                    //     hintText: 'MM/YY',
-                    //     hintStyle: const TextStyle(
-                    //       color: Colors.grey,
-                    //       fontSize: 18,
-                    //     ),
-                    //     contentPadding: EdgeInsets.only(
-                    //       left: screenWidth * 0.03,
-                    //     ),
-                    //     focusedBorder: OutlineInputBorder(
-                    //       borderSide: BorderSide(
-                    //         width: screenWidth * 0.003,
-                    //         color: Color(0xFF304D0A),
-                    //       ),
-                    //       borderRadius: BorderRadius.circular(
-                    //         screenWidth * 0.03,
-                    //       ),
-                    //     ),
-                    //     border: OutlineInputBorder(
-                    //       borderSide: BorderSide(
-                    //         width: screenWidth * 0.03,
-                    //         color: Colors.green[600]!,
-                    //       ),
-                    //       borderRadius: BorderRadius.circular(
-                    //         screenWidth * 0.03,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                  ],
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.02),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "CVV",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Outfit-Light',
-                        color: AppColors.gray,
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.02,
-                      ),
-                      child: CustomTextInput(
-                        placeholder: '321',
-                        maxLines: 1,
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    // TextField(
-                    //   decoration: InputDecoration(
-                    //     filled: true,
-                    //     fillColor: Colors.white,
-                    //     hintText: '123',
-                    //     hintStyle: const TextStyle(
-                    //       color: Colors.grey,
-                    //       fontSize: 18,
-                    //     ),
-                    //     contentPadding: EdgeInsets.only(
-                    //       left: screenWidth * 0.03,
-                    //     ),
-                    //     focusedBorder: OutlineInputBorder(
-                    //       borderSide: BorderSide(
-                    //         width: screenWidth * 0.003,
-                    //         color: Color(0xFF304D0A),
-                    //       ),
-                    //       borderRadius: BorderRadius.circular(
-                    //         screenWidth * 0.03,
-                    //       ),
-                    //     ),
-                    //     border: OutlineInputBorder(
-                    //       borderSide: BorderSide(
-                    //         width: screenWidth * 0.03,
-                    //         color: Colors.green[600]!,
-                    //       ),
-                    //       borderRadius: BorderRadius.circular(
-                    //         screenWidth * 0.03,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: screenHeight * 0.05),
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      side: BorderSide(color: Colors.green.shade900, width: 1),
-                    ),
-                  ),
-                  child: Text(
-                    "Cancel",
-                    style: TextStyle(
-                      color: AppColors.darkGreen,
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.03),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFFC45632),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text(
-                    "Update",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  void showAddCardBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: AppColors.cream,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(screenWidth * 0.03),
+        ),
       ),
       builder: (context) {
         return AddCardBottomSheet();
       },
+    );
+  }
+
+  void _showEditCardBottomSheet(BuildContext context, PaymentCard card) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cream,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(screenWidth * 0.03),
+        ),
+      ),
+      builder: (context) {
+        return EditCardBottomSheet(card: card);
+      },
+    );
+  }
+
+  void _confirmDeleteCard(BuildContext context, String cardId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            "Delete Card",
+            style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 18),
+          ),
+          content: Text(
+            "Are you sure you want to delete this card?",
+            style: TextStyle(fontFamily: 'Outfit-Light', fontSize: 16),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                "Cancel",
+                style: TextStyle(
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed:
+                  _isDeleting
+                      ? null
+                      : () async {
+                        setState(() {
+                          _isDeleting = true;
+                        });
+                        try {
+                          Provider.of<PaymentCardProvider>(
+                            context,
+                            listen: false,
+                          ).deleteCard(cardId);
+                          Navigator.pop(context); // Close dialog
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Card deleted successfully'),
+                              backgroundColor: AppColors.darkGreen,
+                            ),
+                          );
+                        } catch (e) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Failed to delete card: $e'),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                        } finally {
+                          setState(() {
+                            _isDeleting = false;
+                          });
+                        }
+                      },
+              child:
+                  _isDeleting
+                      ? SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.red,
+                          strokeWidth: 2,
+                        ),
+                      )
+                      : Text(
+                        "Delete",
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                      ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class CardItem extends StatelessWidget {
+  final PaymentCard card;
+  final VoidCallback onDelete;
+  final VoidCallback onEdit;
+
+  const CardItem({
+    Key? key,
+    required this.card,
+    required this.onDelete,
+    required this.onEdit,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenHeight = MediaQuery.of(context).size.height;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: screenHeight * 0.02),
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 5,
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Icon(Icons.credit_card, size: screenWidth * 0.12),
+          SizedBox(width: screenWidth * 0.03),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  card.maskedCardNumber,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Medium',
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  'Card Expires at: ${card.expiryDate}',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit',
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (card.isDefault)
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.02,
+                          vertical: screenHeight * 0.005,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.01,
+                          ),
+                        ),
+                        child: Text(
+                          'Default',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.darkGreen,
+                            fontFamily: 'Outfit',
+                          ),
+                        ),
+                      ),
+                    TextButton(
+                      onPressed: onEdit,
+                      child: Text(
+                        "Edit",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black,
+                          fontFamily: 'Outfit',
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: onDelete,
+                      child: Text(
+                        "Delete",
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black,
+                          fontFamily: 'Outfit',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

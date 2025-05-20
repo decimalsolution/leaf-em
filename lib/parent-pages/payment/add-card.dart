@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
+import 'package:leaf_em/utils/card-validators.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:provider/provider.dart';
+import 'package:uuid/uuid.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
   @override
@@ -10,10 +14,30 @@ class AddCardBottomSheet extends StatefulWidget {
 class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   bool isCheckedDefault = false;
   bool isCheckedTerms = false;
+  bool isLoading = false;
   final TextEditingController _cardHolderController = TextEditingController();
   final TextEditingController _cardNumberController = TextEditingController();
   final TextEditingController _expiryDateController = TextEditingController();
   final TextEditingController _cvvController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Add listener to format card number
+    _cardNumberController.addListener(() {
+      final text = _cardNumberController.text.replaceAll(' ', '');
+      if (text.length <= 16) {
+        final formatted = CardValidator.formatCardNumber(text);
+        if (formatted != _cardNumberController.text) {
+          _cardNumberController.value = TextEditingValue(
+            text: formatted,
+            selection: TextSelection.collapsed(offset: formatted.length),
+          );
+        }
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -22,6 +46,58 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     _expiryDateController.dispose();
     _cvvController.dispose();
     super.dispose();
+  }
+
+  void _addCard() async {
+    if (_formKey.currentState!.validate() && isCheckedTerms) {
+      setState(() {
+        isLoading = true;
+      });
+      try {
+        final cardProvider = Provider.of<PaymentCardProvider>(
+          context,
+          listen: false,
+        );
+
+        final newCard = PaymentCard(
+          id: const Uuid().v4(),
+          cardHolderName: _cardHolderController.text.trim(),
+          cardNumber: _cardNumberController.text.replaceAll(' ', ''),
+          expiryDate: _expiryDateController.text,
+          cvv: _cvvController.text,
+          isDefault: isCheckedDefault,
+        );
+
+        cardProvider.addCard(newCard);
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Card added successfully'),
+            backgroundColor: AppColors.darkGreen,
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to add card: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      } finally {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    } else if (!isCheckedTerms) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Please accept the Terms of Service and Privacy Policy',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   @override
@@ -43,257 +119,282 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
               right: screenWidth * 0.03,
               top: screenHeight * 0.04,
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Add New Payment Method",
-                  style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Text(
-                  "Please enter details to add a new payment method.",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Medium',
-                    color: AppColors.gray,
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Add New Payment Method",
+                    style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.03),
-                Text(
-                  "Card Holder Name",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Outfit-Light',
-                    color: AppColors.gray,
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    "Please enter details to add a new payment method.",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Medium',
+                      color: AppColors.gray,
+                    ),
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                CustomTextInput(
-                  placeholder: 'Card Holder Name',
-                  maxLines: 1,
-                  keyboardType: TextInputType.text,
-                  controller: _cardHolderController,
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Text(
-                  "Card Number",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Outfit-Light',
-                    color: AppColors.gray,
+                  SizedBox(height: screenHeight * 0.03),
+                  Text(
+                    "Card Holder Name",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Outfit-Light',
+                      color: AppColors.gray,
+                    ),
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                CustomTextInput(
-                  placeholder: '**** **** **** 1234',
-                  maxLines: 1,
-                  keyboardType: TextInputType.number,
-                  controller: _cardNumberController,
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Card Expiry Date",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Outfit-Light',
-                              color: AppColors.gray,
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.01,
-                            ),
-                            child: CustomTextInput(
-                              placeholder: 'MM/YY',
-                              maxLines: 1,
-                              keyboardType: TextInputType.datetime,
-                              controller: _expiryDateController,
-                            ),
-                          ),
-                        ],
-                      ),
+                  SizedBox(height: screenHeight * 0.01),
+                  CustomTextInput(
+                    placeholder: 'Card Holder Name',
+                    maxLines: 1,
+                    keyboardType: TextInputType.text,
+                    controller: _cardHolderController,
+                    validator: CardValidator.validateCardHolder,
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    "Card Number",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Outfit-Light',
+                      color: AppColors.gray,
                     ),
-                    SizedBox(width: screenWidth * 0.02),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "CVV",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Outfit-Light',
-                              color: AppColors.gray,
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.02,
-                            ),
-                            child: CustomTextInput(
-                              placeholder: '321',
-                              maxLines: 1,
-                              keyboardType: TextInputType.number,
-                              controller: _cvvController,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Row(
-                  children: [
-                    Checkbox(
-                      activeColor: AppColors.primaryButton,
-                      side: BorderSide(
-                        color: AppColors.gray,
-                        width: screenWidth * 0.0015,
-                      ),
-                      value: isCheckedDefault,
-                      onChanged: (value) {
-                        setState(() {
-                          isCheckedDefault = value!;
-                        });
-                      },
-                    ),
-                    Text(
-                      "Set as Default",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Light',
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
-
-                Row(
-                  children: [
-                    Checkbox(
-                      activeColor: AppColors.primaryButton,
-                      side: BorderSide(
-                        color: AppColors.gray,
-                        width: screenWidth * 0.0015,
-                      ),
-                      value: isCheckedTerms,
-                      onChanged: (value) {
-                        setState(() {
-                          isCheckedTerms = value!;
-                        });
-                      },
-                    ),
-                    Expanded(
-                      child: RichText(
-                        text: TextSpan(
-                          text: "By adding card details, I accept the ",
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Light',
-                            color: Colors.black,
-                          ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  CustomTextInput(
+                    placeholder: '**** **** **** 1234',
+                    maxLines: 1,
+                    keyboardType: TextInputType.number,
+                    controller: _cardNumberController,
+                    validator:
+                        (value) => CardValidator.validateCardNumber(
+                          value,
+                          _cvvController.text,
+                        ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TextSpan(
-                              text: "Terms of Service",
+                            Text(
+                              "Card Expiry Date",
                               style: TextStyle(
-                                color: AppColors.coral,
-                                decoration: TextDecoration.underline,
+                                fontSize: 18,
+                                fontFamily: 'Outfit-Light',
+                                color: AppColors.gray,
                               ),
                             ),
-                            TextSpan(text: " and "),
-                            TextSpan(
-                              text: "Privacy Policy",
-                              style: TextStyle(
-                                color: AppColors.coral,
-                                decoration: TextDecoration.underline,
+                            SizedBox(height: screenHeight * 0.01),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.01,
+                              ),
+                              child: CustomTextInput(
+                                placeholder: 'MM/YY',
+                                maxLines: 1,
+                                keyboardType: TextInputType.datetime,
+                                controller: _expiryDateController,
+                                validator: CardValidator.validateExpiryDate,
                               ),
                             ),
                           ],
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: screenHeight * 0.04),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SizedBox(
-                      width: screenWidth * 0.4,
-                      height: screenHeight * 0.05,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(
-                            side: BorderSide(
-                              color: AppColors.darkGreen,
-                              width: screenWidth * 0.0015,
+                      SizedBox(width: screenWidth * 0.02),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "CVV",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Outfit-Light',
+                                color: AppColors.gray,
+                              ),
                             ),
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.01,
+                            SizedBox(height: screenHeight * 0.01),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.02,
+                              ),
+                              child: CustomTextInput(
+                                placeholder: '321',
+                                maxLines: 1,
+                                keyboardType: TextInputType.number,
+                                controller: _cvvController,
+                                validator:
+                                    (value) => CardValidator.validateCVV(
+                                      value,
+                                      _cardNumberController.text,
+                                    ),
+                              ),
                             ),
-                          ),
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(
-                          "CANCEL",
-                          style: TextStyle(
-                            color: AppColors.darkGreen,
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Bold',
-                          ),
+                          ],
                         ),
                       ),
-                    ),
-                    SizedBox(
-                      width: screenWidth * 0.45,
-                      height: screenHeight * 0.05,
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          elevation: 0,
-                          backgroundColor:
-                              isCheckedTerms
-                                  ? AppColors.primaryButton
-                                  : AppColors.neutralBeige,
-                          shape: RoundedRectangleBorder(
-                            side: BorderSide(
+                    ],
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Row(
+                    children: [
+                      Checkbox(
+                        activeColor: AppColors.primaryButton,
+                        side: BorderSide(
+                          color: AppColors.gray,
+                          width: screenWidth * 0.0015,
+                        ),
+                        value: isCheckedDefault,
+                        onChanged: (value) {
+                          setState(() {
+                            isCheckedDefault = value!;
+                          });
+                        },
+                      ),
+                      Text(
+                        "Set as Default",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Light',
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Checkbox(
+                        activeColor: AppColors.primaryButton,
+                        side: BorderSide(
+                          color: AppColors.gray,
+                          width: screenWidth * 0.0015,
+                        ),
+                        value: isCheckedTerms,
+                        onChanged: (value) {
+                          setState(() {
+                            isCheckedTerms = value!;
+                          });
+                        },
+                      ),
+                      Expanded(
+                        child: RichText(
+                          text: TextSpan(
+                            text: "By adding card details, I accept the ",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Light',
                               color: Colors.black,
-                              width: screenWidth * 0.0015,
                             ),
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.01,
-                            ),
-                          ),
-                        ),
-                        onPressed:
-                            isCheckedTerms
-                                ? () => Navigator.pop(context)
-                                : null,
-                        child: Text(
-                          "ADD",
-                          style: TextStyle(
-                            color: AppColors.neutralBeige,
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Bold',
+                            children: [
+                              TextSpan(
+                                text: "Terms of Service",
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                              TextSpan(text: " and "),
+                              TextSpan(
+                                text: "Privacy Policy",
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                  SizedBox(height: screenHeight * 0.04),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      SizedBox(
+                        width: screenWidth * 0.4,
+                        height: screenHeight * 0.05,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.0015,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.01,
+                              ),
+                            ),
+                          ),
+                          onPressed:
+                              isLoading ? null : () => Navigator.pop(context),
+                          child: Text(
+                            "CANCEL",
+                            style: TextStyle(
+                              color: AppColors.darkGreen,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Bold',
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: screenWidth * 0.45,
+                        height: screenHeight * 0.05,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            backgroundColor:
+                                isCheckedTerms && !isLoading
+                                    ? AppColors.primaryButton
+                                    : AppColors.neutralBeige,
+                            shape: RoundedRectangleBorder(
+                              side: BorderSide(
+                                color: Colors.black,
+                                width: screenWidth * 0.0015,
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.01,
+                              ),
+                            ),
+                          ),
+                          onPressed: isLoading ? null : _addCard,
+                          child:
+                              isLoading
+                                  ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                  : Text(
+                                    "ADD",
+                                    style: TextStyle(
+                                      color:
+                                          isCheckedTerms
+                                              ? Colors.white
+                                              : Colors.black54,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Bold',
+                                    ),
+                                  ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         );

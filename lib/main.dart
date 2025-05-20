@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/screens/splash.dart';
+import 'package:provider/provider.dart';
 
 void main() => runApp(MyApp());
 
@@ -9,45 +11,48 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        datePickerTheme: DatePickerThemeData(
-          cancelButtonStyle: ButtonStyle(
-            foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+    return ChangeNotifierProvider(
+      create: (_) => PaymentCardProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          datePickerTheme: DatePickerThemeData(
+            cancelButtonStyle: ButtonStyle(
+              foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+            ),
+            confirmButtonStyle: ButtonStyle(
+              foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+            ),
+            backgroundColor: AppColors.cream,
+            yearStyle: TextStyle(color: AppColors.darkGreen),
+            dayStyle: TextStyle(color: AppColors.darkGreen),
+            inputDecorationTheme: InputDecorationTheme(
+              labelStyle: TextStyle(color: AppColors.darkGreen),
+              hintStyle: TextStyle(color: AppColors.darkGreen),
+            ),
           ),
-          confirmButtonStyle: ButtonStyle(
-            foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+          snackBarTheme: SnackBarThemeData(
+            backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            contentTextStyle: TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontFamily: 'Outfit',
+            ),
+            actionTextColor: AppColors.cream,
           ),
-          backgroundColor: AppColors.cream,
-          yearStyle: TextStyle(color: AppColors.darkGreen),
-          dayStyle: TextStyle(color: AppColors.darkGreen),
-          inputDecorationTheme: InputDecorationTheme(
-            labelStyle: TextStyle(color: AppColors.darkGreen),
-            hintStyle: TextStyle(color: AppColors.darkGreen),
+          visualDensity: VisualDensity.adaptivePlatformDensity,
+          primarySwatch: Colors.grey,
+          scaffoldBackgroundColor: AppColors.cream,
+          fontFamily: 'Unbounded',
+          textSelectionTheme: TextSelectionThemeData(
+            cursorColor: AppColors.mediumGreen,
+            selectionColor: AppColors.mediumGreen,
+            selectionHandleColor: AppColors.mediumGreen,
           ),
         ),
-        snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.coral,
-          behavior: SnackBarBehavior.floating,
-          contentTextStyle: TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontFamily: 'Outfit',
-          ),
-          actionTextColor: AppColors.cream,
-        ),
-        visualDensity: VisualDensity.adaptivePlatformDensity,
-        primarySwatch: Colors.grey,
-        scaffoldBackgroundColor: AppColors.cream,
-        fontFamily: 'Unbounded',
-        textSelectionTheme: TextSelectionThemeData(
-          cursorColor: AppColors.mediumGreen,
-          selectionColor: AppColors.mediumGreen,
-          selectionHandleColor: AppColors.mediumGreen,
-        ),
+        home: SplashScreen(),
       ),
-      home: SplashScreen(),
     );
   }
 }

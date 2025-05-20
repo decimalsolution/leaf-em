@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
 
@@ -103,7 +104,7 @@ class _ViewPaymentsState extends State<ViewPayments> {
               },
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.035),
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
                   border: Border.all(
                     color: AppColors.darkGreen,
                     width: screenWidth * 0.003,
@@ -112,7 +113,7 @@ class _ViewPaymentsState extends State<ViewPayments> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: screenWidth * 0.03,
-                    vertical: screenHeight * 0.02,
+                    vertical: screenHeight * 0.01,
                   ),
                   child: Row(
                     children: [
@@ -162,7 +163,7 @@ class _ViewPaymentsState extends State<ViewPayments> {
                       backgroundColor: AppColors.cream,
                       view: DateRangePickerView.month,
                       selectionMode: DateRangePickerSelectionMode.range,
-                      headerHeight: screenHeight * 0.07,
+                      headerHeight: screenHeight * 0.05,
                       headerStyle: DateRangePickerHeaderStyle(
                         backgroundColor: AppColors.cream,
                         textAlign: TextAlign.center,
@@ -249,29 +250,13 @@ class _ViewPaymentsState extends State<ViewPayments> {
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
-                  Container(
-                    margin: EdgeInsets.symmetric(
+                  Padding(
+                    padding: EdgeInsets.symmetric(
                       horizontal: screenWidth * 0.03,
                     ),
-                    child: ElevatedButton(
+                    child: CustomButton(
+                      text: 'Apply',
                       onPressed: _fetchPaymentData,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryButton,
-                        foregroundColor: Colors.white,
-                        minimumSize: Size(double.infinity, screenHeight * 0.06),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                      ),
-                      child: Text(
-                        'Apply',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
                     ),
                   ),
                 ],

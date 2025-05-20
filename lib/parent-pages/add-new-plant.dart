@@ -412,13 +412,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
               SizedBox(height: size.height * 0.01),
               CustomSearchableDropdown(
                 hintText: 'Select a Category',
-                items: [
-                  'Thallophyta',
-                  'Bryophyta',
-                  'Pteridophyta',
-                  'Gymnosperms',
-                  'Angiosperms',
-                ],
+                items: ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers'],
                 selectedItems: [],
                 enableSearch: false,
                 onChanged: (value) {

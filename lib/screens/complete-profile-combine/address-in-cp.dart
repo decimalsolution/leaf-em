@@ -358,18 +358,18 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
-                        // SizedBox(height: screenHeight * 0.015),
-                        // CustomTextInput(
-                        //   placeholder: 'Enter Street 1*',
-                        //   maxLines: 1,
-                        //   keyboardType: TextInputType.text,
-                        // ),
-                        // SizedBox(height: screenHeight * 0.015),
-                        // CustomTextInput(
-                        //   placeholder: 'Enter Street 2',
-                        //   maxLines: 1,
-                        //   keyboardType: TextInputType.text,
-                        // ),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
+                          placeholder: 'Enter Street 1*',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
+                          placeholder: 'Enter Street 2',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomSearchableDropdown(
                           hintText: 'Select States*',
@@ -441,64 +441,64 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             controller: apartmentNumberController,
                             keyboardType: TextInputType.number,
                           ),
-                          // SizedBox(height: screenHeight * 0.015),
-                          // Text(
-                          //   'Entry Instructions',
-                          //   style: TextStyle(
-                          //     color: Colors.black,
-                          //     fontSize: 16,
-                          //     fontFamily: 'Outfit-Medium',
-                          //   ),
-                          // ),
-                          // SizedBox(height: screenHeight * 0.01),
-                          // TextField(
-                          //   controller: entryInstructionsController,
-                          //   maxLines: 3,
-                          //   style: TextStyle(
-                          //     color: Colors.black,
-                          //     fontSize: 20,
-                          //     fontFamily: 'Outfit-Thin',
-                          //     fontWeight: FontWeight.w900,
-                          //   ),
-                          //   decoration: InputDecoration(
-                          //     filled: true,
-                          //     fillColor: Colors.white,
-                          //     hintText:
-                          //         'Let your sitter know how to get into your home/office...',
-                          //     hintStyle: TextStyle(
-                          //       color: Color(0xff6C6963),
-                          //       fontSize: 16,
-                          //       fontFamily: 'Outfit-Thin',
-                          //     ),
-                          //     border: OutlineInputBorder(
-                          //       borderRadius: BorderRadius.circular(
-                          //         screenWidth * 0.035,
-                          //       ),
-                          //       borderSide: BorderSide(
-                          //         color: AppColors.darkGreen,
-                          //         width: screenWidth * 0.003,
-                          //       ),
-                          //     ),
-                          //     enabledBorder: OutlineInputBorder(
-                          //       borderRadius: BorderRadius.circular(
-                          //         screenWidth * 0.035,
-                          //       ),
-                          //       borderSide: BorderSide(
-                          //         color: AppColors.darkGreen,
-                          //         width: screenWidth * 0.003,
-                          //       ),
-                          //     ),
-                          //     focusedBorder: OutlineInputBorder(
-                          //       borderRadius: BorderRadius.circular(
-                          //         screenWidth * 0.035,
-                          //       ),
-                          //       borderSide: BorderSide(
-                          //         color: AppColors.darkGreen,
-                          //         width: screenWidth * 0.003,
-                          //       ),
-                          //     ),
-                          //   ),
-                          // ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Text(
+                            'Entry Instructions',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          TextField(
+                            controller: entryInstructionsController,
+                            maxLines: 3,
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 20,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                            decoration: InputDecoration(
+                              filled: true,
+                              fillColor: Colors.white,
+                              hintText:
+                                  'Let your sitter know how to get into your home/office...',
+                              hintStyle: TextStyle(
+                                color: Color(0xff6C6963),
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Thin',
+                              ),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.035,
+                                ),
+                                borderSide: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.003,
+                                ),
+                              ),
+                            ),
+                          ),
                           SizedBox(height: screenHeight * 0.015),
                           SizedBox(
                             height: screenHeight * 0.3,

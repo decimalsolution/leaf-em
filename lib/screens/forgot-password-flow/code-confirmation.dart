@@ -1,8 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/create-new-pass.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class ConfirmCodeScreen extends StatefulWidget {
   @override
@@ -10,55 +11,38 @@ class ConfirmCodeScreen extends StatefulWidget {
 }
 
 class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
-  // Create 4 text editing controllers for the input fields
-  List<TextEditingController> controllers = List.generate(
+  final List<TextEditingController> controllers = List.generate(
     4,
-    (index) => TextEditingController(),
+    (_) => TextEditingController(),
   );
-
-  // Create 4 focus nodes to manage focus between fields
-  List<FocusNode> focusNodes = List.generate(4, (index) => FocusNode());
-
-  // Track which field is currently focused
+  final List<FocusNode> focusNodes = List.generate(4, (_) => FocusNode());
   int focusedIndex = -1;
 
-  // For the timer
-  int minutes = 1;
+  int minutes = 0;
   int seconds = 59;
   bool isTimerRunning = true;
+  Timer? countdownTimer;
 
   @override
   void initState() {
     super.initState();
     _startTimer();
 
-    // Add listeners to all focus nodes to update focusedIndex
     for (int i = 0; i < focusNodes.length; i++) {
       focusNodes[i].addListener(() {
         if (focusNodes[i].hasFocus) {
-          setState(() {
-            focusedIndex = i;
-          });
+          setState(() => focusedIndex = i);
         }
       });
     }
-
-    // Set some initial values for demo (matching screenshot)
-    // You can remove this in production
-    controllers[0].text = "2";
-    controllers[1].text = "3";
-    controllers[2].text = "3";
-    controllers[3].text = "2";
-
-    // Focus the last field by default (matching screenshot)
-    Future.delayed(Duration(milliseconds: 100), () {
-      FocusScope.of(context).requestFocus(focusNodes[3]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FocusScope.of(context).requestFocus(focusNodes[0]);
     });
   }
 
   @override
   void dispose() {
-    // Clean up controllers and focus nodes
+    countdownTimer?.cancel();
     for (int i = 0; i < 4; i++) {
       controllers[i].dispose();
       focusNodes[i].dispose();
@@ -67,63 +51,56 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
   }
 
   void _startTimer() {
-    Future.doWhile(() async {
-      await Future.delayed(Duration(seconds: 1));
-      if (mounted && isTimerRunning) {
-        setState(() {
-          if (seconds > 0) {
-            seconds--;
-          } else if (minutes > 0) {
-            minutes--;
-            seconds = 59;
-          } else {
-            isTimerRunning = false;
-          }
-        });
-        return isTimerRunning;
-      }
-      return false;
+    countdownTimer?.cancel();
+    countdownTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      setState(() {
+        if (seconds > 0) {
+          seconds--;
+        } else if (minutes > 0) {
+          minutes--;
+          seconds = 59;
+        } else {
+          isTimerRunning = false;
+          timer.cancel();
+        }
+      });
     });
   }
 
   void _resetTimer() {
     setState(() {
-      minutes = 1;
+      minutes = 0;
       seconds = 59;
       isTimerRunning = true;
     });
+    _startTimer();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Code has been resent successfully'),
+        backgroundColor: AppColors.mediumGreen,
+        margin: EdgeInsets.all(16),
+      ),
+    );
   }
 
-  // Check if all fields are filled
   bool _isCodeComplete() {
-    return controllers.every((controller) => controller.text.isNotEmpty);
+    return controllers.every((c) => c.text.isNotEmpty);
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(size.width * 0.05),
+          padding: EdgeInsets.all(size.width * 0.03),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Align(
-                alignment: Alignment.topLeft,
-                child: IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: Colors.green[900],
-                    size: size.width * 0.06,
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ),
-              SizedBox(height: size.height * 0.05),
               RichText(
                 text: TextSpan(
                   children: [
@@ -164,7 +141,7 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                   fontFamily: 'Unbounded-Medium',
                 ),
               ),
-              SizedBox(height: size.height * 0.05),
+              SizedBox(height: size.height * 0.03),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: List.generate(4, (index) {
@@ -180,7 +157,7 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                                 : AppColors.lightGreen,
                         width: 1.5,
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(size.width * 0.025),
                       color: Colors.white,
                       boxShadow: [
                         BoxShadow(
@@ -195,6 +172,10 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                       focusNode: focusNodes[index],
                       textAlign: TextAlign.center,
                       keyboardType: TextInputType.number,
+                      textInputAction:
+                          index < 3
+                              ? TextInputAction.next
+                              : TextInputAction.done,
                       maxLength: 1,
                       showCursor: false,
                       decoration: InputDecoration(
@@ -209,10 +190,20 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                       ),
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       onChanged: (value) {
-                        if (value.isNotEmpty && index < 3) {
+                        if (value.length > 1) {
+                          final chars = value.split('');
+                          for (int i = 0; i < 4 && i < chars.length; i++) {
+                            controllers[i].text = chars[i];
+                          }
+                          FocusScope.of(context).unfocus();
+                        } else if (value.isNotEmpty && index < 3) {
                           FocusScope.of(
                             context,
                           ).requestFocus(focusNodes[index + 1]);
+                        } else if (value.isEmpty && index > 0) {
+                          FocusScope.of(
+                            context,
+                          ).requestFocus(focusNodes[index - 1]);
                         }
                         setState(() {});
                       },
@@ -231,8 +222,25 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                 }),
               ),
               SizedBox(height: size.height * 0.03),
+              Padding(
+                padding: EdgeInsets.all(size.width * 0.03),
+                child: ButtonAble(
+                  text: 'VERIFY',
+                  onPressed:
+                      _isCodeComplete()
+                          ? () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => CreatePasswordScreen(),
+                              ),
+                            );
+                          }
+                          : null,
+                ),
+              ),
+              SizedBox(height: size.height * 0.03),
               Text(
-                'Time Remaining: ${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}s',
+                'Resend Code In: ${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}s',
                 style: TextStyle(
                   color:
                       (minutes == 0 && seconds < 10)
@@ -240,19 +248,6 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                           : AppColors.lightGreen,
                   fontSize: 12,
                 ),
-              ),
-              SizedBox(height: size.height * 0.03),
-              CustomButton(
-                text: 'VERIFY',
-                onPressed: () {
-                  if (_isCodeComplete()) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => CreatePasswordScreen(),
-                      ),
-                    );
-                  }
-                },
               ),
               SizedBox(height: size.height * 0.03),
               Row(
@@ -268,20 +263,25 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                   ),
                   SizedBox(width: size.width * 0.01),
                   InkWell(
-                    onTap: () {
-                      _resetTimer();
-                      for (var controller in controllers) {
-                        controller.clear();
-                      }
-                      FocusScope.of(context).requestFocus(focusNodes[0]);
-                      setState(() {});
-                    },
+                    onTap:
+                        isTimerRunning
+                            ? null
+                            : () {
+                              _resetTimer();
+                              for (var c in controllers) c.clear();
+                              FocusScope.of(
+                                context,
+                              ).requestFocus(focusNodes[0]);
+                              setState(() {});
+                            },
                     child: Text(
                       'Resend a new code',
                       style: TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 14,
-                        fontFamily: 'Outfit',
+                        color: isTimerRunning ? Colors.grey : AppColors.coral,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Bold',
+                        decoration:
+                            isTimerRunning ? null : TextDecoration.underline,
                       ),
                     ),
                   ),

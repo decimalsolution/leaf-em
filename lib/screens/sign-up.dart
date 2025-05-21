@@ -299,7 +299,11 @@ These Terms of Service were last updated on August 23, 2023.''',
                     children: [
                       Text(
                         '* ',
-                        style: TextStyle(color: AppColors.coral, fontSize: 18),
+                        style: TextStyle(
+                          color: AppColors.coral,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                       Text(
                         'Indicates a required field',
@@ -337,6 +341,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                             style: TextStyle(
                               color: AppColors.coral,
                               fontSize: 18,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                         ],

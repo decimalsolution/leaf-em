@@ -114,13 +114,14 @@ class CustomTextInput extends StatelessWidget {
                           color: AppColors.gray,
                           fontSize: 16,
                           fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                       if (placeholder.contains('*'))
                         TextSpan(
                           text: ' *',
                           style: TextStyle(
-                            color: Colors.red,
+                            color: AppColors.coral,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/password-changed.dart';
+import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 
@@ -12,12 +13,51 @@ class CreatePasswordScreen extends StatefulWidget {
 class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  String? _passwordError;
+  String? _confirmPasswordError;
+  @override
+  void initState() {
+    super.initState();
+    _passwordController.addListener(_validatePassword);
+    _confirmPasswordController.addListener(_validateConfirmPassword);
+  }
 
   @override
   void dispose() {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+
+  void _validatePassword() {
+    setState(() {
+      _passwordError = Validators.validateStrongPassword(
+        _passwordController.text,
+      );
+      _confirmPasswordError = Validators.validatePasswordMatch(
+        _passwordController.text,
+        _confirmPasswordController.text,
+      );
+    });
+  }
+
+  void _validateConfirmPassword() {
+    setState(() {
+      _confirmPasswordError = Validators.validatePasswordMatch(
+        _passwordController.text,
+        _confirmPasswordController.text,
+      );
+    });
+  }
+
+  void _submit() {
+    _validatePassword();
+    _validateConfirmPassword();
+    if (_passwordError == null && _confirmPasswordError == null) {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => PasswordChanged()));
+    }
   }
 
   @override
@@ -29,23 +69,9 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
           padding: EdgeInsets.all(size.width * 0.03),
           child: SingleChildScrollView(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: Colors.green[900],
-                      size: size.width * 0.06,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ),
-                SizedBox(height: size.height * 0.05),
                 RichText(
                   text: TextSpan(
                     children: [
@@ -104,7 +130,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                     Padding(
                       padding: EdgeInsets.only(left: size.width * 0.03),
                       child: Text(
-                        'Password',
+                        'Password ',
                         style: TextStyle(
                           fontSize: 14,
                           fontFamily: 'Outfit-Regular',
@@ -113,13 +139,22 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                     ),
                     Text(
                       '*',
-                      style: TextStyle(color: Colors.red, fontSize: 16),
+                      style: TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ],
                 ),
                 PasswordField(
                   hintText: 'Enter Your Password',
                   controller: _passwordController,
+                  hasError: _passwordError != null,
+                  errorText: _passwordError,
+                  onChanged: (value) {
+                    _validatePassword();
+                  },
                 ),
                 SizedBox(height: size.height * 0.02),
                 Row(
@@ -128,7 +163,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                     Padding(
                       padding: EdgeInsets.only(left: size.width * 0.03),
                       child: Text(
-                        'Confirm Password',
+                        'Confirm Password ',
                         style: TextStyle(
                           fontSize: 14,
                           fontFamily: 'Outfit-Regular',
@@ -137,25 +172,30 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                     ),
                     Text(
                       '*',
-                      style: TextStyle(color: Colors.red, fontSize: 16),
+                      style: TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ],
                 ),
                 PasswordField(
                   hintText: 'Confirm Your Password',
                   controller: _confirmPasswordController,
+                  hasError: _confirmPasswordError != null,
+                  errorText: _confirmPasswordError,
+                  onChanged: (value) {
+                    _validateConfirmPassword();
+                  },
                 ),
-                SizedBox(height: size.height * 0.03),
+                SizedBox(height: size.height * 0.02),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
                   child: CustomButton(
                     text: 'RESET PASSWORD',
                     onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => PasswordChanged(),
-                        ),
-                      );
+                      _submit();
                     },
                   ),
                 ),

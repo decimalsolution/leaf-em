@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -326,7 +325,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           children: [
                             Text(
                               '* ',
-                              style: TextStyle(color: Colors.red, fontSize: 16),
+                              style: TextStyle(
+                                color: AppColors.coral,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                              ),
                             ),
                             Text(
                               'Indicates a required field',
@@ -339,40 +342,22 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           ],
                         ),
                         SizedBox(height: screenHeight * 0.015),
-                        CustomTextInput(
-                          placeholder: 'Enter Address*',
-                          maxLines: 1,
-                          keyboardType: TextInputType.text,
-                          validator: Validators.validateAddress,
-                          controller: addressController,
-                        ),
-                        SizedBox(height: screenHeight * 0.015),
+                        // CustomTextInput(
+                        //   placeholder: 'Enter Address*',
+                        //   maxLines: 1,
+                        //   keyboardType: TextInputType.text,
+                        //   validator: Validators.validateAddress,
+                        //   controller: addressController,
+                        // ),
+                        // SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
                           placeholder: 'Enter Location (Home/Office)*',
                           maxLines: 1,
                           keyboardType: TextInputType.text,
                         ),
                         SizedBox(height: screenHeight * 0.015),
-                        CustomTextInput(
-                          placeholder: 'Enter City*',
-                          maxLines: 1,
-                          keyboardType: TextInputType.text,
-                        ),
-                        SizedBox(height: screenHeight * 0.015),
-                        CustomTextInput(
-                          placeholder: 'Enter Street 1*',
-                          maxLines: 1,
-                          keyboardType: TextInputType.text,
-                        ),
-                        SizedBox(height: screenHeight * 0.015),
-                        CustomTextInput(
-                          placeholder: 'Enter Street 2',
-                          maxLines: 1,
-                          keyboardType: TextInputType.text,
-                        ),
-                        SizedBox(height: screenHeight * 0.015),
                         CustomSearchableDropdown(
-                          hintText: 'Select States*',
+                          hintText: 'Select States *',
                           items: [
                             'Alabama',
                             'Alaska',
@@ -429,14 +414,32 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         ),
                         SizedBox(height: screenHeight * 0.015),
                         CustomTextInput(
+                          placeholder: 'Enter City*',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
                           placeholder: 'Enter Zip Code*',
                           maxLines: 1,
                           keyboardType: TextInputType.number,
                         ),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
+                          placeholder: 'Enter Street 1*',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
+                        SizedBox(height: screenHeight * 0.015),
+                        CustomTextInput(
+                          placeholder: 'Enter Street 2',
+                          maxLines: 1,
+                          keyboardType: TextInputType.text,
+                        ),
                         if (widget.userType == 'Plant Parent') ...[
                           SizedBox(height: screenHeight * 0.015),
                           CustomTextInput(
-                            placeholder: 'Apartment Number',
+                            placeholder: 'Apartment Number*',
                             maxLines: 1,
                             controller: apartmentNumberController,
                             keyboardType: TextInputType.number,

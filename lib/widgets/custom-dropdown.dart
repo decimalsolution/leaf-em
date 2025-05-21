@@ -103,16 +103,34 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    _selectedValue ?? widget.hintText,
-                    style: TextStyle(
-                      color:
-                          _selectedValue == null
-                              ? Color(0xff6C6963)
-                              : Colors.black87,
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Thin',
-                      fontWeight: FontWeight.w900,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text:
+                              _selectedValue ??
+                              widget.hintText.replaceAll('*', ''),
+                          style: TextStyle(
+                            color:
+                                _selectedValue == null
+                                    ? Color(0xff6C6963)
+                                    : Colors.black87,
+                            fontSize: 18,
+                            fontFamily: 'Outfit-Thin',
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        if (widget.hintText.contains('*') &&
+                            _selectedValue == null)
+                          TextSpan(
+                            text: '*',
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   Icon(
@@ -170,7 +188,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                                   onChanged: (value) => setState(() {}),
                                   style: TextStyle(
                                     color: Colors.black,
-                                    fontSize: 18,
+                                    fontSize: 16,
                                     fontFamily: 'Outfit-Thin',
                                     fontWeight: FontWeight.w900,
                                   ),

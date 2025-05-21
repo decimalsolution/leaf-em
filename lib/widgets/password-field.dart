@@ -141,6 +141,7 @@ class _PasswordFieldState extends State<PasswordField> {
                           color: AppColors.gray,
                           fontSize: 16,
                           fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                       if (widget.hintText.contains('*'))

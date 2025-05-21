@@ -4,7 +4,7 @@ import 'package:leaf_em/app-colors.dart';
 
 typedef ValidationFunction = String? Function(String?);
 
-class CustomTextInput extends StatelessWidget {
+class CustomTextInput extends StatefulWidget {
   final String placeholder;
   final TextEditingController? controller;
   final bool hasError;
@@ -35,9 +35,39 @@ class CustomTextInput extends StatelessWidget {
   });
 
   @override
+  State<CustomTextInput> createState() => _CustomTextInputState();
+}
+
+class _CustomTextInputState extends State<CustomTextInput> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = widget.controller ?? TextEditingController();
+    _controller.addListener(_handleTextChanged);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_handleTextChanged);
+    if (widget.controller == null) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+
+  void _handleTextChanged() {
+    setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
+
+    // final placeholderText = widget.placeholder.replaceAll('*', '').trim();
+    // final isRequired = widget.placeholder.contains('*');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -45,16 +75,17 @@ class CustomTextInput extends StatelessWidget {
         Stack(
           alignment: Alignment.centerLeft,
           children: [
-            TextField(
-              controller: controller,
-              keyboardType: keyboardType,
-              focusNode: focusNode,
-              textInputAction: textInputAction,
-              onEditingComplete: onEditingComplete,
-              onChanged: onChanged,
-              maxLines: maxLines,
-              inputFormatters: inputFormatters,
-              style: TextStyle(
+            TextFormField(
+              controller: _controller,
+              keyboardType: widget.keyboardType,
+              focusNode: widget.focusNode,
+              textInputAction: widget.textInputAction,
+              onEditingComplete: widget.onEditingComplete,
+              onChanged: widget.onChanged,
+              validator: widget.validator,
+              maxLines: widget.maxLines,
+              inputFormatters: widget.inputFormatters,
+              style: const TextStyle(
                 color: Colors.black,
                 fontSize: 16,
                 fontFamily: 'Outfit-Thin',
@@ -65,10 +96,41 @@ class CustomTextInput extends StatelessWidget {
                   vertical: screenHeight * 0.02,
                   horizontal: screenWidth * 0.04,
                 ),
-                constraints: BoxConstraints(
-                  maxHeight: screenHeight * 0.06,
-                  maxWidth: screenWidth * 0.88,
+                floatingLabelBehavior: FloatingLabelBehavior.never,
+                label: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: widget.placeholder.replaceAll('*', '').trim(),
+                        style: TextStyle(
+                          color: AppColors.gray,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      if (widget.placeholder.contains('*'))
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
+                constraints:
+                    widget.maxLines == 1
+                        ? BoxConstraints(
+                          maxHeight: screenHeight * 0.06,
+                          maxWidth: screenWidth * 0.88,
+                        )
+                        : BoxConstraints(
+                          minHeight: screenHeight * 0.06,
+                          maxWidth: screenWidth * 0.88,
+                        ),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -81,14 +143,16 @@ class CustomTextInput extends StatelessWidget {
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.025),
                   borderSide: BorderSide(
-                    color: hasError ? AppColors.coral : AppColors.darkGreen,
+                    color:
+                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
                     width: screenWidth * 0.003,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.025),
                   borderSide: BorderSide(
-                    color: hasError ? AppColors.coral : AppColors.darkGreen,
+                    color:
+                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
                     width: screenWidth * 0.003,
                   ),
                 ),
@@ -102,41 +166,41 @@ class CustomTextInput extends StatelessWidget {
                 isDense: true,
               ),
             ),
-            if ((controller?.text.isEmpty ?? true))
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: placeholder.replaceAll('*', '').trim(),
-                        style: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      if (placeholder.contains('*'))
-                        TextSpan(
-                          text: ' *',
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+            // if (_controller.text.isEmpty)
+            //   Padding(
+            //     padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+            //     child: RichText(
+            //       text: TextSpan(
+            //         children: [
+            //           TextSpan(
+            //             text: placeholderText,
+            //             style: TextStyle(
+            //               color: AppColors.gray,
+            //               fontSize: 16,
+            //               fontFamily: 'Outfit-Thin',
+            //               fontWeight: FontWeight.w900,
+            //             ),
+            //           ),
+            //           if (isRequired)
+            //             TextSpan(
+            //               text: ' *',
+            //               style: TextStyle(
+            //                 color: AppColors.coral,
+            //                 fontSize: 18,
+            //                 fontWeight: FontWeight.bold,
+            //               ),
+            //             ),
+            //         ],
+            //       ),
+            //     ),
+            //   ),
           ],
         ),
-        if (hasError && errorText != null)
+        if (widget.hasError && widget.errorText != null)
           Padding(
             padding: EdgeInsets.only(left: screenWidth * 0.03, top: 4),
             child: Text(
-              errorText!,
+              widget.errorText!,
               style: TextStyle(
                 color: AppColors.coral,
                 fontSize: 14,

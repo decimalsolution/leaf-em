@@ -71,6 +71,31 @@ class _PasswordFieldState extends State<PasswordField> {
                 ),
                 filled: true,
                 fillColor: Colors.white,
+                floatingLabelBehavior: FloatingLabelBehavior.never,
+                label: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: widget.hintText.replaceAll('*', '').trim(),
+                        style: TextStyle(
+                          color: AppColors.gray,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      if (widget.hintText.contains('*'))
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.025),
                   borderSide: BorderSide(
@@ -129,34 +154,34 @@ class _PasswordFieldState extends State<PasswordField> {
                         : null,
               ),
             ),
-            if ((widget.controller.text.isEmpty))
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-                child: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: widget.hintText.replaceAll('*', '').trim(),
-                        style: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      if (widget.hintText.contains('*'))
-                        TextSpan(
-                          text: ' *',
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+            // if ((widget.controller.text.isEmpty))
+            //   Padding(
+            //     padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+            //     child: RichText(
+            //       text: TextSpan(
+            //         children: [
+            //           TextSpan(
+            //             text: widget.hintText.replaceAll('*', '').trim(),
+            //             style: TextStyle(
+            //               color: AppColors.gray,
+            //               fontSize: 16,
+            //               fontFamily: 'Outfit-Thin',
+            //               fontWeight: FontWeight.w900,
+            //             ),
+            //           ),
+            //           if (widget.hintText.contains('*'))
+            //             TextSpan(
+            //               text: ' *',
+            //               style: TextStyle(
+            //                 color: AppColors.coral,
+            //                 fontSize: 18,
+            //                 fontWeight: FontWeight.bold,
+            //               ),
+            //             ),
+            //         ],
+            //       ),
+            //     ),
+            //   ),
           ],
         ),
         if (widget.hasError && widget.errorText != null)

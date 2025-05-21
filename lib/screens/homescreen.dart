@@ -109,7 +109,38 @@ class _HomescreenState extends State<Homescreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: screenHeight * 0.03),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    "Welcome to Leaf'Em!",
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      fontFamily: 'Outfit-Medium',
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  if (isPlantSitter)
+                    Text(
+                      "As a Plant Sitter, you can help others care for their plants.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  if (!isPlantSitter)
+                    Text(
+                      "We are here to help you with your plant care needs.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  SizedBox(height: screenHeight * 0.02),
                   Container(
                     width: screenWidth * 0.7,
                     height: screenHeight * 0.075,
@@ -179,6 +210,9 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantSitterSection(BuildContext context) {
-    return PlantSitterSection(score: _quizScore ?? 0.0);
+    return PlantSitterSection(
+      score: _quizScore ?? 0.0,
+      isParentViewingSitterSide: true,
+    );
   }
 }

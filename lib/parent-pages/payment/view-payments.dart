@@ -153,7 +153,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                 color:
                     payment.status == 'Paid'
                         ? AppColors.darkGreen
-                        : AppColors.coral,
+                        : AppColors.darkGreen,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'Outfit',
                 fontSize: 16,
@@ -172,7 +172,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                   color:
                       payment.status == 'Paid'
                           ? AppColors.darkGreen
-                          : AppColors.coral,
+                          : AppColors.darkGreen,
                 ),
               ),
               child: Text(
@@ -181,24 +181,13 @@ class _ViewPaymentsState extends State<ViewPayments>
                   color:
                       payment.status == 'Paid'
                           ? AppColors.darkGreen
-                          : AppColors.coral,
+                          : AppColors.darkGreen,
                   fontFamily: 'Outfit',
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-            // Text(
-            //   payment.status,
-            //   style: TextStyle(
-            //     color:
-            //         payment.status == 'Paid'
-            //             ? AppColors.darkGreen
-            //             : AppColors.coral,
-            //     fontFamily: 'Outfit',
-            //     fontSize: 14,
-            //   ),
-            // ),
           ],
         ),
       ),

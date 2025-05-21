@@ -4,6 +4,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
 import 'package:leaf_em/app-colors.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -285,8 +287,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        Spacer(),
                         Text(
                           widget.userType == 'Plant Parent'
                               ? 'Add Parent Address'
@@ -296,6 +298,25 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             color: AppColors.lightGreen,
                             fontFamily: 'Unbounded-Medium',
                           ),
+                        ),
+                        Spacer(),
+                        IconButton(
+                          icon: SvgPicture.asset(
+                            'assets/icons/user-rounded.svg',
+                            color: AppColors.lightGreen,
+                            width: screenWidth * 0.06,
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pushReplacement(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => Parentprofile(
+                                      userType: '',
+                                      isLimitedView: true,
+                                    ),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),

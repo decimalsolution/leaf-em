@@ -1,10 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
-import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
@@ -48,112 +49,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     }
   }
 
-  void _showLogoutDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            'Logout',
-            style: TextStyle(
-              fontFamily: 'Unbounded-Medium',
-              color: AppColors.mediumGreen,
-            ),
-          ),
-          content: Text(
-            'Are you sure you want to logout?',
-            style: TextStyle(fontFamily: 'Outfit-Medium'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => SignIn(userType: '')),
-                );
-              },
-              child: Text(
-                'Logout',
-                style: TextStyle(
-                  color: AppColors.mediumGreen,
-                  fontFamily: 'Outfit-Medium',
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-        );
-      },
-    );
-  }
-
-  void _showDeleteAccountDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(
-            'Delete Account',
-            style: TextStyle(
-              fontFamily: 'Unbounded-Medium',
-              color: AppColors.coral,
-            ),
-          ),
-          content: Text(
-            'Are you sure you want to delete your account? This action cannot be undone.',
-            style: TextStyle(fontFamily: 'Outfit-Medium'),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-            ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => SignIn(userType: '')),
-                );
-              },
-              child: Text(
-                'Delete',
-                style: TextStyle(
-                  color: AppColors.coral,
-                  fontFamily: 'Outfit-Medium',
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-        );
-      },
-    );
-  }
-
   List<String> selectedGenders = [];
   bool isGenderDropdownOpen = false;
   final genderOptions = [
@@ -176,71 +71,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: Text(
-          widget.userType == 'Plant Parent'
-              ? 'Parent Profile Completion'
-              : 'Sitter Profile Completion',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.lightGreen,
-            fontFamily: 'Unbounded-Medium',
-          ),
-        ),
-        centerTitle: true,
-        actions: [
-          PopupMenuButton<String>(
-            icon: Icon(Icons.more_vert, color: AppColors.mediumGreen),
-            onSelected: (value) {
-              if (value == 'logout') {
-                _showLogoutDialog();
-              } else if (value == 'delete') {
-                _showDeleteAccountDialog();
-              }
-            },
-            itemBuilder:
-                (BuildContext context) => [
-                  PopupMenuItem<String>(
-                    value: 'logout',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.logout,
-                          color: AppColors.mediumGreen,
-                          size: 20,
-                        ),
-                        SizedBox(width: size.width * 0.02),
-                        Text(
-                          'Logout',
-                          style: TextStyle(fontFamily: 'Outfit-Medium'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem<String>(
-                    value: 'delete',
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.delete_forever,
-                          color: AppColors.coral,
-                          size: 20,
-                        ),
-                        SizedBox(width: size.width * 0.02),
-                        Text(
-                          'Delete Account',
-                          style: TextStyle(fontFamily: 'Outfit-Medium'),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-          ),
-        ],
-      ),
+      extendBodyBehindAppBar: true,
       body: SafeArea(
         child: Column(
           children: [
@@ -254,6 +85,40 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Row(
+                        children: [
+                          Spacer(),
+                          Text(
+                            widget.userType == 'Plant Parent'
+                                ? 'Parent Profile Completion'
+                                : 'Sitter Profile Completion',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.lightGreen,
+                              fontFamily: 'Unbounded-Medium',
+                            ),
+                          ),
+                          Spacer(),
+                          IconButton(
+                            icon: SvgPicture.asset(
+                              'assets/icons/user-rounded.svg',
+                              color: AppColors.lightGreen,
+                              width: size.width * 0.06,
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => Parentprofile(
+                                        userType: '',
+                                        isLimitedView: true,
+                                      ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                       SizedBox(height: size.height * 0.01),
                       ProgressDivider(
                         userType: widget.userType,
@@ -416,7 +281,13 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                             Text(
                                               selectedGenders.isEmpty
                                                   ? 'Select Gender'
-                                                  : selectedGenders.join(', '),
+                                                  : selectedGenders
+                                                      .where(
+                                                        (gender) =>
+                                                            gender !=
+                                                            "Select All",
+                                                      )
+                                                      .join(', '),
                                               style: TextStyle(
                                                 fontSize: 16,
                                                 color: Colors.black,
@@ -522,26 +393,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                                 setState(() {
                                                   if (option == "Select All") {
                                                     if (value == true) {
-                                                      if (selectedGenders
-                                                          .toSet()
-                                                          .containsAll(
-                                                            genderOptions.where(
-                                                              (opt) =>
-                                                                  opt !=
-                                                                  "Select All",
-                                                            ),
-                                                          )) {
-                                                        selectedGenders.clear();
-                                                      } else {
-                                                        selectedGenders.clear();
-                                                        selectedGenders.addAll(
-                                                          genderOptions.where(
-                                                            (opt) =>
-                                                                opt !=
-                                                                "Select All",
-                                                          ),
-                                                        );
-                                                      }
+                                                      selectedGenders.clear();
+                                                      selectedGenders.addAll(
+                                                        genderOptions,
+                                                      );
                                                       isGenderDropdownOpen =
                                                           false;
                                                     } else {
@@ -557,9 +412,29 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                                           option,
                                                         );
                                                       }
+                                                      if (genderOptions
+                                                          .where(
+                                                            (opt) =>
+                                                                opt !=
+                                                                "Select All",
+                                                          )
+                                                          .every(
+                                                            (opt) =>
+                                                                selectedGenders
+                                                                    .contains(
+                                                                      opt,
+                                                                    ),
+                                                          )) {
+                                                        selectedGenders.add(
+                                                          "Select All",
+                                                        );
+                                                      }
                                                     } else {
                                                       selectedGenders.remove(
                                                         option,
+                                                      );
+                                                      selectedGenders.remove(
+                                                        "Select All",
                                                       );
                                                     }
                                                   }

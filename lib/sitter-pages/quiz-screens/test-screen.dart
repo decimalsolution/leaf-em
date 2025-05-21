@@ -107,9 +107,9 @@ class _TestScreenState extends State<TestScreen> {
             _lockUntil = lockUntil;
           });
           if (totalAttempts > 0) {
-            _navigateToMainScreen(); // Only navigate to main if we have attempts left
+            _navigateToMainScreen();
           } else {
-            _navigateToSignInScreen(); // Navigate to sign in if all attempts exhausted
+            _navigateToSignInScreen();
           }
           return;
         } else {

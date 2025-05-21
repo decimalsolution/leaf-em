@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
@@ -14,9 +14,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
   final double score;
-  final bool isParentViewingSitterSide = false;
+  final bool isParentViewingSitterSide;
 
-  const PlantSitterSection({super.key, required this.score});
+  const PlantSitterSection({
+    super.key,
+    required this.score,
+    this.isParentViewingSitterSide = false,
+  });
 
   @override
   State<PlantSitterSection> createState() => _PlantSitterSectionState();
@@ -51,16 +55,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
     return Column(
       children: [
         SizedBox(height: size.height * 0.01),
-        Text(
-          "Welcome to Leaf'Em!",
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w900,
-            fontFamily: 'Outfit-Medium',
-            color: AppColors.darkGreen,
-          ),
-        ),
-        SizedBox(height: size.height * 0.01),
         if (widget.isParentViewingSitterSide) ...[
           Text(
             "You are now viewing the sitter side of the app.",
@@ -91,7 +85,8 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => SitterBackground(userType: ''),
+                      builder:
+                          (context) => AddresstoCompleteProfile(userType: ''),
                     ),
                   );
                 },

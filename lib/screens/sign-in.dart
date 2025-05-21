@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
@@ -198,7 +200,7 @@ class _SignInState extends State<SignIn> {
                 },
               ),
               PasswordField(
-                hintText: 'Password*',
+                hintText: 'Password',
                 controller: _passwordController,
                 hasError: _passwordError != null,
                 errorText: _passwordError,
@@ -341,6 +343,22 @@ class _SignInState extends State<SignIn> {
                       height: screenHeight * 0.025,
                     ),
                   ),
+                  SizedBox(width: screenWidth * 0.03),
+                  if (Platform.isIOS) ...[
+                    SizedBox(width: screenWidth * 0.03),
+                    Container(
+                      padding: EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.black),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/images/apple.svg',
+                        height: screenHeight * 0.025,
+                      ),
+                    ),
+                  ],
                 ],
               ),
               SizedBox(height: screenHeight * 0.06),

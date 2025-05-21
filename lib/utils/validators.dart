@@ -198,8 +198,12 @@ class Validators {
     String? password,
     String? confirmPassword,
   ) {
-    if (password == null || confirmPassword == null) {
-      return 'Please confirm your password';
+    if (confirmPassword == null || confirmPassword.trim().isEmpty) {
+      return 'Confirm password is required';
+    }
+
+    if (password == null || password.trim().isEmpty) {
+      return 'Password is required';
     }
 
     if (password.trim() != confirmPassword.trim()) {

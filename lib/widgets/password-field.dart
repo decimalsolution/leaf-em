@@ -33,6 +33,7 @@ class PasswordField extends StatefulWidget {
 
 class _PasswordFieldState extends State<PasswordField> {
   bool _passwordVisible = false;
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -42,94 +43,120 @@ class _PasswordFieldState extends State<PasswordField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(height: screenHeight * 0.02),
-        TextField(
-          controller: widget.controller,
-          obscureText: !_passwordVisible,
-          keyboardType: TextInputType.visiblePassword,
-          focusNode: widget.focusNode,
-          textInputAction: widget.textInputAction,
-          onEditingComplete: widget.onEditingComplete,
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16,
-            fontFamily: 'Outfit-Thin',
-            fontWeight: FontWeight.w900,
-          ),
-          onChanged: widget.onChanged,
-          decoration: InputDecoration(
-            hintText: widget.hintText,
-            hintStyle: TextStyle(
-              fontFamily: 'Outfit-Thin',
-              color: Color(0xff6C6963),
-              fontSize: 16,
-              fontWeight: FontWeight.w900,
-            ),
-            contentPadding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.02,
-              horizontal: screenWidth * 0.04,
-            ),
-            constraints: BoxConstraints(
-              maxHeight: screenHeight * 0.06,
-              maxWidth: screenWidth * 0.88,
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.025),
-              borderSide: BorderSide(
-                color: const Color(0xFF304D0A),
-                width: screenWidth * 0.003,
+        Stack(
+          alignment: Alignment.centerLeft,
+          children: [
+            TextField(
+              controller: widget.controller,
+              obscureText: !_passwordVisible,
+              keyboardType: TextInputType.visiblePassword,
+              focusNode: widget.focusNode,
+              textInputAction: widget.textInputAction,
+              onEditingComplete: widget.onEditingComplete,
+              onChanged: widget.onChanged,
+              style: const TextStyle(
+                color: Colors.black,
+                fontSize: 16,
+                fontFamily: 'Outfit-Thin',
+                fontWeight: FontWeight.w900,
               ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.025),
-              borderSide: BorderSide(
-                color: widget.hasError ? Colors.red : const Color(0xFF304D0A),
-                width: screenWidth * 0.003,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.025),
-              borderSide: BorderSide(
-                color: widget.hasError ? Colors.red : const Color(0xFF304D0A),
-                width: screenWidth * 0.003,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.025),
-              borderSide: BorderSide(
-                color: Colors.red,
-                width: screenWidth * 0.003,
-              ),
-            ),
-            // isDense: true,
-            suffixIcon:
-                widget.controller.text.isNotEmpty
-                    ? GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _passwordVisible = !_passwordVisible;
-                        });
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: screenHeight * 0.02,
-                          horizontal: screenWidth * 0.04,
-                        ),
-                        child: Text(
-                          _passwordVisible ? 'Hide' : 'Show',
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontFamily: 'Outfit-Thin',
-                            fontWeight: FontWeight.w900,
-                            decoration: TextDecoration.underline,
-                            fontSize: 16,
+              decoration: InputDecoration(
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: screenHeight * 0.02,
+                  horizontal: screenWidth * 0.04,
+                ),
+                constraints: BoxConstraints(
+                  maxHeight: screenHeight * 0.06,
+                  maxWidth: screenWidth * 0.88,
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                  borderSide: BorderSide(
+                    color: AppColors.darkGreen,
+                    width: screenWidth * 0.003,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                  borderSide: BorderSide(
+                    color:
+                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
+                    width: screenWidth * 0.003,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                  borderSide: BorderSide(
+                    color:
+                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
+                    width: screenWidth * 0.003,
+                  ),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                  borderSide: BorderSide(
+                    color: AppColors.coral,
+                    width: screenWidth * 0.003,
+                  ),
+                ),
+                suffixIcon:
+                    widget.controller.text.isNotEmpty
+                        ? GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _passwordVisible = !_passwordVisible;
+                            });
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: screenHeight * 0.02,
+                              horizontal: screenWidth * 0.04,
+                            ),
+                            child: Text(
+                              _passwordVisible ? 'Hide' : 'Show',
+                              style: const TextStyle(
+                                color: Colors.black,
+                                fontFamily: 'Outfit-Thin',
+                                fontWeight: FontWeight.w900,
+                                decoration: TextDecoration.underline,
+                                fontSize: 16,
+                              ),
+                            ),
                           ),
+                        )
+                        : null,
+              ),
+            ),
+            if ((widget.controller.text.isEmpty))
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+                child: RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: widget.hintText.replaceAll('*', '').trim(),
+                        style: TextStyle(
+                          color: AppColors.gray,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Thin',
                         ),
                       ),
-                    )
-                    : null,
-          ),
+                      if (widget.hintText.contains('*'))
+                        TextSpan(
+                          text: ' *',
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ),
         if (widget.hasError && widget.errorText != null)
           Padding(

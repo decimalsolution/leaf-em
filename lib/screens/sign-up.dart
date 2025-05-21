@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/utils/validators.dart';
@@ -100,6 +101,7 @@ class _SignupState extends State<Signup> {
   }
 
   bool _validateAllFields() {
+    isChecked = true;
     _validateFirstName();
     _validateLastName();
     _validateEmail();
@@ -188,6 +190,7 @@ These Terms of Service were last updated on August 23, 2023.''',
         onTap: () {
           setState(() {
             userType = text;
+            isChecked = false;
           });
         },
         child: Container(
@@ -257,34 +260,31 @@ These Terms of Service were last updated on August 23, 2023.''',
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Padding(
-                  padding: EdgeInsets.only(top: size.height * 0.01),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Leaf\'',
-                        style: TextStyle(
-                          fontSize: 22,
-                          color: AppColors.darkGreen,
-                          fontFamily: 'Unbounded-Medium',
-                        ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Leaf\'',
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Unbounded-Medium',
                       ),
-                      Text(
-                        ' Em',
-                        style: TextStyle(
-                          fontSize: 22,
-                          color: AppColors.lightGreen,
-                          fontFamily: 'Unbounded-Medium',
-                        ),
+                    ),
+                    Text(
+                      ' Em',
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: AppColors.lightGreen,
+                        fontFamily: 'Unbounded-Medium',
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
                 Text(
                   'Sign Up With Us',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 22,
                     color: AppColors.mediumGreen,
                     fontFamily: 'Unbounded-Medium',
                   ),
@@ -299,7 +299,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                     children: [
                       Text(
                         '* ',
-                        style: TextStyle(color: Colors.red, fontSize: 16),
+                        style: TextStyle(color: AppColors.coral, fontSize: 18),
                       ),
                       Text(
                         'Indicates a required field',
@@ -324,7 +324,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
-                            'Sign Up as a: ',
+                            'Select Sign Up as a: ',
                             style: TextStyle(
                               color: Colors.black,
                               fontSize: 16,
@@ -334,7 +334,10 @@ These Terms of Service were last updated on August 23, 2023.''',
                           ),
                           Text(
                             '*',
-                            style: TextStyle(color: Colors.red, fontSize: 16),
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 18,
+                            ),
                           ),
                         ],
                       ),
@@ -363,13 +366,28 @@ These Terms of Service were last updated on August 23, 2023.''',
                           ],
                         ),
                       ),
+                      if (isChecked && userType == null)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: size.width * 0.02,
+                            top: size.height * 0.005,
+                          ),
+                          child: Text(
+                            'You must select at least one option',
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Regular',
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   controller: _firstNameController,
-                  placeholder: 'First Name*',
+                  placeholder: 'First Name *',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
                   hasError: _firstNameError != null,
@@ -381,7 +399,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   controller: _lastNameController,
-                  placeholder: 'Last Name*',
+                  placeholder: 'Last Name *',
                   maxLines: 1,
                   keyboardType: TextInputType.text,
                   hasError: _lastNameError != null,
@@ -393,7 +411,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   controller: _emailController,
-                  placeholder: 'Email Address*',
+                  placeholder: 'Email Address *',
                   maxLines: 1,
                   keyboardType: TextInputType.emailAddress,
                   hasError: _emailError != null,
@@ -405,9 +423,13 @@ These Terms of Service were last updated on August 23, 2023.''',
                 SizedBox(height: size.height * 0.02),
                 CustomTextInput(
                   controller: _phoneController,
-                  placeholder: 'Cell Number (+1 415 555 0132)*',
+                  placeholder: 'Cell Number (+1 415 555 0132) *',
                   maxLines: 1,
                   keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(10),
+                    FilteringTextInputFormatter.digitsOnly,
+                  ],
                   hasError: _phoneError != null,
                   errorText: _phoneError,
                   onChanged: (value) {
@@ -415,7 +437,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                   },
                 ),
                 PasswordField(
-                  hintText: 'Password*',
+                  hintText: 'Password *',
                   controller: _passwordController,
                   hasError: _passwordError != null,
                   errorText: _passwordError,
@@ -424,7 +446,7 @@ These Terms of Service were last updated on August 23, 2023.''',
                   },
                 ),
                 PasswordField(
-                  hintText: 'Confirm Password*',
+                  hintText: 'Confirm Password *',
                   controller: _confirmPasswordController,
                   hasError: _confirmPasswordError != null,
                   errorText: _confirmPasswordError,

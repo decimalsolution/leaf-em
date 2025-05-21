@@ -210,9 +210,6 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantSitterSection(BuildContext context) {
-    return PlantSitterSection(
-      score: _quizScore ?? 0.0,
-      isParentViewingSitterSide: true,
-    );
+    return PlantSitterSection(score: _quizScore ?? 0.0);
   }
 }

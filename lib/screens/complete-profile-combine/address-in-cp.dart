@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -566,6 +567,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             placeholder: 'Enter Zip Code*',
                             maxLines: 1,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(5 + 4),
+                            ],
                             hasError: _zipCodeError != null,
                             errorText: _zipCodeError,
                             onChanged: (value) {

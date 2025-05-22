@@ -33,22 +33,12 @@ class _ParentChatsState extends State<ParentChats> {
   List<Map<String, dynamic>> archivedChats = [];
   bool hasChats = true;
 
-  void _showChatOptions(BuildContext context, int index) async {
-    final selectedOption = await showMenu<String>(
-      context: context,
-      position: const RelativeRect.fromLTRB(200, 300, 100, 100),
-      items: [
-        const PopupMenuItem<String>(value: 'archive', child: Text('Archive')),
-      ],
-    );
-
-    if (selectedOption == 'archive') {
-      setState(() {
-        archivedChats.add(chatData[index]);
-        chatData.removeAt(index);
-        hasChats = chatData.isNotEmpty;
-      });
-    }
+  void _archiveChat(int index) {
+    setState(() {
+      archivedChats.add(chatData[index]);
+      chatData.removeAt(index);
+      hasChats = chatData.isNotEmpty;
+    });
   }
 
   @override
@@ -58,7 +48,7 @@ class _ParentChatsState extends State<ParentChats> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: AppColors.darkGreen,
         title: const Text(
           'Chats',
           style: TextStyle(
@@ -142,48 +132,79 @@ class _ParentChatsState extends State<ParentChats> {
                               Divider(color: Colors.grey[300], height: 1),
                       itemBuilder: (context, index) {
                         if (archivedChats.isNotEmpty && index == 0) {
-                          return ListTile(
-                            leading: const Icon(
-                              Icons.archive,
-                              color: Colors.grey,
+                          return Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.04,
                             ),
-                            title: const Text(
-                              'Archived Chats',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontFamily: 'Outfit',
-                                fontSize: 16,
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.archive,
+                                color: Colors.grey,
                               ),
-                            ),
-                            onTap: () async {
-                              final result = await Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (_) => ArchivedChatsScreen(
-                                        chats: archivedChats,
-                                      ),
+                              title: const Text(
+                                'Archived Chats',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Outfit',
+                                  fontSize: 16,
                                 ),
-                              );
+                              ),
+                              onTap: () async {
+                                final result = await Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (_) => ArchivedChatsScreen(
+                                          chats: archivedChats,
+                                        ),
+                                  ),
+                                );
 
-                              if (result != null && mounted) {
-                                setState(() {
-                                  chatData.insert(0, result);
-                                  archivedChats.remove(result);
-                                  hasChats = true;
-                                });
-                              }
-                            },
+                                if (result != null && mounted) {
+                                  setState(() {
+                                    chatData.insert(0, result);
+                                    archivedChats.remove(result);
+                                    hasChats = true;
+                                  });
+                                }
+                              },
+                            ),
                           );
                         }
 
-                        final chatIndex =
+                        final adjustedIndex =
                             archivedChats.isNotEmpty ? index - 1 : index;
-                        final chat = chatData[chatIndex];
+                        final chat = chatData[adjustedIndex];
 
                         return GestureDetector(
-                          onLongPress:
-                              () => _showChatOptions(context, chatIndex),
+                          onLongPressStart: (details) async {
+                            final selected = await showMenu(
+                              context: context,
+                              position: RelativeRect.fromLTRB(
+                                details.globalPosition.dx,
+                                details.globalPosition.dy,
+                                details.globalPosition.dx,
+                                details.globalPosition.dy,
+                              ),
+                              items: [
+                                const PopupMenuItem(
+                                  value: 'archive',
+                                  child: Text(
+                                    'Archive Chat',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+
+                            if (selected == 'archive') {
+                              _archiveChat(adjustedIndex);
+                            }
+                          },
                           child: ListTile(
                             leading: CircleAvatar(
                               radius: size.width * 0.075,

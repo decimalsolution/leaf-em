@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:super_context_menu/super_context_menu.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -59,79 +61,21 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  void _showMessageOptions(
-    BuildContext context,
-    int index,
-    Offset tapPosition,
-  ) async {
-    // Calculate position relative to the tap
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
-    final RelativeRect position = RelativeRect.fromRect(
-      Rect.fromPoints(
-        tapPosition,
-        tapPosition.translate(0, 40), // Position 40 pixels below the tap
+  void _copyMessage(String text) {
+    Clipboard.setData(ClipboardData(text: text));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Message copied to clipboard'),
+        backgroundColor: Colors.green,
       ),
-      Offset.zero & overlay.size,
     );
+  }
 
-    final selected = await showMenu<String>(
-      context: context,
-      position: position,
-      items: [
-        if (_messages[index]['isMe'])
-          PopupMenuItem<String>(
-            value: 'edit',
-            child: Text(
-              'Edit Message',
-              style: TextStyle(
-                color: AppColors.gray,
-                fontFamily: 'Outfit-Bold',
-                fontSize: 12,
-              ),
-            ),
-          ),
-        if (_messages[index]['isMe'])
-          PopupMenuItem<String>(
-            value: 'delete',
-            child: Text(
-              'Delete Message',
-              style: TextStyle(
-                color: AppColors.gray,
-                fontFamily: 'Outfit-Bold',
-                fontSize: 12,
-              ),
-            ),
-          ),
-        if (_messages[index]['isMe'])
-          PopupMenuItem<String>(
-            value: 'report',
-            child: Text(
-              'Report Message',
-              style: TextStyle(
-                color: AppColors.gray,
-                fontFamily: 'Outfit-Bold',
-                fontSize: 12,
-              ),
-            ),
-          ),
-      ],
-    );
-
-    if (selected == 'edit') {
-      setState(() {
-        _textController.text = _messages[index]['text'];
-        _editingIndex = index;
-      });
-    } else if (selected == 'delete') {
-      setState(() {
-        _deleteMessage(index);
-        _messages.removeAt(index);
-      });
-    }
-    if (selected == 'report') {
-      _reportMessage(index);
-    }
+  void _editMessage(int index) {
+    setState(() {
+      _textController.text = _messages[index]['text'];
+      _editingIndex = index;
+    });
   }
 
   void _deleteMessage(int index) {
@@ -152,6 +96,9 @@ class _ChatScreenState extends State<ChatScreen> {
               TextButton(
                 onPressed: () {
                   Navigator.of(context).pop();
+                  setState(() {
+                    _messages.removeAt(index);
+                  });
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Message deleted')),
                   );
@@ -221,6 +168,41 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  List<MenuElement> _getMessageMenuItems(int index) {
+    List<MenuElement> items = [
+      MenuAction(
+        title: 'Copy Message',
+        image: MenuImage.icon(Icons.copy),
+        callback: () => _copyMessage(_messages[index]['text']),
+      ),
+    ];
+
+    if (_messages[index]['isMe']) {
+      items.addAll([
+        MenuAction(
+          title: 'Edit Message',
+          image: MenuImage.icon(Icons.edit),
+          callback: () => _editMessage(index),
+        ),
+        MenuAction(
+          title: 'Delete Message',
+          image: MenuImage.icon(Icons.delete),
+          callback: () => _deleteMessage(index),
+        ),
+      ]);
+    }
+
+    items.add(
+      MenuAction(
+        title: 'Report Message',
+        image: MenuImage.icon(Icons.report),
+        callback: () => _reportMessage(index),
+      ),
+    );
+
+    return items;
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -267,6 +249,7 @@ class _ChatScreenState extends State<ChatScreen> {
               color: Colors.black,
               size: size.width * 0.05,
             ),
+            offset: Offset(0, size.width * 0.05 + 12),
             onSelected: (value) {
               if (value == 'report') _reportChat();
             },
@@ -274,7 +257,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 (context) => [
                   const PopupMenuItem<String>(
                     value: 'report',
-                    child: Text('Report Chat'),
+                    child: Text(
+                      'Report Chat',
+                      style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                    ),
                   ),
                 ],
           ),
@@ -300,10 +286,7 @@ class _ChatScreenState extends State<ChatScreen> {
               controller: _scrollController,
               itemCount: _messages.length,
               itemBuilder: (context, index) {
-                return GestureDetector(
-                  onLongPressStart: (details) {
-                    _showMessageOptions(context, index, details.globalPosition);
-                  },
+                return ContextMenuWidget(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: size.width * 0.03,
@@ -358,6 +341,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       ],
                     ),
                   ),
+                  menuProvider: (request) {
+                    return Menu(children: _getMessageMenuItems(index));
+                  },
                 );
               },
             ),

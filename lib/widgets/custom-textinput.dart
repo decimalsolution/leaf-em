@@ -65,136 +65,97 @@ class _CustomTextInputState extends State<CustomTextInput> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-
-    // final placeholderText = widget.placeholder.replaceAll('*', '').trim();
-    // final isRequired = widget.placeholder.contains('*');
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Stack(
-          alignment: Alignment.centerLeft,
-          children: [
-            TextFormField(
-              controller: _controller,
-              keyboardType: widget.keyboardType,
-              focusNode: widget.focusNode,
-              textInputAction: widget.textInputAction,
-              onEditingComplete: widget.onEditingComplete,
-              onChanged: widget.onChanged,
-              validator: widget.validator,
-              maxLines: widget.maxLines,
-              inputFormatters: widget.inputFormatters,
-              style: const TextStyle(
-                color: Colors.black,
-                fontSize: 16,
-                fontFamily: 'Outfit-Thin',
-                fontWeight: FontWeight.w900,
-              ),
-              decoration: InputDecoration(
-                contentPadding: EdgeInsets.symmetric(
-                  vertical: screenHeight * 0.02,
-                  horizontal: screenWidth * 0.04,
-                ),
-                floatingLabelBehavior: FloatingLabelBehavior.never,
-                label: RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: widget.placeholder.replaceAll('*', '').trim(),
-                        style: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          fontWeight: FontWeight.w900,
-                        ),
+        TextFormField(
+          controller: _controller,
+          keyboardType: widget.keyboardType,
+          focusNode: widget.focusNode,
+          textInputAction: widget.textInputAction,
+          onEditingComplete: widget.onEditingComplete,
+          onChanged: widget.onChanged,
+          validator: widget.validator,
+          maxLines: widget.maxLines,
+          inputFormatters: widget.inputFormatters,
+          style: const TextStyle(
+            color: Colors.black,
+            fontSize: 16,
+            fontFamily: 'Outfit-Thin',
+            fontWeight: FontWeight.w900,
+          ),
+          decoration: InputDecoration(
+            contentPadding: EdgeInsets.symmetric(
+              vertical: screenHeight * 0.02,
+              horizontal: screenWidth * 0.04,
+            ),
+            floatingLabelBehavior: FloatingLabelBehavior.never,
+            label: RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: widget.placeholder.replaceAll('*', '').trim(),
+                    style: TextStyle(
+                      color: AppColors.gray,
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Thin',
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  if (widget.placeholder.contains('*'))
+                    TextSpan(
+                      text: ' *',
+                      style: TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
-                      if (widget.placeholder.contains('*'))
-                        TextSpan(
-                          text: ' *',
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                constraints:
-                    widget.maxLines == 1
-                        ? BoxConstraints(
-                          maxHeight: screenHeight * 0.06,
-                          maxWidth: screenWidth * 0.88,
-                        )
-                        : BoxConstraints(
-                          minHeight: screenHeight * 0.06,
-                          maxWidth: screenWidth * 0.88,
-                        ),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                  borderSide: BorderSide(
-                    color: AppColors.darkGreen,
-                    width: screenWidth * 0.003,
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                  borderSide: BorderSide(
-                    color:
-                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
-                    width: screenWidth * 0.003,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                  borderSide: BorderSide(
-                    color:
-                        widget.hasError ? AppColors.coral : AppColors.darkGreen,
-                    width: screenWidth * 0.003,
-                  ),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.025),
-                  borderSide: BorderSide(
-                    color: AppColors.coral,
-                    width: screenWidth * 0.003,
-                  ),
-                ),
-                isDense: true,
+                    ),
+                ],
               ),
             ),
-            // if (_controller.text.isEmpty)
-            //   Padding(
-            //     padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-            //     child: RichText(
-            //       text: TextSpan(
-            //         children: [
-            //           TextSpan(
-            //             text: placeholderText,
-            //             style: TextStyle(
-            //               color: AppColors.gray,
-            //               fontSize: 16,
-            //               fontFamily: 'Outfit-Thin',
-            //               fontWeight: FontWeight.w900,
-            //             ),
-            //           ),
-            //           if (isRequired)
-            //             TextSpan(
-            //               text: ' *',
-            //               style: TextStyle(
-            //                 color: AppColors.coral,
-            //                 fontSize: 18,
-            //                 fontWeight: FontWeight.bold,
-            //               ),
-            //             ),
-            //         ],
-            //       ),
-            //     ),
-            //   ),
-          ],
+            constraints:
+                widget.maxLines == 1
+                    ? BoxConstraints(
+                      maxHeight: screenHeight * 0.06,
+                      maxWidth: screenWidth * 0.88,
+                    )
+                    : BoxConstraints(
+                      minHeight: screenHeight * 0.06,
+                      maxWidth: screenWidth * 0.88,
+                    ),
+            filled: true,
+            fillColor: Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
+              borderSide: BorderSide(
+                color: AppColors.darkGreen,
+                width: screenWidth * 0.003,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
+              borderSide: BorderSide(
+                color: widget.hasError ? AppColors.coral : AppColors.darkGreen,
+                width: screenWidth * 0.003,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
+              borderSide: BorderSide(
+                color: widget.hasError ? AppColors.coral : AppColors.darkGreen,
+                width: screenWidth * 0.003,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.025),
+              borderSide: BorderSide(
+                color: AppColors.coral,
+                width: screenWidth * 0.003,
+              ),
+            ),
+            isDense: true,
+          ),
         ),
         if (widget.hasError && widget.errorText != null)
           Padding(

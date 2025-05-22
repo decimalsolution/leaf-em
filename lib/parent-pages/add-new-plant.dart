@@ -415,6 +415,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 items: ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers'],
                 selectedItems: [],
                 enableSearch: false,
+                hasError: false,
                 onChanged: (value) {
                   setState(() {
                     categorycontroller.text = value!;
@@ -441,6 +442,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 items: ['Home', ' Office'],
                 selectedItems: [],
                 enableSearch: false,
+                hasError: false,
                 onChanged: (value) {
                   setState(() {
                     addressController.text = value!;

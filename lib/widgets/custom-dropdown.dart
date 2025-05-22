@@ -7,6 +7,7 @@ class CustomSearchableDropdown extends StatefulWidget {
   final Function(String?)? onChanged;
   final String? initialValue;
   final bool enableSearch;
+  final String? Function(String?)? validator; // Added validator
 
   const CustomSearchableDropdown({
     super.key,
@@ -16,6 +17,9 @@ class CustomSearchableDropdown extends StatefulWidget {
     this.initialValue,
     required List<String> selectedItems,
     this.enableSearch = true,
+    this.validator,
+    required bool hasError,
+    String? errorText, // Validator passed here
   });
 
   @override
@@ -23,11 +27,11 @@ class CustomSearchableDropdown extends StatefulWidget {
       _CustomSearchableDropdownState();
 }
 
-class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
-    with SingleTickerProviderStateMixin {
+class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   String? _selectedValue;
   bool _isExpanded = false;
   final TextEditingController _searchController = TextEditingController();
+  String? _errorText;
 
   @override
   void initState() {
@@ -36,7 +40,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
   }
 
   List<String> get _filteredItems {
-    // If search is disabled or search text is empty, return all items
     if (!widget.enableSearch || _searchController.text.isEmpty) {
       return widget.items;
     }
@@ -62,6 +65,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
       _selectedValue = value;
       _isExpanded = false;
       _searchController.clear();
+      _errorText = null; // Clear error text when item is selected
     });
     FocusScope.of(context).unfocus();
     if (widget.onChanged != null) {
@@ -72,6 +76,12 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
+
+    // Validate the selected value using the provided validator
+    if (widget.validator != null) {
+      _errorText = widget.validator!(_selectedValue);
+    }
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -260,6 +270,18 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown>
                     )
                     : const SizedBox(),
           ),
+          if (_errorText != null)
+            Padding(
+              padding: EdgeInsets.only(top: size.height * 0.01),
+              child: Text(
+                _errorText!,
+                style: TextStyle(
+                  color: AppColors.coral,
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Regular',
+                ),
+              ),
+            ),
         ],
       ),
     );

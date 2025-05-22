@@ -35,8 +35,13 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        backgroundColor: AppColors.darkGreen,
+        titleSpacing: -screenWidth * 0.03,
         title: const Text(
           'Archived Chats',
           style: TextStyle(
@@ -46,7 +51,6 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
-        backgroundColor: AppColors.darkGreen,
       ),
       body:
           chats.isEmpty

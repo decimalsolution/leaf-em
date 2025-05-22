@@ -18,7 +18,7 @@ class CustomButton extends StatelessWidget {
     this.textColor = Colors.white,
     this.width = double.infinity,
     this.height = 50,
-    this.borderRadius = 12,
+    this.borderRadius = 8,
   });
 
   @override
@@ -38,7 +38,7 @@ class CustomButton extends StatelessWidget {
           text,
           style: TextStyle(
             color: textColor,
-            fontSize: 14,
+            fontSize: 16,
             fontFamily: 'Outfit-Bold',
           ),
         ),

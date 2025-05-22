@@ -66,32 +66,79 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   }
 
   void _showImageSourceDialog() {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     showModalBottomSheet(
       context: context,
-      builder: (BuildContext ctx) {
-        return SafeArea(
-          child: Wrap(
-            children: <Widget>[
-              ListTile(
-                leading: Icon(Icons.photo_library),
-                title: Text('Gallery'),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickImage(ImageSource.gallery);
-                },
+      builder:
+          (context) => SizedBox(
+            height: screenHeight * 0.2,
+            child: Center(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          onPressed: () => _pickImage(ImageSource.camera),
+                          icon: Icon(
+                            Icons.camera,
+                            size: screenWidth * 0.1,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      const Text(
+                        'Camera',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                          fontFamily: 'Outfit',
+                        ),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: IconButton(
+                          onPressed: () => _pickImage(ImageSource.gallery),
+                          icon: Icon(
+                            Icons.image,
+                            size: screenWidth * 0.1,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      const Text(
+                        'Gallery',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit',
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              ListTile(
-                leading: Icon(Icons.camera_alt),
-                title: Text('Camera'),
-                onTap: () {
-                  Navigator.of(ctx).pop();
-                  _pickImage(ImageSource.camera);
-                },
-              ),
-            ],
+            ),
           ),
-        );
-      },
     );
   }
 
@@ -246,7 +293,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     child: Icon(
                                       _image != null ? Icons.edit : Icons.add,
                                       color: Colors.white,
-                                      size: size.width * 0.05,
+                                      size: size.width * 0.035,
                                     ),
                                   ),
                                 ),

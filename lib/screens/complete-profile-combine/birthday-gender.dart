@@ -86,7 +86,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          onPressed: () => _pickImage(ImageSource.camera),
+                          onPressed: () {
+                            _pickImage(ImageSource.camera);
+                            Navigator.of(context).pop();
+                          },
                           icon: Icon(
                             Icons.camera,
                             size: screenWidth * 0.1,
@@ -115,7 +118,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                           shape: BoxShape.circle,
                         ),
                         child: IconButton(
-                          onPressed: () => _pickImage(ImageSource.gallery),
+                          onPressed: () {
+                            _pickImage(ImageSource.gallery);
+                            Navigator.of(context).pop();
+                          },
                           icon: Icon(
                             Icons.image,
                             size: screenWidth * 0.1,

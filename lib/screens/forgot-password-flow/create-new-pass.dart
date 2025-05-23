@@ -69,9 +69,10 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
           padding: EdgeInsets.all(size.width * 0.03),
           child: SingleChildScrollView(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                SizedBox(height: size.height * 0.2),
                 RichText(
                   text: TextSpan(
                     children: [

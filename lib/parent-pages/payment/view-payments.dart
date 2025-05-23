@@ -166,7 +166,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                 color:
                     payment.status == 'Paid'
                         ? AppColors.darkGreen.withOpacity(0.1)
-                        : AppColors.coral.withOpacity(0.1),
+                        : AppColors.darkGreen.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color:

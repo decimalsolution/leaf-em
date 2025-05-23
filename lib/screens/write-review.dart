@@ -50,6 +50,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
         child: Column(
           children: [
             SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               child: Expanded(
                 child: Column(
                   children: [

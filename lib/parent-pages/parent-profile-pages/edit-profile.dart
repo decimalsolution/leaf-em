@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class EditProfileWidget extends StatefulWidget {
@@ -48,6 +52,23 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
       setState(() {
         selectedDate = picked;
       });
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<UserBloc>().state;
+
+    if (state is UserLoaded && state.user.email != null) {
+      User user = state.user;
+      nameController.text = "${user.firstName} ${user.lastName}";
+      emailController.text = user.email ?? "";
+      contactController.text = user.phoneNumber ?? "";
+      genderController.text = user.gender.toString();
+      selectedGenders = user.gender ?? [];
+      dobController.text = user.dateOfBirth.toString();
+      selectedDate = user.dateOfBirth;
     }
   }
 
@@ -441,64 +462,18 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           ),
                         ]
                         : [
-                          Text(
-                            'Name',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
                           buildReadOnlyField("Full Name", nameController.text),
-                          Text(
-                            'Email',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
+                          buildReadOnlyField("Email", emailController.text),
                           buildReadOnlyField(
-                            "Email Address",
-                            emailController.text,
-                          ),
-                          Text(
-                            'Contact Number',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
-                          buildReadOnlyField(
-                            "Contact ",
+                            "Contact Number",
                             contactController.text,
                           ),
-                          Text(
-                            'Gender',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
-                          buildReadOnlyField("Gender", genderController.text),
-                          Text(
-                            'Date of Birth',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
+                          buildReadOnlyField("Gender", selectedGenders),
                           buildReadOnlyField(
                             "Date of Birth",
-                            dobController.text,
+                            selectedDate == null
+                                ? "No Data"
+                                : selectedDate.toString(),
                           ),
                           SizedBox(height: screenHeight * 0.01),
                         ],
@@ -545,20 +520,35 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     );
   }
 
-  Widget buildReadOnlyField(String label, String value) {
+  Widget buildReadOnlyField(String label, dynamic value) {
     final double screenHeight = MediaQuery.of(context).size.height;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.001),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: screenHeight * 0.003,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppColors.gray,
+                  fontFamily: 'Outfit-Light',
+                ),
+              ),
+              Text(
+                value.isEmpty ? "No Data" : value,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Light',
+                ),
+              ),
+            ],
           ),
           // Text(
           //   value,

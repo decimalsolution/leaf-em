@@ -10,6 +10,7 @@ import 'package:leaf_em/parent-pages/parent-profile-pages/view-reviews.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/services/auth_storage.dart';
 
 class Parentprofile extends StatefulWidget {
   final String userType;
@@ -69,8 +70,8 @@ class _ParentprofileState extends State<Parentprofile> {
             //   ),
             // ),
             // Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
+            _buildListTile(context, 'Profile', const ParentProfileInfo()),
             if (!widget.isLimitedView) ...[
-              _buildListTile(context, 'Profile', const ParentProfileInfo()),
               _buildListTile(context, 'Manage Addresses', ManageAddress()),
               _buildListTile(context, 'View Coupon Code', const CouponCode()),
               _buildListTile(context, 'Payment Methods', PaymentMethods()),
@@ -79,32 +80,19 @@ class _ParentprofileState extends State<Parentprofile> {
               _buildListTile(context, 'Reviews & Raitng', ViewEditReviews()),
               _buildListTile(context, 'Contact Support', ContactSupport()),
               _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
-              _buildLogoutListTile(
-                context,
-                'Logout',
-                const SignIn(userType: ''),
-              ),
-              _buildDeleteAccountListTile(context),
-              SizedBox(height: screenHeight * 0.02),
-              const Text(
-                'Version: 1.3.19',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                  fontFamily: 'Outfit',
-                ),
-              ),
-            ] else ...[
-              // Limited view
-              _buildListTile(context, 'Profile', const ParentProfileInfo()),
-              _buildLogoutListTile(
-                context,
-                'Logout',
-                const SignIn(userType: ''),
-              ),
-              _buildDeleteAccountListTile(context),
             ],
+            _buildLogoutListTile(context, 'Logout', const SignIn(userType: '')),
+            _buildDeleteAccountListTile(context),
+            SizedBox(height: screenHeight * 0.02),
+            const Text(
+              'Version: 1.3.19',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+                fontFamily: 'Outfit',
+              ),
+            ),
           ],
         ),
       ),
@@ -240,8 +228,9 @@ class _ParentprofileState extends State<Parentprofile> {
                     ),
                   ),
                   ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       Navigator.pop(context);
+                      await AuthStorage().clear();
                       Navigator.pushReplacement(
                         context,
                         MaterialPageRoute(

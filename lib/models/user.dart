@@ -1,0 +1,133 @@
+class User {
+  final String id;
+  final String? firstName;
+  final String? lastName;
+  final String? email;
+  final DateTime? emailVerifiedAt;
+  final String? phoneNumber;
+  final String password;
+  final double? avgRating;
+  final String? stripeCustomerId;
+  final String role;
+  final String status;
+  final List<String>? gender;
+  final DateTime? dateOfBirth;
+  final String? aboutMe;
+  final int? experience;
+  final String? profileImageId;
+  final DateTime? passwordResetAt;
+  final bool isActive;
+  final bool isVerified;
+  final String? verifiedType;
+  final String? timeZone;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final bool isOnboarded;
+  final List<String>? skills;
+  final String? couponCode;
+  final bool tosAccepted;
+  final String? countryId;
+  final String? stateId;
+  final String? cityId;
+  final String? zipCode;
+  final String? streetAddress;
+  final String? checkrCandidateId;
+  final String? stripeAccountId;
+  final bool isCheckerStatus;
+
+  User({
+    required this.id,
+    this.firstName,
+    this.lastName,
+    this.email,
+    this.emailVerifiedAt,
+    this.phoneNumber,
+    required this.password,
+    this.avgRating,
+    this.stripeCustomerId,
+    required this.role,
+    required this.status,
+    this.gender,
+    this.dateOfBirth,
+    this.aboutMe,
+    this.experience,
+    this.profileImageId,
+    this.passwordResetAt,
+    required this.isActive,
+    required this.isVerified,
+    this.verifiedType,
+    this.timeZone,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.isOnboarded,
+    this.skills,
+    this.couponCode,
+    required this.tosAccepted,
+    this.countryId,
+    this.stateId,
+    this.cityId,
+    this.zipCode,
+    this.streetAddress,
+    this.checkrCandidateId,
+    this.stripeAccountId,
+    required this.isCheckerStatus,
+  });
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['_id']?.toString() ?? '',
+      firstName: json['first_name'],
+      lastName: json['last_name'],
+      email: json['email'],
+      emailVerifiedAt:
+          json['email_verified_at'] != null
+              ? DateTime.tryParse(json['email_verified_at'])
+              : null,
+      phoneNumber: json['phone_number'],
+      password: json['password'] ?? '',
+      avgRating:
+          json['avg_rating'] != null
+              ? (json['avg_rating'] as num).toDouble()
+              : null,
+      stripeCustomerId: json['stripe_customer_id'],
+      role: json['role'] ?? '',
+      status: json['status'] ?? '',
+      gender: json['gender'] != null ? List<String>.from(json['gender']) : null,
+      dateOfBirth:
+          json['date_of_birth'] != null
+              ? DateTime.tryParse(json['date_of_birth'])
+              : null,
+      aboutMe: json['about_me'],
+      experience: json['experience'],
+      profileImageId: json['profile_image_id']?.toString(),
+      passwordResetAt:
+          json['password_reset_at'] != null
+              ? DateTime.tryParse(json['password_reset_at'])
+              : null,
+      isActive: json['is_active'] ?? false,
+      isVerified: json['is_verified'] ?? false,
+      verifiedType: json['verified_type'],
+      timeZone: json['time_zone'],
+      createdAt: DateTime.parse(json['created_at']),
+      updatedAt: DateTime.parse(json['updated_at']),
+      deletedAt:
+          json['deleted_at'] != null
+              ? DateTime.tryParse(json['deleted_at'])
+              : null,
+      isOnboarded: json['is_onboarded'] ?? false,
+      skills: json['skills'] != null ? List<String>.from(json['skills']) : null,
+      couponCode: json['coupon_code'],
+      tosAccepted: json['tos_accepted'] ?? false,
+      countryId: json['country_id']?.toString(),
+      stateId: json['state_id']?.toString(),
+      cityId: json['city_id']?.toString(),
+      zipCode: json['zip_code'],
+      streetAddress: json['street_address'],
+      checkrCandidateId: json['checkr_candidate_id'],
+      stripeAccountId: json['stripe_account_id'],
+      isCheckerStatus: json['is_checker_status'] ?? false,
+    );
+  }
+}

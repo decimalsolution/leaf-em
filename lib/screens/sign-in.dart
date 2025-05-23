@@ -5,12 +5,18 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
 import 'package:leaf_em/screens/sign-up.dart';
+import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 import 'package:flutter_svg/svg.dart';
 // ignore: unused_import
 import 'package:leaf_em/utils/validators.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/auth_storage.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -70,18 +76,46 @@ class _SignInState extends State<SignIn> {
     setState(() {
       _isLoading = true;
     });
-    await Future.delayed(const Duration(seconds: 1));
+    final authService = AuthService();
+    final result = await authService.login(
+      _emailController.text,
+      _passwordController.text,
+    );
     setState(() {
       _isLoading = false;
     });
 
     if (!mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => BirthdayScreen(userType: widget.userType!),
-      ),
-    );
-    _showSuccessDialog();
+    if (result['success'] == true) {
+      // Store user in bloc
+      try {
+        final userJson = result['data']['user'] ?? result['data'];
+        final user = User.fromJson(userJson);
+        context.read<UserBloc>().add(SetUser(user));
+      } catch (e, stackTrace) {
+        print('Error: $e');
+        print('Stack trace: $stackTrace');
+        print('Failed to parse user: $e');
+      }
+      // Save tokens
+      final accessToken = result['data']['accessToken'];
+      final refreshToken = result['data']['refreshToken'];
+      await AuthStorage().saveTokens(
+        accessToken,
+        refreshToken,
+        rememberMe: isChecked,
+      );
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => BirthdayScreen(userType: widget.userType!),
+        ),
+      );
+      _showSuccessDialog();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Login failed')),
+      );
+    }
   }
 
   void _showSuccessDialog() {
@@ -164,240 +198,249 @@ class _SignInState extends State<SignIn> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       body: SafeArea(
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(
-                'assets/icons/leaf-circle.png',
-                height: screenHeight * 0.12,
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              Text(
-                'Welcome to Leaf\'Em',
-                style: TextStyle(
-                  fontSize: 24,
-                  color: AppColors.mediumGreen,
-                  fontFamily: 'Unbounded-Bold',
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/icons/leaf-circle.png',
+                  height: screenHeight * 0.12,
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.01),
-              CustomTextInput(
-                placeholder: 'Enter your Email Address',
-                maxLines: 1,
-                keyboardType: TextInputType.emailAddress,
-                controller: _emailController,
-                hasError: _emailError != null,
-                errorText: _emailError,
-                textInputAction: TextInputAction.next,
-                onChanged: (value) {
-                  if (_emailError != null) {
-                    setState(() {
-                      _emailError = null;
-                    });
-                  }
-                },
-              ),
-              PasswordField(
-                hintText: 'Password',
-                controller: _passwordController,
-                hasError: _passwordError != null,
-                errorText: _passwordError,
-                onChanged: (value) {
-                  if (_passwordError != null) {
-                    setState(() {
-                      _passwordError = null;
-                    });
-                  }
-                },
-                textInputAction: TextInputAction.done,
-                onEditingComplete: _handleLogin,
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.05,
-                  top: screenHeight * 0.01,
+                SizedBox(height: screenHeight * 0.03),
+                Text(
+                  'Welcome to Leaf\'Em',
+                  style: TextStyle(
+                    fontSize: 24,
+                    color: AppColors.mediumGreen,
+                    fontFamily: 'Unbounded-Bold',
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Transform.scale(
-                      scale: 0.9,
-                      child: Checkbox(
-                        checkColor: Colors.white,
-                        activeColor: AppColors.primaryButton,
-                        side: BorderSide(width: screenWidth * 0.0025),
-                        value: isChecked,
-                        onChanged: (bool? value) {
-                          setState(() {
-                            isChecked = value ?? false;
-                          });
-                        },
+                SizedBox(height: screenHeight * 0.01),
+                CustomTextInput(
+                  placeholder: 'Enter your Email Address',
+                  maxLines: 1,
+                  keyboardType: TextInputType.emailAddress,
+                  controller: _emailController,
+                  hasError: _emailError != null,
+                  errorText: _emailError,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (value) {
+                    if (_emailError != null) {
+                      setState(() {
+                        _emailError = null;
+                      });
+                    }
+                  },
+                ),
+                PasswordField(
+                  hintText: 'Password',
+                  controller: _passwordController,
+                  hasError: _passwordError != null,
+                  errorText: _passwordError,
+                  onChanged: (value) {
+                    if (_passwordError != null) {
+                      setState(() {
+                        _passwordError = null;
+                      });
+                    }
+                  },
+                  textInputAction: TextInputAction.done,
+                  onEditingComplete: _handleLogin,
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: screenWidth * 0.05,
+                    top: screenHeight * 0.01,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Transform.scale(
+                        scale: 0.9,
+                        child: Checkbox(
+                          checkColor: Colors.white,
+                          activeColor: AppColors.primaryButton,
+                          side: BorderSide(width: screenWidth * 0.0025),
+                          value: isChecked,
+                          onChanged: (bool? value) {
+                            setState(() {
+                              isChecked = value ?? false;
+                            });
+                          },
+                        ),
                       ),
-                    ),
-                    Text(
-                      'Remember me',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Color(0xff6C6963),
-                        fontFamily: 'Outfit-Medium',
+                      Text(
+                        'Remember me',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Color(0xff6C6963),
+                          fontFamily: 'Outfit-Medium',
+                        ),
                       ),
-                    ),
-                    Spacer(),
-                    Padding(
-                      padding: EdgeInsets.only(right: screenWidth * 0.07),
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => ForgotPassword(),
-                            ),
-                          );
-                        },
-                        child: RichText(
-                          text: TextSpan(
-                            text: 'Forgot Password',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.mediumGreen,
-                              fontFamily: 'Outfit-Medium',
+                      Spacer(),
+                      Padding(
+                        padding: EdgeInsets.only(right: screenWidth * 0.07),
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => ForgotPassword(),
+                              ),
+                            );
+                          },
+                          child: RichText(
+                            text: TextSpan(
+                              text: 'Forgot Password',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.mediumGreen,
+                                fontFamily: 'Outfit-Medium',
+                              ),
                             ),
                           ),
                         ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: screenWidth * 0.05,
+                    right: screenWidth * 0.05,
+                    bottom: screenHeight * 0.02,
+                  ),
+                  child:
+                      _isLoading
+                          ? CircularProgressIndicator(
+                            color: AppColors.primaryButton,
+                          )
+                          : CustomButton(
+                            text: 'LOGIN',
+                            onPressed: _handleLogin,
+                          ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Divider(
+                        thickness: 0.9,
+                        indent: screenWidth * 0.06,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        'or sign in with',
+                        style: TextStyle(
+                          color: Color(0xff6C6963),
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Divider(
+                        thickness: 0.9,
+                        endIndent: screenWidth * 0.06,
+                        color: Colors.black,
                       ),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.05,
-                  right: screenWidth * 0.05,
-                  bottom: screenHeight * 0.02,
+                SizedBox(height: screenHeight * 0.03),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.black),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/images/facebook.svg',
+                        height: screenHeight * 0.025,
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.03),
+                    Container(
+                      padding: EdgeInsets.all(15),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.black),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/images/google.svg',
+                        height: screenHeight * 0.025,
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.03),
+                    // if (Platform.isIOS) ...[
+                    //   SizedBox(width: screenWidth * 0.03),
+                    //   Container(
+                    //     padding: EdgeInsets.all(15),
+                    //     decoration: BoxDecoration(
+                    //       color: Colors.white,
+                    //       border: Border.all(color: Colors.black),
+                    //       borderRadius: BorderRadius.circular(8),
+                    //     ),
+                    //     child: SvgPicture.asset(
+                    //       'assets/images/apple.svg',
+                    //       height: screenHeight * 0.025,
+                    //     ),
+                    //   ),
+                    // ],
+                  ],
                 ),
-                child:
-                    _isLoading
-                        ? CircularProgressIndicator(
-                          color: AppColors.primaryButton,
-                        )
-                        : CustomButton(text: 'LOGIN', onPressed: _handleLogin),
-              ),
-              SizedBox(height: screenHeight * 0.01),
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      thickness: 0.9,
-                      indent: screenWidth * 0.06,
-                      color: Colors.black,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      'or sign in with',
-                      style: TextStyle(
-                        color: Color(0xff6C6963),
-                        fontSize: 14,
-                        fontFamily: 'Outfit-Regular',
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Divider(
-                      thickness: 0.9,
-                      endIndent: screenWidth * 0.06,
-                      color: Colors.black,
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.black),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: SvgPicture.asset(
-                      'assets/images/facebook.svg',
-                      height: screenHeight * 0.025,
-                    ),
-                  ),
-                  SizedBox(width: screenWidth * 0.03),
-                  Container(
-                    padding: EdgeInsets.all(15),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.black),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: SvgPicture.asset(
-                      'assets/images/google.svg',
-                      height: screenHeight * 0.025,
-                    ),
-                  ),
-                  SizedBox(width: screenWidth * 0.03),
-                  // if (Platform.isIOS) ...[
-                  //   SizedBox(width: screenWidth * 0.03),
-                  //   Container(
-                  //     padding: EdgeInsets.all(15),
-                  //     decoration: BoxDecoration(
-                  //       color: Colors.white,
-                  //       border: Border.all(color: Colors.black),
-                  //       borderRadius: BorderRadius.circular(8),
-                  //     ),
-                  //     child: SvgPicture.asset(
-                  //       'assets/images/apple.svg',
-                  //       height: screenHeight * 0.025,
-                  //     ),
-                  //   ),
-                  // ],
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.06),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: 'Don\'t have an account yet?',
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontSize: 14,
-                        fontFamily: 'Outfit-Thin',
-                        fontWeight: FontWeight.w900,
-                      ),
-                      children: [
-                        TextSpan(
-                          recognizer:
-                              TapGestureRecognizer()
-                                ..onTap = () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => Signup(),
-                                    ),
-                                  );
-                                },
-                          text: ' Sign up',
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Medium',
-                            fontWeight: FontWeight.w600,
-                          ),
+                SizedBox(height: screenHeight * 0.06),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: 'Don\'t have an account yet?',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
                         ),
-                      ],
+                        children: [
+                          TextSpan(
+                            recognizer:
+                                TapGestureRecognizer()
+                                  ..onTap = () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) => Signup(),
+                                      ),
+                                    );
+                                  },
+                            text: ' Sign up',
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

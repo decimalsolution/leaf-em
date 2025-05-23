@@ -1,7 +1,11 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/change-password.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
 
@@ -18,6 +22,16 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
   String _currentEditingTarget = '';
+  late User user;
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<UserBloc>().state;
+    if (state is UserLoaded && state.user.email != null) {
+      user = state.user;
+    }
+  }
 
   void _showImageSourceActionSheet(String target) {
     _currentEditingTarget = target;
@@ -138,154 +152,156 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: screenHeight * 0.25,
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    image: DecorationImage(
-                      image:
-                          _coverImage != null
-                              ? FileImage(_coverImage!)
-                              : const AssetImage(
-                                    'assets/images/manageAccount.png',
-                                  )
-                                  as ImageProvider,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  child: Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: GestureDetector(
-                        onTap: () => _showImageSourceActionSheet('cover'),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.gray,
-                            shape: BoxShape.circle,
-                          ),
-                          padding: EdgeInsets.all(screenWidth * 0.015),
-                          child: Icon(
-                            Icons.edit,
-                            color: Colors.white,
-                            size: screenWidth * 0.045,
-                          ),
-                        ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: screenHeight * 0.25,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      image: DecorationImage(
+                        image:
+                            _coverImage != null
+                                ? FileImage(_coverImage!)
+                                : const AssetImage(
+                                      'assets/images/manageAccount.png',
+                                    )
+                                    as ImageProvider,
+                        fit: BoxFit.cover,
                       ),
                     ),
-                  ),
-                ),
-                Positioned(
-                  left: 15,
-                  bottom: -35,
-                  child: Stack(
-                    alignment: Alignment.bottomRight,
-                    children: [
-                      InkWell(
-                        onTap: () => _showImageSourceActionSheet('profile'),
-                        child: CircleAvatar(
-                          radius: screenWidth * 0.09,
-                          backgroundColor: Colors.white,
-                          backgroundImage:
-                              _profileImage != null
-                                  ? FileImage(_profileImage!)
-                                  : const AssetImage(
-                                        'assets/images/profile.png',
-                                      )
-                                      as ImageProvider,
-                        ),
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: InkWell(
-                          onTap: () => _showImageSourceActionSheet('profile'),
+                    child: Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.all(screenWidth * 0.03),
+                        child: GestureDetector(
+                          onTap: () => _showImageSourceActionSheet('cover'),
                           child: Container(
-                            width: screenWidth * 0.06,
-                            height: screenWidth * 0.06,
                             decoration: BoxDecoration(
-                              color: AppColors.coral,
+                              color: AppColors.gray,
                               shape: BoxShape.circle,
                             ),
+                            padding: EdgeInsets.all(screenWidth * 0.015),
                             child: Icon(
                               Icons.edit,
-                              size: screenWidth * 0.03,
                               color: Colors.white,
+                              size: screenWidth * 0.045,
                             ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.05),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-              child: Text(
-                "Name",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Unbounded-Bold',
-                  color: AppColors.darkGreen,
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-              child: Text(
-                "Email",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.darkGray,
-                  fontFamily: 'Outfit-Light',
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.009),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    isOnline ? "Status: Online" : "Status: Offline",
-                    style: TextStyle(
-                      color: isOnline ? Colors.green : Colors.grey,
-                      fontWeight: FontWeight.w600,
-                      fontFamily: 'Outfit',
                     ),
                   ),
-                  Switch(
-                    value: isOnline,
-                    onChanged: (val) {
-                      setState(() => isOnline = val);
-                    },
-                    activeColor: Colors.green,
+                  Positioned(
+                    left: 15,
+                    bottom: -35,
+                    child: Stack(
+                      alignment: Alignment.bottomRight,
+                      children: [
+                        InkWell(
+                          onTap: () => _showImageSourceActionSheet('profile'),
+                          child: CircleAvatar(
+                            radius: screenWidth * 0.09,
+                            backgroundColor: Colors.white,
+                            backgroundImage:
+                                _profileImage != null
+                                    ? FileImage(_profileImage!)
+                                    : const AssetImage(
+                                          'assets/images/profile.png',
+                                        )
+                                        as ImageProvider,
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: InkWell(
+                            onTap: () => _showImageSourceActionSheet('profile'),
+                            child: Container(
+                              width: screenWidth * 0.06,
+                              height: screenWidth * 0.06,
+                              decoration: BoxDecoration(
+                                color: AppColors.coral,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.edit,
+                                size: screenWidth * 0.03,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.all(screenWidth * 0.03),
-              child: Column(
-                children: [
-                  EditProfileWidget(),
-                  SizedBox(height: screenHeight * 0.01),
-                  ChangePasswordWidget(),
-                ],
+              SizedBox(height: screenHeight * 0.05),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+                child: Text(
+                  "${user.firstName} ${user.lastName}",
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+                child: Text(
+                  user.email ?? "",
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.darkGray,
+                    fontFamily: 'Outfit-Light',
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.009),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isOnline ? "Status: Online" : "Status: Offline",
+                      style: TextStyle(
+                        color: isOnline ? Colors.green : Colors.grey,
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                    Switch(
+                      value: isOnline,
+                      onChanged: (val) {
+                        setState(() => isOnline = val);
+                      },
+                      activeColor: Colors.green,
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.all(screenWidth * 0.03),
+                child: Column(
+                  children: [
+                    EditProfileWidget(),
+                    SizedBox(height: screenHeight * 0.01),
+                    ChangePasswordWidget(),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

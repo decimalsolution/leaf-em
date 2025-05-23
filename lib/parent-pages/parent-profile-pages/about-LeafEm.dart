@@ -5,7 +5,6 @@ import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/privacy-policy-screen.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/our-story.dart';
-import 'package:leaf_em/screens/terms-and-conditions.dart';
 
 class AboutUsScreen extends StatelessWidget {
   @override
@@ -50,7 +49,6 @@ class AboutUsScreen extends StatelessWidget {
             'Privacy Policy',
             'https://leafemapp.com/privacy-policy/',
           ),
-          _buildListTile(context, 'Terms & Conditions', TermsConditions()),
           _buildListTile(context, 'Feedback Form', FeedbackScreen()),
           _buildListTile(context, 'FAQs', FAQsScreen()),
         ],

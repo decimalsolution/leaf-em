@@ -568,7 +568,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             maxLines: 1,
                             keyboardType: TextInputType.number,
                             inputFormatters: [
-                              LengthLimitingTextInputFormatter(5 + 4),
+                              LengthLimitingTextInputFormatter(5),
                             ],
                             hasError: _zipCodeError != null,
                             errorText: _zipCodeError,

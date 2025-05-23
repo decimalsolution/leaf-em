@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/utils/review-tile.dart';
 
 class ViewEditReviews extends StatelessWidget {
   const ViewEditReviews({super.key});
@@ -7,10 +8,10 @@ class ViewEditReviews extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
-
+    final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: -15,
+        titleSpacing: -screenWidth * 0.03,
         automaticallyImplyLeading: false,
         leading: IconButton(
           icon: Icon(
@@ -25,21 +26,21 @@ class ViewEditReviews extends StatelessWidget {
           'View/Edit Reviews',
           style: TextStyle(
             color: Colors.white,
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(screenWidth * 0.03),
         child: Column(
           children: [
             // Rating Summary
             Container(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(screenWidth * 0.03),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
-                borderRadius: BorderRadius.circular(12),
+                color: AppColors.neutralBeige,
+                borderRadius: BorderRadius.circular(screenWidth * 0.03),
               ),
               child: Row(
                 children: [
@@ -50,21 +51,25 @@ class ViewEditReviews extends StatelessWidget {
                         double barWidthFactor =
                             [0.9, 0.75, 0.4, 0.1, 0.05][index];
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.005,
+                          ),
                           child: Row(
                             children: [
                               Text(
                                 '$stars',
                                 style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
+                                  fontFamily: 'Outfit-Bold',
+                                  fontSize: 14,
                                 ),
                               ),
-                              const Icon(
+                              SizedBox(width: screenWidth * 0.02),
+                              Icon(
                                 Icons.star,
                                 color: Colors.amber,
-                                size: 18,
+                                size: screenWidth * 0.035,
                               ),
-                              const SizedBox(width: 8),
+                              SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: LinearProgressIndicator(
                                   value: barWidthFactor,
@@ -78,39 +83,64 @@ class ViewEditReviews extends StatelessWidget {
                       }),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: screenWidth * 0.01),
                   Column(
-                    children: const [
+                    children: [
                       Text(
                         '4.0',
                         style: TextStyle(
-                          fontSize: 32,
+                          fontSize: 24,
+                          fontFamily: 'Outfit-Bold',
+                          color: AppColors.darkGreen,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Row(
                         children: [
-                          Icon(Icons.star, color: Colors.amber, size: 16),
-                          Icon(Icons.star, color: Colors.amber, size: 16),
-                          Icon(Icons.star, color: Colors.amber, size: 16),
-                          Icon(Icons.star, color: Colors.amber, size: 16),
+                          Icon(
+                            Icons.star,
+                            color: Colors.amber,
+                            size: screenWidth * 0.035,
+                          ),
+                          Icon(
+                            Icons.star,
+                            color: Colors.amber,
+                            size: screenWidth * 0.035,
+                          ),
+                          Icon(
+                            Icons.star,
+                            color: Colors.amber,
+                            size: screenWidth * 0.035,
+                          ),
+                          Icon(
+                            Icons.star,
+                            color: Colors.amber,
+                            size: screenWidth * 0.035,
+                          ),
                           Icon(
                             Icons.star_border,
                             color: Colors.amber,
-                            size: 16,
+                            size: screenWidth * 0.035,
                           ),
                         ],
                       ),
-                      SizedBox(height: 4),
-                      Text('52 Reviews'),
+                      SizedBox(height: screenHeight * 0.005),
+                      Text(
+                        '52 Reviews',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 24),
-
+            SizedBox(height: screenHeight * 0.02),
             // Review List
+            const Divider(),
             const ReviewTile(
               name: 'Courtney Henry',
               timeAgo: '2 mins ago',
@@ -137,84 +167,9 @@ class ViewEditReviews extends StatelessWidget {
                   'Ullamco tempor adipisicing et voluptate duis sit esse aliqua esse ex.',
               imageUrl: 'https://randomuser.me/api/portraits/women/12.jpg',
             ),
-            const SizedBox(height: 20),
-
-            // Write Review Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.darkGreen,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
-                child: const Text(
-                  'Write Review',
-                  style: TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-class ReviewTile extends StatelessWidget {
-  final String name;
-  final String timeAgo;
-  final int stars;
-  final String review;
-  final String imageUrl;
-
-  const ReviewTile({
-    super.key,
-    required this.name,
-    required this.timeAgo,
-    required this.stars,
-    required this.review,
-    required this.imageUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(
-        backgroundImage: NetworkImage(imageUrl),
-        radius: 24,
-      ),
-      title: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text(
-            timeAgo,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
-          ),
-        ],
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: List.generate(5, (index) {
-              return Icon(
-                index < stars ? Icons.star : Icons.star_border,
-                size: 16,
-                color: Colors.amber,
-              );
-            }),
-          ),
-          const SizedBox(height: 4),
-          Text(review),
-        ],
-      ),
-      trailing: const Icon(Icons.more_vert),
     );
   }
 }

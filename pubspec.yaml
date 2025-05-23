@@ -42,6 +42,7 @@ dev_dependencies:
   google_places_flutter: ^2.1.0
   super_context_menu: ^0.8.24
   image_cropper: ^9.1.0
+  ticket_clippers: ^0.0.8
 
 flutter_icons:
   android: true

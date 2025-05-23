@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:ticket_clippers/ticket_clippers.dart';
 
 class CouponCode extends StatelessWidget {
   const CouponCode({super.key});
@@ -7,17 +8,17 @@ class CouponCode extends StatelessWidget {
   final List<Map<String, String>> coupons = const [
     {
       'code': 'LEAF10',
-      'description': 'Get 10% off on your first plant sitting!',
+      'description': '10% off \non your first plant sitting!',
       'validity': 'Valid until: 30 June 2025',
     },
     {
       'code': 'GREEN20',
-      'description': '20% off for 3 or more bookings.',
+      'description': '20% off \nfor 3 or more bookings.',
       'validity': 'Valid until: 15 July 2025',
     },
     {
       'code': 'PLANTLOVE',
-      'description': 'Flat \$5 off on any booking.',
+      'description': '\$5 off \non any booking.',
       'validity': 'Valid until: 10 August 2025',
     },
   ];
@@ -53,44 +54,69 @@ class CouponCode extends StatelessWidget {
         itemCount: coupons.length,
         itemBuilder: (context, index) {
           final coupon = coupons[index];
-          return Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.05),
+          return TicketClipper(
+            clipper: TicketRoundedEdgeClipper(
+              edge: Edge.horizontal,
+              position: 50,
+              radius: 30,
             ),
-            color: AppColors.neutralBeige,
-            margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-            child: Padding(
-              padding: EdgeInsets.all(screenWidth * 0.03),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    coupon['code']!,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Outfit-Bold',
-                      color: AppColors.darkGreen,
-                    ),
+            child: ClipRRect(
+              child: Card(
+                color: AppColors.beige,
+                margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                child: Padding(
+                  padding: EdgeInsets.all(screenWidth * 0.05),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                    children: [
+                      Text(
+                        coupon['code']!,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontFamily: 'Outfit-Bold',
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.05),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: List.generate(7, (index) {
+                          return Container(
+                            width: screenWidth * 0.005,
+                            height: screenHeight * 0.005,
+                            margin: EdgeInsets.symmetric(
+                              vertical: screenHeight * 0.002,
+                            ),
+                            color: Colors.grey,
+                          );
+                        }),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            coupon['description']!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.black,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.005),
+                          Text(
+                            coupon['validity']!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.black45,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
-                  SizedBox(height: screenHeight * 0.005),
-                  Text(
-                    coupon['description']!,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.black,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.005),
-                  Text(
-                    coupon['validity']!,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
           );

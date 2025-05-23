@@ -48,18 +48,17 @@ class AuthService {
       final response = await _dio.post(
         '$apiBaseUrl/auth/register',
         data: {
-          'firstName': firstName,
-          'lastName': lastName,
+          'first_name': firstName,
+          'last_name': lastName,
           'email': email,
           'password': password,
-          'confirmPassword': confirmPassword,
-          'phoneNumber': phoneNumber,
+          'phone_number': phoneNumber,
           'role': userType,
           'tos_accepted': true,
           'type': "email",
         },
       );
-      if (response.statusCode == 200) {
+      if (response.statusCode == 201) {
         return {'success': true, 'data': response.data['data']};
       } else {
         return {'success': false, 'message': response.data['message']};

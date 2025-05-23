@@ -41,7 +41,7 @@ class MyApp extends StatelessWidget {
               ),
             ),
             snackBarTheme: SnackBarThemeData(
-              backgroundColor: AppColors.coral,
+              // backgroundColor: AppColors.coral,
               behavior: SnackBarBehavior.floating,
               contentTextStyle: TextStyle(
                 color: Colors.white,

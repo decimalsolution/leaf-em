@@ -13,6 +13,7 @@ import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
@@ -49,15 +50,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     "Other",
   ];
 
+  final AuthService _authService = AuthService();
+
   @override
   void initState() {
     super.initState();
-    final state = context.read<UserBloc>().state;
-    print("state: $state");
-    if (state is UserLoaded && state.user.email != null) {
-      print("state.user.email: ${state.user.email}");
-      _affiliationCodeController.text = state.user.email!;
-    }
   }
 
   @override
@@ -199,6 +196,30 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
             ),
           ),
     );
+  }
+
+  Future<void> _handleNextPressed() async {
+    final profileData = {
+      'gender': selectedGenders.where((g) => g != "Select All").toList(),
+      'date_of_birth': selectedDate?.toString().split(' ')[0],
+      'affiliation_code': _affiliationCodeController.text,
+    };
+    final result = await _authService.completeProfile(
+      profileData,
+      'personal_info',
+    );
+    if (result['success']) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder:
+              (context) => AddresstoCompleteProfile(userType: widget.userType),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Profile update failed')),
+      );
+    }
   }
 
   @override
@@ -738,25 +759,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                   onPressed:
                       _birthdayController.text.isNotEmpty &&
                               _genderController.text.isNotEmpty
-                          ? () {
-                            widget.userType == 'Plant Parent'
-                                ? Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => AddresstoCompleteProfile(
-                                          userType: widget.userType,
-                                        ),
-                                  ),
-                                )
-                                : Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => AddresstoCompleteProfile(
-                                          userType: widget.userType,
-                                        ),
-                                  ),
-                                );
-                          }
+                          ? _handleNextPressed
                           : null,
                 ),
               ),

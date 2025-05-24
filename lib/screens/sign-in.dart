@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/sign-up.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -87,16 +88,10 @@ class _SignInState extends State<SignIn> {
 
     if (!mounted) return;
     if (result['success'] == true) {
-      // Store user in bloc
-      try {
-        final userJson = result['data']['user'] ?? result['data'];
-        final user = User.fromJson(userJson);
-        context.read<UserBloc>().add(SetUser(user));
-      } catch (e, stackTrace) {
-        print('Error: $e');
-        print('Stack trace: $stackTrace');
-        print('Failed to parse user: $e');
-      }
+      final userJson = result['data']['user'] ?? result['data'];
+      final user = User.fromJson(userJson);
+      context.read<UserBloc>().add(SetUser(user));
+
       // Save tokens
       final accessToken = result['data']['accessToken'];
       final refreshToken = result['data']['refreshToken'];
@@ -105,9 +100,31 @@ class _SignInState extends State<SignIn> {
         refreshToken,
         rememberMe: isChecked,
       );
+      if (user.isOnboarded) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => MainScreen(
+                  userType:
+                      // TODO: Change this to the actual user type
+                      user.role == 'plant_sitter'
+                          ? 'Plant Sitter'
+                          : 'Plant Parent',
+                ),
+          ),
+        );
+        return;
+      }
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => BirthdayScreen(userType: widget.userType!),
+          builder:
+              (context) => BirthdayScreen(
+                userType:
+                    // TODO: Change this to the actual user type
+                    user.role == 'plant_sitter'
+                        ? 'Plant Sitter'
+                        : 'Plant Parent',
+              ),
         ),
       );
       _showSuccessDialog();

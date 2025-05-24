@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/tab-pages/plant-parent-section.dart';
 import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Homescreen extends StatefulWidget {
@@ -25,12 +29,17 @@ class Homescreen extends StatefulWidget {
 class _HomescreenState extends State<Homescreen> {
   double? _quizScore;
   bool isPlantSitter = true;
+  late User user;
 
   @override
   void initState() {
     super.initState();
     _loadScore();
     isPlantSitter = widget.initialIsPlantSitter;
+    final state = context.read<UserBloc>().state;
+    if (state is UserLoaded) {
+      user = state.user;
+    }
   }
 
   Future<void> _loadScore() async {
@@ -85,7 +94,7 @@ class _HomescreenState extends State<Homescreen> {
                             ),
                             SizedBox(height: screenHeight * 0.003),
                             Text(
-                              'Abdul Rehman',
+                              user.firstName ?? 'User',
                               style: TextStyle(
                                 fontFamily: 'Unbounded-Bold',
                                 fontSize: 16,

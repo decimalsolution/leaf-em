@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/services/auth_storage.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/screens/homescreen.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -11,10 +18,41 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _checkAuthAndNavigate();
+  }
+
+  Future<void> _checkAuthAndNavigate() async {
+    final authStorage = AuthStorage();
+    await authStorage.loadFromStorage();
+    final accessToken = authStorage.accessToken;
+    if (accessToken != null) {
+      final authService = AuthService();
+      final result = await authService.getMe();
+      if (result['success'] == true) {
+        final userJson = result['data']['user'] ?? result['data'];
+        final user = User.fromJson(userJson);
+        if (mounted) {
+          context.read<UserBloc>().add(SetUser(user));
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder:
+                  (context) => Homescreen(
+                    onUserTypeChanged: (_) {},
+                    onTabChange: (_) {},
+                    initialIsPlantSitter: user.role == 'plant_sitter',
+                  ),
+            ),
+          );
+        }
+        return;
+      }
+    }
     Future.delayed(Duration(seconds: 5), () {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => SignIn(userType: '')),
-      );
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => SignIn(userType: '')),
+        );
+      }
     });
   }
 

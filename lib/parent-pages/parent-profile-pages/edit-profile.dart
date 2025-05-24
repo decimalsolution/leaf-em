@@ -5,6 +5,9 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:intl/intl.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 
 class EditProfileWidget extends StatefulWidget {
   @override
@@ -41,6 +44,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     "Other",
   ];
 
+  final AuthService _authService = AuthService();
+
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -63,11 +68,16 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     if (state is UserLoaded && state.user.email != null) {
       User user = state.user;
       nameController.text = "${user.firstName} ${user.lastName}";
+      firstnameController.text = user.firstName ?? "";
+      lastnameController.text = user.lastName ?? "";
       emailController.text = user.email ?? "";
       contactController.text = user.phoneNumber ?? "";
-      genderController.text = user.gender.toString();
+      genderController.text = user.gender?.join(', ') ?? "";
       selectedGenders = user.gender ?? [];
-      dobController.text = user.dateOfBirth.toString();
+      dobController.text =
+          user.dateOfBirth != null
+              ? DateFormat('yyyy-MM-dd').format(user.dateOfBirth!)
+              : "";
       selectedDate = user.dateOfBirth;
     }
   }
@@ -93,11 +103,45 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     });
   }
 
-  void saveChanges() {
-    setState(() {
-      isEditing = false;
-      isExpanded = false;
-    });
+  void saveChanges() async {
+    // Prepare profile data
+    final profileData = {
+      'first_name': firstnameController.text.trim(),
+      'last_name': lastnameController.text.trim(),
+      'phone_number': contactController.text.trim(),
+      'gender': selectedGenders.where((g) => g != "Select All").toList(),
+      'date_of_birth': DateFormat('yyyy-MM-dd').format(selectedDate!),
+    };
+
+    if (contactController.text.trim().isEmpty) {
+      profileData.remove('phone_number');
+    }
+
+    final result = await _authService.updateProfile(profileData);
+    if (result['success'] == true && result['data'] != null) {
+      // Update user state
+      final updatedUser = User.fromJson(result['data']);
+      if (mounted) {
+        context.read<UserBloc>().add(SetUser(updatedUser));
+        setState(() {
+          isEditing = false;
+          isExpanded = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Profile updated successfully'),
+          ),
+        );
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Failed to update profile'),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -199,6 +243,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             placeholder: 'Email',
                             maxLines: 1,
                             keyboardType: TextInputType.emailAddress,
+                            enabled: false,
                           ),
                           Text(
                             'Contact Number',
@@ -468,13 +513,11 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             "Contact Number",
                             contactController.text,
                           ),
-                          buildReadOnlyField("Gender", selectedGenders),
                           buildReadOnlyField(
-                            "Date of Birth",
-                            selectedDate == null
-                                ? "No Data"
-                                : selectedDate.toString(),
+                            selectedGenders.length > 1 ? 'Genders' : 'Gender',
+                            selectedGenders,
                           ),
+                          buildReadOnlyField("Date of Birth", selectedDate),
                           SizedBox(height: screenHeight * 0.01),
                         ],
               ),
@@ -527,28 +570,40 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: screenHeight * 0.003,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Light',
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Light',
+                  ),
                 ),
-              ),
-              Text(
-                value.isEmpty ? "No Data" : value,
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 18,
-                  fontFamily: 'Outfit-Light',
+                SizedBox(height: screenHeight * 0.003),
+                Text(
+                  value is String
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value
+                      : value is List
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value.join(', ')
+                      : value is DateTime
+                      ? DateFormat('MMM dd, yyyy').format(value)
+                      : "No Data",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Light',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           // Text(
           //   value,

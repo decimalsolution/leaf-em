@@ -976,7 +976,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               MaterialPageRoute(
                                 builder:
                                     (context) => MainScreen(
-                                      userType: widget.userType,
+                                      userType:
+                                          widget.userType == 'Plant Parent'
+                                              ? 'parent'
+                                              : 'sitter',
                                       initialIndex: 0,
                                     ),
                               ),

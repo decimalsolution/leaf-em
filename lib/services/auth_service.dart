@@ -135,4 +135,179 @@ class AuthService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> forgotPassword(String email) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/forgot-password',
+        data: {'email': email, 'type': 'email'},
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to send reset email',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  Future<Map<String, dynamic>> verifyResetCode(
+    String email,
+    String code,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/verify-otp-for-forgot-password',
+        data: {'email': email, 'otp': code, 'type': 'email'},
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to send reset email',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  Future<Map<String, dynamic>> createNewPassword(
+    String email,
+    String password,
+    String confirmPassword,
+  ) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/reset-password',
+        data: {
+          'type': 'email',
+          'email': email,
+          'password': password,
+          'confirm_password': confirmPassword,
+        },
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to create new password',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  Future<Map<String, dynamic>> resendResetCode(String email) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/resend-otp-for-forgot-password',
+        data: {'email': email, 'type': 'email'},
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to resend reset code',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  Future<Map<String, dynamic>> updateProfile(
+    Map<String, dynamic> profileData,
+  ) async {
+    try {
+      final accessToken = _storage.accessToken;
+      final response = await _dio.patch(
+        '$apiBaseUrl/auth/update-profile',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        data: profileData,
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'],
+          'message': response.data['message'],
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to update profile',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  Future<Map<String, dynamic>> changePassword(
+    String oldPassword,
+    String newPassword,
+    String confirmPassword,
+  ) async {
+    try {
+      final accessToken = _storage.accessToken;
+      final response = await _dio.patch(
+        '$apiBaseUrl/auth/update-password',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        data: {
+          'password': oldPassword,
+          'new_password': newPassword,
+          'confirm_new_password': confirmPassword,
+        },
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to update password',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

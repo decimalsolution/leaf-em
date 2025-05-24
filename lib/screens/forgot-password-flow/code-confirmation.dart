@@ -4,8 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/create-new-pass.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class ConfirmCodeScreen extends StatefulWidget {
+  final String email;
+
+  const ConfirmCodeScreen({super.key, required this.email});
+
   @override
   _ConfirmCodeScreenState createState() => _ConfirmCodeScreenState();
 }
@@ -22,6 +27,7 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
   int seconds = 59;
   bool isTimerRunning = true;
   Timer? countdownTimer;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -87,6 +93,56 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
 
   bool _isCodeComplete() {
     return controllers.every((c) => c.text.isNotEmpty);
+  }
+
+  Future<void> _verifyCode() async {
+    setState(() => _isLoading = true);
+    final code = controllers.map((c) => c.text).join();
+    final authService = AuthService();
+    final result = await authService.verifyResetCode(widget.email, code);
+    setState(() => _isLoading = false);
+    if (!mounted) return;
+    if (result['success'] == true) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => CreatePasswordScreen(email: widget.email),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Verification failed'),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+    }
+  }
+
+  Future<void> _resendResetCode() async {
+    setState(() => _isLoading = true);
+    final authService = AuthService();
+    final result = await authService.resendResetCode(widget.email);
+    setState(() => _isLoading = false);
+    if (!mounted) return;
+    if (result['success'] == true) {
+      _resetTimer();
+      for (var c in controllers) c.clear();
+      FocusScope.of(context).requestFocus(focusNodes[0]);
+      setState(() {});
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          result['message'] ??
+              (result['success'] == true
+                  ? 'Code has been resent successfully'
+                  : 'Failed to resend code'),
+        ),
+        backgroundColor:
+            result['success'] == true ? AppColors.mediumGreen : AppColors.coral,
+        margin: EdgeInsets.all(16),
+      ),
+    );
   }
 
   @override
@@ -224,19 +280,13 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
               SizedBox(height: size.height * 0.03),
               Padding(
                 padding: EdgeInsets.all(size.width * 0.03),
-                child: ButtonAble(
-                  text: 'VERIFY',
-                  onPressed:
-                      _isCodeComplete()
-                          ? () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => CreatePasswordScreen(),
-                              ),
-                            );
-                          }
-                          : null,
-                ),
+                child:
+                    _isLoading
+                        ? Center(child: CircularProgressIndicator())
+                        : ButtonAble(
+                          text: 'VERIFY',
+                          onPressed: _isCodeComplete() ? _verifyCode : null,
+                        ),
               ),
               SizedBox(height: size.height * 0.03),
               Text(
@@ -263,17 +313,7 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                   ),
                   SizedBox(width: size.width * 0.01),
                   InkWell(
-                    onTap:
-                        isTimerRunning
-                            ? null
-                            : () {
-                              _resetTimer();
-                              for (var c in controllers) c.clear();
-                              FocusScope.of(
-                                context,
-                              ).requestFocus(focusNodes[0]);
-                              setState(() {});
-                            },
+                    onTap: isTimerRunning ? null : _resendResetCode,
                     child: Text(
                       'Resend a new code',
                       style: TextStyle(

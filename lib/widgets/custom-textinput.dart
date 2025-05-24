@@ -17,6 +17,7 @@ class CustomTextInput extends StatefulWidget {
   final Function()? onEditingComplete;
   final int maxLines;
   final List<TextInputFormatter>? inputFormatters;
+  final bool? enabled;
 
   const CustomTextInput({
     super.key,
@@ -32,6 +33,7 @@ class CustomTextInput extends StatefulWidget {
     this.onEditingComplete,
     required this.maxLines,
     this.inputFormatters,
+    this.enabled = true,
   });
 
   @override
@@ -69,6 +71,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextFormField(
+          enabled: widget.enabled,
           controller: _controller,
           keyboardType: widget.keyboardType,
           focusNode: widget.focusNode,
@@ -78,8 +81,8 @@ class _CustomTextInputState extends State<CustomTextInput> {
           validator: widget.validator,
           maxLines: widget.maxLines,
           inputFormatters: widget.inputFormatters,
-          style: const TextStyle(
-            color: Colors.black,
+          style: TextStyle(
+            color: widget.enabled == false ? Colors.grey[600] : Colors.black,
             fontSize: 16,
             fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
@@ -125,7 +128,8 @@ class _CustomTextInputState extends State<CustomTextInput> {
                       maxWidth: screenWidth * 0.88,
                     ),
             filled: true,
-            fillColor: Colors.white,
+            fillColor:
+                widget.enabled == false ? Colors.grey[100] : Colors.white,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(

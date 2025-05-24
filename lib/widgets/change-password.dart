@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class ChangePasswordWidget extends StatefulWidget {
   @override
@@ -14,6 +15,9 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
   TextEditingController oldPasswordController = TextEditingController();
   TextEditingController newPasswordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
+
+  AuthService _authService = AuthService();
+  bool isLoading = false;
 
   void toggleExpand() {
     setState(() {
@@ -34,11 +38,38 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
     });
   }
 
-  void saveChanges() {
+  void saveChanges() async {
     setState(() {
-      isChanging = false;
-      isExpanded = false;
+      isLoading = true;
     });
+    final oldPassword = oldPasswordController.text.trim();
+    final newPassword = newPasswordController.text.trim();
+    final confirmPassword = confirmPasswordController.text.trim();
+    final result = await _authService.changePassword(
+      oldPassword,
+      newPassword,
+      confirmPassword,
+    );
+    setState(() {
+      isLoading = false;
+    });
+    if (result['success'] == true) {
+      setState(() {
+        isChanging = false;
+        isExpanded = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Password updated successfully'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Failed to update password'),
+        ),
+      );
+    }
   }
 
   @override

@@ -3,6 +3,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/services/address_service.dart';
+import 'package:leaf_em/models/address.dart';
 
 class AddAddressScreen extends StatefulWidget {
   final Map<String, String>? initialAddress;
@@ -17,9 +19,26 @@ class AddAddressScreen extends StatefulWidget {
 class _AddAddressScreenState extends State<AddAddressScreen> {
   TextEditingController _addressController = TextEditingController();
   TextEditingController _addressNameController = TextEditingController();
+  TextEditingController _apartmentController = TextEditingController();
+  TextEditingController _street1Controller = TextEditingController();
+  TextEditingController _street2Controller = TextEditingController();
+  TextEditingController _cityController = TextEditingController();
+  TextEditingController _stateController = TextEditingController();
+  TextEditingController _zipCodeController = TextEditingController();
+  TextEditingController _entryInstructionsController = TextEditingController();
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   Marker? _marker;
+
+  void _preFillFieldsFromAddress(String address) {
+    List<String> addressParts = address.split(', ');
+    if (addressParts.length >= 4) {
+      _street1Controller.text = addressParts[0];
+      _cityController.text = addressParts[1];
+      _zipCodeController.text = addressParts[2];
+      _stateController.text = addressParts[3].split(' ').first;
+    }
+  }
 
   @override
   void initState() {
@@ -27,6 +46,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     if (widget.initialAddress != null) {
       _addressNameController.text = widget.initialAddress!['name']!;
       _addressController.text = widget.initialAddress!['address']!;
+      _preFillFieldsFromAddress(widget.initialAddress!['address']!);
       _fetchCoordinatesForAddress(widget.initialAddress!['address']!);
     } else {
       _fetchCurrentLocation();
@@ -107,6 +127,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     setState(() {
       _currentPosition = position;
       _addressController.text = address;
+      _preFillFieldsFromAddress(address);
       _marker = Marker(
         markerId: MarkerId('selected-location'),
         position: position,
@@ -122,244 +143,87 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     _updatePosition(newPosition);
   }
 
-  void _showAddressFormBottomSheet() {
-    final TextEditingController _apartmentController = TextEditingController();
-    final TextEditingController _street1Controller = TextEditingController();
-    final TextEditingController _street2Controller = TextEditingController();
-    final TextEditingController _cityController = TextEditingController();
-    final TextEditingController _stateController = TextEditingController();
-    final TextEditingController _zipCodeController = TextEditingController();
-    final TextEditingController _entryInstructionsController =
-        TextEditingController();
-    final TextEditingController _fullAddressController = TextEditingController(
-      text: _addressController.text,
-    );
-
-    // Pre-fill fields based on current address
-    if (_addressController.text.isNotEmpty) {
-      List<String> addressParts = _addressController.text.split(', ');
-      if (addressParts.length >= 4) {
-        _street1Controller.text = addressParts[0];
-        _cityController.text = addressParts[1];
-        _zipCodeController.text = addressParts[2];
-        _stateController.text = addressParts[3].split(' ').first;
-      }
+  Future<void> _submitAddress(
+    TextEditingController addressNameController,
+    TextEditingController street1Controller,
+    TextEditingController street2Controller,
+    TextEditingController cityController,
+    TextEditingController stateController,
+    TextEditingController zipCodeController,
+    TextEditingController apartmentController,
+    TextEditingController entryInstructionsController,
+    LatLng? currentPosition,
+    BuildContext parentContext,
+  ) async {
+    if (addressNameController.text.isEmpty ||
+        street1Controller.text.isEmpty ||
+        cityController.text.isEmpty ||
+        stateController.text.isEmpty ||
+        zipCodeController.text.isEmpty) {
+      ScaffoldMessenger.of(parentContext).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Please fill all required fields"),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
     }
 
-    showModalBottomSheet(
+    String fullAddress = [
+      apartmentController.text.isNotEmpty ? apartmentController.text : null,
+      street1Controller.text,
+      street2Controller.text.isNotEmpty ? street2Controller.text : null,
+      cityController.text,
+      stateController.text,
+      zipCodeController.text,
+    ].where((element) => element != null).join(', ');
+
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        final screenHeight = MediaQuery.of(context).size.height;
-        final screenWidth = MediaQuery.of(context).size.width;
-
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-            left: screenWidth * 0.05,
-            right: screenWidth * 0.05,
-            top: screenHeight * 0.02,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  widget.initialAddress != null
-                      ? "Edit Address"
-                      : "Add a New Address",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _fullAddressController,
-                  decoration: InputDecoration(
-                    hintText: 'Enter your address',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _addressNameController,
-                  decoration: InputDecoration(
-                    hintText: 'Address Name (e.g. Home, Work)',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _apartmentController,
-                  decoration: InputDecoration(
-                    hintText: 'Apartment No',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _street1Controller,
-                  decoration: InputDecoration(
-                    hintText: 'Street 1 *',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _street2Controller,
-                  decoration: InputDecoration(
-                    hintText: 'Street 2',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _cityController,
-                  decoration: InputDecoration(
-                    hintText: 'City',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _stateController,
-                  decoration: InputDecoration(
-                    hintText: 'State',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _zipCodeController,
-                  decoration: InputDecoration(
-                    hintText: 'Zip Code',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                TextField(
-                  controller: _entryInstructionsController,
-                  decoration: InputDecoration(
-                    hintText: 'Entry Instructionss',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.005,
-                    ),
-                  ),
-                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                CustomButton(
-                  text:
-                      widget.initialAddress != null
-                          ? 'SAVE CHANGES'
-                          : 'ADD ADDRESS',
-                  onPressed: () {
-                    if (_addressNameController.text.isEmpty ||
-                        _street1Controller.text.isEmpty ||
-                        _cityController.text.isEmpty ||
-                        _stateController.text.isEmpty ||
-                        _zipCodeController.text.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: Colors.red,
-                          content: Text("Please fill all required fields"),
-                        ),
-                      );
-                      return;
-                    }
-
-                    String fullAddress = [
-                      _apartmentController.text.isNotEmpty
-                          ? _apartmentController.text
-                          : null,
-                      _street1Controller.text,
-                      _street2Controller.text.isNotEmpty
-                          ? _street2Controller.text
-                          : null,
-                      _cityController.text,
-                      _stateController.text,
-                      _zipCodeController.text,
-                    ].where((element) => element != null).join(', ');
-
-                    Navigator.pop(context);
-                    Navigator.pop(context, {
-                      'name': _addressNameController.text,
-                      'address': fullAddress,
-                      'entryInstructions':
-                          _entryInstructionsController.text.isNotEmpty
-                              ? _entryInstructionsController.text
-                              : null,
-                    });
-                  },
-                ),
-                SizedBox(height: screenHeight * 0.02),
-              ],
-            ),
-          ),
-        );
-      },
+      barrierDismissible: false,
+      builder: (context) => Center(child: CircularProgressIndicator()),
     );
+    try {
+      final addressData = {
+        'address_name': addressNameController.text,
+        'label': addressNameController.text,
+        'street_address': street1Controller.text,
+        'street2': street2Controller.text,
+        'city': cityController.text,
+        'state': stateController.text,
+        'postal_code': zipCodeController.text,
+        'appartment_no': apartmentController.text,
+        'special_instructions': entryInstructionsController.text,
+        'address': fullAddress,
+        'lat': currentPosition?.latitude,
+        'lng': currentPosition?.longitude,
+        'is_primary': false,
+        'country': 'US',
+      };
+
+      if (entryInstructionsController.text.isEmpty) {
+        addressData.remove('special_instructions');
+      }
+
+      final newAddress = await AddressService().addAddress(addressData);
+      Navigator.of(parentContext, rootNavigator: true).pop(); // remove loading
+      Navigator.pop(parentContext);
+      Navigator.pop(parentContext, {
+        'name': newAddress.addressName,
+        'address': newAddress.address,
+        'entryInstructions': newAddress.specialInstructions,
+      });
+    } catch (e) {
+      Navigator.of(parentContext, rootNavigator: true).pop(); // remove loading
+      ScaffoldMessenger.of(parentContext).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text('Failed to add address: ' + e.toString()),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override
@@ -409,71 +273,275 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       ),
                     ),
                   ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      height: screenHeight * 0.25,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.vertical(
-                          top: Radius.circular(screenWidth * 0.09),
-                        ),
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                        vertical: screenHeight * 0.01,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            widget.initialAddress != null
-                                ? "Edit Address"
-                                : "Add a New Address",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
+                  DraggableScrollableSheet(
+                    initialChildSize: 0.45,
+                    minChildSize: 0.25,
+                    maxChildSize: 0.95,
+                    builder: (context, scrollController) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(screenWidth * 0.09),
                           ),
-                          SizedBox(height: screenHeight * 0.02),
-                          TextField(
-                            controller: _addressController,
-                            decoration: InputDecoration(
-                              hintText: 'Search Address',
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.03,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              offset: Offset(0, -2),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.05,
+                          vertical: screenHeight * 0.01,
+                        ),
+                        child: SingleChildScrollView(
+                          controller: scrollController,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(height: 8),
+                              Container(
+                                width: 40,
+                                height: 4,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[300],
+                                  borderRadius: BorderRadius.circular(2),
                                 ),
                               ),
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.03,
-                                vertical: screenHeight * 0.005,
-                              ),
-                            ),
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Medium',
-                            ),
-                            onSubmitted: (value) {
-                              if (value.isNotEmpty) {
-                                _searchAddress(value);
-                              }
-                            },
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomButton(
-                            text:
+                              SizedBox(height: screenHeight * 0.01),
+                              Text(
                                 widget.initialAddress != null
-                                    ? 'NEXT'
-                                    : 'ADD ADDRESS',
-                            onPressed: _showAddressFormBottomSheet,
+                                    ? "Edit Address"
+                                    : "Add a New Address",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _addressController,
+                                decoration: InputDecoration(
+                                  hintText: 'Search Address',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                                onSubmitted: (value) {
+                                  if (value.isNotEmpty) {
+                                    _searchAddress(value);
+                                  }
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _addressNameController,
+                                decoration: InputDecoration(
+                                  hintText: 'Address Name (e.g. Home, Work)',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _apartmentController,
+                                decoration: InputDecoration(
+                                  hintText: 'Apartment No',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _street1Controller,
+                                decoration: InputDecoration(
+                                  hintText: 'Street 1 *',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _street2Controller,
+                                decoration: InputDecoration(
+                                  hintText: 'Street 2',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _cityController,
+                                decoration: InputDecoration(
+                                  hintText: 'City',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _stateController,
+                                decoration: InputDecoration(
+                                  hintText: 'State',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _zipCodeController,
+                                decoration: InputDecoration(
+                                  hintText: 'Zip Code',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              TextField(
+                                controller: _entryInstructionsController,
+                                decoration: InputDecoration(
+                                  hintText: 'Entry Instructionss',
+                                  hintStyle: TextStyle(color: Colors.grey[400]),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.03,
+                                    ),
+                                  ),
+                                  contentPadding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomButton(
+                                text:
+                                    widget.initialAddress != null
+                                        ? 'SAVE CHANGES'
+                                        : 'ADD ADDRESS',
+                                onPressed: () async {
+                                  await _submitAddress(
+                                    _addressNameController,
+                                    _street1Controller,
+                                    _street2Controller,
+                                    _cityController,
+                                    _stateController,
+                                    _zipCodeController,
+                                    _apartmentController,
+                                    _entryInstructionsController,
+                                    _currentPosition,
+                                    context,
+                                  );
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                            ],
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

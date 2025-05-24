@@ -5,6 +5,7 @@ import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class ForgotPassword extends StatefulWidget {
   const ForgotPassword({super.key});
@@ -16,6 +17,7 @@ class ForgotPassword extends StatefulWidget {
 class _ForgotPasswordState extends State<ForgotPassword> {
   final _emailController = TextEditingController();
   String? _emailError;
+  bool _isLoading = false;
 
   bool get _isEmailValid =>
       Validators.validateEmail(_emailController.text) == null;
@@ -38,12 +40,38 @@ class _ForgotPasswordState extends State<ForgotPassword> {
     });
   }
 
-  void _submit() {
+  void _submit() async {
     _validateEmail();
     if (_emailError == null) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (context) => ConfirmCodeScreen()));
+      setState(() {
+        _isLoading = true;
+      });
+      final authService = AuthService();
+      final result = await authService.forgotPassword(
+        _emailController.text.trim(),
+      );
+      setState(() {
+        _isLoading = false;
+      });
+      if (!mounted) return;
+      if (result['success'] == true) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) =>
+                    ConfirmCodeScreen(email: _emailController.text.trim()),
+          ),
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result['message'] ?? 'Reset code sent!')),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Failed to send reset code.'),
+          ),
+        );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Please enter a valid email address.')),
@@ -115,7 +143,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
               ),
               SizedBox(height: size.height * 0.01),
               Text(
-                'No problem! We’ll send you an email with instructions to reset your password shortly.',
+                "No problem! We'll send you an email with instructions to reset your password shortly.",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -139,10 +167,13 @@ class _ForgotPasswordState extends State<ForgotPassword> {
               SizedBox(height: size.height * 0.03),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
-                child: ButtonAble(
-                  text: 'GET PASSWORD RESET CODE',
-                  onPressed: _isEmailValid ? _submit : null,
-                ),
+                child:
+                    _isLoading
+                        ? Center(child: CircularProgressIndicator())
+                        : ButtonAble(
+                          text: 'GET PASSWORD RESET CODE',
+                          onPressed: _isEmailValid ? _submit : null,
+                        ),
               ),
               SizedBox(height: size.height * 0.03),
               Row(

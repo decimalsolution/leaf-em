@@ -4,8 +4,13 @@ import 'package:leaf_em/screens/forgot-password-flow/password-changed.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class CreatePasswordScreen extends StatefulWidget {
+  final String email;
+
+  const CreatePasswordScreen({super.key, required this.email});
+
   @override
   _CreatePasswordScreenState createState() => _CreatePasswordScreenState();
 }
@@ -15,6 +20,8 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
   final _confirmPasswordController = TextEditingController();
   String? _passwordError;
   String? _confirmPasswordError;
+  bool _isLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -50,13 +57,31 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
     });
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     _validatePassword();
     _validateConfirmPassword();
     if (_passwordError == null && _confirmPasswordError == null) {
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (context) => PasswordChanged()));
+      setState(() => _isLoading = true);
+      final authService = AuthService();
+      final result = await authService.createNewPassword(
+        widget.email,
+        _passwordController.text.trim(),
+        _confirmPasswordController.text.trim(),
+      );
+      setState(() => _isLoading = false);
+      if (!mounted) return;
+      if (result['success'] == true) {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => PasswordChanged()));
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Failed to reset password'),
+            backgroundColor: AppColors.coral,
+          ),
+        );
+      }
     }
   }
 
@@ -193,12 +218,15 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                 SizedBox(height: size.height * 0.02),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-                  child: CustomButton(
-                    text: 'RESET PASSWORD',
-                    onPressed: () {
-                      _submit();
-                    },
-                  ),
+                  child:
+                      _isLoading
+                          ? Center(child: CircularProgressIndicator())
+                          : CustomButton(
+                            text: 'RESET PASSWORD',
+                            onPressed: () {
+                              _submit();
+                            },
+                          ),
                 ),
               ],
             ),

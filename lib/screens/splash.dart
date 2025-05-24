@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
@@ -33,14 +34,12 @@ class _SplashScreenState extends State<SplashScreen> {
         final user = User.fromJson(userJson);
         if (mounted) {
           context.read<UserBloc>().add(SetUser(user));
+          final String userType =
+              user.role == 'plant_sitter' ? 'sitter' : 'parent';
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
               builder:
-                  (context) => Homescreen(
-                    onUserTypeChanged: (_) {},
-                    onTabChange: (_) {},
-                    initialIsPlantSitter: user.role == 'plant_sitter',
-                  ),
+                  (context) => MainScreen(userType: userType, initialIndex: 0),
             ),
           );
         }

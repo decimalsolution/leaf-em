@@ -34,6 +34,11 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
     {"name": "Jen Vorel", "experience": "4 years of Experience"},
     {"name": "Alex Green", "experience": "2 years of Experience"},
     {"name": "Sam Leaf", "experience": "5 years of Experience"},
+    {"name": "Chris Plant", "experience": "3 years of Experience"},
+    {"name": "Taylor Root", "experience": "6 years of Experience"},
+    {"name": "Jordan Bloom", "experience": "1 year of Experience"},
+    {"name": "Casey Sprout", "experience": "7 years of Experience"},
+    {"name": "Morgan Bud", "experience": "8 years of Experience"},
   ];
   Future<void> _getCurrentLocation() async {
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -45,13 +50,13 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
       if (permission == LocationPermission.deniedForever) return;
     }
 
-    // Position position = await Geolocator.getCurrentPosition(
-    //   desiredAccuracy: LocationAccuracy.high,
-    // );
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
 
-    // setState(() {
-    //   _currentLocation = LatLng(position.latitude, position.longitude);
-    // });
+    setState(() {
+      _currentLocation = LatLng(position.latitude, position.longitude);
+    });
   }
 
   @override
@@ -231,39 +236,6 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                               );
                             }).toList(),
                       ),
-                      // Spacer(),
-                      // IconButton(
-                      //   onPressed: () {
-                      //     showModalBottomSheet(
-                      //       context: context,
-                      //       isScrollControlled: true,
-                      //       backgroundColor: Colors.transparent,
-                      //       builder: (context) => FilterScreen(),
-                      //     ).then((result) {
-                      //       if (result != null) {
-                      //         setState(() {
-                      //           showMapView = true;
-                      //           if (result is Map) {
-                      //             selectedServices =
-                      //                 (result['services'] as List<dynamic>)
-                      //                     .cast<String>();
-                      //             if (result['location'] != null) {
-                      //               selectedLocation =
-                      //                   result['location'] as String;
-                      //             }
-                      //           } else {
-                      //             selectedServices = result as List<String>;
-                      //           }
-                      //         });
-                      //       }
-                      //     });
-                      //   },
-                      //   icon: Image.asset(
-                      //     'assets/icons/Filter.png',
-                      //     width: screenWidth * 0.07,
-                      //     height: screenHeight * 0.04,
-                      //   ),
-                      // ),
                     ],
                   ),
                   SizedBox(height: screenHeight * 0.01),
@@ -339,143 +311,157 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                   ),
                   Positioned(
                     child: Container(
-                      height: screenHeight * 0.2,
+                      height: screenHeight * 0.5,
                       padding: EdgeInsets.all(screenWidth * 0.03),
                       child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
+                        scrollDirection: Axis.vertical,
                         itemCount: sitters.length,
                         itemBuilder: (context, index) {
                           final sitter = sitters[index];
-                          return Container(
-                            width: screenWidth * 0.7,
-                            margin: EdgeInsets.only(right: screenWidth * 0.02),
-                            padding: EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: screenWidth * 0.13,
-                                  height: screenHeight * 0.06,
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey[400],
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.01,
-                                    ),
+                          return Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.01),
+                            child: Container(
+                              width: screenWidth * 0.7,
+                              margin: EdgeInsets.only(
+                                right: screenWidth * 0.02,
+                              ),
+                              padding: EdgeInsets.all(screenWidth * 0.03),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(10),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
                                   ),
-                                  child: Center(
-                                    child: Text(
-                                      sitter["name"]![0],
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit-Medium',
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: screenWidth * 0.02),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        sitter["name"]!,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontFamily: 'Outfit-Medium',
-                                          color: Colors.black,
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => ViewSitterProfile(),
+                                        ),
+                                      );
+                                    },
+                                    child: Container(
+                                      width: screenWidth * 0.13,
+                                      height: screenHeight * 0.06,
+                                      decoration: BoxDecoration(
+                                        color: Colors.grey[400],
+                                        borderRadius: BorderRadius.circular(
+                                          screenWidth * 0.01,
                                         ),
                                       ),
-                                      SizedBox(height: screenHeight * 0.005),
-                                      InkWell(
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      ViewSitterProfile(),
-                                            ),
-                                          );
-                                        },
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            Icon(
-                                              Icons.star,
-                                              color: Colors.yellow[700],
-                                              size: 16,
-                                            ),
-                                            SizedBox(width: 5),
-                                            Text(
-                                              sitter["experience"]!,
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontFamily: 'Outfit-Medium',
-                                                color: Colors.black54,
-                                              ),
-                                            ),
-                                            Spacer(),
-                                            Icon(
-                                              Icons.arrow_forward_ios,
-                                              color: Colors.black54,
-                                              size: screenWidth * 0.03,
-                                            ),
-                                          ],
+                                      child: Center(
+                                        child: Image.asset(
+                                          'assets/images/profile.png',
+                                          fit: BoxFit.cover,
+                                          width: screenWidth * 0.13,
+                                          height: screenHeight * 0.06,
                                         ),
                                       ),
-                                      Center(
-                                        child: Container(
-                                          padding: EdgeInsets.all(
-                                            screenWidth * 0.004,
+                                    ),
+                                  ),
+                                  SizedBox(width: screenWidth * 0.02),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          sitter["name"]!,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontFamily: 'Outfit-Medium',
+                                            color: Colors.black,
                                           ),
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute(
-                                                  builder:
-                                                      (context) =>
-                                                          RequestServices(),
+                                        ),
+                                        SizedBox(height: screenHeight * 0.005),
+                                        InkWell(
+                                          onTap: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) =>
+                                                        ViewSitterProfile(),
+                                              ),
+                                            );
+                                          },
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              Icon(
+                                                Icons.star,
+                                                color: Colors.yellow[700],
+                                                size: 16,
+                                              ),
+                                              SizedBox(width: 5),
+                                              Text(
+                                                sitter["experience"]!,
+                                                style: TextStyle(
+                                                  fontSize: 14,
+                                                  fontFamily: 'Outfit-Medium',
+                                                  color: Colors.black54,
                                                 ),
-                                              );
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppColors.primaryButton,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      screenWidth * 0.03,
-                                                    ),
                                               ),
+                                              Spacer(),
+                                              Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: Colors.black54,
+                                                size: screenWidth * 0.03,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        Center(
+                                          child: Container(
+                                            padding: EdgeInsets.all(
+                                              screenWidth * 0.004,
                                             ),
-                                            child: Text(
-                                              "SEND A REQUEST",
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14,
-                                                fontFamily: 'Outfit-Medium',
+                                            child: ElevatedButton(
+                                              onPressed: () {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute(
+                                                    builder:
+                                                        (context) =>
+                                                            RequestServices(),
+                                                  ),
+                                                );
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor:
+                                                    AppColors.primaryButton,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        screenWidth * 0.03,
+                                                      ),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                "SEND A REQUEST",
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 14,
+                                                  fontFamily: 'Outfit-Medium',
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           );
                         },

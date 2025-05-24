@@ -89,99 +89,109 @@ class _FilterScreenState extends State<FilterScreen> {
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
-                  DropdownButtonFormField<String>(
-                    icon: const Icon(Icons.keyboard_arrow_down_sharp),
-                    iconSize: screenWidth * 0.06,
-                    padding: EdgeInsets.all(screenWidth * 0.001),
-                    menuMaxHeight: screenHeight * 0.2,
-                    isExpanded: true,
-                    dropdownColor: Colors.white,
-                    decoration: InputDecoration(
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.green.shade900),
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  DropdownButtonHideUnderline(
+                    child: DropdownButtonFormField<String>(
+                      icon: const Icon(Icons.keyboard_arrow_down_sharp),
+                      iconSize: screenWidth * 0.06,
+                      padding: EdgeInsets.all(screenWidth * 0.001),
+                      menuMaxHeight: screenHeight * 0.2,
+                      isExpanded: true,
+                      dropdownColor: Colors.white,
+                      decoration: InputDecoration(
+                        disabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.green.shade900),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.green.shade900),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.green.shade900),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: Colors.green.shade900),
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                        ),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.03,
+                          vertical: screenHeight * 0.01,
+                        ),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.green.shade900),
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      hint: Text(
+                        selectedLocation,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Light',
+                          color: AppColors.gray,
+                        ),
                       ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.green.shade900),
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.green.shade900),
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.03,
-                        vertical: screenHeight * 0.01,
-                      ),
+                      items:
+                          hasValue
+                              ? [
+                                DropdownMenuItem(
+                                  value: "Location 1",
+                                  child: Text(
+                                    "Location 1",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Light',
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: "Location 2",
+                                  child: Text(
+                                    "Location 2",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Light',
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                                DropdownMenuItem(
+                                  value: "Location 3",
+                                  child: Text(
+                                    "Location 3",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Light',
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              ]
+                              : [
+                                DropdownMenuItem(
+                                  value: "There's Nothing to show!",
+                                  child: Text(
+                                    "There's Nothing to show!",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Light',
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                      onChanged: (value) {
+                        setState(() {
+                          selectedLocation = value ?? "Location";
+                        });
+                      },
                     ),
-                    hint: Text(
-                      selectedLocation,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Light',
-                        color: AppColors.gray,
-                      ),
-                    ),
-                    items:
-                        hasValue
-                            ? [
-                              DropdownMenuItem(
-                                value: "Location 1",
-                                child: Text(
-                                  "Location 1",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Light',
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: "Location 2",
-                                child: Text(
-                                  "Location 2",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Light',
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                              DropdownMenuItem(
-                                value: "Location 3",
-                                child: Text(
-                                  "Location 3",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Light',
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ]
-                            : [
-                              DropdownMenuItem(
-                                value: "There's Nothing to show!",
-                                child: Text(
-                                  "There's Nothing to show!",
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Light',
-                                    fontWeight: FontWeight.w500,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                    onChanged: (value) {
-                      setState(() {
-                        selectedLocation = value ?? "Location";
-                      });
-                    },
                   ),
                   SizedBox(height: screenHeight * 0.02),
                   Text(

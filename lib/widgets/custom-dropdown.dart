@@ -7,7 +7,9 @@ class CustomSearchableDropdown extends StatefulWidget {
   final Function(String?)? onChanged;
   final String? initialValue;
   final bool enableSearch;
-  final String? Function(String?)? validator; // Added validator
+  final String? Function(String?)? validator;
+  final bool hasError;
+  final String? errorText;
 
   const CustomSearchableDropdown({
     super.key,
@@ -18,8 +20,8 @@ class CustomSearchableDropdown extends StatefulWidget {
     required List<String> selectedItems,
     this.enableSearch = true,
     this.validator,
-    required bool hasError,
-    String? errorText, // Validator passed here
+    required this.hasError,
+    this.errorText,
   });
 
   @override
@@ -31,7 +33,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   String? _selectedValue;
   bool _isExpanded = false;
   final TextEditingController _searchController = TextEditingController();
-  String? _errorText;
 
   @override
   void initState() {
@@ -65,7 +66,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
       _selectedValue = value;
       _isExpanded = false;
       _searchController.clear();
-      _errorText = null; // Clear error text when item is selected
     });
     FocusScope.of(context).unfocus();
     if (widget.onChanged != null) {
@@ -77,10 +77,9 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
 
-    // Validate the selected value using the provided validator
-    if (widget.validator != null) {
-      _errorText = widget.validator!(_selectedValue);
-    }
+    final String? effectiveErrorText =
+        widget.errorText ??
+        (widget.validator != null ? widget.validator!(_selectedValue) : null);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -102,7 +101,10 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(size.width * 0.035),
                 border: Border.all(
-                  color: Color(0xFF304D0A),
+                  color:
+                      widget.hasError
+                          ? AppColors.coral
+                          : const Color(0xFF304D0A),
                   width: size.width * 0.003,
                 ),
               ),
@@ -123,7 +125,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                           style: TextStyle(
                             color:
                                 _selectedValue == null
-                                    ? Color(0xff6C6963)
+                                    ? const Color(0xff6C6963)
                                     : Colors.black87,
                             fontSize: 18,
                             fontFamily: 'Outfit-Thin',
@@ -147,7 +149,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                     _isExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Color(0xFF304D0A),
+                    color: const Color(0xFF304D0A),
                     size: size.width * 0.06,
                   ),
                 ],
@@ -196,7 +198,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                                 child: TextFormField(
                                   controller: _searchController,
                                   onChanged: (value) => setState(() {}),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Thin',
@@ -244,7 +246,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                                         return ListTile(
                                           title: Text(
                                             _filteredItems[index],
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               fontSize: 18,
                                               color: Colors.black,
                                               fontFamily: 'Outfit-Thin',
@@ -270,11 +272,11 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                     )
                     : const SizedBox(),
           ),
-          if (_errorText != null)
+          if (effectiveErrorText != null)
             Padding(
-              padding: EdgeInsets.only(top: size.height * 0.01),
+              padding: EdgeInsets.only(left: size.width * 0.03, top: 4),
               child: Text(
-                _errorText!,
+                effectiveErrorText,
                 style: TextStyle(
                   color: AppColors.coral,
                   fontSize: 14,

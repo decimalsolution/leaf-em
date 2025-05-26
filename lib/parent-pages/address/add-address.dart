@@ -10,7 +10,7 @@ class AddAddressScreen extends StatefulWidget {
   final Map<String, String>? initialAddress;
   final int? editIndex;
 
-  const AddAddressScreen({this.initialAddress, this.editIndex});
+  const AddAddressScreen({super.key, this.initialAddress, this.editIndex});
 
   @override
   _AddAddressScreenState createState() => _AddAddressScreenState();

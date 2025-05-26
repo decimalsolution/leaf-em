@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -263,7 +264,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         Marker(
           markerId: MarkerId('addnewaddressController'),
           position: position,
-          infoWindow: InfoWindow(title: '${addnewaddressController.text}'),
+          infoWindow: InfoWindow(title: addnewaddressController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueGreen,
           ),
@@ -400,8 +401,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Spacer(),
+                          Text(
+                            'Step 1:',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Unbounded-Bold',
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
                           Text(
                             widget.userType == 'Plant Parent'
                                 ? 'Add Parent Address'
@@ -420,16 +430,148 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               width: screenWidth * 0.06,
                             ),
                             onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => Parentprofile(
-                                        userType: '',
-                                        isLimitedView: true,
-                                      ),
-                                ),
-                              );
+                              widget.userType == 'Plant Parent'
+                                  ? Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => Parentprofile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  )
+                                  : Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => SitterProfile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  );
                             },
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              if (widget.userType == 'Plant Parent') {
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext context) {
+                                    final double screenWidth =
+                                        MediaQuery.of(context).size.width;
+                                    final double screenHeight =
+                                        MediaQuery.of(context).size.height;
+                                    return AlertDialog(
+                                      contentPadding: EdgeInsets.all(
+                                        screenWidth * 0.05,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          screenWidth * 0.03,
+                                        ),
+                                      ),
+                                      backgroundColor: Colors.white,
+                                      content: SizedBox(
+                                        width: screenWidth * 0.8,
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Icon(
+                                              Icons.check_circle,
+                                              color: Colors.green,
+                                              size: screenWidth * 0.135,
+                                            ),
+                                            SizedBox(
+                                              height: screenHeight * 0.01,
+                                            ),
+                                            Text(
+                                              "Success",
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 20,
+                                                fontFamily: 'Unbounded-Medium',
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: screenHeight * 0.01,
+                                            ),
+                                            Text(
+                                              "You've Completed Your Profile Successfully!",
+                                              textAlign: TextAlign.center,
+                                              style: TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 16,
+                                                fontFamily: 'Outfit-Regular',
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: screenHeight * 0.02,
+                                            ),
+                                            SizedBox(
+                                              width: screenWidth * 0.3,
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                  Navigator.of(context).push(
+                                                    MaterialPageRoute(
+                                                      builder:
+                                                          (
+                                                            context,
+                                                          ) => MainScreen(
+                                                            userType:
+                                                                widget.userType,
+                                                            initialIndex: 0,
+                                                          ),
+                                                    ),
+                                                  );
+                                                },
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColors.primaryButton,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          8.0,
+                                                        ),
+                                                  ),
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal:
+                                                        screenWidth * 0.1,
+                                                    vertical:
+                                                        screenHeight * 0.015,
+                                                  ),
+                                                ),
+                                                child: Text(
+                                                  'OK',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 16,
+                                                    fontFamily:
+                                                        'Outfit-Regular',
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              } else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => SitterBackground(
+                                          userType: widget.userType,
+                                        ),
+                                  ),
+                                );
+                              }
+                            },
+                            child: Text('Skip'),
                           ),
                         ],
                       ),

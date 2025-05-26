@@ -4,6 +4,8 @@ import 'package:leaf_em/widgets/password-field.dart';
 import 'package:leaf_em/services/auth_service.dart';
 
 class ChangePasswordWidget extends StatefulWidget {
+  const ChangePasswordWidget({super.key});
+
   @override
   _ChangePasswordWidgetState createState() => _ChangePasswordWidgetState();
 }

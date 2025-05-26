@@ -123,7 +123,7 @@ class _OutdoorPottedDialogScreenState extends State<OutdoorPottedDialogScreen> {
                       },
                       activeColor: AppColors.mediumGreen,
                     );
-                  }).toList(),
+                  }),
 
                   SizedBox(height: screenHeight * 0.02),
 

@@ -7,6 +7,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:provider/provider.dart';
 
 class PaymentMethods extends StatefulWidget {
+  const PaymentMethods({super.key});
+
   @override
   State<PaymentMethods> createState() => _PaymentMethodsScreenState();
 }
@@ -234,11 +236,11 @@ class CardItem extends StatelessWidget {
   final VoidCallback onEdit;
 
   const CardItem({
-    Key? key,
+    super.key,
     required this.card,
     required this.onDelete,
     required this.onEdit,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -9,6 +9,8 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 
 class ManageAddress extends StatefulWidget {
+  const ManageAddress({super.key});
+
   @override
   State<ManageAddress> createState() => _ManageAddressState();
 }

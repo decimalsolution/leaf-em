@@ -6,8 +6,11 @@ class PrivacyPolicyScreen extends StatefulWidget {
   final String title;
   final String url;
 
-  const PrivacyPolicyScreen({Key? key, required this.title, required this.url})
-    : super(key: key);
+  const PrivacyPolicyScreen({
+    super.key,
+    required this.title,
+    required this.url,
+  });
 
   @override
   _PrivacyPolicyScreenState createState() => _PrivacyPolicyScreenState();

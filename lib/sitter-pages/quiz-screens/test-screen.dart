@@ -9,6 +9,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TestScreen extends StatefulWidget {
+  const TestScreen({super.key});
+
   @override
   _TestScreenState createState() => _TestScreenState();
 }
@@ -482,10 +484,10 @@ class _TestScreenState extends State<TestScreen> {
                   isPassing
                       ? 'Here\'s how you performed in the quiz.'
                       : _attemptsRemaining > 0
-                      ? 'You need to score at least 80% to get appointments. (${_attemptsRemaining} attempts remaining now, ${_totalAttemptsRemaining} total attempts remaining)'
+                      ? 'You need to score at least 80% to get appointments. ($_attemptsRemaining attempts remaining now, $_totalAttemptsRemaining total attempts remaining)'
                       : _totalAttemptsRemaining <= 0
                       ? 'You have used all 6 quiz attempts. Please contact support for assistance.'
-                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. (${_totalAttemptsRemaining} total attempts remaining)',
+                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. ($_totalAttemptsRemaining total attempts remaining)',
                   style: TextStyle(
                     color: Colors.black,
                     fontFamily: 'Outfit-Light',

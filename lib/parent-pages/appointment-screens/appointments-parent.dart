@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.da
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 
 class AppointmentsParent extends StatefulWidget {
@@ -48,7 +48,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return BookAppointmnet();
+                      return Bookappointment();
                     },
                   ),
                 );
@@ -67,7 +67,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             InkWell(
               onTap: () {
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => BookAppointmnet()),
+                  MaterialPageRoute(builder: (context) => Bookappointment()),
                 );
               },
               child: ButtonCards(

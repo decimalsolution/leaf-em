@@ -7,6 +7,8 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
+  const AddCardBottomSheet({super.key});
+
   @override
   _AddCardBottomSheetState createState() => _AddCardBottomSheetState();
 }

@@ -10,6 +10,8 @@ import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 
 class EditProfileWidget extends StatefulWidget {
+  const EditProfileWidget({super.key});
+
   @override
   _EditProfileWidgetState createState() => _EditProfileWidgetState();
 }

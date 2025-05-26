@@ -9,6 +9,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:path/path.dart' as path;
 
 class CheckInScreen extends StatefulWidget {
+  const CheckInScreen({super.key});
+
   @override
   _CheckInScreenState createState() => _CheckInScreenState();
 }

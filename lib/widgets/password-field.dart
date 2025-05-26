@@ -15,7 +15,7 @@ class PasswordField extends StatefulWidget {
   final FocusNode? focusNode;
 
   const PasswordField({
-    Key? key,
+    super.key,
     this.hintText = 'Password',
     required this.controller,
     this.hasError = false,
@@ -25,7 +25,7 @@ class PasswordField extends StatefulWidget {
     this.textInputAction,
     this.onEditingComplete,
     this.focusNode,
-  }) : super(key: key);
+  });
 
   @override
   State<PasswordField> createState() => _PasswordFieldState();

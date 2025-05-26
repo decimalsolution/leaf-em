@@ -5,6 +5,8 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-edit-profile.da
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-password-change.dart';
 
 class SitterProfileInfo extends StatefulWidget {
+  const SitterProfileInfo({super.key});
+
   @override
   _SitterProfileInfoState createState() => _SitterProfileInfoState();
 }

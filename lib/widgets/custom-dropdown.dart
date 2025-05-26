@@ -7,7 +7,10 @@ class CustomSearchableDropdown extends StatefulWidget {
   final Function(String?)? onChanged;
   final String? initialValue;
   final bool enableSearch;
-  final String? Function(String?)? validator; // Added validator
+  final String? Function(String?)? validator;
+  final bool hasError;
+  final String? errorText;
+  final bool isRatingFilter;
 
   const CustomSearchableDropdown({
     super.key,
@@ -18,8 +21,9 @@ class CustomSearchableDropdown extends StatefulWidget {
     required List<String> selectedItems,
     this.enableSearch = true,
     this.validator,
-    required bool hasError,
-    String? errorText, // Validator passed here
+    required this.hasError,
+    this.errorText,
+    this.isRatingFilter = false,
   });
 
   @override
@@ -31,7 +35,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   String? _selectedValue;
   bool _isExpanded = false;
   final TextEditingController _searchController = TextEditingController();
-  String? _errorText;
 
   @override
   void initState() {
@@ -65,7 +68,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
       _selectedValue = value;
       _isExpanded = false;
       _searchController.clear();
-      _errorText = null; // Clear error text when item is selected
     });
     FocusScope.of(context).unfocus();
     if (widget.onChanged != null) {
@@ -73,21 +75,27 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
     }
   }
 
+  int _getStarCountFromText(String text) {
+    if (text.contains('5')) return 5;
+    if (text.contains('4')) return 4;
+    if (text.contains('3')) return 3;
+    if (text.contains('2')) return 2;
+    if (text.contains('1')) return 1;
+    return 0;
+  }
+
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
 
-    // Validate the selected value using the provided validator
-    if (widget.validator != null) {
-      _errorText = widget.validator!(_selectedValue);
-    }
+    final String? effectiveErrorText =
+        widget.errorText ??
+        (widget.validator != null ? widget.validator!(_selectedValue) : null);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        if (_isExpanded) {
-          _toggleDropdown();
-        }
+        if (_isExpanded) _toggleDropdown();
       },
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -96,58 +104,63 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
           InkWell(
             onTap: _toggleDropdown,
             child: Container(
-              height: size.height * 0.06,
+              height: size.height * 0.05,
               width: size.width * 0.88,
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(size.width * 0.035),
                 border: Border.all(
-                  color: Color(0xFF304D0A),
+                  color:
+                      widget.hasError ? AppColors.coral : AppColors.darkGreen,
                   width: size.width * 0.003,
                 ),
               ),
               padding: EdgeInsets.symmetric(
                 horizontal: size.width * 0.03,
-                vertical: size.height * 0.015,
+                vertical: size.height * 0.01,
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text:
-                              _selectedValue ??
-                              widget.hintText.replaceAll('*', ''),
-                          style: TextStyle(
-                            color:
-                                _selectedValue == null
-                                    ? Color(0xff6C6963)
-                                    : Colors.black87,
-                            fontSize: 18,
-                            fontFamily: 'Outfit-Thin',
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        if (widget.hintText.contains('*') &&
-                            _selectedValue == null)
+                  Flexible(
+                    child: RichText(
+                      text: TextSpan(
+                        style: const TextStyle(overflow: TextOverflow.ellipsis),
+                        children: [
                           TextSpan(
-                            text: '*',
+                            text:
+                                _selectedValue ??
+                                widget.hintText.replaceAll('*', ''),
                             style: TextStyle(
-                              color: AppColors.coral,
-                              fontSize: 18,
+                              color:
+                                  _selectedValue == null
+                                      ? const Color(0xff6C6963)
+                                      : Colors.black87,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Thin',
                               fontWeight: FontWeight.w900,
                             ),
                           ),
-                      ],
+                          if (widget.hintText.contains('*') &&
+                              _selectedValue == null)
+                            TextSpan(
+                              text: '*',
+                              style: TextStyle(
+                                color: AppColors.coral,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                        ],
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Icon(
                     _isExpanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
-                    color: Color(0xFF304D0A),
+                    color: AppColors.darkGreen,
                     size: size.width * 0.06,
                   ),
                 ],
@@ -155,7 +168,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
             ),
           ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 300),
+            duration: const Duration(milliseconds: 400),
             child:
                 _isExpanded
                     ? Container(
@@ -196,7 +209,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                                 child: TextFormField(
                                   controller: _searchController,
                                   onChanged: (value) => setState(() {}),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     color: Colors.black,
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Thin',
@@ -241,24 +254,62 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                                       shrinkWrap: true,
                                       itemCount: _filteredItems.length,
                                       itemBuilder: (context, index) {
+                                        final item = _filteredItems[index];
+                                        final stars = _getStarCountFromText(
+                                          item,
+                                        );
+
                                         return ListTile(
-                                          title: Text(
-                                            _filteredItems[index],
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              color: Colors.black,
-                                              fontFamily: 'Outfit-Thin',
-                                              fontWeight: FontWeight.w900,
-                                            ),
-                                          ),
+                                          title:
+                                              widget.isRatingFilter
+                                                  ? Row(
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          item,
+                                                          style: const TextStyle(
+                                                            fontSize: 18,
+                                                            color: Colors.black,
+                                                            fontFamily:
+                                                                'Outfit-Thin',
+                                                            fontWeight:
+                                                                FontWeight.w900,
+                                                          ),
+                                                          overflow:
+                                                              TextOverflow
+                                                                  .ellipsis,
+                                                        ),
+                                                      ),
+                                                      const SizedBox(width: 8),
+                                                      Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: List.generate(
+                                                          stars,
+                                                          (i) => const Icon(
+                                                            Icons.star,
+                                                            color: Colors.amber,
+                                                            size: 18,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )
+                                                  : Text(
+                                                    item,
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                      color: Colors.black,
+                                                      fontFamily: 'Outfit-Thin',
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
                                           dense: true,
-                                          onTap:
-                                              () => _selectItem(
-                                                _filteredItems[index],
-                                              ),
-                                          selected:
-                                              _selectedValue ==
-                                              _filteredItems[index],
+                                          onTap: () => _selectItem(item),
+                                          selected: _selectedValue == item,
                                           selectedTileColor: Colors.blue
                                               .withOpacity(0.1),
                                         );
@@ -270,11 +321,11 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                     )
                     : const SizedBox(),
           ),
-          if (_errorText != null)
+          if (effectiveErrorText != null)
             Padding(
-              padding: EdgeInsets.only(top: size.height * 0.01),
+              padding: EdgeInsets.only(left: size.width * 0.03, top: 4),
               child: Text(
-                _errorText!,
+                effectiveErrorText,
                 style: TextStyle(
                   color: AppColors.coral,
                   fontSize: 14,

@@ -9,6 +9,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class AddServiceAreaCP extends StatefulWidget {
+  const AddServiceAreaCP({super.key});
+
   @override
   _AddServiceAreaCPState createState() => _AddServiceAreaCPState();
 }
@@ -110,7 +112,7 @@ class _AddServiceAreaCPState extends State<AddServiceAreaCP> {
         Marker(
           markerId: MarkerId('addnewaddressController'),
           position: position,
-          infoWindow: InfoWindow(title: '${addnewaddressController.text}'),
+          infoWindow: InfoWindow(title: addnewaddressController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueGreen,
           ),

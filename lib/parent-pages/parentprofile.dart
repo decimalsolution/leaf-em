@@ -336,7 +336,7 @@ class _ParentprofileState extends State<Parentprofile> {
   void _showReasonDialog(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final TextEditingController _reasonController = TextEditingController();
+    final TextEditingController reasonController = TextEditingController();
 
     showDialog(
       context: context,
@@ -369,7 +369,7 @@ class _ParentprofileState extends State<Parentprofile> {
               ),
               SizedBox(height: screenHeight * 0.02),
               TextField(
-                controller: _reasonController,
+                controller: reasonController,
                 maxLines: 3,
                 style: TextStyle(
                   color: AppColors.darkGreen,
@@ -425,7 +425,7 @@ class _ParentprofileState extends State<Parentprofile> {
                   ElevatedButton(
                     onPressed: () {
                       // ignore: unused_local_variable
-                      String reason = _reasonController.text;
+                      String reason = reasonController.text;
                       Navigator.pop(context);
                       Navigator.push(
                         context,

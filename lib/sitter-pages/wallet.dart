@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 
 class Wallet extends StatefulWidget {
+  const Wallet({super.key});
+
   @override
   _WalletState createState() => _WalletState();
 }
@@ -25,11 +27,9 @@ class _WalletState extends State<Wallet> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (pickedDate != null) {
-      setState(() {
-        dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-      });
-    }
+    setState(() {
+      dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate!);
+    });
   }
 
   @override

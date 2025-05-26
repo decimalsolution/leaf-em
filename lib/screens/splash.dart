@@ -11,6 +11,8 @@ import 'package:leaf_em/screens/homescreen.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }

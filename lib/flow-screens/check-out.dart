@@ -9,6 +9,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:path/path.dart' as path;
 
 class CheckOutScreen extends StatefulWidget {
+  const CheckOutScreen({super.key});
+
   @override
   _CheckOutScreenState createState() => _CheckOutScreenState();
 }

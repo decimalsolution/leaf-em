@@ -38,7 +38,7 @@ class _FilterDialogState extends State<FilterDialog> {
           color: AppColors.darkGreen,
         ),
       ),
-      content: Container(
+      content: SizedBox(
         width: double.maxFinite,
         child: ListView.builder(
           shrinkWrap: true,

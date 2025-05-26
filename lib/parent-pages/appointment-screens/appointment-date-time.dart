@@ -66,7 +66,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
               onSurface: Colors.black,
               secondary: AppColors.lightGreen,
             ),
-            dialogBackgroundColor: AppColors.cream,
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
           ),
           child: child!,
         );

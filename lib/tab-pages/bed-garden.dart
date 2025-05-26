@@ -243,7 +243,7 @@ class _BedGardenState extends State<BedGarden> {
                           },
                           activeColor: AppColors.mediumGreen,
                         );
-                      }).toList(),
+                      }),
                       SizedBox(height: screenHeight * 0.02),
                       Row(
                         children: [
@@ -416,7 +416,7 @@ class _BedGardenState extends State<BedGarden> {
                           },
                           activeColor: AppColors.mediumGreen,
                         );
-                      }).toList(),
+                      }),
                       SizedBox(height: screenHeight * 0.02),
                       Row(
                         children: [
@@ -555,7 +555,7 @@ class _BedGardenState extends State<BedGarden> {
               onChanged: (value) => _updateWateringCost(value),
               activeColor: AppColors.primaryButton,
             );
-          }).toList(),
+          }),
           SizedBox(height: screenHeight * 0.02),
           Container(
             padding: EdgeInsets.symmetric(

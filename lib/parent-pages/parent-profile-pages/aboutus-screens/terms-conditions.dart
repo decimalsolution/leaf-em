@@ -6,8 +6,7 @@ class TermsScreen extends StatefulWidget {
   final String title;
   final String url;
 
-  const TermsScreen({Key? key, required this.title, required this.url})
-    : super(key: key);
+  const TermsScreen({super.key, required this.title, required this.url});
 
   @override
   _TermsScreenState createState() => _TermsScreenState();

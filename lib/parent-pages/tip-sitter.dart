@@ -4,7 +4,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 
 class TipScreen extends StatefulWidget {
-  const TipScreen({Key? key}) : super(key: key);
+  const TipScreen({super.key});
 
   @override
   State<TipScreen> createState() => _TipScreenState();

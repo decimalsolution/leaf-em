@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 
 class SitterRequestedAppointment extends StatefulWidget {
-  SitterRequestedAppointment({super.key});
+  const SitterRequestedAppointment({super.key});
 
   @override
   State<SitterRequestedAppointment> createState() =>

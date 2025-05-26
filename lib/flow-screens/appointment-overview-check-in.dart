@@ -9,7 +9,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AppointmentOverviewCheckIn extends StatefulWidget {
-  const AppointmentOverviewCheckIn({Key? key}) : super(key: key);
+  const AppointmentOverviewCheckIn({super.key});
 
   @override
   _AppointmentOverviewCheckInState createState() =>
@@ -174,7 +174,7 @@ class _AppointmentOverviewCheckInState
                           borderRadius: BorderRadius.circular(
                             screenWidth * 0.03,
                           ),
-                          child: Container(
+                          child: SizedBox(
                             height: screenHeight * 0.25,
                             child: Stack(
                               children: [

@@ -1,3 +1,70 @@
+// Row(
+//   children: [
+//     Expanded(
+//   child: TextField(
+//     decoration: InputDecoration(
+//       hintText: 'Search',
+//       hintStyle: TextStyle(
+//         color: AppColors.gray,
+//         fontSize: 16,
+//         fontFamily: 'Outfit-Medium',
+//       ),
+//       filled: true,
+//       fillColor: Colors.white,
+//       prefixIcon: Icon(
+//         Icons.search,
+//         color: Colors.black54,
+//       ),
+//       border: OutlineInputBorder(
+//         borderRadius: BorderRadius.circular(
+//           screenWidth * 0.03,
+//         ),
+//         borderSide: BorderSide.none,
+//       ),
+//     ),
+//     onChanged: (value) {
+//       setState(() {
+//         selectedLocation =
+//             value.isEmpty ? "Location" : value;
+//       });
+//     },
+//   ),
+// ),
+//     SizedBox(width: screenWidth * 0.02),
+//     IconButton(
+//       onPressed: () {
+//         showModalBottomSheet(
+//           context: context,
+//           isScrollControlled: true,
+//           backgroundColor: Colors.transparent,
+//           builder: (context) => FilterScreen(),
+//         ).then((result) {
+//           if (result != null) {
+//             setState(() {
+//               if (result is Map) {
+//                 selectedServices =
+//                     (result['services'] as List<dynamic>)
+//                         .cast<String>();
+//                 if (result['location'] != null) {
+//                   selectedLocation =
+//                       result['location'] as String;
+//                 }
+//               } else {
+//                 selectedServices = result as List<String>;
+//               }
+//             });
+//           }
+//         });
+//       },
+//       icon: Image.asset(
+//         'assets/icons/Filter.png',
+//         width: screenWidth * 0.07,
+//         height: screenHeight * 0.04,
+//       ),
+//     ),
+//   ],
+// ),
+
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';

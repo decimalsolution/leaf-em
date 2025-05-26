@@ -22,7 +22,7 @@ class PaymentCard {
     if (cardNumber.length < 4) {
       return cardNumber;
     }
-    return '**** **** **** ' + cardNumber.substring(cardNumber.length - 4);
+    return '**** **** **** ${cardNumber.substring(cardNumber.length - 4)}';
   }
 
   // Create a copy of the card with updated values
@@ -34,7 +34,7 @@ class PaymentCard {
     bool? isDefault,
   }) {
     return PaymentCard(
-      id: this.id,
+      id: id,
       cardHolderName: cardHolderName ?? this.cardHolderName,
       cardNumber: cardNumber ?? this.cardNumber,
       expiryDate: expiryDate ?? this.expiryDate,
@@ -45,7 +45,7 @@ class PaymentCard {
 }
 
 class PaymentCardProvider extends ChangeNotifier {
-  List<PaymentCard> _cards = [];
+  final List<PaymentCard> _cards = [];
 
   List<PaymentCard> get cards => _cards;
 

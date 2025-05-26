@@ -90,7 +90,7 @@ void showIndoorPottedDialog({
                         },
                         activeColor: AppColors.mediumGreen,
                       );
-                    }).toList(),
+                    }),
                     SizedBox(height: screenHeight * 0.02),
                     Row(
                       children: [

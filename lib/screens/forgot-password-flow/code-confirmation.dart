@@ -313,7 +313,19 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                   ),
                   SizedBox(width: size.width * 0.01),
                   InkWell(
-                    onTap: isTimerRunning ? null : _resendResetCode,
+                    onTap:
+                        isTimerRunning
+                            ? null
+                            : () {
+                              _resendResetCode();
+                              for (var c in controllers) {
+                                c.clear();
+                              }
+                              FocusScope.of(
+                                context,
+                              ).requestFocus(focusNodes[0]);
+                              setState(() {});
+                            },
                     child: Text(
                       'Resend a new code',
                       style: TextStyle(

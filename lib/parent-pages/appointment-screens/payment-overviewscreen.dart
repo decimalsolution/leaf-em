@@ -6,7 +6,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class PaymentOverviewScreen extends StatelessWidget {
-  const PaymentOverviewScreen({Key? key}) : super(key: key);
+  const PaymentOverviewScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

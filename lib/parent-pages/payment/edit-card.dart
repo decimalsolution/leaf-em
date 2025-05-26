@@ -8,7 +8,7 @@ import 'package:provider/provider.dart';
 class EditCardBottomSheet extends StatefulWidget {
   final PaymentCard card;
 
-  const EditCardBottomSheet({Key? key, required this.card}) : super(key: key);
+  const EditCardBottomSheet({super.key, required this.card});
 
   @override
   _EditCardBottomSheetState createState() => _EditCardBottomSheetState();

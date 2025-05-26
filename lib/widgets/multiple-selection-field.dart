@@ -8,12 +8,12 @@ class MultipleSelectionField extends StatefulWidget {
   final Function(List<String>)? onChanged;
 
   const MultipleSelectionField({
-    Key? key,
+    super.key,
     required this.hintText,
     required this.items,
     required this.selectedItems,
     this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   State<MultipleSelectionField> createState() => _MultipleSelectionFieldState();

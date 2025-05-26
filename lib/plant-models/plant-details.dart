@@ -10,12 +10,12 @@ class PlantDetailScreen extends StatefulWidget {
   final Function(Plant) onDelete;
   final Function(Plant)? onUpdate;
 
-  PlantDetailScreen({
-    Key? key,
+  const PlantDetailScreen({
+    super.key,
     required this.plant,
     required this.onDelete,
     this.onUpdate,
-  }) : super(key: key);
+  });
 
   @override
   _PlantDetailScreenState createState() => _PlantDetailScreenState();

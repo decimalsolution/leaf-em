@@ -4,6 +4,8 @@ import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 
 class ContactSupport extends StatelessWidget {
+  const ContactSupport({super.key});
+
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;

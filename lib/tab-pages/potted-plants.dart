@@ -195,7 +195,7 @@ class _PottedPlantsState extends State<PottedPlants> {
               onChanged: (value) => _updateWateringCost(value),
               activeColor: AppColors.primaryButton,
             );
-          }).toList(),
+          }),
           SizedBox(height: screenHeight * 0.02),
           Container(
             padding: EdgeInsets.symmetric(

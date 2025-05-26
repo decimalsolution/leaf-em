@@ -3,7 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class Backgroundcheck extends StatefulWidget {
-  Backgroundcheck({super.key});
+  const Backgroundcheck({super.key});
 
   @override
   State<Backgroundcheck> createState() => _BackgroundcheckState();

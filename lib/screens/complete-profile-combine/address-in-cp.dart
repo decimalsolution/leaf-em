@@ -260,7 +260,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         Marker(
           markerId: MarkerId('addnewaddressController'),
           position: position,
-          infoWindow: InfoWindow(title: '${addnewaddressController.text}'),
+          infoWindow: InfoWindow(title: addnewaddressController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueGreen,
           ),

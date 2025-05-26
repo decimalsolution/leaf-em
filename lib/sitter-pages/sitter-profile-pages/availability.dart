@@ -11,7 +11,7 @@ class Availability extends StatefulWidget {
 
 class _AvailabilityState extends State<Availability> {
   final Set<DateTime> _unavailableDates = {};
-  DateTime _focusedDay = DateTime.now();
+  final DateTime _focusedDay = DateTime.now();
   // ignore: unused_field
   DateTime? _selectedDay;
 

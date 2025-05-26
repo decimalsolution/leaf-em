@@ -4,6 +4,8 @@ import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
 
 class AboutMeExpanded extends StatefulWidget {
+  const AboutMeExpanded({super.key});
+
   @override
   _AboutMeExpandedState createState() => _AboutMeExpandedState();
 }

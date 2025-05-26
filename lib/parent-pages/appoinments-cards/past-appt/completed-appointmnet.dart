@@ -7,7 +7,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
-  CompletedAppointmnet({super.key});
+  const CompletedAppointmnet({super.key});
 
   @override
   State<CompletedAppointmnet> createState() => _CompletedAppointmnetState();

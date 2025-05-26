@@ -8,15 +8,15 @@ class AddAddressScreen extends StatefulWidget {
   final Map<String, String>? initialAddress;
   final int? editIndex;
 
-  const AddAddressScreen({this.initialAddress, this.editIndex});
+  const AddAddressScreen({super.key, this.initialAddress, this.editIndex});
 
   @override
   _AddAddressScreenState createState() => _AddAddressScreenState();
 }
 
 class _AddAddressScreenState extends State<AddAddressScreen> {
-  TextEditingController _addressController = TextEditingController();
-  TextEditingController _addressNameController = TextEditingController();
+  final TextEditingController _addressController = TextEditingController();
+  final TextEditingController _addressNameController = TextEditingController();
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   Marker? _marker;
@@ -123,15 +123,15 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   }
 
   void _showAddressFormBottomSheet() {
-    final TextEditingController _apartmentController = TextEditingController();
-    final TextEditingController _street1Controller = TextEditingController();
-    final TextEditingController _street2Controller = TextEditingController();
-    final TextEditingController _cityController = TextEditingController();
-    final TextEditingController _stateController = TextEditingController();
-    final TextEditingController _zipCodeController = TextEditingController();
-    final TextEditingController _entryInstructionsController =
+    final TextEditingController apartmentController = TextEditingController();
+    final TextEditingController street1Controller = TextEditingController();
+    final TextEditingController street2Controller = TextEditingController();
+    final TextEditingController cityController = TextEditingController();
+    final TextEditingController stateController = TextEditingController();
+    final TextEditingController zipCodeController = TextEditingController();
+    final TextEditingController entryInstructionsController =
         TextEditingController();
-    final TextEditingController _fullAddressController = TextEditingController(
+    final TextEditingController fullAddressController = TextEditingController(
       text: _addressController.text,
     );
 
@@ -139,10 +139,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     if (_addressController.text.isNotEmpty) {
       List<String> addressParts = _addressController.text.split(', ');
       if (addressParts.length >= 4) {
-        _street1Controller.text = addressParts[0];
-        _cityController.text = addressParts[1];
-        _zipCodeController.text = addressParts[2];
-        _stateController.text = addressParts[3].split(' ').first;
+        street1Controller.text = addressParts[0];
+        cityController.text = addressParts[1];
+        zipCodeController.text = addressParts[2];
+        stateController.text = addressParts[3].split(' ').first;
       }
     }
 
@@ -175,7 +175,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _fullAddressController,
+                  controller: fullAddressController,
                   decoration: InputDecoration(
                     hintText: 'Enter your address',
                     border: OutlineInputBorder(
@@ -205,7 +205,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _apartmentController,
+                  controller: apartmentController,
                   decoration: InputDecoration(
                     hintText: 'Apartment No',
                     border: OutlineInputBorder(
@@ -220,7 +220,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _street1Controller,
+                  controller: street1Controller,
                   decoration: InputDecoration(
                     hintText: 'Street 1 *',
                     border: OutlineInputBorder(
@@ -235,7 +235,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _street2Controller,
+                  controller: street2Controller,
                   decoration: InputDecoration(
                     hintText: 'Street 2',
                     border: OutlineInputBorder(
@@ -250,7 +250,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _cityController,
+                  controller: cityController,
                   decoration: InputDecoration(
                     hintText: 'City',
                     border: OutlineInputBorder(
@@ -265,7 +265,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _stateController,
+                  controller: stateController,
                   decoration: InputDecoration(
                     hintText: 'State',
                     border: OutlineInputBorder(
@@ -280,7 +280,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _zipCodeController,
+                  controller: zipCodeController,
                   decoration: InputDecoration(
                     hintText: 'Zip Code',
                     border: OutlineInputBorder(
@@ -295,7 +295,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 ),
                 SizedBox(height: screenHeight * 0.02),
                 TextField(
-                  controller: _entryInstructionsController,
+                  controller: entryInstructionsController,
                   decoration: InputDecoration(
                     hintText: 'Entry Instructionss',
                     border: OutlineInputBorder(
@@ -316,10 +316,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                           : 'ADD ADDRESS',
                   onPressed: () {
                     if (_addressNameController.text.isEmpty ||
-                        _street1Controller.text.isEmpty ||
-                        _cityController.text.isEmpty ||
-                        _stateController.text.isEmpty ||
-                        _zipCodeController.text.isEmpty) {
+                        street1Controller.text.isEmpty ||
+                        cityController.text.isEmpty ||
+                        stateController.text.isEmpty ||
+                        zipCodeController.text.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           backgroundColor: Colors.red,
@@ -330,16 +330,16 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                     }
 
                     String fullAddress = [
-                      _apartmentController.text.isNotEmpty
-                          ? _apartmentController.text
+                      apartmentController.text.isNotEmpty
+                          ? apartmentController.text
                           : null,
-                      _street1Controller.text,
-                      _street2Controller.text.isNotEmpty
-                          ? _street2Controller.text
+                      street1Controller.text,
+                      street2Controller.text.isNotEmpty
+                          ? street2Controller.text
                           : null,
-                      _cityController.text,
-                      _stateController.text,
-                      _zipCodeController.text,
+                      cityController.text,
+                      stateController.text,
+                      zipCodeController.text,
                     ].where((element) => element != null).join(', ');
 
                     Navigator.pop(context);
@@ -347,8 +347,8 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                       'name': _addressNameController.text,
                       'address': fullAddress,
                       'entryInstructions':
-                          _entryInstructionsController.text.isNotEmpty
-                              ? _entryInstructionsController.text
+                          entryInstructionsController.text.isNotEmpty
+                              ? entryInstructionsController.text
                               : null,
                     });
                   },

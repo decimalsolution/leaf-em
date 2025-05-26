@@ -9,7 +9,7 @@ class RadialStepper extends StatelessWidget {
   final TextStyle textStyle;
 
   const RadialStepper({
-    Key? key,
+    super.key,
     required this.currentStep,
     required this.totalSteps,
     this.progressColor = const Color(0xFF76AF2A), // Green color from image
@@ -20,11 +20,11 @@ class RadialStepper extends StatelessWidget {
       fontSize: 12,
       fontWeight: FontWeight.bold,
     ),
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
       child: Stack(

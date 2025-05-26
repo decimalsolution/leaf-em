@@ -11,7 +11,7 @@ class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
   final Function(int) onTabChange;
   final bool initialIsPlantSitter;
-  Homescreen({
+  const Homescreen({
     super.key,
     required this.onUserTypeChanged,
     this.initialIsPlantSitter = false,

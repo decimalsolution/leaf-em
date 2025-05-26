@@ -3,6 +3,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 
 class SitterChangePassword extends StatefulWidget {
+  const SitterChangePassword({super.key});
+
   @override
   _SitterChangePasswordState createState() => _SitterChangePasswordState();
 }

@@ -20,8 +20,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   LatLng? _currentLatLng;
   String? _currentAddress;
   double _baseRate = 15.00;
-  double _serviceFeePercentage = 0.10;
-  String _serviceDescription = '1-5 Plants';
+  final double _serviceFeePercentage = 0.10;
+  final String _serviceDescription = '1-5 Plants';
   double get _serviceFee => _baseRate * _serviceFeePercentage;
   double get _total => _baseRate + _serviceFee;
 

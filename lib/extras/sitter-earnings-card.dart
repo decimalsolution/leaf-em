@@ -6,10 +6,10 @@ class EarningsCard extends StatelessWidget {
   final double totalEarnings;
 
   const EarningsCard({
-    Key? key,
+    super.key,
     this.title = "Your Earnings",
     this.totalEarnings = 0.00,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

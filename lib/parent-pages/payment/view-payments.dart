@@ -19,6 +19,8 @@ class Payment {
 }
 
 class ViewPayments extends StatefulWidget {
+  const ViewPayments({super.key});
+
   @override
   State<ViewPayments> createState() => _ViewPaymentsState();
 }

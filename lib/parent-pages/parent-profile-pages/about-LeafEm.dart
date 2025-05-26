@@ -7,6 +7,8 @@ import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/our-story.dart';
 
 class AboutUsScreen extends StatelessWidget {
+  const AboutUsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;

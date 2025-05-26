@@ -6,7 +6,7 @@ class OurStory extends StatefulWidget {
   final String title;
   final String url;
 
-  const OurStory({required this.title, required this.url});
+  const OurStory({super.key, required this.title, required this.url});
 
   @override
   _OurStoryState createState() => _OurStoryState();

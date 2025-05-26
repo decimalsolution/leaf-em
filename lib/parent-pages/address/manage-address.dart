@@ -4,6 +4,8 @@ import 'package:leaf_em/parent-pages/address/add-address.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class ManageAddress extends StatefulWidget {
+  const ManageAddress({super.key});
+
   @override
   State<ManageAddress> createState() => _ManageAddressState();
 }

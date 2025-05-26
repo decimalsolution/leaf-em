@@ -11,8 +11,7 @@ class AddServiceArea extends StatefulWidget {
   final Map<String, dynamic>? serviceArea; // For editing existing service area
   final int? index; // Index of the service area being edited
 
-  const AddServiceArea({Key? key, this.serviceArea, this.index})
-    : super(key: key);
+  const AddServiceArea({super.key, this.serviceArea, this.index});
 
   @override
   _AddServiceAreaState createState() => _AddServiceAreaState();
@@ -138,7 +137,7 @@ class _AddServiceAreaState extends State<AddServiceArea> {
         Marker(
           markerId: MarkerId('addnewaddressController'),
           position: position,
-          infoWindow: InfoWindow(title: '${addnewaddressController.text}'),
+          infoWindow: InfoWindow(title: addnewaddressController.text),
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueGreen,
           ),

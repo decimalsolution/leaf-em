@@ -6,6 +6,8 @@ import 'package:leaf_em/screens/forgot-password-flow/create-new-pass.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 
 class ConfirmCodeScreen extends StatefulWidget {
+  const ConfirmCodeScreen({super.key});
+
   @override
   _ConfirmCodeScreenState createState() => _ConfirmCodeScreenState();
 }
@@ -268,7 +270,9 @@ class _ConfirmCodeScreenState extends State<ConfirmCodeScreen> {
                             ? null
                             : () {
                               _resetTimer();
-                              for (var c in controllers) c.clear();
+                              for (var c in controllers) {
+                                c.clear();
+                              }
                               FocusScope.of(
                                 context,
                               ).requestFocus(focusNodes[0]);

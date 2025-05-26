@@ -3,6 +3,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class EditProfileWidget extends StatefulWidget {
+  const EditProfileWidget({super.key});
+
   @override
   _EditProfileWidgetState createState() => _EditProfileWidgetState();
 }

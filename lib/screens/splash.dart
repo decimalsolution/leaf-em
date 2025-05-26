@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 
 class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   _SplashScreenState createState() => _SplashScreenState();
 }

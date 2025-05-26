@@ -444,7 +444,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                         Text(
                           isLocked
                               ? lockMessage
-                              : '${_feedbackMessage}${attemptsRemaining > 0 ? '\nAttempts remaining: $attemptsRemaining' : ''}',
+                              : '$_feedbackMessage${attemptsRemaining > 0 ? '\nAttempts remaining: $attemptsRemaining' : ''}',
                           style: TextStyle(
                             fontSize: 16,
                             fontFamily: 'Outfit-Medium',

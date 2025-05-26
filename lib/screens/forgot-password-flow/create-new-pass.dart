@@ -6,6 +6,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 
 class CreatePasswordScreen extends StatefulWidget {
+  const CreatePasswordScreen({super.key});
+
   @override
   _CreatePasswordScreenState createState() => _CreatePasswordScreenState();
 }

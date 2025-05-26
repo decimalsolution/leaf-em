@@ -18,10 +18,10 @@ class MyApp extends StatelessWidget {
         theme: ThemeData(
           datePickerTheme: DatePickerThemeData(
             cancelButtonStyle: ButtonStyle(
-              foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+              foregroundColor: WidgetStateProperty.all(AppColors.darkGreen),
             ),
             confirmButtonStyle: ButtonStyle(
-              foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+              foregroundColor: WidgetStateProperty.all(AppColors.darkGreen),
             ),
             backgroundColor: AppColors.cream,
             yearStyle: TextStyle(color: AppColors.darkGreen),

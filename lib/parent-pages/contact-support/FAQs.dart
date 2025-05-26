@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 
 class FAQsScreen extends StatefulWidget {
+  const FAQsScreen({super.key});
+
   @override
   _FAQsScreenState createState() => _FAQsScreenState();
 }
@@ -102,7 +104,7 @@ class FAQItem extends StatefulWidget {
   final String question;
   final String answer;
 
-  FAQItem({required this.question, required this.answer});
+  const FAQItem({super.key, required this.question, required this.answer});
 
   @override
   _FAQItemState createState() => _FAQItemState();

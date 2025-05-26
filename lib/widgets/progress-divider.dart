@@ -6,10 +6,10 @@ class ProgressDivider extends StatelessWidget {
   final int currentStep;
 
   const ProgressDivider({
-    Key? key,
+    super.key,
     required this.userType,
     required this.currentStep,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

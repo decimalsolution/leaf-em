@@ -24,59 +24,63 @@ class _RateSkillsState extends State<RateSkills> {
     {
       "title": "Indoor Potted",
       "options": [
-        "Dust Leaves",
-        "Fertilize",
-        "Trim / Prune",
-        "Mist",
-        "Pest Control",
-        "Repotting",
-        "Consultation",
-        "Propagation",
+        {"label": "Dust Leaves", "minRate": 0.75},
+        {"label": "Fertilize", "minRate": 1.0},
+        {"label": "Trim / Prune", "minRate": 1.5},
+        {"label": "Mist", "minRate": 0.5},
+        {"label": "Pest Control", "minRate": 2.0},
+        {"label": "Repotting", "minRate": 3.0},
+        {"label": "Consultation", "minRate": 5.0},
+        {"label": "Propagation", "minRate": 2.5},
       ],
     },
     {
       "title": "Outdoor Potted",
       "options": [
-        "Weeding",
-        "Fertilizing",
-        "Watering Schedule",
-        "Mulching",
-        "Seasonal Pruning",
-        "Pest Control",
+        {"label": "Weeding", "minRate": 1.25},
+        {"label": "Fertilizing", "minRate": 1.5},
+        {"label": "Watering Schedule", "minRate": 1.0},
+        {"label": "Mulching", "minRate": 2.0},
+        {"label": "Seasonal Pruning", "minRate": 3.0},
+        {"label": "Pest Control", "minRate": 2.5},
       ],
     },
     {
       "title": "Outdoor Beds",
       "options": [
-        "Lawn Mowing",
-        "Irrigation Check",
-        "Plant Health Inspection",
-        "Tree Trimming",
+        {"label": "Lawn Mowing", "minRate": 2.0},
+        {"label": "Irrigation Check", "minRate": 1.5},
+        {"label": "Plant Health Inspection", "minRate": 2.5},
+        {"label": "Tree Trimming", "minRate": 3.5},
       ],
     },
     {
       "title": "Outdoor Garden",
       "options": [
-        "Organic Treatment",
-        "Chemical Treatment",
-        "Insect Identification",
-        "Preventive Care",
+        {"label": "Organic Treatment", "minRate": 3.0},
+        {"label": "Chemical Treatment", "minRate": 3.5},
+        {"label": "Insect Identification", "minRate": 2.0},
+        {"label": "Preventive Care", "minRate": 2.25},
       ],
     },
     {
       "title": "Indoor Watering",
       "options": [
-        "1-5 Plants",
-        "6-10 Plants",
-        "11-20 Plants",
-        "21-40 Plants",
-        "41 And More Plants",
-        "Boarding At Sitter's Home",
+        {"label": "1-5 Plants", "minRate": 1.0},
+        {"label": "6-10 Plants", "minRate": 1.5},
+        {"label": "11-20 Plants", "minRate": 2.0},
+        {"label": "21-40 Plants", "minRate": 3.0},
+        {"label": "41 And More Plants", "minRate": 4.0},
+        {"label": "Boarding At Sitter's Home", "minRate": 5.0},
       ],
     },
     {
       "title": "Outdoor Watering",
-      "options": ["1-100 Sq.ft", "101-250 Sq.ft", "250+ Sq.ft"],
+      "options": [
+        {"label": "1-100 Sq.ft", "minRate": 1.5},
+        {"label": "101-250 Sq.ft", "minRate": 2.5},
+        {"label": "250+ Sq.ft", "minRate": 3.5},
+      ],
     },
   ];
 
@@ -87,7 +91,7 @@ class _RateSkillsState extends State<RateSkills> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -95,13 +99,26 @@ class _RateSkillsState extends State<RateSkills> {
               ProgressDivider(userType: widget.userType, currentStep: 4),
               SizedBox(height: screenHeight * 0.01),
               Center(
-                child: Text(
-                  'Set Your Skills Rates',
-                  style: TextStyle(
-                    fontSize: 20,
-                    color: AppColors.mediumGreen,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  children: [
+                    Text(
+                      'Set Your Skills Rates',
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: AppColors.mediumGreen,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    Text(
+                      'Each service has its own minimum rate',
+                      style: TextStyle(
+                        color: Colors.grey[600],
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                  ],
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
@@ -130,11 +147,14 @@ class _RateSkillsState extends State<RateSkills> {
                             children: List.generate(service["options"].length, (
                               index,
                             ) {
-                              final option = service["options"][index];
+                              final optionData = service["options"][index];
+                              final option = optionData["label"];
+                              final minRate = optionData["minRate"];
+
                               selectedOptions[category] ??= {};
                               selectedOptions[category]![option] ??= {
                                 "checked": false,
-                                "rate": "0.50",
+                                "rate": minRate.toStringAsFixed(2),
                               };
                               rateControllers[category] ??= {};
                               rateControllers[category]![option] ??=
@@ -165,7 +185,9 @@ class _RateSkillsState extends State<RateSkills> {
                                                   .text
                                                   .isEmpty) {
                                             rateControllers[category]![option]!
-                                                .text = "0.50";
+                                                .text = minRate.toStringAsFixed(
+                                              2,
+                                            );
                                           }
                                           selectedOptions[category]![option]!["rate"] =
                                               rateControllers[category]![option]!
@@ -184,8 +206,9 @@ class _RateSkillsState extends State<RateSkills> {
                                               fontSize: 16,
                                             ),
                                           ),
+                                          SizedBox(width: screenWidth * 0.02),
                                           Text(
-                                            '(Minimum rate for your services is \$0.50)',
+                                            '(Min. rate: \$${minRate.toStringAsFixed(2)})',
                                             style: TextStyle(
                                               color: Colors.grey[600],
                                               fontSize: 8,
@@ -266,10 +289,10 @@ class _RateSkillsState extends State<RateSkills> {
                                                   value,
                                                 );
                                                 if (rate == null ||
-                                                    rate < 0.50) {
+                                                    rate < minRate) {
                                                   rateErrors[category] ??= {};
                                                   rateErrors[category]![option] =
-                                                      'Rate must be at least \$0.50';
+                                                      'Rate must be at least \$${minRate.toStringAsFixed(2)}';
                                                 } else {
                                                   rateErrors[category] ??= {};
                                                   rateErrors[category]![option] =
@@ -289,6 +312,7 @@ class _RateSkillsState extends State<RateSkills> {
                                                 style: TextStyle(
                                                   color: AppColors.coral,
                                                   fontSize: 12,
+                                                  fontFamily: 'Outfit-Medium',
                                                 ),
                                               ),
                                             ),

@@ -2,24 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 
 class ProgressDivider extends StatelessWidget {
-  final String userType;
   final int currentStep;
+  final int? totalSteps;
+  final String? userType;
+  final Color? completedColor;
+  final Color? incompleteColor;
 
   const ProgressDivider({
     super.key,
-    required this.userType,
     required this.currentStep,
+    this.totalSteps,
+    this.userType,
+    this.completedColor,
+    this.incompleteColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    final int totalSteps = userType == 'Plant Parent' ? 2 : 5;
+    final int steps = totalSteps ?? (userType == 'Plant Parent' ? 2 : 5);
+
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
+
     return SizedBox(
       width: double.infinity,
       child: Row(
-        children: List.generate(totalSteps, (index) {
+        children: List.generate(steps, (index) {
           final bool isCompleted = index < currentStep;
           return Expanded(
             child: Container(
@@ -28,10 +36,8 @@ class ProgressDivider extends StatelessWidget {
               decoration: BoxDecoration(
                 color:
                     isCompleted
-                        ? (userType == 'Plant Parent'
-                            ? AppColors.primaryButton
-                            : AppColors.primaryButton)
-                        : Colors.grey.shade300,
+                        ? (completedColor ?? AppColors.primaryButton)
+                        : (incompleteColor ?? Colors.grey.shade300),
                 borderRadius: BorderRadius.circular(screenWidth * 0.01),
               ),
             ),

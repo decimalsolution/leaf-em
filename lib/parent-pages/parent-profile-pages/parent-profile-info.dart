@@ -8,6 +8,9 @@ import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/change-password.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
+import 'package:leaf_em/services/file_service.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 
 class ParentProfileInfo extends StatefulWidget {
   const ParentProfileInfo({super.key});
@@ -23,6 +26,8 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
   final ImagePicker _picker = ImagePicker();
   String _currentEditingTarget = '';
   late User user;
+  final FileService _fileService = FileService();
+  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -30,6 +35,7 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
     final state = context.read<UserBloc>().state;
     if (state is UserLoaded && state.user.email != null) {
       user = state.user;
+      print(user.profileImageId);
     }
   }
 
@@ -121,6 +127,66 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
           _profileImage = File(image.path);
         }
       });
+      if (_currentEditingTarget == 'profile') {
+        // Upload the profile image
+        final uploadResult = await _fileService.uploadFiles([File(image.path)]);
+        if (uploadResult['success'] == true &&
+            uploadResult['data'] != null &&
+            uploadResult['data'] is List &&
+            uploadResult['data'].isNotEmpty) {
+          final String fileId =
+              uploadResult['data'][0]['_id'] ??
+              uploadResult['data'][0]['id'] ??
+              '';
+
+          if (fileId.isNotEmpty) {
+            // Update the user profile with the new profile_image_id
+            final updateResult = await _authService.updateProfile({
+              'profile_image_id': fileId,
+            });
+            if (updateResult['success'] == true &&
+                updateResult['data'] != null) {
+              // Update user state
+              final updatedUser = User.fromJson(updateResult['data']);
+              if (mounted) {
+                context.read<UserBloc>().add(SetUser(updatedUser));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Profile picture updated successfully'),
+                  ),
+                );
+              }
+            } else {
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      updateResult['message'] ??
+                          'Failed to update profile with new image',
+                    ),
+                  ),
+                );
+              }
+            }
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Failed to get uploaded image id')),
+              );
+            }
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  uploadResult['message'] ?? 'Failed to upload image',
+                ),
+              ),
+            );
+          }
+        }
+      }
     }
     Navigator.pop(context);
   }
@@ -211,10 +277,15 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
                             backgroundImage:
                                 _profileImage != null
                                     ? FileImage(_profileImage!)
-                                    : const AssetImage(
-                                          'assets/images/profile.png',
+                                    : (user.profileImageId != null &&
+                                            user.profileImageId!.link.isNotEmpty
+                                        ? NetworkImage(
+                                          user.profileImageId!.link,
                                         )
-                                        as ImageProvider,
+                                        : const AssetImage(
+                                              'assets/images/profile.png',
+                                            )
+                                            as ImageProvider),
                           ),
                         ),
                         Positioned(
@@ -245,25 +316,35 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
               SizedBox(height: screenHeight * 0.05),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-                child: Text(
-                  "${user.firstName} ${user.lastName}",
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontFamily: 'Unbounded-Bold',
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-                child: Text(
-                  user.email ?? "",
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.darkGray,
-                    fontFamily: 'Outfit-Light',
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: BlocBuilder<UserBloc, UserState>(
+                  builder: (context, state) {
+                    User displayUser = user;
+                    if (state is UserLoaded) {
+                      displayUser = state.user;
+                    }
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "${displayUser.firstName} ${displayUser.lastName}",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontFamily: 'Unbounded-Bold',
+                            color: AppColors.darkGreen,
+                          ),
+                        ),
+                        Text(
+                          displayUser.email ?? "",
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: AppColors.darkGray,
+                            fontFamily: 'Outfit-Light',
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
               SizedBox(height: screenHeight * 0.009),

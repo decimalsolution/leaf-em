@@ -103,7 +103,6 @@ class _SignInState extends State<SignIn> {
       if (user.isOnboarded) {
         final String userType =
             user.role == 'plant_sitter' ? 'sitter' : 'parent';
-        print('userType: $userType');
         Navigator.of(context).push(
           MaterialPageRoute(
             builder:

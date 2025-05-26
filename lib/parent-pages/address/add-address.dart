@@ -498,7 +498,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                               TextField(
                                 controller: _entryInstructionsController,
                                 decoration: InputDecoration(
-                                  hintText: 'Entry Instructionss',
+                                  hintText: 'Entry Instructions',
                                   hintStyle: TextStyle(color: Colors.grey[400]),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(

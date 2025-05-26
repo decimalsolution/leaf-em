@@ -1,3 +1,5 @@
+import 'media.dart';
+
 class User {
   final String id;
   final String? firstName;
@@ -14,7 +16,7 @@ class User {
   final DateTime? dateOfBirth;
   final String? aboutMe;
   final int? experience;
-  final String? profileImageId;
+  final Media? profileImageId;
   final DateTime? passwordResetAt;
   final bool isActive;
   final bool isVerified;
@@ -101,7 +103,10 @@ class User {
               : null,
       aboutMe: json['about_me'],
       experience: json['experience'],
-      profileImageId: json['profile_image_id']?.toString(),
+      profileImageId:
+          json['profile_image_id'] != null && json['profile_image_id'] is Map
+              ? Media.fromJson(json['profile_image_id'])
+              : null,
       passwordResetAt:
           json['password_reset_at'] != null
               ? DateTime.tryParse(json['password_reset_at'])

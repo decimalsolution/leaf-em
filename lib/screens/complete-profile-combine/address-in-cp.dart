@@ -398,8 +398,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Spacer(),
                           Text(
                             widget.userType == 'Plant Parent'
                                 ? 'Add Parent Address'
@@ -410,7 +410,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               fontFamily: 'Unbounded-Medium',
                             ),
                           ),
-                          Spacer(),
                           IconButton(
                             icon: SvgPicture.asset(
                               'assets/icons/user-rounded.svg',

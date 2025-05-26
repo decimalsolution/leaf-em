@@ -186,8 +186,8 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Spacer(),
                           Text(
                             widget.userType == 'Plant Parent'
                                 ? 'Parent Profile Completion'
@@ -198,7 +198,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               fontFamily: 'Unbounded-Medium',
                             ),
                           ),
-                          Spacer(),
                           IconButton(
                             icon: SvgPicture.asset(
                               'assets/icons/user-rounded.svg',

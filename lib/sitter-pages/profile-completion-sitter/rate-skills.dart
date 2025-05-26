@@ -18,6 +18,7 @@ class RateSkills extends StatefulWidget {
 class _RateSkillsState extends State<RateSkills> {
   final Map<String, Map<String, dynamic>> selectedOptions = {};
   final Map<String, Map<String, TextEditingController>> rateControllers = {};
+  final Map<String, Map<String, String?>> rateErrors = {};
 
   final List<Map<String, dynamic>> services = [
     {
@@ -130,8 +131,6 @@ class _RateSkillsState extends State<RateSkills> {
                               index,
                             ) {
                               final option = service["options"][index];
-
-                              // Initialize inner maps if not already
                               selectedOptions[category] ??= {};
                               selectedOptions[category]![option] ??= {
                                 "checked": false,
@@ -175,67 +174,125 @@ class _RateSkillsState extends State<RateSkills> {
                                       },
                                     ),
                                     Expanded(
-                                      child: Text(
-                                        option,
-                                        style: TextStyle(
-                                          color: AppColors.darkGreen,
-                                          fontFamily: 'Outfit-Medium',
-                                          fontSize: 16,
-                                        ),
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            option,
+                                            style: TextStyle(
+                                              color: AppColors.darkGreen,
+                                              fontFamily: 'Outfit-Medium',
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          Text(
+                                            '(Minimum rate for your services is \$0.50)',
+                                            style: TextStyle(
+                                              color: Colors.grey[600],
+                                              fontSize: 8,
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                     SizedBox(
                                       width: screenWidth * 0.25,
-                                      child: TextFormField(
-                                        style: TextStyle(
-                                          color:
-                                              isChecked
-                                                  ? AppColors.darkGreen
-                                                  : Colors.black54,
-                                          fontFamily: 'Outfit-Medium',
-                                          fontSize: 16,
-                                        ),
-                                        controller:
-                                            rateControllers[category]![option],
-                                        readOnly: !isChecked,
-                                        enabled: isChecked,
-                                        keyboardType:
-                                            TextInputType.numberWithOptions(
-                                              decimal: true,
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          TextFormField(
+                                            style: TextStyle(
+                                              color:
+                                                  isChecked
+                                                      ? AppColors.darkGreen
+                                                      : Colors.black54,
+                                              fontFamily: 'Outfit-Medium',
+                                              fontSize: 16,
                                             ),
-                                        decoration: InputDecoration(
-                                          isDense: true,
-                                          contentPadding: EdgeInsets.symmetric(
-                                            vertical: screenHeight * 0.01,
-                                            horizontal: screenWidth * 0.02,
-                                          ),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(
-                                                screenWidth * 0.02,
+                                            controller:
+                                                rateControllers[category]![option],
+                                            readOnly: !isChecked,
+                                            enabled: isChecked,
+                                            keyboardType:
+                                                TextInputType.numberWithOptions(
+                                                  decimal: true,
+                                                ),
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              contentPadding:
+                                                  EdgeInsets.symmetric(
+                                                    vertical:
+                                                        screenHeight * 0.01,
+                                                    horizontal:
+                                                        screenWidth * 0.02,
+                                                  ),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.all(
+                                                  Radius.circular(
+                                                    screenWidth * 0.02,
+                                                  ),
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      rateErrors[category]?[option] !=
+                                                              null
+                                                          ? AppColors.coral
+                                                          : AppColors.darkGreen,
+                                                  width: screenWidth * 0.003,
+                                                ),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.all(
+                                                  Radius.circular(
+                                                    screenWidth * 0.02,
+                                                  ),
+                                                ),
+                                                borderSide: BorderSide(
+                                                  color:
+                                                      rateErrors[category]?[option] !=
+                                                              null
+                                                          ? AppColors.coral
+                                                          : AppColors.darkGreen,
+                                                  width: screenWidth * 0.003,
+                                                ),
                                               ),
                                             ),
-                                            borderSide: BorderSide(
-                                              color: AppColors.darkGreen,
-                                              width: screenWidth * 0.003,
-                                            ),
+                                            onChanged: (value) {
+                                              setState(() {
+                                                selectedOptions[category]![option]!["rate"] =
+                                                    value;
+
+                                                double? rate = double.tryParse(
+                                                  value,
+                                                );
+                                                if (rate == null ||
+                                                    rate < 0.50) {
+                                                  rateErrors[category] ??= {};
+                                                  rateErrors[category]![option] =
+                                                      'Rate must be at least \$0.50';
+                                                } else {
+                                                  rateErrors[category] ??= {};
+                                                  rateErrors[category]![option] =
+                                                      null;
+                                                }
+                                              });
+                                            },
                                           ),
-                                          focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.all(
-                                              Radius.circular(
-                                                screenWidth * 0.02,
+                                          if (rateErrors[category]?[option] !=
+                                              null)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 4.0,
+                                              ),
+                                              child: Text(
+                                                rateErrors[category]![option]!,
+                                                style: TextStyle(
+                                                  color: AppColors.coral,
+                                                  fontSize: 12,
+                                                ),
                                               ),
                                             ),
-                                            borderSide: BorderSide(
-                                              color: AppColors.darkGreen,
-                                              width: screenWidth * 0.003,
-                                            ),
-                                          ),
-                                        ),
-                                        onChanged: (value) {
-                                          selectedOptions[category]![option]!["rate"] =
-                                              value;
-                                        },
+                                        ],
                                       ),
                                     ),
                                   ],

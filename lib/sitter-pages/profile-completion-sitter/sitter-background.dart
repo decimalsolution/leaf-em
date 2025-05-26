@@ -42,8 +42,8 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Spacer(),
                           Text(
                             'Add Biography',
                             style: TextStyle(
@@ -52,7 +52,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                               fontFamily: 'Unbounded-Medium',
                             ),
                           ),
-                          Spacer(),
                           IconButton(
                             icon: SvgPicture.asset(
                               'assets/icons/user-rounded.svg',

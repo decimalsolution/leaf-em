@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -27,7 +28,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
                     'Background Check',
@@ -37,25 +38,24 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       fontFamily: 'Outfit-Bold',
                     ),
                   ),
-                  // InkWell(
-                  //   onTap: () {
-                  //     Navigator.of(context).push(
-                  //       MaterialPageRoute(
-                  //         builder:
-                  //             (context) =>
-                  //                 AddBankAccount(userType: widget.userType),
-                  //       ),
-                  //     );
-                  //   },
-                  //   child: Text(
-                  //     'Skip',
-                  //     style: TextStyle(
-                  //       fontSize: 18,
-                  //       color: AppColors.lightGreen,
-                  //       fontFamily: 'Outfit-Bold',
-                  //     ),
-                  //   ),
-                  // ),
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/icons/user-rounded.svg',
+                      color: AppColors.lightGreen,
+                      width: size.width * 0.06,
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pushReplacement(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => SitterProfile(
+                                userType: '',
+                                isLimitedView: true,
+                              ),
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -72,19 +72,6 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    // Center(
-                    //   child: Image.asset(
-                    //     'assets/images/plants.png',
-                    //     height: size.height * 0.25,
-                    //     errorBuilder:
-                    //         (context, error, stackTrace) => Icon(
-                    //           Icons.error,
-                    //           size: size.height * 0.1,
-                    //           color: AppColors.coral,
-                    //         ),
-                    //   ),
-                    // ),
-                    // SizedBox(height: size.height * 0.02),
                     Text(
                       'Complete your background \n check!',
                       textAlign: TextAlign.center,

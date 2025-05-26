@@ -401,7 +401,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Text(
-                            'Step 1:',
+                            'Step 2:',
                             style: TextStyle(
                               fontSize: 16,
                               color: AppColors.darkGreen,

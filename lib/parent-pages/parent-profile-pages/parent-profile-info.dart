@@ -11,6 +11,7 @@ import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
 import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class ParentProfileInfo extends StatefulWidget {
   const ParentProfileInfo({super.key});
@@ -280,7 +281,8 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
                                     : (user.profileImageId != null &&
                                             user.profileImageId!.link.isNotEmpty
                                         ? NetworkImage(
-                                          user.profileImageId!.link,
+                                          apiBaseUrl.replaceFirst('/api', '') +
+                                              user.profileImageId!.link,
                                         )
                                         : const AssetImage(
                                               'assets/images/profile.png',

@@ -10,6 +10,7 @@ import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -75,6 +76,10 @@ class _HomescreenState extends State<Homescreen> {
                             if (state is UserLoaded) {
                               user = state.user;
                             }
+                            final String apiBase = apiBaseUrl.replaceFirst(
+                              '/api',
+                              '',
+                            );
                             return Row(
                               children: [
                                 CircleAvatar(
@@ -88,7 +93,7 @@ class _HomescreenState extends State<Homescreen> {
                                                   .link
                                                   .isNotEmpty)
                                           ? NetworkImage(
-                                            user.profileImageId!.link,
+                                            '$apiBase${user.profileImageId!.link}',
                                           )
                                           : const AssetImage(
                                                 'assets/images/profile.png',

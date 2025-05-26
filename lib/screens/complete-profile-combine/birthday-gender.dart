@@ -186,8 +186,17 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
+                          Text(
+                            'Step 1:',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Unbounded-Bold',
+                            ),
+                          ),
+                          SizedBox(width: size.width * 0.015),
                           Text(
                             widget.userType == 'Plant Parent'
                                 ? 'Parent Profile Completion'
@@ -198,6 +207,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               fontFamily: 'Unbounded-Medium',
                             ),
                           ),
+                          Spacer(),
                           IconButton(
                             icon: SvgPicture.asset(
                               'assets/icons/user-rounded.svg',
@@ -225,6 +235,28 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     ),
                                   );
                             },
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              widget.userType == 'Plant Parent'
+                                  ? Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => AddresstoCompleteProfile(
+                                            userType: widget.userType,
+                                          ),
+                                    ),
+                                  )
+                                  : Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => AddresstoCompleteProfile(
+                                            userType: widget.userType,
+                                          ),
+                                    ),
+                                  );
+                            },
+                            child: Text('SKIP'),
                           ),
                         ],
                       ),

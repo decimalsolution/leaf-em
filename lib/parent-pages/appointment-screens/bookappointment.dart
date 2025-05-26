@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/filters.dart';
+import 'package:leaf_em/dialogue-boxes/filter-alert.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
+import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class Bookappointment extends StatefulWidget {
@@ -11,27 +12,92 @@ class Bookappointment extends StatefulWidget {
 }
 
 class _BookappointmentState extends State<Bookappointment> {
+  final List<String> availableServices = [
+    "Propagation",
+    "Frost Prep - Beds",
+    "Frost Prep - Gardens",
+    "Frost Prep - Potted",
+    "Consultation",
+    "Pest Control",
+    "Harvesting",
+    "Chemical Treatment",
+  ];
+
   List<Map<String, String>> sitters = [
-    {"name": "Emily Johnson", "experience": "2 years experience"},
-    {"name": "Michael Smith", "experience": "1 year experience"},
-    {"name": "Sophia Lee", "experience": "3 years experience"},
-    {"name": "James Brown", "experience": "5 years experience"},
-    {"name": "Olivia Garcia", "experience": "4 years experience"},
-    {"name": "Liam Martinez", "experience": "2 years experience"},
-    {"name": "Ava Rodriguez", "experience": "1 year experience"},
-    {"name": "Noah Wilson", "experience": "3 years experience"},
-    {"name": "Isabella Anderson", "experience": "5 years experience"},
-    {"name": "Mason Thomas", "experience": "4 years experience"},
+    {
+      "name": "Emily Johnson",
+      "experience": "2 years experience",
+      "rating": "4.5",
+    },
+    {
+      "name": "Michael Smith",
+      "experience": "1 year experience",
+      "rating": "3.8",
+    },
+    {"name": "Sophia Lee", "experience": "3 years experience", "rating": "4.9"},
+    {
+      "name": "James Brown",
+      "experience": "5 years experience",
+      "rating": "2.7",
+    },
+    {
+      "name": "Olivia Garcia",
+      "experience": "4 years experience",
+      "rating": "3.3",
+    },
+    {
+      "name": "Liam Martinez",
+      "experience": "2 years experience",
+      "rating": "5.0",
+    },
+    {
+      "name": "Ava Rodriguez",
+      "experience": "1 year experience",
+      "rating": "2.9",
+    },
+    {
+      "name": "Noah Wilson",
+      "experience": "3 years experience",
+      "rating": "2.6",
+    },
+    {
+      "name": "Isabella Anderson",
+      "experience": "5 years experience",
+      "rating": "1.8",
+    },
+    {
+      "name": "Mason Thomas",
+      "experience": "4 years experience",
+      "rating": "2.2",
+    },
   ];
 
   List<String> selectedServices = [];
   String selectedLocation = "Location";
   bool showInfoBox = true;
+  String? selectedRatingFilter = 'All Ratings'; // State for rating filter
+
+  // Method to filter sitters based on the selected rating
+  List<Map<String, String>> getFilteredSitters() {
+    if (selectedRatingFilter == 'All Ratings') {
+      return sitters;
+    }
+    double filterValue = double.parse(
+      selectedRatingFilter!.replaceAll(' +', ''),
+    );
+    return sitters.where((sitter) {
+      double rating = double.parse(sitter["rating"]!);
+      return rating >= filterValue;
+    }).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
+    // Get the filtered list of sitters
+    final filteredSitters = getFilteredSitters();
 
     return Scaffold(
       body: SafeArea(
@@ -81,75 +147,146 @@ class _BookappointmentState extends State<Bookappointment> {
                     SizedBox(height: screenHeight * 0.01),
                     Row(
                       children: [
-                        Expanded(
-                          child: TextField(
-                            decoration: InputDecoration(
-                              hintText: 'Search',
-                              hintStyle: TextStyle(
-                                color: AppColors.gray,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Medium',
-                              ),
-                              filled: true,
-                              fillColor: Colors.white,
-                              prefixIcon: Icon(
-                                Icons.search,
-                                color: Colors.black54,
-                              ),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.03,
-                                ),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
+                        SizedBox(
+                          width: screenWidth * 0.40,
+                          child: CustomSearchableDropdown(
+                            enableSearch: false,
+                            hintText: 'Location(Home/Office)',
+                            items: ['Location 1', 'Location 2', 'Location 3'],
+                            selectedItems: [selectedLocation],
                             onChanged: (value) {
                               setState(() {
-                                selectedLocation =
-                                    value.isEmpty ? "Location" : value;
+                                selectedLocation = value ?? "Location";
                               });
                             },
+                            hasError: false,
                           ),
                         ),
                         SizedBox(width: screenWidth * 0.02),
-                        IconButton(
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => FilterScreen(),
-                            ).then((result) {
-                              if (result != null) {
-                                setState(() {
-                                  if (result is Map) {
-                                    selectedServices =
-                                        (result['services'] as List<dynamic>)
-                                            .cast<String>();
-                                    if (result['location'] != null) {
-                                      selectedLocation =
-                                          result['location'] as String;
-                                    }
-                                  } else {
-                                    selectedServices = result as List<String>;
-                                  }
-                                });
-                              }
-                            });
-                          },
-                          icon: Image.asset(
-                            'assets/icons/Filter.png',
-                            width: screenWidth * 0.07,
-                            height: screenHeight * 0.04,
+                        SizedBox(
+                          width: screenWidth * 0.40,
+                          child: CustomSearchableDropdown(
+                            enableSearch: false,
+                            hintText: 'Filter by Rating',
+                            items: [
+                              'All Ratings',
+                              '1 +',
+                              '2 +',
+                              '3 +',
+                              '4 +',
+                              '5',
+                            ],
+                            selectedItems: [selectedRatingFilter!],
+                            onChanged: (value) {
+                              setState(() {
+                                selectedRatingFilter = value ?? 'All Ratings';
+                              });
+                            },
+                            hasError: false,
+                            isRatingFilter: true,
                           ),
                         ),
                       ],
                     ),
                     SizedBox(height: screenHeight * 0.01),
+                    SizedBox(
+                      width: screenWidth * 0.9,
+                      child: TextField(
+                        readOnly: true,
+                        onTap: () {
+                          showDialog(
+                            context: context,
+                            builder:
+                                (context) => FilterDialog(
+                                  availableServices: availableServices,
+                                  selectedServices: selectedServices,
+                                  onSave: (updatedServices) {
+                                    setState(() {
+                                      selectedServices = updatedServices;
+                                    });
+                                  },
+                                ),
+                          );
+                        },
+                        controller: TextEditingController(
+                          text:
+                              selectedServices.isEmpty
+                                  ? "Select your services"
+                                  : selectedServices.join(", "),
+                        ),
+                        decoration: InputDecoration(
+                          filled: true,
+                          fillColor: Colors.white,
+                          suffixIcon: Icon(
+                            Icons.keyboard_arrow_down_sharp,
+                            size: screenWidth * 0.06,
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.03,
+                            vertical: screenHeight * 0.015,
+                          ),
+                          disabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(color: Colors.white),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                            borderSide: const BorderSide(color: Colors.white),
+                          ),
+                        ),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Thin',
+                          fontWeight: FontWeight.w900,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    TextField(
+                      decoration: InputDecoration(
+                        hintText: 'Search',
+                        hintStyle: TextStyle(
+                          color: AppColors.gray,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                        filled: true,
+                        fillColor: Colors.white,
+                        prefixIcon: Icon(Icons.search, color: Colors.black54),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            screenWidth * 0.03,
+                          ),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedLocation = value.isEmpty ? "Location" : value;
+                        });
+                      },
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
                   ],
                 ),
               ),
-
               if (showInfoBox)
                 Container(
                   padding: EdgeInsets.all(screenWidth * 0.03),
@@ -191,18 +328,21 @@ class _BookappointmentState extends State<Bookappointment> {
                     ],
                   ),
                 ),
-
               Expanded(
                 child: ListView.builder(
-                  itemCount: sitters.length,
+                  itemCount: filteredSitters.length,
                   itemBuilder: (context, index) {
-                    final sitter = sitters[index];
+                    final sitter = filteredSitters[index];
                     return Container(
                       margin: EdgeInsets.all(screenWidth * 0.02),
                       padding: EdgeInsets.all(screenWidth * 0.03),
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                        border: Border.all(
+                          color: AppColors.darkGreen,
+                          width: screenWidth * 0.002,
+                        ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black26,
@@ -261,7 +401,16 @@ class _BookappointmentState extends State<Bookappointment> {
                                       color: Colors.yellow[700],
                                       size: 16,
                                     ),
-                                    SizedBox(width: 5),
+                                    SizedBox(width: screenWidth * 0.01),
+                                    Text(
+                                      "${sitter["rating"]}/5", // Ensure rating is displayed
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Medium',
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    SizedBox(width: screenWidth * 0.02),
                                     Text(
                                       sitter["experience"]!,
                                       style: TextStyle(
@@ -271,41 +420,87 @@ class _BookappointmentState extends State<Bookappointment> {
                                       ),
                                     ),
                                     Spacer(),
-                                    Icon(
-                                      Icons.arrow_forward_ios,
-                                      color: Colors.black54,
-                                      size: screenWidth * 0.03,
+                                    IconButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) =>
+                                                    ViewSitterProfile(),
+                                          ),
+                                        );
+                                      },
+                                      icon: Icon(
+                                        Icons.arrow_forward_ios,
+                                        color: Colors.black54,
+                                        size: screenWidth * 0.03,
+                                      ),
                                     ),
                                   ],
                                 ),
                                 SizedBox(height: screenHeight * 0.01),
-                                Center(
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => RequestServices(),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    OutlinedButton(
+                                      style: OutlinedButton.styleFrom(
+                                        side: BorderSide(
+                                          color: AppColors.darkGreen,
+                                          width: screenWidth * 0.002,
                                         ),
-                                      );
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: AppColors.primaryButton,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          screenWidth * 0.03,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            screenWidth * 0.03,
+                                          ),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) =>
+                                                    ViewSitterProfile(),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        'VIEW PROFILE',
+                                        style: TextStyle(
+                                          color: AppColors.darkGreen,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Medium',
                                         ),
                                       ),
                                     ),
-                                    child: Text(
-                                      "SEND A REQUEST",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontFamily: 'Outfit-Medium',
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder:
+                                                (context) => RequestServices(),
+                                          ),
+                                        );
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            AppColors.primaryButton,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            screenWidth * 0.03,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "SEND A REQUEST",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Medium',
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
                               ],
                             ),

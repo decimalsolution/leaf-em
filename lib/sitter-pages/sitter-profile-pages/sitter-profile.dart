@@ -90,43 +90,44 @@ class _SitterProfileState extends State<SitterProfile> {
                 _showdeleteDialog(context);
               },
             ),
-          ],
-          _buildListTile(context, 'Profile', SitterProfileInfo()),
-          ListTile(
-            title: Text(
-              'Logout',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.coral,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Outfit',
-              ),
-            ),
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) {
-                    return const SignIn(userType: '');
-                  },
+          ] else ...[
+            _buildListTile(context, 'Profile', SitterProfileInfo()),
+            ListTile(
+              title: Text(
+                'Logout',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.coral,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Outfit',
                 ),
-              );
-            },
-          ),
-          Divider(height: 1, color: Colors.grey.shade300),
-          ListTile(
-            title: Text(
-              'Delete Account',
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.coral,
-                fontWeight: FontWeight.w600,
-                fontFamily: 'Outfit',
               ),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return const SignIn(userType: '');
+                    },
+                  ),
+                );
+              },
             ),
-            onTap: () {
-              _showdeleteDialog(context);
-            },
-          ),
+            Divider(height: 1, color: Colors.grey.shade300),
+            ListTile(
+              title: Text(
+                'Delete Account',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.coral,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              onTap: () {
+                _showdeleteDialog(context);
+              },
+            ),
+          ],
         ],
       ),
     );

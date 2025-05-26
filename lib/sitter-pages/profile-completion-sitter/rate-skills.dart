@@ -132,6 +132,10 @@ class _RateSkillsState extends State<RateSkills> {
                             vertical: screenHeight * 0.005,
                           ),
                           shape: RoundedRectangleBorder(
+                            side: BorderSide(
+                              color: AppColors.darkGreen,
+                              width: screenWidth * 0.002,
+                            ),
                             borderRadius: BorderRadius.circular(
                               screenWidth * 0.03,
                             ),

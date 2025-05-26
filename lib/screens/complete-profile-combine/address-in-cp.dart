@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -417,15 +418,25 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               width: screenWidth * 0.06,
                             ),
                             onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => Parentprofile(
-                                        userType: '',
-                                        isLimitedView: true,
-                                      ),
-                                ),
-                              );
+                              widget.userType == 'Plant Parent'
+                                  ? Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => Parentprofile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  )
+                                  : Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => SitterProfile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  );
                             },
                           ),
                         ],

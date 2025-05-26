@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -205,15 +206,25 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                               width: size.width * 0.06,
                             ),
                             onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => Parentprofile(
-                                        userType: '',
-                                        isLimitedView: true,
-                                      ),
-                                ),
-                              );
+                              widget.userType == 'Plant Parent'
+                                  ? Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => Parentprofile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  )
+                                  : Navigator.of(context).pushReplacement(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => SitterProfile(
+                                            userType: '',
+                                            isLimitedView: true,
+                                          ),
+                                    ),
+                                  );
                             },
                           ),
                         ],

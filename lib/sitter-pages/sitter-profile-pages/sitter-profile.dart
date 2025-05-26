@@ -11,9 +11,21 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/set-my-rate.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
 import 'package:leaf_em/sitter-pages/wallet.dart';
 
-class SitterProfile extends StatelessWidget {
-  const SitterProfile({super.key});
+// ignore: must_be_immutable
+class SitterProfile extends StatefulWidget {
+  final String userType;
+  bool isLimitedView;
+  SitterProfile({
+    super.key,
+    required this.userType,
+    this.isLimitedView = false,
+  });
 
+  @override
+  State<SitterProfile> createState() => _SitterProfileState();
+}
+
+class _SitterProfileState extends State<SitterProfile> {
   @override
   Widget build(BuildContext context) {
     // final size = MediaQuery.of(context).size;
@@ -33,15 +45,53 @@ class SitterProfile extends StatelessWidget {
       ),
       body: ListView(
         children: [
+          if (!widget.isLimitedView) ...[
+            _buildListTile(context, 'Profile', SitterProfileInfo()),
+            _buildListTile(context, 'Service Area', ServiceArea()),
+            _buildListTile(context, 'Set My Rate', SetMyRate()),
+            _buildListTile(context, 'Availability', Availability()),
+            _buildListTile(context, 'Bank Information', BankInfo()),
+            _buildListTile(context, 'Background Checkr', Backgroundcheck()),
+            _buildListTile(context, 'Earnings', Wallet()),
+            _buildListTile(context, 'Contact Support', ContactSupport()),
+            _buildListTile(context, 'About Leaf’Em', AboutUsScreen()),
+            ListTile(
+              title: Text(
+                'Logout',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.coral,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return const SignIn(userType: '');
+                    },
+                  ),
+                );
+              },
+            ),
+            Divider(height: 1, color: Colors.grey.shade300),
+            ListTile(
+              title: Text(
+                'Delete Account',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.coral,
+                  fontWeight: FontWeight.w600,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              onTap: () {
+                _showdeleteDialog(context);
+              },
+            ),
+          ],
           _buildListTile(context, 'Profile', SitterProfileInfo()),
-          _buildListTile(context, 'Service Area', ServiceArea()),
-          _buildListTile(context, 'Set My Rate', SetMyRate()),
-          _buildListTile(context, 'Availability', Availability()),
-          _buildListTile(context, 'Bank Information', BankInfo()),
-          _buildListTile(context, 'Background Checkr', Backgroundcheck()),
-          _buildListTile(context, 'Earnings', Wallet()),
-          _buildListTile(context, 'Contact Support', ContactSupport()),
-          _buildListTile(context, 'About Leaf’Em', AboutUsScreen()),
           ListTile(
             title: Text(
               'Logout',

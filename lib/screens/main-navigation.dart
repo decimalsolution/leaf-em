@@ -66,7 +66,7 @@ class _MainScreenState extends State<MainScreen> {
       AppointmentSitter(),
       Wallet(),
       const ChatsSitter(),
-      SitterProfile(),
+      SitterProfile(userType: widget.userType),
     ];
     isPlantSitter = isSitter;
   }

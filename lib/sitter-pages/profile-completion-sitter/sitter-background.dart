@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-set.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
-import 'package:leaf_em/widgets/multiple-selection-field.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -40,15 +41,38 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     mainAxisSize: MainAxisSize.max,
                     children: [
-                      Text(
-                        'Add Biography',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppColors.lightGreen,
-                          fontFamily: 'Outfit-Bold',
-                        ),
+                      Row(
+                        children: [
+                          Spacer(),
+                          Text(
+                            'Add Biography',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: AppColors.lightGreen,
+                              fontFamily: 'Unbounded-Medium',
+                            ),
+                          ),
+                          Spacer(),
+                          IconButton(
+                            icon: SvgPicture.asset(
+                              'assets/icons/user-rounded.svg',
+                              color: AppColors.lightGreen,
+                              width: screenWidth * 0.06,
+                            ),
+                            onPressed: () {
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => SitterProfile(
+                                        userType: '',
+                                        isLimitedView: true,
+                                      ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ),
-                      SizedBox(height: screenHeight * 0.015),
                       ProgressDivider(
                         userType: widget.userType,
                         currentStep: 3,
@@ -131,25 +155,25 @@ class _SitterBackgroundState extends State<SitterBackground> {
                             keyboardType: TextInputType.number,
                           ),
                           SizedBox(height: screenHeight * 0.03),
-                          MultipleSelectionField(
-                            hintText: 'Select Skills',
-                            items: [
-                              'Watering',
-                              'Pruning',
-                              'Repotting',
-                              'Pest Control',
-                              'Fertilizing',
-                              'Indoor Plants',
-                              'Outdoor Plants',
-                              'Plant Identification',
-                            ],
-                            selectedItems: [],
-                            onChanged: (value) {
-                              setState(() {
-                                selectedSkills = value;
-                              });
-                            },
-                          ),
+                          // MultipleSelectionField(
+                          //   hintText: 'Select Skills',
+                          //   items: [
+                          //     'Watering',
+                          //     'Pruning',
+                          //     'Repotting',
+                          //     'Pest Control',
+                          //     'Fertilizing',
+                          //     'Indoor Plants',
+                          //     'Outdoor Plants',
+                          //     'Plant Identification',
+                          //   ],
+                          //   selectedItems: [],
+                          //   onChanged: (value) {
+                          //     setState(() {
+                          //       selectedSkills = value;
+                          //     });
+                          //   },
+                          // ),
                         ],
                       ),
                     ],
@@ -174,17 +198,13 @@ class _SitterBackgroundState extends State<SitterBackground> {
                   context,
                   MaterialPageRoute(
                     builder: (context) {
-                      return SetRate(
-                        userType: widget.userType,
-                        selectedSkills: selectedSkills,
-                      );
+                      return RateSkills(userType: widget.userType);
                     },
                   ),
                 );
               },
             ),
           ),
-          SizedBox(height: screenHeight * 0.02),
         ],
       ),
     );

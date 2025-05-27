@@ -6,6 +6,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -21,6 +22,32 @@ class _SitterBackgroundState extends State<SitterBackground> {
   final TextEditingController sitterExperienceController =
       TextEditingController();
   List<String> selectedSkills = [];
+
+  Future<void> _handleNextPressed() async {
+    final AuthService _authService = AuthService();
+    final profileData = {
+      'about_me': sitterBioController.text.trim(),
+      'experience': int.parse(sitterExperienceController.text.trim()),
+    };
+    final result = await _authService.completeProfile(
+      profileData,
+      'experience',
+    );
+    if (result['success'] == true) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) {
+            return RateSkills(userType: widget.userType);
+          },
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Profile update failed')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -190,19 +217,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                   isKeyboardVisible ? screenHeight * 0.02 : screenHeight * 0.02,
               top: screenHeight * 0.02,
             ),
-            child: CustomButton(
-              text: 'NEXT',
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return RateSkills(userType: widget.userType);
-                    },
-                  ),
-                );
-              },
-            ),
+            child: CustomButton(text: 'NEXT', onPressed: _handleNextPressed),
           ),
         ],
       ),

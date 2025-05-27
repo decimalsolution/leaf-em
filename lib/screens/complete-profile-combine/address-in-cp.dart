@@ -1064,7 +1064,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             '${street1Controller.text} ${street2Controller.text} ${apartmentNumberController.text}',
         'country': 'US',
       };
-      final result = await _authService.completeProfile(addressData, 'address');
+      final result = await _authService.completeProfile(
+        addressData,
+        widget.userType == 'Plant Parent' ? 'address' : 'service_area',
+      );
       if (result['success']) {
         if (widget.userType == 'Plant Parent') {
           final double screenWidth = MediaQuery.of(context).size.width;

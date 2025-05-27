@@ -5,6 +5,7 @@ import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class RateSkills extends StatefulWidget {
   final String userType;
@@ -83,6 +84,43 @@ class _RateSkillsState extends State<RateSkills> {
       ],
     },
   ];
+
+  Future<void> _handleNextPressed() async {
+    final AuthService _authService = AuthService();
+    // You may want to replace this with actual IDs from your backend
+    Map<String, String> serviceIdMap = {};
+    // Example: serviceIdMap['Indoor Potted|Dust Leaves'] = 'service_id_1';
+    // If you have real IDs, fill this map accordingly.
+
+    List<Map<String, dynamic>> serviceRates = [];
+    selectedOptions.forEach((category, options) {
+      options.forEach((option, data) {
+        if (data['checked'] == true) {
+          final key = '$category|$option';
+          final id = serviceIdMap[key] ?? key; // fallback to label if no id
+          double? rate = double.tryParse(data['rate'] ?? '');
+          if (rate != null) {
+            serviceRates.add({'leaf_em_service_id': id, 'rate': rate});
+          }
+        }
+      });
+    });
+
+    final result = await _authService.completeProfile({
+      'service_rates': serviceRates,
+    }, 'leaf_em_service');
+    if (result['success'] == true) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => SitterOnboarding(userType: widget.userType),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Profile update failed')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -333,18 +371,7 @@ class _RateSkillsState extends State<RateSkills> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
-              CustomButton(
-                text: 'NEXT',
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              SitterOnboarding(userType: widget.userType),
-                    ),
-                  );
-                },
-              ),
+              CustomButton(text: 'NEXT', onPressed: _handleNextPressed),
               SizedBox(height: screenHeight * 0.02),
             ],
           ),

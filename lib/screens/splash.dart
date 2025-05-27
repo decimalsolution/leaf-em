@@ -9,6 +9,7 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/homescreen.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,12 +39,27 @@ class _SplashScreenState extends State<SplashScreen> {
           context.read<UserBloc>().add(SetUser(user));
           final String userType =
               user.role == 'plant_sitter' ? 'sitter' : 'parent';
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder:
-                  (context) => MainScreen(userType: userType, initialIndex: 0),
-            ),
-          );
+          if (user.isOnboarded) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        MainScreen(userType: userType, initialIndex: 0),
+              ),
+            );
+          } else {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder:
+                    (context) => BirthdayScreen(
+                      userType:
+                          user.role == 'plant_sitter'
+                              ? 'Plant Sitter'
+                              : 'Plant Parent',
+                    ),
+              ),
+            );
+          }
         }
         return;
       }

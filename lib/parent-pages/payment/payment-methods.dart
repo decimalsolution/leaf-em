@@ -126,7 +126,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
         ),
       ),
       builder: (context) {
-        return AddCardBottomSheet();
+        return AddCardBottomSheet(parentContext: context);
       },
     );
   }

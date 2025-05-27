@@ -1,0 +1,44 @@
+import 'package:dio/dio.dart';
+import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/services/auth_storage.dart';
+
+class CardService {
+  final Dio _dio = Dio();
+  final AuthStorage _storage = AuthStorage();
+
+  Future<Map<String, dynamic>> addCard({
+    required String token,
+    required String name,
+    required bool isDefault,
+  }) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.post(
+        '$apiBaseUrl/cards',
+        data: {'token': token, 'name': name, 'is_default': isDefault},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to add card',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+}

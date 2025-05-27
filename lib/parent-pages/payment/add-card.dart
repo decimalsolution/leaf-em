@@ -5,9 +5,14 @@ import 'package:leaf_em/utils/card-validators.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
+import 'package:dio/dio.dart';
+import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/services/card_service.dart';
+import 'package:leaf_em/services/stripe_service.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
-  const AddCardBottomSheet({super.key});
+  final BuildContext parentContext;
+  const AddCardBottomSheet({super.key, required this.parentContext});
 
   @override
   _AddCardBottomSheetState createState() => _AddCardBottomSheetState();
@@ -51,37 +56,69 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   }
 
   void _addCard() async {
+    // Parse expiry date (MM/YY)
+    String expMonth = '';
+    String expYear = '';
+    if (_expiryDateController.text.contains('/')) {
+      final parts = _expiryDateController.text.split('/');
+      expMonth = parts[0];
+      expYear = parts[1].length == 2 ? '20${parts[1]}' : parts[1];
+      if (expYear.length == 4) {
+        expMonth = expYear.substring(0, 2);
+        expYear = expYear.substring(2);
+      }
+    }
     if (_formKey.currentState!.validate() && isCheckedTerms) {
       setState(() {
         isLoading = true;
       });
       try {
-        final cardProvider = Provider.of<PaymentCardProvider>(
-          context,
-          listen: false,
-        );
-
-        final newCard = PaymentCard(
-          id: const Uuid().v4(),
-          cardHolderName: _cardHolderController.text.trim(),
+        final stripeService = StripeService();
+        final token = await stripeService.getToken(
           cardNumber: _cardNumberController.text.replaceAll(' ', ''),
-          expiryDate: _expiryDateController.text,
-          cvv: _cvvController.text,
+          expMonth: expMonth,
+          expYear: expYear,
+          cvc: _cvvController.text,
+        );
+        final cardService = CardService();
+        final result = await cardService.addCard(
+          token: token,
+          name: _cardHolderController.text.trim(),
           isDefault: isCheckedDefault,
         );
-
-        cardProvider.addCard(newCard);
-        Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Card added successfully'),
-            backgroundColor: AppColors.darkGreen,
-          ),
-        );
+        if (result['success'] == true) {
+          final cardProvider = Provider.of<PaymentCardProvider>(
+            context,
+            listen: false,
+          );
+          final newCard = PaymentCard(
+            id: const Uuid().v4(),
+            cardHolderName: _cardHolderController.text.trim(),
+            cardNumber: _cardNumberController.text.replaceAll(' ', ''),
+            expiryDate: _expiryDateController.text,
+            cvv: _cvvController.text,
+            isDefault: isCheckedDefault,
+          );
+          cardProvider.addCard(newCard);
+          Navigator.pop(context);
+          ScaffoldMessenger.of(widget.parentContext).showSnackBar(
+            SnackBar(
+              content: Text('Card added successfully'),
+              backgroundColor: AppColors.darkGreen,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(widget.parentContext).showSnackBar(
+            SnackBar(
+              content: Text('Failed to add card: \\${result['message']}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(widget.parentContext).showSnackBar(
           SnackBar(
-            content: Text('Failed to add card: $e'),
+            content: Text('Failed to add card: \\${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );
@@ -91,7 +128,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
         });
       }
     } else if (!isCheckedTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(widget.parentContext).showSnackBar(
         SnackBar(
           content: Text(
             'Please accept the Terms of Service and Privacy Policy',

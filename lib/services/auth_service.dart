@@ -83,6 +83,8 @@ class AuthService {
     String step,
   ) async {
     final data = {'step': step, ...(profileData)};
+
+    print("data: $data");
     try {
       final accessToken = _storage.accessToken;
       final response = await _dio.post(

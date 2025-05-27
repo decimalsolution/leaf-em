@@ -456,7 +456,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
-        return AddCardBottomSheet();
+        return AddCardBottomSheet(parentContext: context);
       },
     );
   }

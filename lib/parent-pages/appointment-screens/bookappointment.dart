@@ -75,9 +75,7 @@ class _BookappointmentState extends State<Bookappointment> {
   List<String> selectedServices = [];
   String selectedLocation = "Location";
   bool showInfoBox = true;
-  String? selectedRatingFilter = 'All Ratings'; // State for rating filter
-
-  // Method to filter sitters based on the selected rating
+  String? selectedRatingFilter = 'All Ratings';
   List<Map<String, String>> getFilteredSitters() {
     if (selectedRatingFilter == 'All Ratings') {
       return sitters;
@@ -96,7 +94,6 @@ class _BookappointmentState extends State<Bookappointment> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    // Get the filtered list of sitters
     final filteredSitters = getFilteredSitters();
 
     return Scaffold(

@@ -9,6 +9,7 @@ class ButtonAble extends StatelessWidget {
   final double? width;
   final double? height;
   final double? borderRadius;
+  final bool isLoading;
 
   const ButtonAble({
     super.key,
@@ -19,6 +20,7 @@ class ButtonAble extends StatelessWidget {
     this.width = double.infinity,
     this.height = 50,
     this.borderRadius = 8,
+    this.isLoading = false,
   });
 
   @override
@@ -38,14 +40,26 @@ class ButtonAble extends StatelessWidget {
           ),
         ),
         onPressed: onPressed,
-        child: Text(
-          text,
-          style: TextStyle(
-            color: textColor,
-            fontSize: 16,
-            fontFamily: 'Outfit-Bold',
-          ),
-        ),
+        child:
+            isLoading
+                ? SizedBox(
+                  width: 24,
+                  height: 24,
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      textColor ?? Colors.white,
+                    ),
+                    strokeWidth: 2.5,
+                  ),
+                )
+                : Text(
+                  text,
+                  style: TextStyle(
+                    color: textColor,
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
       ),
     );
   }

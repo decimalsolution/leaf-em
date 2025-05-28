@@ -7,6 +7,9 @@ class AuthService {
   final Dio _dio = Dio();
   final AuthStorage _storage = AuthStorage();
 
+  Dio getDio() => _dio;
+  String? getAccessToken() => _storage.accessToken;
+
   Future<Map<String, dynamic>> login(String email, String password) async {
     try {
       final response = await _dio

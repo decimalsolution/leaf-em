@@ -5,8 +5,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/plant-models/plant-service.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-// import 'package:leaf_em/parent-pages/add-new-plant.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/progress-divider.dart';
 
 class SelectPlants extends StatefulWidget {
   const SelectPlants({super.key});
@@ -41,118 +40,71 @@ class _SelectPlantsState extends State<SelectPlants> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkGreen,
-        titleSpacing: -size.width * 0.03,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.of(context).pop(selectedPlants);
-          },
-        ),
-        title: Text(
-          'Select Plants',
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => AppointmentEquipment()),
+          );
+        },
+        backgroundColor: AppColors.primaryButton,
+        label: Text(
+          selectedPlants.isNotEmpty ? 'Continue' : 'Skip',
           style: TextStyle(
+            fontFamily: 'Outfit-Bold',
+            fontSize: 16,
             color: Colors.white,
-            fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
           ),
         ),
+        icon: Icon(
+          selectedPlants.isNotEmpty ? Icons.check : Icons.skip_next,
+          color: Colors.white,
+        ),
       ),
-      floatingActionButton:
-          selectedPlants.isNotEmpty
-              ? FloatingActionButton.extended(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => AppointmentEquipment(),
-                    ),
-                  );
-                },
-                backgroundColor: AppColors.primaryButton,
-                label: Text(
-                  'Confirm Selection (${selectedPlants.length})',
-                  style: TextStyle(
-                    fontFamily: 'Outfit-Bold',
-                    fontSize: 16,
-                    color: Colors.white,
-                  ),
-                ),
-                icon: Icon(Icons.check, color: Colors.white),
-              )
-              : SizedBox(
-                width: size.width * 0.9,
-                child: CustomButton(
-                  text: 'CONTINUE',
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => AppointmentEquipment(),
-                      ),
-                    );
-                  },
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(size.width * 0.03),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Text(
+                'Select Plants',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.lightGreen,
+                  fontFamily: 'Unbounded-Medium',
                 ),
               ),
-      body: SafeArea(
-        child: plants.isEmpty ? _buildEmptyState(size) : _buildPlantList(size),
+              SizedBox(height: size.height * 0.01),
+              ProgressDivider(currentStep: 3, totalSteps: 6),
+              plants.isEmpty ? _buildEmptyState(size) : _buildPlantList(size),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildEmptyState(Size size) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/images/plant.png',
-            width: size.width * 0.65,
-            height: size.height * 0.3,
-            fit: BoxFit.contain,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Image.asset(
+          'assets/images/plant.png',
+          width: size.width * 0.65,
+          height: size.height * 0.3,
+          fit: BoxFit.contain,
+        ),
+        Text(
+          'You don\'t have any plants \n yet!',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.mediumGreen,
           ),
-          Text(
-            'You don\'t have any plants \n yet!',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.mediumGreen,
-            ),
-          ),
-          // SizedBox(height: size.height * 0.02),
-          // Text(
-          //   'Add a plant to get started',
-          //   textAlign: TextAlign.center,
-          //   style: TextStyle(
-          //     fontSize: 18,
-          //     fontFamily: 'Unbounded-Bold',
-          //     color: AppColors.mediumGreen,
-          //   ),
-          // ),
-          // SizedBox(height: size.height * 0.02),
-          // FloatingActionButton(
-          //   heroTag: 'add-plant-from-body',
-          //   mini: false,
-          //   backgroundColor: AppColors.coral,
-          //   shape: RoundedRectangleBorder(
-          //     borderRadius: BorderRadius.circular(size.width * 0.1),
-          //   ),
-          //   onPressed: () async {
-          //     final Plant? newPlant = await Navigator.of(
-          //       context,
-          //     ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-          //     if (newPlant != null) {
-          //       setState(() {
-          //         _plantService.addPlant(newPlant);
-          //         _refreshPlants();
-          //       });
-          //     }
-          //   },
-          //   child: Icon(Icons.add, color: Colors.white, size: size.width * 0.1),
-          // ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

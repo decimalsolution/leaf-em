@@ -43,7 +43,7 @@ dev_dependencies:
   super_context_menu: ^0.8.24
   image_cropper: ^9.1.0
   ticket_clippers: ^0.0.8
-  accordion: ^2.6.0
+  dropdown_search: ^6.0.2
 
 flutter_icons:
   android: true

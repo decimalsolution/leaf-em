@@ -15,7 +15,7 @@ class ServiceSelectionState {
   int numberOfPlantsForAdditionalServices = 0;
   double additionalServicesCost = 0.0;
   double totalPottedCost = 0.0;
-
+  // Data for BedGarden
   String? selectedBedGardenOption;
   double bedGardenWateringCost = 0.0;
   List<String> selectedBedGardenAdditionalServices = [];

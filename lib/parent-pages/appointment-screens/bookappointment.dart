@@ -400,7 +400,7 @@ class _BookappointmentState extends State<Bookappointment> {
                                     ),
                                     SizedBox(width: screenWidth * 0.01),
                                     Text(
-                                      "${sitter["rating"]}/5", // Ensure rating is displayed
+                                      "${sitter["rating"]}/5",
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontFamily: 'Outfit-Medium',

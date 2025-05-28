@@ -100,32 +100,25 @@ class _PottedPlantsState extends State<PottedPlants> {
     );
   }
 
-  void _openOutdoorPottedDialog() async {
-    final result = await Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder:
-            (context) => OutdoorPottedDialogScreen(
-              initialSelectedServices: _selectedAdditionalServices,
-              initialNumberOfPlants: _numberOfPlantsForAdditionalServices,
-              servicePricing: _additionalServicesPricing,
-            ),
-      ),
-    );
+  void _showOutdoorPottedDialog() {
+    showOutdoorPottedDialog(
+      context: context,
+      selectedServices: _selectedAdditionalServices,
+      servicePricing: _additionalServicesPricing,
+      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      onConfirm: (selected, count, cost) {
+        setState(() {
+          _selectedAdditionalServices = selected;
+          _numberOfPlantsForAdditionalServices = count;
+          _additionalServicesCost = cost;
+          _updateTotalCost();
 
-    if (result != null) {
-      setState(() {
-        _selectedAdditionalServices = result['selectedServices'];
-        _numberOfPlantsForAdditionalServices = result['numberOfPlants'];
-        _additionalServicesCost = result['cost'];
-        _updateTotalCost();
-        ServiceSelectionState().selectedAdditionalServices =
-            result['selectedServices'];
-        ServiceSelectionState().numberOfPlantsForAdditionalServices =
-            result['numberOfPlants'];
-        ServiceSelectionState().additionalServicesCost = result['cost'];
-      });
-    }
+          ServiceSelectionState().selectedAdditionalServices = selected;
+          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
+          ServiceSelectionState().additionalServicesCost = cost;
+        });
+      },
+    );
   }
 
   void _saveAndNavigate() {
@@ -232,6 +225,18 @@ class _PottedPlantsState extends State<PottedPlants> {
               ],
             ),
           ),
+          if (_selectedAdditionalServices.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
           SizedBox(height: screenHeight * 0.03),
           Center(
             child: TextButton.icon(
@@ -239,7 +244,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                 showAdditionalServicesDialog(
                   context,
                   onIndoorPressed: _showIndoorPottedDialog,
-                  onOutdoorPressed: _openOutdoorPottedDialog,
+                  onOutdoorPressed: _showOutdoorPottedDialog,
                 );
               },
               icon: Icon(

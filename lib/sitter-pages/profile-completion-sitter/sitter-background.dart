@@ -22,8 +22,12 @@ class _SitterBackgroundState extends State<SitterBackground> {
   final TextEditingController sitterExperienceController =
       TextEditingController();
   List<String> selectedSkills = [];
+  bool isLoading = false;
 
   Future<void> _handleNextPressed() async {
+    setState(() {
+      isLoading = true;
+    });
     final AuthService _authService = AuthService();
     final profileData = {
       'about_me': sitterBioController.text.trim(),
@@ -33,6 +37,9 @@ class _SitterBackgroundState extends State<SitterBackground> {
       profileData,
       'experience',
     );
+    setState(() {
+      isLoading = false;
+    });
     if (result['success'] == true) {
       Navigator.push(
         context,
@@ -217,7 +224,11 @@ class _SitterBackgroundState extends State<SitterBackground> {
                   isKeyboardVisible ? screenHeight * 0.02 : screenHeight * 0.02,
               top: screenHeight * 0.02,
             ),
-            child: CustomButton(text: 'NEXT', onPressed: _handleNextPressed),
+            child: CustomButton(
+              text: 'NEXT',
+              onPressed: _handleNextPressed,
+              isLoading: isLoading,
+            ),
           ),
         ],
       ),

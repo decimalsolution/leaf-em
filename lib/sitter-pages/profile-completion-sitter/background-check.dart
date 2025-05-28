@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 
 class SitterOnboarding extends StatefulWidget {
   final String userType;
@@ -18,6 +20,19 @@ class SitterOnboarding extends StatefulWidget {
 }
 
 class _SitterOnboardingState extends State<SitterOnboarding> {
+  @override
+  void initState() {
+    super.initState();
+    // Fetch cards from backend when screen loads
+    Future.microtask(() {
+      final cardProvider = Provider.of<PaymentCardProvider>(
+        context,
+        listen: false,
+      );
+      cardProvider.fetchCardsFromBackend();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -199,25 +214,149 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       ],
                     ),
                     SizedBox(height: size.height * 0.01),
-                    Card(
-                      color: Colors.white,
-                      elevation: 2,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: ListTile(
-                        titleAlignment: ListTileTitleAlignment.center,
-                        title: Text(
-                          'No card found',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 18,
-                            color: Colors.black,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'Outfit-Thin',
+                    Consumer<PaymentCardProvider>(
+                      builder: (context, cardProvider, child) {
+                        final defaultCard =
+                            cardProvider.cards.isNotEmpty
+                                ? cardProvider.cards.firstWhere(
+                                  (card) => card.isDefault,
+                                  orElse: () => cardProvider.cards.first,
+                                )
+                                : null;
+
+                        if (defaultCard == null) {
+                          return Card(
+                            color: Colors.white,
+                            elevation: 2,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: ListTile(
+                              titleAlignment: ListTileTitleAlignment.center,
+                              title: Text(
+                                'No card found',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w900,
+                                  fontFamily: 'Outfit-Thin',
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.symmetric(vertical: 8),
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.darkGreen,
+                                AppColors.mediumGreen,
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.darkGreen.withOpacity(0.15),
+                                blurRadius: 10,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
                           ),
-                        ),
-                      ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Icon(
+                                    Icons.credit_card,
+                                    color: Colors.white,
+                                    size: 32,
+                                  ),
+                                  Text(
+                                    'VISA', // Optionally, detect card type
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      fontFamily: 'Outfit-Bold',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 24),
+                              Text(
+                                '**** **** **** ${defaultCard.cardNumber.substring(defaultCard.cardNumber.length - 4)}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  letterSpacing: 2,
+                                  fontFamily: 'Outfit-Bold',
+                                ),
+                              ),
+                              SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Card Holder',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 10,
+                                          fontFamily: 'Outfit-Light',
+                                        ),
+                                      ),
+                                      Text(
+                                        defaultCard.cardHolderName,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Bold',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Expiry',
+                                        style: TextStyle(
+                                          color: Colors.white70,
+                                          fontSize: 10,
+                                          fontFamily: 'Outfit-Light',
+                                        ),
+                                      ),
+                                      Text(
+                                        defaultCard.expiryDate,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Bold',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     SizedBox(height: size.height * 0.02),
                     Row(

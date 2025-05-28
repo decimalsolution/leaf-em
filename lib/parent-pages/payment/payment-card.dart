@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/services/card_service.dart';
 
 class PaymentCard {
   final String id;
@@ -40,6 +41,24 @@ class PaymentCard {
       expiryDate: expiryDate ?? this.expiryDate,
       cvv: cvv ?? this.cvv,
       isDefault: isDefault ?? this.isDefault,
+    );
+  }
+
+  // Add this factory constructor to map backend card structure
+  factory PaymentCard.fromJson(Map<String, dynamic> json) {
+    return PaymentCard(
+      id: json['_id']?.toString() ?? '',
+      cardHolderName: json['name'] ?? '',
+      cardNumber:
+          json['card_digits'] != null
+              ? '**** **** **** ${json['card_digits']}'
+              : '',
+      expiryDate:
+          (json['exp_month'] != null && json['exp_year'] != null)
+              ? '${json['exp_month']}/${json['exp_year'].toString().substring(json['exp_year'].toString().length - 2)}'
+              : '',
+      cvv: json['cvc'] ?? '',
+      isDefault: json['is_default'] ?? false,
     );
   }
 }
@@ -115,5 +134,18 @@ class PaymentCardProvider extends ChangeNotifier {
       card.isDefault = card.id == cardId;
     }
     notifyListeners();
+  }
+
+  // Add this method to fetch cards from backend
+  Future<void> fetchCardsFromBackend() async {
+    final cardService = CardService();
+    final result = await cardService.fetchCards();
+    if (result['success'] == true && result['data'] is List) {
+      _cards.clear();
+      for (final cardJson in result['data']) {
+        _cards.add(PaymentCard.fromJson(cardJson));
+      }
+      notifyListeners();
+    }
   }
 }

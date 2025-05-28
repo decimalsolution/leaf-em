@@ -249,8 +249,8 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
 
                         return Container(
                           width: double.infinity,
-                          margin: EdgeInsets.symmetric(vertical: 8),
-                          padding: EdgeInsets.all(20),
+                          margin: EdgeInsets.symmetric(vertical: 4),
+                          padding: EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
                             gradient: LinearGradient(
@@ -279,77 +279,40 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                   Icon(
                                     Icons.credit_card,
                                     color: Colors.white,
-                                    size: 32,
-                                  ),
-                                  Text(
-                                    'VISA', // Optionally, detect card type
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
-                                      fontFamily: 'Outfit-Bold',
-                                    ),
+                                    size: 24,
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 24),
+                              SizedBox(height: 10),
                               Text(
                                 '**** **** **** ${defaultCard.cardNumber.substring(defaultCard.cardNumber.length - 4)}',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 22,
-                                  letterSpacing: 2,
+                                  fontSize: 16,
+                                  letterSpacing: 1.5,
                                   fontFamily: 'Outfit-Bold',
                                 ),
                               ),
-                              SizedBox(height: 16),
+                              SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Card Holder',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 10,
-                                          fontFamily: 'Outfit-Light',
-                                        ),
-                                      ),
-                                      Text(
-                                        defaultCard.cardHolderName,
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontFamily: 'Outfit-Bold',
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    defaultCard.cardHolderName,
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
                                   ),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Expiry',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 10,
-                                          fontFamily: 'Outfit-Light',
-                                        ),
-                                      ),
-                                      Text(
-                                        defaultCard.expiryDate,
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontFamily: 'Outfit-Bold',
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    defaultCard.expiryDate,
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
                                   ),
                                 ],
                               ),

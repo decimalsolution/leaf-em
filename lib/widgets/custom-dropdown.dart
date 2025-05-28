@@ -35,6 +35,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   String? _selectedValue;
   bool _isExpanded = false;
   final TextEditingController _searchController = TextEditingController();
+  late OverlayEntry _overlayEntry;
 
   @override
   void initState() {
@@ -55,6 +56,11 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   }
 
   void _toggleDropdown() {
+    if (_isExpanded) {
+      _removeOverlay();
+    } else {
+      _showOverlay();
+    }
     setState(() {
       _isExpanded = !_isExpanded;
       if (!_isExpanded) {
@@ -73,6 +79,170 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
     if (widget.onChanged != null) {
       widget.onChanged!(value);
     }
+    _removeOverlay();
+  }
+
+  void _showOverlay() {
+    final overlay = Overlay.of(context);
+    final size = MediaQuery.of(context).size;
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            top: 100, // Adjust based on your UI
+            left: 20, // Adjust based on your UI
+            width: size.width * 0.88,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(size.width * 0.03),
+                  border: Border.all(color: AppColors.darkGreen),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 4,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (widget.enableSearch)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: size.width * 0.03,
+                          vertical: size.height * 0.01,
+                        ),
+                        child: Container(
+                          height: size.height * 0.03,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade50,
+                            borderRadius: BorderRadius.circular(
+                              size.width * 0.035,
+                            ),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.01,
+                          ),
+                          alignment: Alignment.centerLeft,
+                          child: TextFormField(
+                            controller: _searchController,
+                            onChanged: (value) => setState(() {}),
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                            ),
+                            decoration: const InputDecoration(
+                              hintText: 'Search',
+                              hintStyle: TextStyle(
+                                color: Color(0xff6C6963),
+                                fontSize: 18,
+                                fontFamily: 'Outfit-Thin',
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: EdgeInsets.zero,
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (widget.enableSearch)
+                      Divider(height: size.height * 0.01),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: size.height * 0.15,
+                      ),
+                      child:
+                          _filteredItems.isEmpty
+                              ? const ListTile(
+                                title: Text(
+                                  'No results found',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.black,
+                                    fontFamily: 'Outfit-Thin',
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                                dense: true,
+                              )
+                              : ListView.builder(
+                                padding: EdgeInsets.zero,
+                                shrinkWrap: true,
+                                itemCount: _filteredItems.length,
+                                itemBuilder: (context, index) {
+                                  final item = _filteredItems[index];
+                                  final stars = _getStarCountFromText(item);
+
+                                  return ListTile(
+                                    title:
+                                        widget.isRatingFilter
+                                            ? Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Text(
+                                                    item,
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                      color: Colors.black,
+                                                      fontFamily: 'Outfit-Thin',
+                                                      fontWeight:
+                                                          FontWeight.w900,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: List.generate(
+                                                    stars,
+                                                    (i) => const Icon(
+                                                      Icons.star,
+                                                      color: Colors.amber,
+                                                      size: 18,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                            : Text(
+                                              item,
+                                              style: const TextStyle(
+                                                fontSize: 18,
+                                                color: Colors.black,
+                                                fontFamily: 'Outfit-Thin',
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                    dense: true,
+                                    onTap: () => _selectItem(item),
+                                    selected: _selectedValue == item,
+                                    selectedTileColor: Colors.blue.withOpacity(
+                                      0.1,
+                                    ),
+                                  );
+                                },
+                              ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+    );
+
+    overlay.insert(_overlayEntry);
+  }
+
+  void _removeOverlay() {
+    _overlayEntry.remove();
   }
 
   int _getStarCountFromText(String text) {
@@ -87,7 +257,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
   @override
   Widget build(BuildContext context) {
     final Size size = MediaQuery.of(context).size;
-
     final String? effectiveErrorText =
         widget.errorText ??
         (widget.validator != null ? widget.validator!(_selectedValue) : null);
@@ -166,160 +335,6 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                 ],
               ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 400),
-            child:
-                _isExpanded
-                    ? Container(
-                      width: size.width * 0.88,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(size.width * 0.03),
-                        border: Border.all(color: AppColors.darkGreen),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          if (widget.enableSearch)
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: size.width * 0.03,
-                                vertical: size.height * 0.01,
-                              ),
-                              child: Container(
-                                height: size.height * 0.03,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade50,
-                                  borderRadius: BorderRadius.circular(
-                                    size.width * 0.035,
-                                  ),
-                                ),
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: size.width * 0.01,
-                                ),
-                                alignment: Alignment.centerLeft,
-                                child: TextFormField(
-                                  controller: _searchController,
-                                  onChanged: (value) => setState(() {}),
-                                  style: const TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Thin',
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                  decoration: const InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                      color: Color(0xff6C6963),
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Thin',
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.zero,
-                                    isDense: true,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          if (widget.enableSearch)
-                            Divider(height: size.height * 0.01),
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: size.height * 0.15,
-                            ),
-                            child:
-                                _filteredItems.isEmpty
-                                    ? const ListTile(
-                                      title: Text(
-                                        'No results found',
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          color: Colors.black,
-                                          fontFamily: 'Outfit-Thin',
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      dense: true,
-                                    )
-                                    : ListView.builder(
-                                      padding: EdgeInsets.zero,
-                                      shrinkWrap: true,
-                                      itemCount: _filteredItems.length,
-                                      itemBuilder: (context, index) {
-                                        final item = _filteredItems[index];
-                                        final stars = _getStarCountFromText(
-                                          item,
-                                        );
-
-                                        return ListTile(
-                                          title:
-                                              widget.isRatingFilter
-                                                  ? Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          item,
-                                                          style: const TextStyle(
-                                                            fontSize: 18,
-                                                            color: Colors.black,
-                                                            fontFamily:
-                                                                'Outfit-Thin',
-                                                            fontWeight:
-                                                                FontWeight.w900,
-                                                          ),
-                                                          overflow:
-                                                              TextOverflow
-                                                                  .ellipsis,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.min,
-                                                        children: List.generate(
-                                                          stars,
-                                                          (i) => const Icon(
-                                                            Icons.star,
-                                                            color: Colors.amber,
-                                                            size: 18,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  )
-                                                  : Text(
-                                                    item,
-                                                    style: const TextStyle(
-                                                      fontSize: 18,
-                                                      color: Colors.black,
-                                                      fontFamily: 'Outfit-Thin',
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                    ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                          dense: true,
-                                          onTap: () => _selectItem(item),
-                                          selected: _selectedValue == item,
-                                          selectedTileColor: Colors.blue
-                                              .withOpacity(0.1),
-                                        );
-                                      },
-                                    ),
-                          ),
-                        ],
-                      ),
-                    )
-                    : const SizedBox(),
           ),
           if (effectiveErrorText != null)
             Padding(

@@ -1,3 +1,5 @@
+// ignore_for_file: unused_field
+
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
@@ -15,17 +17,16 @@ class AppointmentDateTime extends StatefulWidget {
 class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   DateTimeRange _selectedDateRange = DateTimeRange(
     start: DateTime.now(),
-    end: DateTime.now().add(const Duration(days: 1)),
+    end: DateTime.now(),
   );
   String _dateRangeText = '';
   TimeOfDay _startTime = const TimeOfDay(hour: 12, minute: 0);
-  TimeOfDay _endTime = const TimeOfDay(hour: 23, minute: 0);
+  TimeOfDay _endTime = const TimeOfDay(hour: 13, minute: 0);
   bool _isRecurring = false;
   bool _hasSelectedDate = false;
   String _recurrencePattern = '';
   String _endCondition = '';
   DateTime? _selectedEndDate;
-  // ignore: unused_field
   int? _occurrenceCount;
 
   @override
@@ -37,13 +38,14 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   void _updateDateRangeText() {
     if (!_hasSelectedDate) {
       setState(() {
-        _dateRangeText = 'Select a date range';
+        _dateRangeText = 'Select a date';
       });
       return;
     }
 
     final DateFormat formatter = DateFormat('MMM d, yyyy');
     setState(() {
+      // If the start and end date are the same, it's a single date
       _dateRangeText =
           _selectedDateRange.start == _selectedDateRange.end
               ? formatter.format(_selectedDateRange.start)
@@ -96,14 +98,22 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   }
 
   Future<void> _selectEndTime(BuildContext context) async {
+    // Ensure that the end time cannot be before the start time
     final picked = await showTimePicker(
       context: context,
       initialTime: _endTime,
     );
-    if (picked != null) {
+    if (picked != null &&
+        picked.hour >= _startTime.hour &&
+        (picked.hour > _startTime.hour || picked.minute >= _startTime.minute)) {
       setState(() {
         _endTime = picked;
       });
+    } else {
+      // Show a dialog or snack bar to let the user know the selected time is invalid
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("End time must be after the start time.")),
+      );
     }
   }
 
@@ -117,22 +127,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   elevation: 0,
-      //   leading: IconButton(
-      //     icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
-      //     onPressed: () => Navigator.pop(context),
-      //   ),
-      //   title: Text(
-      //     "Date and Time",
-      //     style: TextStyle(
-      //       color: AppColors.mediumGreen,
-      //       fontSize: 24,
-      //       fontFamily: 'Unbounded-Bold',
-      //     ),
-      //   ),
-      // ),
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(screenWidth * 0.03),
         child: CustomButton(
@@ -177,7 +171,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                 ),
                 SizedBox(height: screenHeight * 0.015),
                 Text(
-                  "Select Appointment Date Range",
+                  "Select Appointment Date",
                   style: TextStyle(
                     color: AppColors.darkGray,
                     fontSize: 14,
@@ -395,157 +389,188 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       fontFamily: 'Unbounded-Medium',
                     ),
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
                     children: [
-                      Expanded(
-                        child: RadioListTile(
-                          title: Text(
-                            'Weekly',
-                            style: TextStyle(fontFamily: 'Outfit-Medium'),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: RadioListTile(
+                              title: Text(
+                                'Weekly',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 14,
+                                ),
+                              ),
+                              value: 'Weekly',
+                              groupValue: _recurrencePattern,
+                              activeColor: AppColors.primaryButton,
+                              onChanged: (String? value) {
+                                setState(() {
+                                  _recurrencePattern = value!;
+                                });
+                              },
+                            ),
                           ),
-                          value: 'Weekly',
-                          groupValue: _recurrencePattern,
-                          activeColor: AppColors.primaryButton,
-                          onChanged: (String? value) {
-                            setState(() {
-                              _recurrencePattern = value!;
-                            });
-                          },
-                        ),
-                      ),
-                      SizedBox(width: screenWidth * 0.05),
-                      Expanded(
-                        child: RadioListTile(
-                          title: Text(
-                            'Fortnightly',
-                            style: TextStyle(fontFamily: 'Outfit-Medium'),
+                          SizedBox(width: screenWidth * 0.03),
+                          Expanded(
+                            child: RadioListTile(
+                              title: Text(
+                                'Fortnightly',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 14,
+                                ),
+                              ),
+                              value: 'Fortnightly',
+                              groupValue: _recurrencePattern,
+                              activeColor: AppColors.primaryButton,
+                              onChanged: (String? value) {
+                                setState(() {
+                                  _recurrencePattern = value!;
+                                });
+                              },
+                            ),
                           ),
-                          value: 'Fortnightly',
-                          groupValue: _recurrencePattern,
-                          activeColor: AppColors.primaryButton,
-                          onChanged: (String? value) {
-                            setState(() {
-                              _recurrencePattern = value!;
-                            });
-                          },
-                        ),
+                          SizedBox(width: screenWidth * 0.03),
+                          Expanded(
+                            child: RadioListTile(
+                              title: Text(
+                                'Monthly',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 14,
+                                ),
+                              ),
+                              value: 'Monthly',
+                              groupValue: _recurrencePattern,
+                              activeColor: AppColors.primaryButton,
+                              onChanged: (String? value) {
+                                setState(() {
+                                  _recurrencePattern = value!;
+                                });
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-
-                  SizedBox(height: screenHeight * 0.015),
-                  Text(
-                    "End Condition",
-                    style: TextStyle(
-                      color: AppColors.darkGreen,
-                      fontSize: 16,
-                      fontFamily: 'Unbounded-Medium',
+                  if (_recurrencePattern.isNotEmpty) ...[
+                    SizedBox(height: screenHeight * 0.015),
+                    Text(
+                      "End Condition",
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontSize: 16,
+                        fontFamily: 'Unbounded-Medium',
+                      ),
                     ),
-                  ),
-                  RadioListTile(
-                    title: Text(
-                      'End by Date',
-                      style: TextStyle(fontFamily: 'Outfit-Medium'),
-                    ),
-                    value: 'Date',
-                    groupValue: _endCondition,
-                    activeColor: AppColors.primaryButton,
-                    onChanged: (String? value) {
-                      setState(() {
-                        _endCondition = value!;
-                      });
-                    },
-                  ),
-                  if (_endCondition == 'Date')
-                    ListTile(
+                    RadioListTile(
                       title: Text(
-                        _selectedEndDate == null
-                            ? 'Select End Date'
-                            : 'End Date: ${DateFormat('MMM d, yyyy').format(_selectedEndDate!)}',
+                        'End by Date',
                         style: TextStyle(fontFamily: 'Outfit-Medium'),
                       ),
-                      trailing: Icon(
-                        Icons.calendar_today,
-                        color: AppColors.darkGreen,
-                      ),
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: DateTime.now(),
-                          firstDate: DateTime.now(),
-                          lastDate: DateTime(2100),
-                        );
-                        if (picked != null) {
-                          setState(() {
-                            _selectedEndDate = picked;
-                          });
-                        }
+                      value: 'Date',
+                      groupValue: _endCondition,
+                      activeColor: AppColors.primaryButton,
+                      onChanged: (String? value) {
+                        setState(() {
+                          _endCondition = value!;
+                        });
                       },
                     ),
-                  RadioListTile(
-                    title: Text(
-                      'End after number of occurrences',
-                      style: TextStyle(fontFamily: 'Outfit-Medium'),
-                    ),
-                    value: 'Occurrences',
-                    groupValue: _endCondition,
-                    activeColor: AppColors.primaryButton,
-                    onChanged: (String? value) {
-                      setState(() {
-                        _endCondition = value!;
-                      });
-                    },
-                  ),
-                  if (_endCondition == 'Occurrences')
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                      ),
-                      child: TextField(
-                        keyboardType: TextInputType.number,
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.darkGray,
+                    if (_endCondition == 'Date')
+                      ListTile(
+                        title: Text(
+                          _selectedEndDate == null
+                              ? 'Select End Date'
+                              : 'End Date: ${DateFormat('MMM d, yyyy').format(_selectedEndDate!)}',
+                          style: TextStyle(fontFamily: 'Outfit-Medium'),
                         ),
-                        decoration: InputDecoration(
-                          hintText: 'Number of Occurrences',
-                          hintStyle: TextStyle(fontFamily: 'Outfit-Medium'),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.03,
-                            ),
-                            borderSide: BorderSide(
-                              color: AppColors.darkGreen,
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.03,
-                            ),
-                            borderSide: BorderSide(
-                              color: AppColors.darkGreen,
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.03,
-                            ),
-                            borderSide: BorderSide(
-                              color: AppColors.darkGreen,
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
+                        trailing: Icon(
+                          Icons.calendar_today,
+                          color: AppColors.darkGreen,
                         ),
-                        onChanged: (value) {
-                          setState(() {
-                            _occurrenceCount = int.tryParse(value);
-                          });
+                        onTap: () async {
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: DateTime.now(),
+                            firstDate: DateTime.now(),
+                            lastDate: DateTime(2100),
+                          );
+                          if (picked != null) {
+                            setState(() {
+                              _selectedEndDate = picked;
+                            });
+                          }
                         },
                       ),
+                    RadioListTile(
+                      title: Text(
+                        'End after number of occurrences',
+                        style: TextStyle(fontFamily: 'Outfit-Medium'),
+                      ),
+                      value: 'Occurrences',
+                      groupValue: _endCondition,
+                      activeColor: AppColors.primaryButton,
+                      onChanged: (String? value) {
+                        setState(() {
+                          _endCondition = value!;
+                        });
+                      },
                     ),
+                    if (_endCondition == 'Occurrences')
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.05,
+                        ),
+                        child: TextField(
+                          keyboardType: TextInputType.number,
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            color: AppColors.darkGray,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Number of Occurrences',
+                            hintStyle: TextStyle(fontFamily: 'Outfit-Medium'),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            setState(() {
+                              _occurrenceCount = int.tryParse(value);
+                            });
+                          },
+                        ),
+                      ),
+                  ],
                 ],
               ],
             ),

@@ -12,15 +12,17 @@ class StripeService {
   }) async {
     final url = 'https://api.stripe.com/v1/tokens';
     final headers = {
-      'Authorization': 'Bearer ' + stripePublishableKey,
+      'Authorization': 'Bearer $stripePublishableKey',
       'Content-Type': 'application/x-www-form-urlencoded',
     };
+
     final body = {
       'card[number]': cardNumber,
       'card[exp_month]': expMonth,
       'card[exp_year]': expYear,
       'card[cvc]': cvc,
     };
+
     try {
       final response = await _dio.post(
         url,
@@ -30,6 +32,7 @@ class StripeService {
           contentType: Headers.formUrlEncodedContentType,
         ),
       );
+
       if (response.statusCode == 200 && response.data['id'] != null) {
         return response.data['id'];
       } else {

@@ -56,16 +56,20 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   }
 
   void _addCard() async {
-    // Parse expiry date (MM/YY)
+    // Parse expiry date (MM/YY or MM/YYYY)
     String expMonth = '';
     String expYear = '';
     if (_expiryDateController.text.contains('/')) {
       final parts = _expiryDateController.text.split('/');
-      expMonth = parts[0];
-      expYear = parts[1].length == 2 ? '20${parts[1]}' : parts[1];
-      if (expYear.length == 4) {
-        expMonth = expYear.substring(0, 2);
-        expYear = expYear.substring(2);
+      if (parts.length == 2) {
+        expMonth = parts[0].replaceFirst(
+          RegExp(r'^0+'),
+          '',
+        ); // Remove leading zero if any
+        expYear = parts[1];
+        if (expYear.length == 4) {
+          expYear = expYear.substring(2, 4);
+        }
       }
     }
     if (_formKey.currentState!.validate() && isCheckedTerms) {
@@ -80,6 +84,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           expYear: expYear,
           cvc: _cvvController.text,
         );
+        print("token: $token");
         final cardService = CardService();
         final result = await cardService.addCard(
           token: token,
@@ -116,6 +121,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           );
         }
       } catch (e) {
+        print("error: $e");
         ScaffoldMessenger.of(widget.parentContext).showSnackBar(
           SnackBar(
             content: Text('Failed to add card: \\${e.toString()}'),

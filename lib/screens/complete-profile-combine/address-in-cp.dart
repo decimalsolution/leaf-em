@@ -1,20 +1,24 @@
 import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
-import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:leaf_em/services/auth_service.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -45,6 +49,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   LatLng? _currentPosition;
   LatLng? _selectedPosition;
   double _radius = 8046.7;
+  bool _mapInitialized = false;
+  Map<String, dynamic>? _pendingServiceAreaData;
 
   // Validation state variables
   String? _locationError;
@@ -56,6 +62,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   // Selected state value for dropdown
   String? selectedState;
+
+  // Loading state for button
+  bool _isLoading = false;
 
   final AuthService _authService = AuthService();
 
@@ -166,6 +175,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       _getCurrentLocation();
     } else {
       _getCurrentLocation();
+      _fetchAndPrefillServiceArea();
     }
   }
 
@@ -245,16 +255,37 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       return;
     }
 
-    Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
-    setState(() {
-      _currentPosition = LatLng(position.latitude, position.longitude);
-      _selectedPosition = _currentPosition;
-      _radius = milesToMeters(5);
-      _updateAddressFromLatLng(_currentPosition!);
-      _updateMarker(_currentPosition!);
-    });
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      ).timeout(
+        const Duration(seconds: 10),
+        onTimeout: () {
+          throw Exception('Location request timed out');
+        },
+      );
+      setState(() {
+        _currentPosition = LatLng(position.latitude, position.longitude);
+        _selectedPosition = _currentPosition;
+        _radius = milesToMeters(5);
+        _updateAddressFromLatLng(_currentPosition!);
+        _updateMarker(_currentPosition!);
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.red,
+          content: Text(
+            'Error fetching location. Please try again.',
+            style: TextStyle(
+              fontSize: 16,
+              color: Colors.white,
+              fontFamily: 'Outfit-Thin',
+            ),
+          ),
+        ),
+      );
+    }
   }
 
   // Function to update the marker on the map
@@ -276,16 +307,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   // Function to update the address from latitude and longitude
   Future<void> _updateAddressFromLatLng(LatLng position) async {
     try {
-      final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18',
-      );
-      final response = await http.get(
+      final url =
+          'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18';
+      final dio = Dio();
+      final response = await dio.get(
         url,
-        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+        options: Options(
+          headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+        ),
       );
-
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = response.data;
         final address = data['display_name'] ?? 'Unknown address';
         setState(() {
           addnewaddressController.text = address;
@@ -294,7 +326,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         throw Exception('Failed to reverse geocode');
       }
     } catch (e) {
-      print('Error reverse geocoding: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
@@ -316,16 +347,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (query.isEmpty) return;
 
     try {
-      final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=1',
-      );
-      final response = await http.get(
+      final url =
+          'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=1';
+      final dio = Dio();
+      final response = await dio.get(
         url,
-        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+        options: Options(
+          headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+        ),
       );
-
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data = response.data;
         if (data.isNotEmpty) {
           final result = data[0];
           final newPosition = LatLng(
@@ -349,7 +381,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             SnackBar(
               backgroundColor: Colors.red,
               content: Text(
-                'No results found for "$query".',
+                'No results found for "${query}".',
                 style: TextStyle(
                   fontSize: 16,
                   color: Colors.white,
@@ -363,7 +395,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         throw Exception('Failed to search address');
       }
     } catch (e) {
-      print('Error searching address: $e');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
@@ -378,6 +409,99 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         ),
       );
     }
+  }
+
+  Future<void> _fetchAndPrefillServiceArea() async {
+    try {
+      final accessToken = _authService.getAccessToken();
+      if (accessToken == null) return;
+      final dio = _authService.getDio();
+      final response = await dio.get(
+        '$apiBaseUrl/service-areas/onboarding-service-area',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 && response.data['data'] != null) {
+        final data = response.data['data'];
+        if (!_mapInitialized) {
+          _pendingServiceAreaData = data;
+        } else {
+          _applyServiceAreaPrefill(data);
+        }
+      }
+    } catch (e) {
+      print('Error fetching onboarding service area: $e');
+    }
+  }
+
+  void _applyServiceAreaPrefill(Map<String, dynamic> data) {
+    setState(() {
+      locationController.text = data['address_name'] ?? '';
+      selectedState = data['state'] ?? null;
+      cityController.text = data['city'] ?? '';
+      zipCodeController.text = data['postal_code'] ?? '';
+      street1Controller.text = data['street_address'] ?? '';
+      street2Controller.text = data['street2'] ?? '';
+      addnewaddressController.text = data['address'] ?? '';
+      // Apartment and entry instructions are not used for sitters
+      if (data['lat'] != null && data['lng'] != null) {
+        final lat = double.tryParse(data['lat'].toString());
+        final lng = double.tryParse(data['lng'].toString());
+        if (lat != null && lng != null) {
+          _selectedPosition = LatLng(lat, lng);
+          _updateMarker(_selectedPosition!);
+          if (_mapController != null) {
+            _mapController!.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(target: _selectedPosition!, zoom: 14),
+              ),
+            );
+          }
+        }
+      }
+      if (data['radius'] != null) {
+        final radiusMiles = double.tryParse(data['radius'].toString());
+        if (radiusMiles != null) {
+          _radius = milesToMeters(radiusMiles);
+        }
+      }
+    });
+  }
+
+  Widget _buildGoogleMap({
+    required LatLng selectedPosition,
+    required Set<Marker> markers,
+    bool scrollGesturesEnabled = true,
+    bool showRadius = false,
+    double radius = 0,
+    void Function(LatLng)? onTap,
+    required void Function(GoogleMapController) onMapCreated,
+  }) {
+    return GoogleMap(
+      key: UniqueKey(),
+      scrollGesturesEnabled: scrollGesturesEnabled,
+      initialCameraPosition: CameraPosition(target: selectedPosition, zoom: 14),
+      markers: markers,
+      circles:
+          showRadius
+              ? {
+                Circle(
+                  circleId: CircleId('serviceArea'),
+                  center: selectedPosition,
+                  radius: radius,
+                  fillColor: Colors.green.withOpacity(0.3),
+                  strokeWidth: 2,
+                  strokeColor: Colors.green,
+                ),
+              }
+              : {},
+      onMapCreated: onMapCreated,
+      onTap: onTap,
+      myLocationEnabled: true,
+      myLocationButtonEnabled: true,
+      gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+        Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
+      },
+    );
   }
 
   @override
@@ -685,6 +809,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               'Wyoming',
                             ],
                             selectedItems: [],
+                            initialValue: selectedState,
                             hasError: _stateError != null,
                             errorText: _stateError,
                             onChanged: (value) {
@@ -821,20 +946,21 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                           color: AppColors.primaryButton,
                                         ),
                                       )
-                                      : GoogleMap(
-                                        scrollGesturesEnabled: false,
-                                        initialCameraPosition: CameraPosition(
-                                          target: _selectedPosition!,
-                                          zoom: 14,
-                                        ),
+                                      : _buildGoogleMap(
+                                        selectedPosition: _selectedPosition!,
                                         markers: _markers,
-                                        onMapCreated: (
-                                          GoogleMapController controller,
-                                        ) {
+                                        scrollGesturesEnabled: false,
+                                        showRadius: false,
+                                        onMapCreated: (controller) {
                                           _mapController = controller;
+                                          _mapInitialized = true;
+                                          if (_pendingServiceAreaData != null) {
+                                            _applyServiceAreaPrefill(
+                                              _pendingServiceAreaData!,
+                                            );
+                                            _pendingServiceAreaData = null;
+                                          }
                                         },
-                                        myLocationEnabled: true,
-                                        myLocationButtonEnabled: true,
                                       ),
                             ),
                           ],
@@ -975,38 +1101,29 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                           color: AppColors.primaryButton,
                                         ),
                                       )
-                                      : GoogleMap(
-                                        initialCameraPosition: CameraPosition(
-                                          target: _selectedPosition!,
-                                          zoom: 14,
-                                        ),
-                                        circles: {
-                                          Circle(
-                                            circleId: CircleId('serviceArea'),
-                                            center: _selectedPosition!,
-                                            radius: _radius,
-                                            fillColor: Colors.green.withOpacity(
-                                              0.3,
-                                            ),
-                                            strokeWidth: 2,
-                                            strokeColor: Colors.green,
-                                          ),
-                                        },
+                                      : _buildGoogleMap(
+                                        selectedPosition: _selectedPosition!,
                                         markers: _markers,
-                                        onMapCreated: (
-                                          GoogleMapController controller,
-                                        ) {
-                                          _mapController = controller;
-                                        },
-                                        onTap: (LatLng position) {
+                                        scrollGesturesEnabled: true,
+                                        showRadius: true,
+                                        radius: _radius,
+                                        onTap: (position) {
                                           setState(() {
                                             _selectedPosition = position;
                                             _updateAddressFromLatLng(position);
                                             _updateMarker(position);
                                           });
                                         },
-                                        myLocationEnabled: true,
-                                        myLocationButtonEnabled: true,
+                                        onMapCreated: (controller) {
+                                          _mapController = controller;
+                                          _mapInitialized = true;
+                                          if (_pendingServiceAreaData != null) {
+                                            _applyServiceAreaPrefill(
+                                              _pendingServiceAreaData!,
+                                            );
+                                            _pendingServiceAreaData = null;
+                                          }
+                                        },
                                       ),
                             ),
                           ],
@@ -1028,7 +1145,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                 ),
                 child: CustomButton(
                   text: 'NEXT',
-                  onPressed: _handleNextPressed,
+                  onPressed: _isLoading ? null : () => _handleNextPressed(),
+                  isLoading: _isLoading,
                 ),
               ),
             ],
@@ -1047,6 +1165,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   Future<void> _handleNextPressed() async {
     if (_validateAllFields()) {
+      setState(() {
+        _isLoading = true;
+      });
       final addressData = {
         'address_name': locationController.text,
         'label': locationController.text,
@@ -1068,6 +1189,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         addressData,
         widget.userType == 'Plant Parent' ? 'address' : 'service_area',
       );
+      setState(() {
+        _isLoading = false;
+      });
       if (result['success']) {
         if (widget.userType == 'Plant Parent') {
           final double screenWidth = MediaQuery.of(context).size.width;

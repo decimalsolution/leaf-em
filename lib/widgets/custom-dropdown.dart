@@ -42,6 +42,16 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
     _selectedValue = widget.initialValue;
   }
 
+  @override
+  void didUpdateWidget(covariant CustomSearchableDropdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialValue != oldWidget.initialValue) {
+      setState(() {
+        _selectedValue = widget.initialValue;
+      });
+    }
+  }
+
   List<String> get _filteredItems {
     if (!widget.enableSearch || _searchController.text.isEmpty) {
       return widget.items;

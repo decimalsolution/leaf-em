@@ -10,6 +10,10 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/homescreen.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -48,17 +52,54 @@ class _SplashScreenState extends State<SplashScreen> {
               ),
             );
           } else {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder:
-                    (context) => BirthdayScreen(
-                      userType:
-                          user.role == 'plant_sitter'
-                              ? 'Plant Sitter'
-                              : 'Plant Parent',
-                    ),
-              ),
-            );
+            // Multi-step onboarding navigation
+            final isSitter = user.role == 'plant_sitter';
+            final steps =
+                isSitter
+                    ? [
+                      'personal_info',
+                      'service_area',
+                      'experience',
+                      'leaf_em_service',
+                      'card',
+                    ]
+                    : ['personal_info', 'address'];
+            final screens =
+                isSitter
+                    ? [
+                      () => BirthdayScreen(userType: 'Plant Sitter'),
+                      () => AddresstoCompleteProfile(userType: 'Plant Sitter'),
+                      () => SitterBackground(userType: 'Plant Sitter'),
+                      () => RateSkills(userType: 'Plant Sitter'),
+                      () => SitterOnboarding(userType: 'Plant Sitter'),
+                    ]
+                    : [
+                      () => BirthdayScreen(userType: 'Plant Parent'),
+                      () => AddresstoCompleteProfile(userType: 'Plant Parent'),
+                    ];
+            final currentStepIndex = steps.indexOf(user.currentStep);
+            if (currentStepIndex != -1) {
+              // Remove splash and push all previous steps + current
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(builder: (context) => screens[0]()),
+                (route) => false,
+              );
+              for (int i = 1; i <= currentStepIndex; i++) {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (context) => screens[i]()));
+              }
+            } else {
+              // Fallback: just go to birthday
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder:
+                      (context) => BirthdayScreen(
+                        userType: isSitter ? 'Plant Sitter' : 'Plant Parent',
+                      ),
+                ),
+              );
+            }
           }
         }
         return;

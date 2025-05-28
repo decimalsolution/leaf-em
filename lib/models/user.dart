@@ -37,6 +37,7 @@ class User {
   final String? checkrCandidateId;
   final String? stripeAccountId;
   final bool isCheckerStatus;
+  final String currentStep;
 
   User({
     required this.id,
@@ -75,6 +76,7 @@ class User {
     this.checkrCandidateId,
     this.stripeAccountId,
     required this.isCheckerStatus,
+    required this.currentStep,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -133,6 +135,7 @@ class User {
       checkrCandidateId: json['checkr_candidate_id'],
       stripeAccountId: json['stripe_account_id'],
       isCheckerStatus: json['is_checker_status'] ?? false,
+      currentStep: json['current_step'] ?? "personal_info",
     );
   }
 }

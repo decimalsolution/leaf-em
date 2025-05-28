@@ -437,12 +437,11 @@ class _RateSkillsState extends State<RateSkills> {
                         ),
                       ),
                       SizedBox(height: screenHeight * 0.02),
-                      isSubmitting
-                          ? Center(child: CircularProgressIndicator())
-                          : CustomButton(
-                            text: 'NEXT',
-                            onPressed: _handleNextPressed,
-                          ),
+                      CustomButton(
+                        text: 'NEXT',
+                        onPressed: isSubmitting ? null : _handleNextPressed,
+                        isLoading: isSubmitting,
+                      ),
                       SizedBox(height: screenHeight * 0.02),
                     ],
                   ),

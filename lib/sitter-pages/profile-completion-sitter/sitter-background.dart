@@ -17,10 +17,65 @@ class SitterBackground extends StatefulWidget {
 }
 
 class _SitterBackgroundState extends State<SitterBackground> {
-  final TextEditingController sitterBioController = TextEditingController();
-  final TextEditingController sitterExperienceController =
-      TextEditingController();
+  final sitterBioController = TextEditingController();
+  final sitterExperienceController = TextEditingController();
+  String? sitterBioError;
+  String? sitterExperienceError;
   List<String> selectedSkills = [];
+  @override
+  void dispose() {
+    sitterBioController.dispose();
+    sitterExperienceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    sitterBioController.addListener(() {
+      setState(() {
+        sitterBioError = null;
+      });
+    });
+    sitterExperienceController.addListener(() {
+      setState(() {
+        sitterExperienceError = null;
+      });
+    });
+    super.initState();
+  }
+
+  void validateInputs() {
+    setState(() {
+      sitterBioError =
+          sitterBioController.text.isEmpty ? 'Please enter a bio.' : null;
+      sitterExperienceError =
+          sitterExperienceController.text.isEmpty
+              ? 'Please enter your years of experience.'
+              : null;
+    });
+  }
+
+  void clearInputs() {
+    sitterBioController.clear();
+    sitterExperienceController.clear();
+    setState(() {
+      sitterBioError = null;
+      sitterExperienceError = null;
+    });
+  }
+
+  void submitForm() {
+    validateInputs();
+    if (sitterBioError == null && sitterExperienceError == null) {
+      // Proceed with form submission
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RateSkills(userType: widget.userType),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +97,17 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     mainAxisSize: MainAxisSize.max,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
+                          Text(
+                            'Step 3:',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Unbounded-Bold',
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
                           Text(
                             'Add Biography',
                             style: TextStyle(
@@ -52,6 +116,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                               fontFamily: 'Unbounded-Medium',
                             ),
                           ),
+                          Spacer(),
                           IconButton(
                             icon: SvgPicture.asset(
                               'assets/icons/user-rounded.svg',
@@ -69,6 +134,26 @@ class _SitterBackgroundState extends State<SitterBackground> {
                                 ),
                               );
                             },
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          RateSkills(userType: widget.userType),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'Skip',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: AppColors.lightGreen,
+                                fontFamily: 'Unbounded-Medium',
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -88,30 +173,34 @@ class _SitterBackgroundState extends State<SitterBackground> {
                         ),
                       ),
                       SizedBox(height: screenHeight * 0.02),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(height: screenHeight * 0.01),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: screenWidth * 0.01,
-                            ),
-                            child: TextField(
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.01,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TextField(
                               controller: sitterBioController,
                               maxLines: 4,
                               maxLength: 500,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.black,
                                 fontSize: 20,
                                 fontFamily: 'Outfit-Thin',
                                 fontWeight: FontWeight.w900,
                               ),
+                              onChanged: (value) {
+                                setState(() {
+                                  sitterBioError = null;
+                                });
+                              },
                               decoration: InputDecoration(
                                 filled: true,
                                 fillColor: Colors.white,
                                 hintText:
                                     'Write a brief bio about your experience with plants.',
-                                hintStyle: TextStyle(
+                                hintStyle: const TextStyle(
                                   color: Color(0xff6C6963),
                                   fontSize: 18,
                                   fontFamily: 'Outfit-Thin',
@@ -121,16 +210,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
                                     screenWidth * 0.05,
                                   ),
                                   borderSide: BorderSide(
-                                    color: Color(0xFF304D0A),
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: Color(0xFF304D0A),
+                                    color:
+                                        sitterBioError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGreen,
                                     width: screenWidth * 0.003,
                                   ),
                                 ),
@@ -139,42 +222,63 @@ class _SitterBackgroundState extends State<SitterBackground> {
                                     screenWidth * 0.03,
                                   ),
                                   borderSide: BorderSide(
-                                    color: Color(0xFF304D0A),
+                                    color:
+                                        sitterBioError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGreen,
+                                    width: screenWidth * 0.003,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.035,
+                                  ),
+                                  borderSide: BorderSide(
+                                    color:
+                                        sitterBioError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGreen,
+                                    width: screenWidth * 0.003,
+                                  ),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.03,
+                                  ),
+                                  borderSide: BorderSide(
+                                    color: AppColors.coral,
                                     width: screenWidth * 0.003,
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          CustomTextInput(
-                            placeholder: 'Enter years of experience (e.g. 3)',
-                            maxLines: 1,
-                            controller: sitterExperienceController,
-                            keyboardType: TextInputType.number,
-                          ),
-                          SizedBox(height: screenHeight * 0.03),
-                          // MultipleSelectionField(
-                          //   hintText: 'Select Skills',
-                          //   items: [
-                          //     'Watering',
-                          //     'Pruning',
-                          //     'Repotting',
-                          //     'Pest Control',
-                          //     'Fertilizing',
-                          //     'Indoor Plants',
-                          //     'Outdoor Plants',
-                          //     'Plant Identification',
-                          //   ],
-                          //   selectedItems: [],
-                          //   onChanged: (value) {
-                          //     setState(() {
-                          //       selectedSkills = value;
-                          //     });
-                          //   },
-                          // ),
-                        ],
+                            if (sitterBioError != null)
+                              Text(
+                                sitterBioError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
+                      SizedBox(height: screenHeight * 0.01),
+                      CustomTextInput(
+                        placeholder: 'Enter years of experience (e.g. 3) *',
+                        maxLines: 1,
+                        controller: sitterExperienceController,
+                        errorText: sitterExperienceError,
+                        hasError: sitterBioError != null,
+                        onChanged: (value) {
+                          setState(() {
+                            sitterExperienceError = null;
+                          });
+                        },
+                        keyboardType: TextInputType.number,
+                      ),
+                      SizedBox(height: screenHeight * 0.03),
                     ],
                     // ],
                   ),
@@ -193,14 +297,16 @@ class _SitterBackgroundState extends State<SitterBackground> {
             child: CustomButton(
               text: 'NEXT',
               onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return RateSkills(userType: widget.userType);
-                    },
-                  ),
-                );
+                validateInputs();
+                if (sitterBioError == null && sitterExperienceError == null) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => RateSkills(userType: widget.userType),
+                    ),
+                  );
+                }
               },
             ),
           ),

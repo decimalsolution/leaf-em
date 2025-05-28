@@ -88,8 +88,8 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
     _overlayEntry = OverlayEntry(
       builder:
           (context) => Positioned(
-            top: 100, // Adjust based on your UI
-            left: 20, // Adjust based on your UI
+            top: size.height * 0.1,
+            left: size.width * 0.05,
             width: size.width * 0.88,
             child: Material(
               color: Colors.transparent,
@@ -273,7 +273,7 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
           InkWell(
             onTap: _toggleDropdown,
             child: Container(
-              height: size.height * 0.05,
+              height: size.height * 0.06,
               width: size.width * 0.88,
               decoration: BoxDecoration(
                 color: Colors.white,

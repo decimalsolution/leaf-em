@@ -15,8 +15,45 @@ class RequestedAppointment extends StatefulWidget {
 }
 
 class _RequestedAppointmentState extends State<RequestedAppointment> {
-  bool hasrequuestedAppointment = true;
-  void _showRescheduleDialog(BuildContext context) {
+  bool hasRequestedAppointment = true;
+
+  void _showRescheduleDialog(BuildContext context, String status) {
+    if (status == 'pending') {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            title: Text(
+              'Cannot Reschedule',
+              style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
+            ),
+            content: Text(
+              'This appointment is pending sitter confirmation. Please wait for the sitter to accept or reject.',
+              style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
     DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
     DateTime now = DateTime.now();
     Duration difference = appointmentDateTime.difference(now);
@@ -130,7 +167,43 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
     }
   }
 
-  void _showCancelDialog(BuildContext context) {
+  void _showCancelDialog(BuildContext context, String status) {
+    if (status == 'pending') {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            title: Text(
+              'Cannot Cancel',
+              style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
+            ),
+            content: Text(
+              'This appointment is pending sitter confirmation. Please wait for the sitter to accept or reject.',
+              style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+                child: Text(
+                  'OK',
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      );
+      return;
+    }
+
     DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
     DateTime now = DateTime.now();
     Duration difference = appointmentDateTime.difference(now);
@@ -214,6 +287,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
         'address': '123 Green Street',
         'date': '02/06/2025',
         'time': '12:00 am - 11:00 pm',
+        'status': 'pending', // Added status field
       },
       {
         'appointmentNo': '#67890',
@@ -221,6 +295,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
         'address': '456 Leaf Avenue',
         'date': '05/06/2025',
         'time': '10:00 am - 5:00 pm',
+        'status': 'accepted', // Added status field
       },
     ];
 
@@ -244,7 +319,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
         ),
       ),
       body:
-          hasrequuestedAppointment
+          hasRequestedAppointment
               ? ListView.builder(
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.03,
@@ -253,6 +328,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                 itemCount: appointments.length,
                 itemBuilder: (context, index) {
                   var appointment = appointments[index];
+                  final status = appointment['status'];
                   return InkWell(
                     onTap: () {
                       Navigator.of(context).push(
@@ -263,6 +339,13 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                     },
                     child: Card(
                       margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                        side: BorderSide(
+                          color: AppColors.darkGreen,
+                          width: screenWidth * 0.002,
+                        ),
+                      ),
                       color: Colors.white,
                       child: Padding(
                         padding: EdgeInsets.all(screenWidth * 0.03),
@@ -270,34 +353,71 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                CircleAvatar(
-                                  radius: screenWidth * 0.065,
-                                  backgroundImage: AssetImage(
-                                    'assets/images/profile.png',
-                                  ),
-                                ),
-                                SizedBox(width: screenWidth * 0.03),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                Row(
                                   children: [
-                                    Text(
-                                      'Appointment No. ${appointment['appointmentNo']}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: 'Outfit',
-                                        color: Colors.grey[600],
+                                    CircleAvatar(
+                                      radius: screenWidth * 0.065,
+                                      backgroundImage: AssetImage(
+                                        'assets/images/profile.png',
                                       ),
                                     ),
-                                    Text(
-                                      appointment['sitterName'],
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit-Bold',
-                                        color: Colors.black,
-                                      ),
+                                    SizedBox(width: screenWidth * 0.03),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Appointment No. ${appointment['appointmentNo']}',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit',
+                                            color: Colors.grey[600],
+                                          ),
+                                        ),
+                                        Text(
+                                          appointment['sitterName'],
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontFamily: 'Outfit-Bold',
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
+                                ),
+                                // Display appointment status
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.03,
+                                    vertical: screenHeight * 0.005,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        status == 'pending'
+                                            ? Colors.orange[100]
+                                            : status == 'accepted'
+                                            ? Colors.green[100]
+                                            : Colors.red[100],
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    status.toUpperCase(),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Bold',
+                                      color:
+                                          status == 'pending'
+                                              ? Colors.orange[800]
+                                              : status == 'accepted'
+                                              ? Colors.green[800]
+                                              : Colors.red[800],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -357,11 +477,21 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 ElevatedButton(
-                                  onPressed: () {
-                                    _showRescheduleDialog(context);
-                                  },
+                                  onPressed:
+                                      status == 'pending'
+                                          ? () => _showRescheduleDialog(
+                                            context,
+                                            status,
+                                          )
+                                          : () => _showRescheduleDialog(
+                                            context,
+                                            status,
+                                          ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primaryButton,
+                                    backgroundColor:
+                                        status == 'pending'
+                                            ? Colors.grey[300]
+                                            : AppColors.primaryButton,
                                     padding: EdgeInsets.symmetric(
                                       horizontal: screenWidth * 0.1,
                                       vertical: screenHeight * 0.01,
@@ -377,21 +507,33 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Outfit-Medium',
-                                      color: Colors.white,
+                                      color:
+                                          status == 'pending'
+                                              ? Colors.grey[600]
+                                              : Colors.white,
                                     ),
                                   ),
                                 ),
                                 OutlinedButton(
-                                  onPressed: () {
-                                    _showCancelDialog(context);
-                                  },
+                                  onPressed:
+                                      status == 'pending'
+                                          ? () =>
+                                              _showCancelDialog(context, status)
+                                          : () => _showCancelDialog(
+                                            context,
+                                            status,
+                                          ),
                                   style: OutlinedButton.styleFrom(
                                     padding: EdgeInsets.symmetric(
                                       horizontal: screenWidth * 0.1,
                                       vertical: screenHeight * 0.01,
                                     ),
                                     side: BorderSide(
-                                      color: AppColors.darkGreen,
+                                      color:
+                                          status == 'pending'
+                                              ? (Colors.grey[300] ??
+                                                  Colors.grey)
+                                              : AppColors.darkGreen,
                                     ),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(
@@ -404,7 +546,10 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Outfit-Medium',
-                                      color: AppColors.darkGreen,
+                                      color:
+                                          status == 'pending'
+                                              ? Colors.grey[600]
+                                              : AppColors.darkGreen,
                                     ),
                                   ),
                                 ),
@@ -437,8 +582,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                   );
                 },
               )
-              : // The existing 'No appointments' UI remains unchanged.
-              Column(
+              : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

@@ -389,71 +389,70 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       fontFamily: 'Unbounded-Medium',
                     ),
                   ),
-                  Wrap(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: RadioListTile(
-                              title: Text(
-                                'Weekly',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 14,
-                                ),
-                              ),
-                              value: 'Weekly',
-                              groupValue: _recurrencePattern,
-                              activeColor: AppColors.primaryButton,
-                              onChanged: (String? value) {
-                                setState(() {
-                                  _recurrencePattern = value!;
-                                });
-                              },
+                      Expanded(
+                        child: RadioListTile(
+                          title: Text(
+                            'Weekly',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 14,
                             ),
                           ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Expanded(
-                            child: RadioListTile(
-                              title: Text(
-                                'Fortnightly',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 14,
-                                ),
-                              ),
-                              value: 'Fortnightly',
-                              groupValue: _recurrencePattern,
-                              activeColor: AppColors.primaryButton,
-                              onChanged: (String? value) {
-                                setState(() {
-                                  _recurrencePattern = value!;
-                                });
-                              },
+                          contentPadding: EdgeInsets.zero,
+                          value: 'Weekly',
+                          groupValue: _recurrencePattern,
+                          activeColor: AppColors.primaryButton,
+                          onChanged: (String? value) {
+                            setState(() {
+                              _recurrencePattern = value!;
+                            });
+                          },
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.03),
+                      Expanded(
+                        child: RadioListTile(
+                          title: Text(
+                            'Fortnightly',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 14,
                             ),
                           ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Expanded(
-                            child: RadioListTile(
-                              title: Text(
-                                'Monthly',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 14,
-                                ),
-                              ),
-                              value: 'Monthly',
-                              groupValue: _recurrencePattern,
-                              activeColor: AppColors.primaryButton,
-                              onChanged: (String? value) {
-                                setState(() {
-                                  _recurrencePattern = value!;
-                                });
-                              },
+                          contentPadding: EdgeInsets.zero,
+                          value: 'Fortnightly',
+                          groupValue: _recurrencePattern,
+                          activeColor: AppColors.primaryButton,
+                          onChanged: (String? value) {
+                            setState(() {
+                              _recurrencePattern = value!;
+                            });
+                          },
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.03),
+                      Expanded(
+                        child: RadioListTile(
+                          title: Text(
+                            'Monthly',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 14,
                             ),
                           ),
-                        ],
+                          contentPadding: EdgeInsets.zero,
+                          value: 'Monthly',
+                          groupValue: _recurrencePattern,
+                          activeColor: AppColors.primaryButton,
+                          onChanged: (String? value) {
+                            setState(() {
+                              _recurrencePattern = value!;
+                            });
+                          },
+                        ),
                       ),
                     ],
                   ),

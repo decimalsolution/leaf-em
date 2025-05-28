@@ -28,8 +28,17 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.04),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  Text(
+                    'Step 5:',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.darkGreen,
+                      fontFamily: 'Unbounded-Bold',
+                    ),
+                  ),
+                  SizedBox(width: size.width * 0.02),
                   Text(
                     'Background Check',
                     style: TextStyle(
@@ -38,6 +47,7 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                       fontFamily: 'Outfit-Bold',
                     ),
                   ),
+                  Spacer(),
                   IconButton(
                     icon: SvgPicture.asset(
                       'assets/icons/user-rounded.svg',
@@ -60,15 +70,12 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.04,
-                vertical: size.height * 0.015,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
               child: ProgressDivider(userType: widget.userType, currentStep: 5),
             ),
             Expanded(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
+                padding: EdgeInsets.all(size.width * 0.03),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [

@@ -125,19 +125,52 @@ class _BedGardenState extends State<BedGarden> {
     );
   }
 
-  void _saveAndNavigate() {
-    ServiceSelectionState().selectedBedGardenOption = _selectedOption;
-    ServiceSelectionState().bedGardenWateringCost = _wateringCost;
-    ServiceSelectionState().selectedBedGardenAdditionalServices =
-        _selectedAdditionalServices;
-    ServiceSelectionState().areaForAdditionalServices =
-        _areaForAdditionalServices.toDouble();
-    ServiceSelectionState().bedGardenAdditionalServicesCost =
-        _additionalServicesCost;
-    ServiceSelectionState().totalBedGardenCost = _totalCost;
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
+  void _saveAndNavigate() async {
+    try {
+      // Save all state data
+      ServiceSelectionState().selectedBedGardenOption = _selectedOption;
+      ServiceSelectionState().bedGardenWateringCost = _wateringCost;
+      ServiceSelectionState().selectedBedGardenAdditionalServices =
+          _selectedAdditionalServices;
+      ServiceSelectionState().areaForAdditionalServices =
+          _areaForAdditionalServices.toDouble();
+      ServiceSelectionState().bedGardenAdditionalServicesCost =
+          _additionalServicesCost;
+      ServiceSelectionState().totalBedGardenCost = _totalCost;
+
+      print('BedGarden navigation data saved successfully');
+      print('Selected option: $_selectedOption');
+      print('Total cost: $_totalCost');
+      print('Additional services: $_selectedAdditionalServices');
+
+      // Navigate to SelectPlants screen
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => const SelectPlants()));
+
+      print('Navigation completed successfully');
+    } catch (e, stackTrace) {
+      print('Error during navigation: $e');
+      print('Stack trace: $stackTrace');
+
+      // Show error snackbar to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Navigation Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              },
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override

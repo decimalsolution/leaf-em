@@ -26,24 +26,17 @@ class _SelectPlantsState extends State<SelectPlants> {
     developer.log("SelectPlants initialized with ${plants.length} plants");
   }
 
-  void _refreshPlants() {
-    setState(() {
-      plants = _plantService.plants;
-      developer.log("Plants refreshed, now have ${plants.length} plants");
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    _refreshPlants();
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => AppointmentEquipment()),
+            MaterialPageRoute(
+              builder: (context) => const AppointmentEquipment(),
+            ),
           );
         },
         backgroundColor: AppColors.primaryButton,
@@ -61,138 +54,165 @@ class _SelectPlantsState extends State<SelectPlants> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(size.width * 0.03),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                'Select Plants',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.lightGreen,
-                  fontFamily: 'Unbounded-Medium',
-                ),
+        child: Column(
+          children: [
+            // Header section with fixed height
+            Container(
+              padding: EdgeInsets.all(size.width * 0.03),
+              child: Column(
+                children: [
+                  Text(
+                    'Select Plants',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.lightGreen,
+                      fontFamily: 'Unbounded-Medium',
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.01),
+                  ProgressDivider(currentStep: 3, totalSteps: 6),
+                  SizedBox(height: size.height * 0.02),
+                ],
               ),
-              SizedBox(height: size.height * 0.01),
-              ProgressDivider(currentStep: 3, totalSteps: 6),
-              plants.isEmpty ? _buildEmptyState(size) : _buildPlantList(size),
-            ],
-          ),
+            ),
+            // Content section that takes remaining space
+            Expanded(
+              child:
+                  plants.isEmpty
+                      ? _buildEmptyState(size)
+                      : _buildPlantList(size),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildEmptyState(Size size) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Image.asset(
-          'assets/images/plant.png',
-          width: size.width * 0.65,
-          height: size.height * 0.3,
-          fit: BoxFit.contain,
-        ),
-        Text(
-          'You don\'t have any plants \n yet!',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
-            color: AppColors.mediumGreen,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildPlantList(Size size) {
-    return Padding(
-      padding: EdgeInsets.all(size.width * 0.03),
+    return Center(
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Expanded(
-            child: ListView.builder(
-              itemCount: plants.length,
-              itemBuilder: (context, index) {
-                final plant = plants[index];
-                final bool isSelected = selectedPlants.contains(plant);
-
-                return Card(
-                  margin: EdgeInsets.symmetric(vertical: 8),
-                  color: isSelected ? Color(0xFFE0F2F1) : Color(0xFFF6F2EB),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(size.width * 0.03),
-                    side:
-                        isSelected
-                            ? BorderSide(color: AppColors.mediumGreen, width: 2)
-                            : BorderSide.none,
-                  ),
-                  child: ListTile(
-                    contentPadding: EdgeInsets.all(8),
-                    leading: ClipOval(
-                      child: Container(
-                        width: size.width * 0.12,
-                        height: size.width * 0.12,
-                        color: Colors.grey[200],
-                        child:
-                            plant.imagePath != null
-                                ? Image.file(
-                                  File(plant.imagePath!),
-                                  fit: BoxFit.cover,
-                                )
-                                : Icon(
-                                  Icons.spa,
-                                  size: size.width * 0.08,
-                                  color: AppColors.mediumGreen,
-                                ),
-                      ),
-                    ),
-                    title: Text(
-                      plant.name,
-                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
-                    ),
-                    subtitle: Text(
-                      plant.description,
-                      style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    trailing: Checkbox(
-                      value: isSelected,
-                      activeColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      onChanged: (bool? value) {
-                        setState(() {
-                          if (value == true) {
-                            selectedPlants.add(plant);
-                          } else {
-                            selectedPlants.remove(plant);
-                          }
-                        });
-                      },
-                    ),
-                    onTap: () {
-                      setState(() {
-                        if (isSelected) {
-                          selectedPlants.remove(plant);
-                        } else {
-                          selectedPlants.add(plant);
-                        }
-                      });
-                    },
-                  ),
-                );
-              },
+          Image.asset(
+            'assets/images/plant.png',
+            width: size.width * 0.65,
+            height: size.height * 0.3,
+            fit: BoxFit.contain,
+          ),
+          SizedBox(height: size.height * 0.02),
+          Text(
+            'You don\'t have any plants \n yet!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 24,
+              fontFamily: 'Unbounded-Bold',
+              color: AppColors.mediumGreen,
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPlantList(Size size) {
+    return Column(
+      children: [
+        // Instructions text
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
+          child: Text(
+            'Select the plants you want to include in your service:',
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit',
+              color: AppColors.gray,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ),
+        SizedBox(height: size.height * 0.02),
+        // Plant list that takes remaining space
+        Expanded(
+          child: ListView.builder(
+            padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
+            itemCount: plants.length,
+            itemBuilder: (context, index) {
+              final plant = plants[index];
+              final bool isSelected = selectedPlants.contains(plant);
+
+              return Card(
+                margin: EdgeInsets.symmetric(vertical: 8),
+                color: isSelected ? Color(0xFFE0F2F1) : Color(0xFFF6F2EB),
+                elevation: 2,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(size.width * 0.03),
+                  side:
+                      isSelected
+                          ? BorderSide(color: AppColors.mediumGreen, width: 2)
+                          : BorderSide.none,
+                ),
+                child: ListTile(
+                  contentPadding: EdgeInsets.all(8),
+                  leading: ClipOval(
+                    child: Container(
+                      width: size.width * 0.12,
+                      height: size.width * 0.12,
+                      color: Colors.grey[200],
+                      child:
+                          plant.imagePath != null
+                              ? Image.file(
+                                File(plant.imagePath!),
+                                fit: BoxFit.cover,
+                              )
+                              : Icon(
+                                Icons.spa,
+                                size: size.width * 0.08,
+                                color: AppColors.mediumGreen,
+                              ),
+                    ),
+                  ),
+                  title: Text(
+                    plant.name,
+                    style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
+                  ),
+                  subtitle: Text(
+                    plant.description,
+                    style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: Checkbox(
+                    value: isSelected,
+                    activeColor: AppColors.primaryButton,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    onChanged: (bool? value) {
+                      setState(() {
+                        if (value == true) {
+                          selectedPlants.add(plant);
+                        } else {
+                          selectedPlants.remove(plant);
+                        }
+                      });
+                    },
+                  ),
+                  onTap: () {
+                    setState(() {
+                      if (isSelected) {
+                        selectedPlants.remove(plant);
+                      } else {
+                        selectedPlants.add(plant);
+                      }
+                    });
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

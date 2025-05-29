@@ -121,18 +121,50 @@ class _PottedPlantsState extends State<PottedPlants> {
     );
   }
 
-  void _saveAndNavigate() {
-    ServiceSelectionState().selectedPottedPlantOption = _selectedOption;
-    ServiceSelectionState().wateringCost = _wateringCost;
-    ServiceSelectionState().selectedAdditionalServices =
-        _selectedAdditionalServices;
-    ServiceSelectionState().numberOfPlantsForAdditionalServices =
-        _numberOfPlantsForAdditionalServices;
-    ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
-    ServiceSelectionState().totalPottedCost = _totalCost;
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
+  void _saveAndNavigate() async {
+    try {
+      // Save all state data
+      ServiceSelectionState().selectedPottedPlantOption = _selectedOption;
+      ServiceSelectionState().wateringCost = _wateringCost;
+      ServiceSelectionState().selectedAdditionalServices =
+          _selectedAdditionalServices;
+      ServiceSelectionState().numberOfPlantsForAdditionalServices =
+          _numberOfPlantsForAdditionalServices;
+      ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
+      ServiceSelectionState().totalPottedCost = _totalCost;
+
+      print('Navigation data saved successfully');
+      print('Selected option: $_selectedOption');
+      print('Total cost: $_totalCost');
+
+      // Navigate to SelectPlants screen
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => const SelectPlants()));
+
+      print('Navigation completed successfully');
+    } catch (e, stackTrace) {
+      print('Error during navigation: $e');
+      print('Stack trace: $stackTrace');
+
+      // Show error snackbar to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Navigation Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              },
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override

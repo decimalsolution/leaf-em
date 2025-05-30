@@ -65,6 +65,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   // Loading state for button
   bool _isLoading = false;
+  bool _isPrefillingAddress = false;
 
   final AuthService _authService = AuthService();
 
@@ -175,6 +176,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       _getCurrentLocation();
     } else {
       _getCurrentLocation();
+      setState(() {
+        _isPrefillingAddress = true;
+      });
       _fetchAndPrefillServiceArea();
     }
   }
@@ -418,7 +422,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   Future<void> _fetchAndPrefillServiceArea() async {
     try {
       final accessToken = _authService.getAccessToken();
-      if (accessToken == null) return;
+      if (accessToken == null) {
+        setState(() {
+          _isPrefillingAddress = false;
+        });
+        return;
+      }
       final dio = _authService.getDio();
       final response = await dio.get(
         '$apiBaseUrl/service-areas/onboarding-service-area',
@@ -434,6 +443,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       }
     } catch (e) {
       print('Error fetching onboarding service area: $e');
+    } finally {
+      setState(() {
+        _isPrefillingAddress = false;
+      });
     }
   }
 
@@ -515,646 +528,677 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.05,
-                    vertical: screenHeight * 0.02,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+        child: Stack(
+          children: [
+            Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.05,
+                        vertical: screenHeight * 0.02,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Step 2:',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: AppColors.darkGreen,
-                              fontFamily: 'Unbounded-Bold',
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            widget.userType == 'Plant Parent'
-                                ? 'Add Parent Address'
-                                : 'Add Sitter Address',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.lightGreen,
-                              fontFamily: 'Unbounded-Medium',
-                            ),
-                          ),
-                          Spacer(),
-                          IconButton(
-                            icon: SvgPicture.asset(
-                              'assets/icons/user-rounded.svg',
-                              color: AppColors.lightGreen,
-                              width: screenWidth * 0.06,
-                            ),
-                            onPressed: () {
-                              widget.userType == 'Plant Parent'
-                                  ? Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => Parentprofile(
-                                            userType: '',
-                                            isLimitedView: true,
-                                          ),
-                                    ),
-                                  )
-                                  : Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => SitterProfile(
-                                            userType: '',
-                                            isLimitedView: true,
-                                          ),
-                                    ),
-                                  );
-                            },
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              if (widget.userType == 'Plant Parent') {
-                                showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    final double screenWidth =
-                                        MediaQuery.of(context).size.width;
-                                    final double screenHeight =
-                                        MediaQuery.of(context).size.height;
-                                    return AlertDialog(
-                                      contentPadding: EdgeInsets.all(
-                                        screenWidth * 0.05,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          screenWidth * 0.03,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Step 2:',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.darkGreen,
+                                  fontFamily: 'Unbounded-Bold',
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                widget.userType == 'Plant Parent'
+                                    ? 'Add Parent Address'
+                                    : 'Add Sitter Address',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.lightGreen,
+                                  fontFamily: 'Unbounded-Medium',
+                                ),
+                              ),
+                              Spacer(),
+                              IconButton(
+                                icon: SvgPicture.asset(
+                                  'assets/icons/user-rounded.svg',
+                                  color: AppColors.lightGreen,
+                                  width: screenWidth * 0.06,
+                                ),
+                                onPressed: () {
+                                  widget.userType == 'Plant Parent'
+                                      ? Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => Parentprofile(
+                                                userType: '',
+                                                isLimitedView: true,
+                                              ),
                                         ),
-                                      ),
-                                      backgroundColor: Colors.white,
-                                      content: SizedBox(
-                                        width: screenWidth * 0.8,
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              Icons.check_circle,
-                                              color: Colors.green,
-                                              size: screenWidth * 0.135,
-                                            ),
-                                            SizedBox(
-                                              height: screenHeight * 0.01,
-                                            ),
-                                            Text(
-                                              "Success",
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 20,
-                                                fontFamily: 'Unbounded-Medium',
+                                      )
+                                      : Navigator.of(context).pushReplacement(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => SitterProfile(
+                                                userType: '',
+                                                isLimitedView: true,
                                               ),
+                                        ),
+                                      );
+                                },
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  if (widget.userType == 'Plant Parent') {
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        final double screenWidth =
+                                            MediaQuery.of(context).size.width;
+                                        final double screenHeight =
+                                            MediaQuery.of(context).size.height;
+                                        return AlertDialog(
+                                          contentPadding: EdgeInsets.all(
+                                            screenWidth * 0.05,
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              screenWidth * 0.03,
                                             ),
-                                            SizedBox(
-                                              height: screenHeight * 0.01,
-                                            ),
-                                            Text(
-                                              "You've Completed Your Profile Successfully!",
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 16,
-                                                fontFamily: 'Outfit-Regular',
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              height: screenHeight * 0.02,
-                                            ),
-                                            SizedBox(
-                                              width: screenWidth * 0.3,
-                                              child: ElevatedButton(
-                                                onPressed: () {
-                                                  Navigator.of(context).pop();
-                                                  Navigator.of(context).push(
-                                                    MaterialPageRoute(
-                                                      builder:
-                                                          (
-                                                            context,
-                                                          ) => MainScreen(
-                                                            userType:
-                                                                widget.userType,
-                                                            initialIndex: 0,
-                                                          ),
-                                                    ),
-                                                  );
-                                                },
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      AppColors.primaryButton,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                          8.0,
-                                                        ),
-                                                  ),
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal:
-                                                        screenWidth * 0.1,
-                                                    vertical:
-                                                        screenHeight * 0.015,
+                                          ),
+                                          backgroundColor: Colors.white,
+                                          content: SizedBox(
+                                            width: screenWidth * 0.8,
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.check_circle,
+                                                  color: Colors.green,
+                                                  size: screenWidth * 0.135,
+                                                ),
+                                                SizedBox(
+                                                  height: screenHeight * 0.01,
+                                                ),
+                                                Text(
+                                                  "Success",
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    color: Colors.black,
+                                                    fontSize: 20,
+                                                    fontFamily:
+                                                        'Unbounded-Medium',
                                                   ),
                                                 ),
-                                                child: Text(
-                                                  'OK',
+                                                SizedBox(
+                                                  height: screenHeight * 0.01,
+                                                ),
+                                                Text(
+                                                  "You've Completed Your Profile Successfully!",
+                                                  textAlign: TextAlign.center,
                                                   style: TextStyle(
-                                                    color: Colors.white,
+                                                    color: Colors.black,
                                                     fontSize: 16,
                                                     fontFamily:
                                                         'Outfit-Regular',
                                                   ),
                                                 ),
-                                              ),
+                                                SizedBox(
+                                                  height: screenHeight * 0.02,
+                                                ),
+                                                SizedBox(
+                                                  width: screenWidth * 0.3,
+                                                  child: ElevatedButton(
+                                                    onPressed: () {
+                                                      Navigator.of(
+                                                        context,
+                                                      ).pop();
+                                                      Navigator.of(
+                                                        context,
+                                                      ).push(
+                                                        MaterialPageRoute(
+                                                          builder:
+                                                              (
+                                                                context,
+                                                              ) => MainScreen(
+                                                                userType:
+                                                                    widget
+                                                                        .userType,
+                                                                initialIndex: 0,
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor:
+                                                          AppColors
+                                                              .primaryButton,
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              8.0,
+                                                            ),
+                                                      ),
+                                                      padding:
+                                                          EdgeInsets.symmetric(
+                                                            horizontal:
+                                                                screenWidth *
+                                                                0.1,
+                                                            vertical:
+                                                                screenHeight *
+                                                                0.015,
+                                                          ),
+                                                    ),
+                                                    child: Text(
+                                                      'OK',
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                        fontSize: 16,
+                                                        fontFamily:
+                                                            'Outfit-Regular',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  } else {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => SitterBackground(
+                                              userType: widget.userType,
+                                            ),
                                       ),
                                     );
-                                  },
-                                );
-                              } else {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => SitterBackground(
-                                          userType: widget.userType,
-                                        ),
-                                  ),
-                                );
-                              }
-                            },
-                            child: Text('Skip'),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      ProgressDivider(
-                        userType: widget.userType,
-                        currentStep: widget.userType == 'Plant Parent' ? 2 : 2,
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Center(
-                        child: Text(
-                          widget.userType == 'Plant Parent'
-                              ? 'Add Parent Address'
-                              : 'Add Sitter Address',
-                          style: TextStyle(
-                            fontSize: 20,
-                            color: AppColors.mediumGreen,
-                            fontFamily: 'Unbounded-Medium',
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                '* ',
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                              Text(
-                                'Indicates a required field',
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Regular',
-                                ),
+                                  }
+                                },
+                                child: Text('Skip'),
                               ),
                             ],
                           ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomTextInput(
-                            controller: locationController,
-                            placeholder: 'Enter Location (Home/Office)*',
-                            maxLines: 1,
-                            keyboardType: TextInputType.text,
-                            hasError: _locationError != null,
-                            errorText: _locationError,
-                            onChanged: (value) {
-                              _validateLocation(value);
-                            },
+                          SizedBox(height: screenHeight * 0.01),
+                          ProgressDivider(
+                            userType: widget.userType,
+                            currentStep:
+                                widget.userType == 'Plant Parent' ? 2 : 2,
                           ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomSearchableDropdown(
-                            hintText: 'Select States *',
-                            items: [
-                              'Alabama',
-                              'Alaska',
-                              'Arizona',
-                              'Arkansas',
-                              'California',
-                              'Colorado',
-                              'Connecticut',
-                              'Delaware',
-                              'Florida',
-                              'Georgia',
-                              'Hawaii',
-                              'Idaho',
-                              'Illinois',
-                              'Indiana',
-                              'Iowa',
-                              'Kansas',
-                              'Kentucky',
-                              'Louisiana',
-                              'Maine',
-                              'Maryland',
-                              'Massachusetts',
-                              'Michigan',
-                              'Minnesota',
-                              'Mississippi',
-                              'Missouri',
-                              'Montana',
-                              'Nebraska',
-                              'Nevada',
-                              'New Hampshire',
-                              'New Jersey',
-                              'New Mexico',
-                              'New York',
-                              'North Carolina',
-                              'North Dakota',
-                              'Ohio',
-                              'Oklahoma',
-                              'Oregon',
-                              'Pennsylvania',
-                              'Rhode Island',
-                              'South Carolina',
-                              'South Dakota',
-                              'Tennessee',
-                              'Texas',
-                              'Utah',
-                              'Vermont',
-                              'Virginia',
-                              'Washington',
-                              'West Virginia',
-                              'Wisconsin',
-                              'Wyoming',
-                            ],
-                            selectedItems: [],
-                            initialValue: selectedState,
-                            hasError: _stateError != null,
-                            errorText: _stateError,
-                            onChanged: (value) {
-                              setState(() {
-                                selectedState = value;
-                              });
-                              _validateState(value!);
-                            },
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomTextInput(
-                            controller: cityController,
-                            placeholder: 'Enter City*',
-                            maxLines: 1,
-                            keyboardType: TextInputType.text,
-                            hasError: _cityError != null,
-                            errorText: _cityError,
-                            onChanged: (value) {
-                              _validateCity(value);
-                            },
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomTextInput(
-                            controller: zipCodeController,
-                            placeholder: 'Enter Zip Code*',
-                            maxLines: 1,
-                            keyboardType: TextInputType.number,
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(5),
-                            ],
-                            hasError: _zipCodeError != null,
-                            errorText: _zipCodeError,
-                            onChanged: (value) {
-                              _validateZipCode(value);
-                            },
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomTextInput(
-                            placeholder: 'Enter Street 1*',
-                            maxLines: 1,
-                            keyboardType: TextInputType.text,
-                            controller: street1Controller,
-                            hasError: _street1Error != null,
-                            errorText: _street1Error,
-                            onChanged: (value) {
-                              _validateStreet1(value);
-                            },
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomTextInput(
-                            placeholder: 'Enter Street 2',
-                            maxLines: 1,
-                            keyboardType: TextInputType.text,
-                            controller: street2Controller,
-                          ),
-                          if (widget.userType == 'Plant Parent') ...[
-                            SizedBox(height: screenHeight * 0.015),
-                            CustomTextInput(
-                              placeholder: 'Apartment Number*',
-                              maxLines: 1,
-                              controller: apartmentNumberController,
-                              keyboardType: TextInputType.number,
-                              hasError: _apartmentError != null,
-                              errorText: _apartmentError,
-                              onChanged: (value) {
-                                _validateApartmentNumber(value);
-                              },
-                            ),
-                            SizedBox(height: screenHeight * 0.015),
-                            Text(
-                              'Entry Instructions',
+                          SizedBox(height: screenHeight * 0.01),
+                          Center(
+                            child: Text(
+                              widget.userType == 'Plant Parent'
+                                  ? 'Add Parent Address'
+                                  : 'Add Sitter Address',
                               style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Medium',
-                              ),
-                            ),
-                            SizedBox(height: screenHeight * 0.015),
-                            TextField(
-                              controller: entryInstructionsController,
-                              maxLines: 3,
-                              style: TextStyle(
-                                color: Colors.black,
                                 fontSize: 20,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
-                              ),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: Colors.white,
-                                hintText:
-                                    'Let your sitter know how to get into your home/office...',
-                                hintStyle: TextStyle(
-                                  color: Color(0xff6C6963),
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Thin',
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
+                                color: AppColors.mediumGreen,
+                                fontFamily: 'Unbounded-Medium',
                               ),
                             ),
-                            SizedBox(height: screenHeight * 0.015),
-                            SizedBox(
-                              height: screenHeight * 0.3,
-                              child:
-                                  _selectedPosition == null
-                                      ? Center(
-                                        child: CircularProgressIndicator(
-                                          color: AppColors.primaryButton,
-                                        ),
-                                      )
-                                      : _buildGoogleMap(
-                                        selectedPosition: _selectedPosition!,
-                                        markers: _markers,
-                                        scrollGesturesEnabled: false,
-                                        showRadius: false,
-                                        onMapCreated: (controller) {
-                                          _mapController = controller;
-                                          _mapInitialized = true;
-                                          if (_pendingServiceAreaData != null) {
-                                            _applyServiceAreaPrefill(
-                                              _pendingServiceAreaData!,
-                                            );
-                                            _pendingServiceAreaData = null;
-                                          }
-                                        },
-                                      ),
-                            ),
-                          ],
-                          if (widget.userType != 'Plant Parent') ...[
-                            SizedBox(height: screenHeight * 0.015),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    '* ',
+                                    style: TextStyle(
+                                      color: AppColors.coral,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Indicates a required field',
+                                    style: TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Regular',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomTextInput(
+                                controller: locationController,
+                                placeholder: 'Enter Location (Home/Office)*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                hasError: _locationError != null,
+                                errorText: _locationError,
+                                onChanged: (value) {
+                                  _validateLocation(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomSearchableDropdown(
+                                hintText: 'Select States *',
+                                items: [
+                                  'Alabama',
+                                  'Alaska',
+                                  'Arizona',
+                                  'Arkansas',
+                                  'California',
+                                  'Colorado',
+                                  'Connecticut',
+                                  'Delaware',
+                                  'Florida',
+                                  'Georgia',
+                                  'Hawaii',
+                                  'Idaho',
+                                  'Illinois',
+                                  'Indiana',
+                                  'Iowa',
+                                  'Kansas',
+                                  'Kentucky',
+                                  'Louisiana',
+                                  'Maine',
+                                  'Maryland',
+                                  'Massachusetts',
+                                  'Michigan',
+                                  'Minnesota',
+                                  'Mississippi',
+                                  'Missouri',
+                                  'Montana',
+                                  'Nebraska',
+                                  'Nevada',
+                                  'New Hampshire',
+                                  'New Jersey',
+                                  'New Mexico',
+                                  'New York',
+                                  'North Carolina',
+                                  'North Dakota',
+                                  'Ohio',
+                                  'Oklahoma',
+                                  'Oregon',
+                                  'Pennsylvania',
+                                  'Rhode Island',
+                                  'South Carolina',
+                                  'South Dakota',
+                                  'Tennessee',
+                                  'Texas',
+                                  'Utah',
+                                  'Vermont',
+                                  'Virginia',
+                                  'Washington',
+                                  'West Virginia',
+                                  'Wisconsin',
+                                  'Wyoming',
+                                ],
+                                selectedItems: [],
+                                initialValue: selectedState,
+                                hasError: _stateError != null,
+                                errorText: _stateError,
+                                onChanged: (value) {
+                                  setState(() {
+                                    selectedState = value;
+                                  });
+                                  _validateState(value!);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomTextInput(
+                                controller: cityController,
+                                placeholder: 'Enter City*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                hasError: _cityError != null,
+                                errorText: _cityError,
+                                onChanged: (value) {
+                                  _validateCity(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomTextInput(
+                                controller: zipCodeController,
+                                placeholder: 'Enter Zip Code*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(5),
+                                ],
+                                hasError: _zipCodeError != null,
+                                errorText: _zipCodeError,
+                                onChanged: (value) {
+                                  _validateZipCode(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomTextInput(
+                                placeholder: 'Enter Street 1*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                controller: street1Controller,
+                                hasError: _street1Error != null,
+                                errorText: _street1Error,
+                                onChanged: (value) {
+                                  _validateStreet1(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.015),
+                              CustomTextInput(
+                                placeholder: 'Enter Street 2',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                controller: street2Controller,
+                              ),
+                              if (widget.userType == 'Plant Parent') ...[
+                                SizedBox(height: screenHeight * 0.015),
+                                CustomTextInput(
+                                  placeholder: 'Apartment Number*',
+                                  maxLines: 1,
+                                  controller: apartmentNumberController,
+                                  keyboardType: TextInputType.number,
+                                  hasError: _apartmentError != null,
+                                  errorText: _apartmentError,
+                                  onChanged: (value) {
+                                    _validateApartmentNumber(value);
+                                  },
+                                ),
+                                SizedBox(height: screenHeight * 0.015),
                                 Text(
-                                  "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                                  'Entry Instructions',
                                   style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Regular',
                                     color: Colors.black,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
                                   ),
                                 ),
-                                SliderTheme(
-                                  data: SliderTheme.of(context).copyWith(
-                                    trackHeight: 4.0,
-                                    thumbShape: RoundSliderThumbShape(
-                                      enabledThumbRadius: 8.0,
-                                    ),
-                                    overlayShape: RoundSliderOverlayShape(
-                                      overlayRadius: 16.0,
-                                    ),
-                                    tickMarkShape: RoundSliderTickMarkShape(
-                                      tickMarkRadius: 2.0,
-                                    ),
-                                    showValueIndicator:
-                                        ShowValueIndicator.always,
+                                SizedBox(height: screenHeight * 0.015),
+                                TextField(
+                                  controller: entryInstructionsController,
+                                  maxLines: 3,
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 20,
+                                    fontFamily: 'Outfit-Thin',
+                                    fontWeight: FontWeight.w900,
                                   ),
-                                  child: Slider(
-                                    value: metersToMiles(_radius),
-                                    min: 0,
-                                    max: 50,
-                                    divisions: 50,
-                                    activeColor: AppColors.primaryButton,
-                                    label:
-                                        "${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                    onChanged: (newMiles) {
-                                      setState(() {
-                                        _radius = milesToMeters(newMiles);
-                                      });
-                                    },
+                                  decoration: InputDecoration(
+                                    filled: true,
+                                    fillColor: Colors.white,
+                                    hintText:
+                                        'Let your sitter know how to get into your home/office...',
+                                    hintStyle: TextStyle(
+                                      color: Color(0xff6C6963),
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Thin',
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16.0,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      _buildTickLabel("0"),
-                                      _buildTickLabel("10"),
-                                      _buildTickLabel("20"),
-                                      _buildTickLabel("30"),
-                                      _buildTickLabel("40"),
-                                      _buildTickLabel("50"),
-                                    ],
-                                  ),
+                                SizedBox(height: screenHeight * 0.015),
+                                SizedBox(
+                                  height: screenHeight * 0.3,
+                                  child:
+                                      _selectedPosition == null
+                                          ? Center(
+                                            child: CircularProgressIndicator(
+                                              color: AppColors.primaryButton,
+                                            ),
+                                          )
+                                          : _buildGoogleMap(
+                                            selectedPosition:
+                                                _selectedPosition!,
+                                            markers: _markers,
+                                            scrollGesturesEnabled: false,
+                                            showRadius: false,
+                                            onMapCreated: (controller) {
+                                              _mapController = controller;
+                                              _mapInitialized = true;
+                                              if (_pendingServiceAreaData !=
+                                                  null) {
+                                                _applyServiceAreaPrefill(
+                                                  _pendingServiceAreaData!,
+                                                );
+                                                _pendingServiceAreaData = null;
+                                              }
+                                            },
+                                          ),
                                 ),
                               ],
-                            ),
-                            SizedBox(height: screenHeight * 0.02),
-                            TextField(
-                              controller: addnewaddressController,
-                              keyboardType: TextInputType.streetAddress,
-                              maxLines: 1,
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Search service area address',
-                                hintStyle: TextStyle(
-                                  color: AppColors.gray,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: Colors.red,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.04,
-                                  vertical: screenHeight * 0.015,
-                                ),
-                                suffixIcon: Icon(Icons.search),
-                              ),
-                              onSubmitted: (value) {
-                                _searchAddress(value);
-                              },
-                            ),
-                            SizedBox(height: screenHeight * 0.015),
-                            SizedBox(
-                              height: screenHeight * 0.3,
-                              child:
-                                  _selectedPosition == null
-                                      ? Center(
-                                        child: CircularProgressIndicator(
-                                          color: AppColors.primaryButton,
+                              if (widget.userType != 'Plant Parent') ...[
+                                SizedBox(height: screenHeight * 0.015),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Text(
+                                      "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontFamily: 'Outfit-Regular',
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                    SliderTheme(
+                                      data: SliderTheme.of(context).copyWith(
+                                        trackHeight: 4.0,
+                                        thumbShape: RoundSliderThumbShape(
+                                          enabledThumbRadius: 8.0,
                                         ),
-                                      )
-                                      : _buildGoogleMap(
-                                        selectedPosition: _selectedPosition!,
-                                        markers: _markers,
-                                        scrollGesturesEnabled: true,
-                                        showRadius: true,
-                                        radius: _radius,
-                                        onTap: (position) {
+                                        overlayShape: RoundSliderOverlayShape(
+                                          overlayRadius: 16.0,
+                                        ),
+                                        tickMarkShape: RoundSliderTickMarkShape(
+                                          tickMarkRadius: 2.0,
+                                        ),
+                                        showValueIndicator:
+                                            ShowValueIndicator.always,
+                                      ),
+                                      child: Slider(
+                                        value: metersToMiles(_radius),
+                                        min: 0,
+                                        max: 50,
+                                        divisions: 50,
+                                        activeColor: AppColors.primaryButton,
+                                        label:
+                                            "${metersToMiles(_radius).toStringAsFixed(0)} miles",
+                                        onChanged: (newMiles) {
                                           setState(() {
-                                            _selectedPosition = position;
-                                            _updateAddressFromLatLng(position);
-                                            _updateMarker(position);
+                                            _radius = milesToMeters(newMiles);
                                           });
                                         },
-                                        onMapCreated: (controller) {
-                                          _mapController = controller;
-                                          _mapInitialized = true;
-                                          if (_pendingServiceAreaData != null) {
-                                            _applyServiceAreaPrefill(
-                                              _pendingServiceAreaData!,
-                                            );
-                                            _pendingServiceAreaData = null;
-                                          }
-                                        },
                                       ),
-                            ),
-                          ],
-                          SizedBox(height: screenHeight * 0.03),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16.0,
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          _buildTickLabel("0"),
+                                          _buildTickLabel("10"),
+                                          _buildTickLabel("20"),
+                                          _buildTickLabel("30"),
+                                          _buildTickLabel("40"),
+                                          _buildTickLabel("50"),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: screenHeight * 0.02),
+                                TextField(
+                                  controller: addnewaddressController,
+                                  keyboardType: TextInputType.streetAddress,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Thin',
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Search service area address',
+                                    hintStyle: TextStyle(
+                                      color: AppColors.gray,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Thin',
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColors.darkGreen,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    errorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.035,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: Colors.red,
+                                        width: screenWidth * 0.003,
+                                      ),
+                                    ),
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.04,
+                                      vertical: screenHeight * 0.015,
+                                    ),
+                                    suffixIcon: Icon(Icons.search),
+                                  ),
+                                  onSubmitted: (value) {
+                                    _searchAddress(value);
+                                  },
+                                ),
+                                SizedBox(height: screenHeight * 0.015),
+                                SizedBox(
+                                  height: screenHeight * 0.3,
+                                  child:
+                                      _selectedPosition == null
+                                          ? Center(
+                                            child: CircularProgressIndicator(
+                                              color: AppColors.primaryButton,
+                                            ),
+                                          )
+                                          : _buildGoogleMap(
+                                            selectedPosition:
+                                                _selectedPosition!,
+                                            markers: _markers,
+                                            scrollGesturesEnabled: true,
+                                            showRadius: true,
+                                            radius: _radius,
+                                            onTap: (position) {
+                                              setState(() {
+                                                _selectedPosition = position;
+                                                _updateAddressFromLatLng(
+                                                  position,
+                                                );
+                                                _updateMarker(position);
+                                              });
+                                            },
+                                            onMapCreated: (controller) {
+                                              _mapController = controller;
+                                              _mapInitialized = true;
+                                              if (_pendingServiceAreaData !=
+                                                  null) {
+                                                _applyServiceAreaPrefill(
+                                                  _pendingServiceAreaData!,
+                                                );
+                                                _pendingServiceAreaData = null;
+                                              }
+                                            },
+                                          ),
+                                ),
+                              ],
+                              SizedBox(height: screenHeight * 0.03),
+                            ],
+                          ),
                         ],
                       ),
-                    ],
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: screenWidth * 0.03,
+                      right: screenWidth * 0.03,
+                      bottom:
+                          MediaQuery.of(context).viewInsets.bottom > 0
+                              ? screenHeight * 0.02
+                              : screenHeight * 0.02,
+                    ),
+                    child: CustomButton(
+                      text: 'NEXT',
+                      onPressed: _isLoading ? null : () => _handleNextPressed(),
+                      isLoading: _isLoading,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (_isPrefillingAddress)
+              Container(
+                color: Colors.black.withOpacity(0.3),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryButton,
                   ),
                 ),
               ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.03,
-                  right: screenWidth * 0.03,
-                  bottom:
-                      MediaQuery.of(context).viewInsets.bottom > 0
-                          ? screenHeight * 0.02
-                          : screenHeight * 0.02,
-                ),
-                child: CustomButton(
-                  text: 'NEXT',
-                  onPressed: _isLoading ? null : () => _handleNextPressed(),
-                  isLoading: _isLoading,
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );

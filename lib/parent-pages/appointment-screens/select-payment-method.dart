@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
+import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class SelectPaymentMethod extends StatefulWidget {
@@ -132,7 +133,7 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
                 },
               ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () => showAddCardBottomSheet(context),
         backgroundColor: AppColors.primaryButton,
         shape: CircleBorder(),
         child: Icon(Icons.add, size: screenWidth * 0.06, color: Colors.white),
@@ -152,6 +153,23 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
           },
         ),
       ),
+    );
+  }
+
+  void showAddCardBottomSheet(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(screenWidth * 0.03),
+        ),
+      ),
+      builder: (context) {
+        return AddCardBottomSheet();
+      },
     );
   }
 }

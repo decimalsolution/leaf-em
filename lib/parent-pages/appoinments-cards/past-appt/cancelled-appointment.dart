@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class CancelledAppointment extends StatefulWidget {
@@ -19,6 +19,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
       'address': '123 Leaf Street',
       'date': '02/06/2025',
       'time': '12:00 am - 11:00 pm',
+      'status': 'cancelled',
     },
   ];
 
@@ -49,15 +50,20 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
       body:
           hasCancelledAppointment
               ? ListView.builder(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.01,
-                ),
+                padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: cancelledAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = cancelledAppointments[index];
+                  final status = appointment['status'] ?? 'cancelled';
                   return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.02),
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
+                    ),
                     color: Colors.white,
                     child: Padding(
                       padding: EdgeInsets.all(screenWidth * 0.03),
@@ -93,6 +99,30 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              Spacer(),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      status == 'cancelled'
+                                          ? AppColors.coral
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                ),
+                                child: Text(
+                                  status == 'cancelled' ? 'CANCELLED' : '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.cream,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -148,49 +178,20 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                           SizedBox(height: screenHeight * 0.015),
                           Divider(),
                           SizedBox(height: screenHeight * 0.015),
-                          Text(
-                            'This appointment was cancelled.',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Medium',
-                              color: Colors.red,
+                          Center(
+                            child: CustomButton(
+                              text: 'BOOK AGAIN',
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return Bookappointment();
+                                    },
+                                  ),
+                                );
+                              },
                             ),
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => BookAppointmnet(),
-                                    ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  'BOOK AGAIN',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
@@ -227,7 +228,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => BookAppointmnet(),
+                            builder: (context) => Bookappointment(),
                           ),
                         );
                       },

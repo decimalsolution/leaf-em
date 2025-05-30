@@ -5,13 +5,25 @@ import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart'; // Add this import
 
 class Bookappointment extends StatefulWidget {
+  const Bookappointment({super.key});
+
   @override
   _BookappointmentState createState() => _BookappointmentState();
 }
 
 class _BookappointmentState extends State<Bookappointment> {
+  List<String> selectedServices = [];
+  String selectedLocation = "Location";
+  String? currentLocation;
+  bool showInfoBox = true;
+  String? selectedRatingFilter = 'All Ratings';
+  bool isLoadingLocation = false;
+  bool shouldShowLocation = false; // Flag to control when to show location
+
   final List<String> availableServices = [
     "Propagation",
     "Frost Prep - Beds",
@@ -72,10 +84,107 @@ class _BookappointmentState extends State<Bookappointment> {
     },
   ];
 
-  List<String> selectedServices = [];
-  String selectedLocation = "Location";
-  bool showInfoBox = true;
-  String? selectedRatingFilter = 'All Ratings';
+  @override
+  void initState() {
+    super.initState();
+    // Don't automatically get location on init
+    // _getCurrentLocation();
+  }
+
+  Future<void> _getCurrentLocation() async {
+    setState(() {
+      isLoadingLocation = true;
+    });
+
+    try {
+      bool serviceEnabled;
+      LocationPermission permission;
+
+      serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() {
+          currentLocation = "Location services are disabled";
+          isLoadingLocation = false;
+          shouldShowLocation = true;
+        });
+        return;
+      }
+
+      permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          setState(() {
+            currentLocation = "Location permissions are denied";
+            isLoadingLocation = false;
+            shouldShowLocation = true;
+          });
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        setState(() {
+          currentLocation = "Location permissions are permanently denied";
+          isLoadingLocation = false;
+          shouldShowLocation = true;
+        });
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      // Convert coordinates to address using reverse geocoding
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks[0];
+        String address = '';
+
+        // Build a readable address
+        if (place.street != null && place.street!.isNotEmpty) {
+          address += place.street!;
+        }
+        if (place.locality != null && place.locality!.isNotEmpty) {
+          if (address.isNotEmpty) address += ', ';
+          address += place.locality!;
+        }
+        if (place.administrativeArea != null &&
+            place.administrativeArea!.isNotEmpty) {
+          if (address.isNotEmpty) address += ', ';
+          address += place.administrativeArea!;
+        }
+        if (place.country != null && place.country!.isNotEmpty) {
+          if (address.isNotEmpty) address += ', ';
+          address += place.country!;
+        }
+
+        setState(() {
+          currentLocation = address.isNotEmpty ? address : "Address not found";
+          isLoadingLocation = false;
+          shouldShowLocation = true; // Show location after getting it
+        });
+      } else {
+        setState(() {
+          currentLocation = "Address not found";
+          isLoadingLocation = false;
+          shouldShowLocation = true;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        currentLocation = "Error getting location: ${e.toString()}";
+        isLoadingLocation = false;
+        shouldShowLocation = true;
+      });
+    }
+  }
+
   List<Map<String, String>> getFilteredSitters() {
     if (selectedRatingFilter == 'All Ratings') {
       return sitters;
@@ -124,23 +233,80 @@ class _BookappointmentState extends State<Bookappointment> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      "Your Location",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Medium',
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          "Your Location",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                        if (isLoadingLocation) ...[
+                          SizedBox(width: screenWidth * 0.02),
+                          SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
                     SizedBox(height: screenHeight * 0.005),
-                    Text(
-                      "Click on edit to add your location",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Medium',
+                    if (shouldShowLocation) ...[
+                      Text(
+                        isLoadingLocation
+                            ? "Getting your location..."
+                            : (currentLocation == null ||
+                                currentLocation!.isEmpty)
+                            ? "Unable to get location"
+                            : currentLocation!,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                        ),
                       ),
-                    ),
+                      // Add refresh button
+                      if (!isLoadingLocation && currentLocation != null) ...[
+                        SizedBox(height: screenHeight * 0.01),
+                        GestureDetector(
+                          onTap: _getCurrentLocation,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.refresh,
+                                color: Colors.white70,
+                                size: 16,
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                "Refresh location",
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ] else ...[
+                      Text(
+                        "Select a location to see your current address",
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                      ),
+                    ],
                     SizedBox(height: screenHeight * 0.01),
                     Row(
                       children: [
@@ -154,6 +320,13 @@ class _BookappointmentState extends State<Bookappointment> {
                             onChanged: (value) {
                               setState(() {
                                 selectedLocation = value ?? "Location";
+                                // Get current location when a location is selected
+                                if (value != null && value != "Location") {
+                                  _getCurrentLocation();
+                                } else {
+                                  shouldShowLocation = false;
+                                  currentLocation = null;
+                                }
                               });
                             },
                             hasError: false,
@@ -400,7 +573,7 @@ class _BookappointmentState extends State<Bookappointment> {
                                     ),
                                     SizedBox(width: screenWidth * 0.01),
                                     Text(
-                                      "${sitter["rating"]}/5", // Ensure rating is displayed
+                                      "${sitter["rating"]}/5",
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontFamily: 'Outfit-Medium',

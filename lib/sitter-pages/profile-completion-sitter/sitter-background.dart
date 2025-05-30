@@ -22,9 +22,10 @@ class SitterBackground extends StatefulWidget {
 }
 
 class _SitterBackgroundState extends State<SitterBackground> {
-  final TextEditingController sitterBioController = TextEditingController();
-  final TextEditingController sitterExperienceController =
-      TextEditingController();
+  final sitterBioController = TextEditingController();
+  final sitterExperienceController = TextEditingController();
+  String? sitterBioError;
+  String? sitterExperienceError;
   List<String> selectedSkills = [];
   bool isLoading = false;
   bool _hasPrefilled = false;
@@ -57,6 +58,61 @@ class _SitterBackgroundState extends State<SitterBackground> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result['message'] ?? 'Profile update failed')),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    sitterBioController.dispose();
+    sitterExperienceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void initState() {
+    sitterBioController.addListener(() {
+      setState(() {
+        sitterBioError = null;
+      });
+    });
+    sitterExperienceController.addListener(() {
+      setState(() {
+        sitterExperienceError = null;
+      });
+    });
+    super.initState();
+  }
+
+  void validateInputs() {
+    setState(() {
+      sitterBioError =
+          sitterBioController.text.isEmpty ? 'Please enter a bio.' : null;
+      sitterExperienceError =
+          sitterExperienceController.text.isEmpty
+              ? 'Please enter your years of experience.'
+              : null;
+    });
+  }
+
+  void clearInputs() {
+    sitterBioController.clear();
+    sitterExperienceController.clear();
+    setState(() {
+      sitterBioError = null;
+      sitterExperienceError = null;
+    });
+  }
+
+  void submitForm() {
+    validateInputs();
+    if (sitterBioError == null && sitterExperienceError == null) {
+      // Proceed with form submission
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => RateSkills(userType: widget.userType),
+        ),
       );
     }
   }

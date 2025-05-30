@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/parent-pages/chats/parent-chats.dart';
+import 'package:leaf_em/screens/chats/chats.dart';
 import 'package:leaf_em/parent-pages/my-plants.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/screens/homescreen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointments-parent.dart';
 import 'package:leaf_em/sitter-pages/appointment-sitter.dart';
-import 'package:leaf_em/sitter-pages/chats-sitter.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/sitter-pages/wallet.dart';
 import 'package:leaf_em/widgets/bottom-navigation.dart';
@@ -48,7 +47,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       const AppointmentsParent(),
       const MyPlants(),
-      ParentChats(),
+      const Chats(),
       Parentprofile(userType: widget.userType),
       const ParentProfileInfo(),
     ];
@@ -65,7 +64,7 @@ class _MainScreenState extends State<MainScreen> {
       ),
       AppointmentSitter(),
       Wallet(),
-      const ChatsSitter(),
+      const Chats(),
       SitterProfile(userType: widget.userType),
     ];
     isPlantSitter = isSitter;

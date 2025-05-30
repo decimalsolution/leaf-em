@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
@@ -22,6 +23,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
       'address': '123 Green Street, LA',
       'date': '05/06/2025',
       'time': '8:00 am - 5:00 pm',
+      'status': 'completed',
     },
     {
       'appointmentNo': '#124',
@@ -29,6 +31,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
       'address': '789 Flower Road, NY',
       'date': '07/06/2025',
       'time': '10:00 am - 6:00 pm',
+      'status': 'completed',
     },
   ];
 
@@ -101,14 +104,19 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
       body:
           isCompleted
               ? ListView.builder(
-                padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
+                padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: completedAppointments.length,
                 itemBuilder: (context, index) {
-                  var appointment = completedAppointments[index];
+                  final appointment = completedAppointments[index];
+                  final status = appointment['status'];
                   return Card(
-                    margin: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.03,
-                      vertical: screenHeight * 0.01,
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
                     ),
                     color: Colors.white,
                     child: Padding(
@@ -147,6 +155,29 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 ],
                               ),
                               Spacer(),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      status == 'completed'
+                                          ? Colors.green[100]
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                ),
+                                child: Text(
+                                  status == 'completed' ? 'COMPLETED' : '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ),
                               GestureDetector(
                                 onTapDown:
                                     (details) => _showPopupMenu(
@@ -211,34 +242,34 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                           ),
                           SizedBox(height: screenHeight * 0.015),
                           Divider(),
-                          SizedBox(height: screenHeight * 0.005),
-                          Row(
-                            children: [
-                              Text(
-                                'Status:',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                'Completed',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
                           SizedBox(height: screenHeight * 0.015),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+                              SizedBox(
+                                width: screenWidth * 0.4,
+                                child: CustomButton(
+                                  text: 'REVIEW & TIP',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => WriteReviewScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
                               OutlinedButton(
-                                onPressed: () {},
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => RequestServices(),
+                                    ),
+                                  );
+                                },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: screenWidth * 0.1,
@@ -261,20 +292,6 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 ),
                               ),
                               SizedBox(width: screenWidth * 0.02),
-                              SizedBox(
-                                width: screenWidth * 0.4,
-                                child: CustomButton(
-                                  text: 'REVIEW & TIP',
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => WriteReviewScreen(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
                             ],
                           ),
                         ],

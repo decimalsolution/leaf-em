@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/tab-pages/bed-garden.dart';
 import 'package:leaf_em/tab-pages/potted-plants.dart';
+import 'package:leaf_em/widgets/progress-divider.dart';
 
 class RequestServices extends StatefulWidget {
   const RequestServices({super.key});
@@ -35,32 +36,43 @@ class _RequestServicesState extends State<RequestServices> {
       },
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          automaticallyImplyLeading: false,
-          titleSpacing: screenWidth * -0.03,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
-          title: Text(
-            "Request Services",
-            style: TextStyle(
-              color: AppColors.mediumGreen,
-              fontSize: 24,
-              fontFamily: 'Unbounded-Bold',
-            ),
-          ),
-        ),
+        // appBar: AppBar(
+        //   backgroundColor: Colors.transparent,
+        //   elevation: 0,
+        //   automaticallyImplyLeading: false,
+        //   titleSpacing: screenWidth * -0.03,
+        //   leading: IconButton(
+        //     icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
+        //     onPressed: () {
+        //       Navigator.pop(context);
+        //     },
+        //   ),
+        //   title: Text(
+        //     "Request Services",
+        //     style: TextStyle(
+        //       color: AppColors.mediumGreen,
+        //       fontSize: 24,
+        //       fontFamily: 'Unbounded-Bold',
+        //     ),
+        //   ),
+        // ),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(screenWidth * 0.03),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
+                Text(
+                  'Request Services',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.lightGreen,
+                    fontFamily: 'Unbounded-Medium',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                ProgressDivider(currentStep: 2, totalSteps: 6),
+                SizedBox(height: screenHeight * 0.02),
                 Center(
                   child: Container(
                     width: screenWidth * 0.7,
@@ -69,7 +81,6 @@ class _RequestServicesState extends State<RequestServices> {
                       horizontal: screenWidth * 0.07,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.darkGreen,
                       borderRadius: BorderRadius.circular(screenWidth * 0.04),
                     ),
                     child: Row(
@@ -120,13 +131,17 @@ class _RequestServicesState extends State<RequestServices> {
           margin: EdgeInsets.all(size.width * 0.02),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(12),
+            color: isSelected ? AppColors.darkGreen : Colors.white,
+            borderRadius: BorderRadius.circular(size.width * 0.03),
+            border: Border.all(
+              color: isSelected ? Colors.white : AppColors.primaryButton,
+              width: isSelected ? size.width * 0.005 : size.width * 0.002,
+            ),
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: isSelected ? Colors.black : Colors.white,
+              color: isSelected ? Colors.white : Colors.black,
               fontFamily: 'Outfit-Thin',
               fontWeight: FontWeight.w900,
               fontSize: 16,

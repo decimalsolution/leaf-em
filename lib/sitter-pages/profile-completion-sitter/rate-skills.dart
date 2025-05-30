@@ -343,8 +343,17 @@ class _RateSkillsState extends State<RateSkills> {
 
   Widget _buildHeader(double screenWidth) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
+        Text(
+          'Step 4:',
+          style: TextStyle(
+            fontSize: 16,
+            color: AppColors.darkGreen,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+        SizedBox(width: screenWidth * 0.02),
         Text(
           'Rate Skills',
           style: TextStyle(
@@ -353,6 +362,7 @@ class _RateSkillsState extends State<RateSkills> {
             fontFamily: 'Unbounded-Medium',
           ),
         ),
+        Spacer(),
         IconButton(
           icon: SvgPicture.asset(
             'assets/icons/user-rounded.svg',

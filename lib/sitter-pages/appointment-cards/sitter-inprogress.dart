@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
-// ignore: must_be_immutable
 class SitterInProgress extends StatefulWidget {
   const SitterInProgress({super.key});
 
@@ -12,14 +12,36 @@ class SitterInProgress extends StatefulWidget {
 }
 
 class _SitterInProgressState extends State<SitterInProgress> {
-  bool hasAppointment = true;
+  bool hasInProgressAppointments = true;
+
+  List<Map<String, dynamic>> inProgressAppointments = [
+    {
+      'appointmentNo': '#12345',
+      'parentName': 'Parent Name 1',
+      'address': '123 Green Street, City',
+      'date': '02/06/2025',
+      'time': '12:00 am - 11:00 pm',
+      'status': 'In Progress',
+    },
+    {
+      'appointmentNo': '#67890',
+      'parentName': 'Parent Name 2',
+      'address': '456 Leaf Avenue, City',
+      'date': '05/06/2025',
+      'time': '10:00 am - 5:00 pm',
+      'status': 'In Progress',
+    },
+  ];
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
+        titleSpacing: -screenWidth * 0.03,
         title: Text(
           'In Progress Appointment',
           style: TextStyle(
@@ -27,12 +49,6 @@ class _SitterInProgressState extends State<SitterInProgress> {
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
-        ),
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontFamily: 'Unbounded-Bold',
-          color: AppColors.cream,
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
@@ -42,185 +58,185 @@ class _SitterInProgressState extends State<SitterInProgress> {
         ),
       ),
       body:
-          hasAppointment
-              ? Card(
-                margin: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.01,
-                ),
-                color: Colors.white,
-                child: Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+          hasInProgressAppointments
+              ? ListView.builder(
+                padding: EdgeInsets.all(screenWidth * 0.03),
+                itemCount: inProgressAppointments.length,
+                itemBuilder: (context, index) {
+                  var appointment = inProgressAppointments[index];
+                  final status = appointment['status'] ?? 'In Progress';
+                  return Card(
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
+                    ),
+                    color: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.all(screenWidth * 0.03),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: screenWidth * 0.065,
-                            backgroundImage: AssetImage(
-                              'assets/images/profile.png',
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          Row(
                             children: [
-                              Text(
-                                'Appointment No. #',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.grey[600],
+                              CircleAvatar(
+                                radius: screenWidth * 0.065,
+                                backgroundImage: AssetImage(
+                                  'assets/images/profile.png',
                                 ),
                               ),
-                              Text(
-                                'Parent Name',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                          Spacer(),
-                          // GestureDetector(
-                          //   onTapDown:
-                          //       (details) => _showPopupMenu(
-                          //         context,
-                          //         details.globalPosition,
-                          //       ),
-                          //   child: Icon(Icons.more_vert, color: Colors.grey),
-                          // ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Row(
-                        children: [
-                          Icon(Icons.location_on_outlined, color: Colors.grey),
-                          SizedBox(width: screenWidth * 0.02),
-                          Expanded(
-                            child: Text(
-                              'Address',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit',
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.007),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            '02/06/2025',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit',
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Icon(Icons.access_time, color: Colors.grey),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            '12:00 am - 11:00 pm',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.black87,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Divider(),
-                      SizedBox(height: screenHeight * 0.005),
-                      Row(
-                        children: [
-                          Text(
-                            'Status:',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit',
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            'In Progress',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.black87,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          SizedBox(
-                            width: screenWidth * 0.4,
-                            child: OutlinedButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => CheckOutScreen(),
+                              SizedBox(width: screenWidth * 0.03),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit',
+                                      color: Colors.grey[600],
+                                    ),
                                   ),
-                                );
-                              },
-                              style: OutlinedButton.styleFrom(
+                                  Text(
+                                    appointment['parentName'],
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Bold',
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Spacer(),
+                              Container(
                                 padding: EdgeInsets.symmetric(
-                                  vertical: screenHeight * 0.014,
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
                                 ),
-                                side: BorderSide(color: AppColors.darkGreen),
-                                shape: RoundedRectangleBorder(
-                                  side: BorderSide(color: AppColors.darkGreen),
+                                decoration: BoxDecoration(
+                                  color:
+                                      status == 'In Progress'
+                                          ? Colors.green[200]
+                                          : Colors.transparent,
                                   borderRadius: BorderRadius.circular(
                                     screenWidth * 0.02,
                                   ),
                                 ),
-                              ),
-                              child: Text(
-                                'CHECK IN',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Medium',
-                                  color: AppColors.darkGreen,
+                                child: Text(
+                                  status == 'In Progress' ? 'IN PROGRESS' : '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                          SizedBox(width: screenWidth * 0.02),
-                          SizedBox(
-                            width: screenWidth * 0.4,
-                            child: CustomButton(
-                              text: 'CANCEL',
-                              onPressed: () {},
-                            ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Expanded(
+                                child: Text(
+                                  appointment['address'],
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit',
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.007),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['date'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.03),
+                              Icon(Icons.access_time, color: Colors.grey),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['time'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black87,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Divider(),
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: screenWidth * 0.7,
+                                child: CustomButton(
+                                  text: 'CHECK OUT',
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => CheckOutScreen(),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              Container(
+                                height: screenHeight * 0.04,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
+                                    width: screenWidth * 0.002,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  onPressed: () {},
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/chat.svg',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               )
               : Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.max,
                   children: [
                     Image.asset(
                       'assets/images/plant.png',

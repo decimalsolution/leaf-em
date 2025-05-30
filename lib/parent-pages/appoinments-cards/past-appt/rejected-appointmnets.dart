@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/book-appointment.dart';
+import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class RejectedAppointmnet extends StatefulWidget {
@@ -11,7 +11,27 @@ class RejectedAppointmnet extends StatefulWidget {
 }
 
 class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
-  bool hasRejectedAppointment = true; // Toggle this for testing the empty state
+  bool hasRejectedAppointment = true;
+
+  final List<Map<String, dynamic>> rejectedAppointments = [
+    {
+      'appointmentNo': '001',
+      'sitterName': 'Sitter One',
+      'address': '123 Leaf Street',
+      'date': '02/06/2025',
+      'time': '12:00 am - 11:00 pm',
+      'status': 'rejected',
+    },
+    {
+      'appointmentNo': '002',
+      'sitterName': 'Sitter Two',
+      'address': '456 Green Road',
+      'date': '03/06/2025',
+      'time': '1:00 pm - 4:00 pm',
+      'status': 'rejected',
+    },
+    // You can add more appointments here as needed
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -38,144 +58,160 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
       ),
       body:
           hasRejectedAppointment
-              ? Card(
-                margin: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.01,
-                ),
-                color: Colors.white,
-                child: Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
+              ? ListView.builder(
+                padding: EdgeInsets.all(screenWidth * 0.03),
+                itemCount: rejectedAppointments.length,
+                itemBuilder: (context, index) {
+                  final appointment = rejectedAppointments[index];
+                  final status = appointment['status'] ?? 'rejected';
+                  return Card(
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
+                    ),
+                    color: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.all(screenWidth * 0.03),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          CircleAvatar(
-                            radius: screenWidth * 0.065,
-                            backgroundImage: AssetImage(
-                              'assets/images/profile.png',
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          Row(
                             children: [
-                              Text(
-                                'Appointment No. #',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.grey[600],
+                              CircleAvatar(
+                                radius: screenWidth * 0.065,
+                                backgroundImage: AssetImage(
+                                  'assets/images/profile.png',
                                 ),
                               ),
-                              Text(
-                                'Sitter Name',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: Colors.black,
+                              SizedBox(width: screenWidth * 0.03),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit',
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                  Text(
+                                    appointment['sitterName'],
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Bold',
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              Spacer(),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      status == 'rejected'
+                                          ? Colors.red
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                ),
+                                child: Text(
+                                  status == 'rejected' ? 'REJECTED' : '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.cream,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Row(
-                        children: [
-                          Icon(Icons.location_on_outlined, color: Colors.grey),
-                          SizedBox(width: screenWidth * 0.02),
-                          Expanded(
-                            child: Text(
-                              'Address',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit',
-                                color: Colors.black87,
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                color: Colors.grey,
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.007),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_today_outlined,
-                            color: Colors.grey,
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            '02/06/2025',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit',
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Icon(Icons.access_time, color: Colors.grey),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            '12:00 am - 11:00 pm',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Colors.black87,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Divider(),
-                      SizedBox(height: screenHeight * 0.005),
-                      Row(
-                        children: [
-                          Text(
-                            'Status:',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit',
-                              color: Colors.black87,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            'Rejected',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.red,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.015),
-                      Center(
-                        child: CustomButton(
-                          text: 'BOOK AGAIN',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return BookAppointmnet();
-                                },
+                              SizedBox(width: screenWidth * 0.02),
+                              Expanded(
+                                child: Text(
+                                  appointment['address'],
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit',
+                                    color: Colors.black87,
+                                  ),
+                                ),
                               ),
-                            );
-                          },
-                        ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.007),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['date'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.03),
+                              Icon(Icons.access_time, color: Colors.grey),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['time'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black87,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Divider(),
+                          SizedBox(height: screenHeight * 0.01),
+                          Center(
+                            child: CustomButton(
+                              text: 'BOOK AGAIN',
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) {
+                                      return BookAppointmnet();
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               )
               : Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
                 children: [
                   Image.asset(
                     'assets/images/plant.png',

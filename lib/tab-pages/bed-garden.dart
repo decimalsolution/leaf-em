@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/dialogue-boxes/addtional-services-dialog.dart';
+import 'package:leaf_em/dialogue-boxes/indoor-bedgarden.dart';
+import 'package:leaf_em/dialogue-boxes/outdoor-bedgarden.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-plants.dart';
-import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class BedGarden extends StatefulWidget {
   final List<String> selectedItems;
@@ -39,20 +42,22 @@ class _BedGardenState extends State<BedGarden> {
     'Edging': 0.08,
     'Planting': 0.30,
   };
+
   List<String> _selectedAdditionalServices = [];
   int _areaForAdditionalServices = 0;
 
-  void _saveAndNavigate() {
-    ServiceSelectionState().selectedBedGardenOption = _selectedOption;
-    ServiceSelectionState().wateringCost = _wateringCost;
-    ServiceSelectionState().selectedAdditionalServices =
-        _selectedAdditionalServices;
-    ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
-    ServiceSelectionState().totalBedGardenCost = _totalCost;
-
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
+  @override
+  void initState() {
+    super.initState();
+    _selectedOption = ServiceSelectionState().selectedBedGardenOption;
+    _selectedAdditionalServices =
+        ServiceSelectionState().selectedBedGardenAdditionalServices;
+    _areaForAdditionalServices =
+        ServiceSelectionState().areaForAdditionalServices.toInt();
+    _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
+    _additionalServicesCost =
+        ServiceSelectionState().bedGardenAdditionalServicesCost;
+    _updateTotalCost();
   }
 
   void _updateWateringCost(String? option) {
@@ -60,446 +65,112 @@ class _BedGardenState extends State<BedGarden> {
       _selectedOption = option;
       _wateringCost = option != null ? _pricing[option]! : 0.0;
       _updateTotalCost();
+      ServiceSelectionState().selectedBedGardenOption = option;
+      ServiceSelectionState().bedGardenWateringCost = _wateringCost;
     });
   }
 
   void _updateTotalCost() {
     setState(() {
       _totalCost = _wateringCost + _additionalServicesCost;
+      ServiceSelectionState().totalBedGardenCost = _totalCost;
     });
   }
 
-  void _showAdditionalServicesDialog() {
-    showDialog(
+  void _showIndoorBedGardenDialog() {
+    List<String> indoorSelectedServices = [];
+
+    showIndoorBedGardenDialog(
       context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Padding(
-            padding: EdgeInsets.all(screenWidth * 0.01),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: IconButton(
-                    icon: Icon(Icons.close, size: screenWidth * 0.05),
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _showOutdoorBedsDialog();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.mediumGreen,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        "OUTDOOR BEDS",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _showOutdoorGardensDialog();
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.mediumGreen,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      child: const Text(
-                        "OUTDOOR GARDENS",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-              ],
+      selectedServices: indoorSelectedServices,
+      pricing: _additionalServicesPricing,
+      initialArea: _areaForAdditionalServices,
+      onConfirm: (selected, area, cost) {
+        setState(() {
+          _selectedAdditionalServices = selected;
+          _areaForAdditionalServices = area;
+          _additionalServicesCost = cost;
+          _updateTotalCost();
+          ServiceSelectionState().selectedBedGardenAdditionalServices =
+              selected;
+          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
+          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
+        });
+      },
+    );
+  }
+
+  void _showOutdoorBedGardenDialog() {
+    List<String> outdoorSelectedServices = List.from(
+      _selectedAdditionalServices,
+    );
+
+    showOutdoorBedGardenDialog(
+      context: context,
+      selectedServices: outdoorSelectedServices,
+      pricing: _additionalServicesPricing,
+      initialArea: _areaForAdditionalServices,
+      onConfirm: (selected, area, cost) {
+        setState(() {
+          _selectedAdditionalServices = selected;
+          _areaForAdditionalServices = area;
+          _additionalServicesCost = cost;
+          _updateTotalCost();
+          ServiceSelectionState().selectedBedGardenAdditionalServices =
+              selected;
+          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
+          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
+        });
+      },
+    );
+  }
+
+  void _saveAndNavigate() async {
+    try {
+      // Save all state data
+      ServiceSelectionState().selectedBedGardenOption = _selectedOption;
+      ServiceSelectionState().bedGardenWateringCost = _wateringCost;
+      ServiceSelectionState().selectedBedGardenAdditionalServices =
+          _selectedAdditionalServices;
+      ServiceSelectionState().areaForAdditionalServices =
+          _areaForAdditionalServices.toDouble();
+      ServiceSelectionState().bedGardenAdditionalServicesCost =
+          _additionalServicesCost;
+      ServiceSelectionState().totalBedGardenCost = _totalCost;
+
+      print('BedGarden navigation data saved successfully');
+      print('Selected option: $_selectedOption');
+      print('Total cost: $_totalCost');
+      print('Additional services: $_selectedAdditionalServices');
+
+      // Navigate to SelectPlants screen
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => const SelectPlants()));
+
+      print('Navigation completed successfully');
+    } catch (e, stackTrace) {
+      print('Error during navigation: $e');
+      print('Stack trace: $stackTrace');
+
+      // Show error snackbar to user
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Navigation Error: ${e.toString()}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+            action: SnackBarAction(
+              label: 'Dismiss',
+              textColor: Colors.white,
+              onPressed: () {
+                ScaffoldMessenger.of(context).hideCurrentSnackBar();
+              },
             ),
           ),
         );
-      },
-    );
-  }
-
-  void _showOutdoorGardensDialog() {
-    List<String> tempSelectedServices = List.from(_selectedAdditionalServices);
-    int tempArea = _areaForAdditionalServices;
-    TextEditingController areaController = TextEditingController(
-      text: tempArea.toString(),
-    );
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            double dialogCost = tempSelectedServices.fold(
-              0.0,
-              (sum, service) =>
-                  sum + (_additionalServicesPricing[service]! * tempArea),
-            );
-
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.05),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Outdoor Beds",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ],
-                      ),
-                      Text(
-                        "Please select services that your beds need",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Light',
-                          color: AppColors.gray,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      ..._additionalServicesPricing.keys.map((service) {
-                        return CheckboxListTile(
-                          title: Text(
-                            service,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit-Light',
-                              fontSize: 16,
-                            ),
-                          ),
-                          value: tempSelectedServices.contains(service),
-                          onChanged: (bool? value) {
-                            setDialogState(() {
-                              if (value == true) {
-                                tempSelectedServices.add(service);
-                              } else {
-                                tempSelectedServices.remove(service);
-                              }
-                              dialogCost = tempSelectedServices.fold(
-                                0.0,
-                                (sum, service) =>
-                                    sum +
-                                    (_additionalServicesPricing[service]! *
-                                        tempArea),
-                              );
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                        );
-                      }),
-                      SizedBox(height: screenHeight * 0.02),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              style: const TextStyle(
-                                fontFamily: 'Outfit-Light',
-                                fontSize: 16,
-                              ),
-                              controller: areaController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "Enter area in sq.ft.",
-                                labelStyle: const TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempArea = int.tryParse(value) ?? 0;
-                                  dialogCost = tempSelectedServices.fold(
-                                    0.0,
-                                    (sum, service) =>
-                                        sum +
-                                        (_additionalServicesPricing[service]! *
-                                            tempArea),
-                                  );
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: screenHeight * 0.015,
-                              horizontal: screenWidth * 0.03,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkGreen,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '\$${dialogCost.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.03),
-                      ButtonAble(
-                        text: 'CONFIRM',
-                        onPressed: () {
-                          setState(() {
-                            _selectedAdditionalServices = tempSelectedServices;
-                            _areaForAdditionalServices = tempArea;
-                            _additionalServicesCost = dialogCost;
-                            _updateTotalCost();
-                          });
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _showOutdoorBedsDialog() {
-    List<String> tempSelectedServices = List.from(_selectedAdditionalServices);
-    int tempArea = _areaForAdditionalServices;
-    TextEditingController areaController = TextEditingController(
-      text: tempArea.toString(),
-    );
-
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        final screenWidth = MediaQuery.of(context).size.width;
-        final screenHeight = MediaQuery.of(context).size.height;
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setDialogState) {
-            double dialogCost = tempSelectedServices.fold(
-              0.0,
-              (sum, service) =>
-                  sum + (_additionalServicesPricing[service]! * tempArea),
-            );
-
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.05),
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            "Outdoor Beds",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        ],
-                      ),
-                      Text(
-                        "Please select services that your beds need",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Light',
-                          color: AppColors.gray,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      ..._additionalServicesPricing.keys.map((service) {
-                        return CheckboxListTile(
-                          title: Text(
-                            service,
-                            style: const TextStyle(
-                              fontFamily: 'Outfit-Light',
-                              fontSize: 16,
-                            ),
-                          ),
-                          value: tempSelectedServices.contains(service),
-                          onChanged: (bool? value) {
-                            setDialogState(() {
-                              if (value == true) {
-                                tempSelectedServices.add(service);
-                              } else {
-                                tempSelectedServices.remove(service);
-                              }
-                              dialogCost = tempSelectedServices.fold(
-                                0.0,
-                                (sum, service) =>
-                                    sum +
-                                    (_additionalServicesPricing[service]! *
-                                        tempArea),
-                              );
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                        );
-                      }),
-                      SizedBox(height: screenHeight * 0.02),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              style: const TextStyle(
-                                fontFamily: 'Outfit-Light',
-                                fontSize: 16,
-                              ),
-                              controller: areaController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "Enter area in sq.ft.",
-                                labelStyle: const TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: Colors.grey,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                  borderSide: const BorderSide(
-                                    color: Colors.red,
-                                  ),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                setDialogState(() {
-                                  tempArea = int.tryParse(value) ?? 0;
-                                  dialogCost = tempSelectedServices.fold(
-                                    0.0,
-                                    (sum, service) =>
-                                        sum +
-                                        (_additionalServicesPricing[service]! *
-                                            tempArea),
-                                  );
-                                });
-                              },
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              vertical: screenHeight * 0.015,
-                              horizontal: screenWidth * 0.03,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkGreen,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '\$${dialogCost.toStringAsFixed(2)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.03),
-                      ButtonAble(
-                        text: 'CONFIRM',
-                        onPressed: () {
-                          setState(() {
-                            _selectedAdditionalServices = tempSelectedServices;
-                            _areaForAdditionalServices = tempArea;
-                            _additionalServicesCost = dialogCost;
-                            _updateTotalCost();
-                          });
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
+      }
+    }
   }
 
   @override
@@ -592,10 +263,27 @@ class _BedGardenState extends State<BedGarden> {
               ],
             ),
           ),
-          SizedBox(height: screenHeight * 0.03),
+          if (_selectedAdditionalServices.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
           Center(
             child: TextButton.icon(
-              onPressed: _showAdditionalServicesDialog,
+              onPressed: () {
+                showAdditionalServicesDialog(
+                  context,
+                  onIndoorPressed: _showIndoorBedGardenDialog,
+                  onOutdoorPressed: _showOutdoorBedGardenDialog,
+                );
+              },
               icon: Icon(
                 Icons.add,
                 color: AppColors.darkGreen,
@@ -611,7 +299,7 @@ class _BedGardenState extends State<BedGarden> {
               ),
             ),
           ),
-          const Spacer(),
+          SizedBox(height: screenHeight * 0.03),
           ButtonAble(
             text: 'CONTINUE',
             onPressed: _selectedOption == null ? null : _saveAndNavigate,

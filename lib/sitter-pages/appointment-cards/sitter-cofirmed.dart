@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 
 class SitterConfirmedAppointment extends StatelessWidget {
   const SitterConfirmedAppointment({super.key});
@@ -8,6 +10,26 @@ class SitterConfirmedAppointment extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
+    List<Map<String, dynamic>> appointments = [
+      {
+        'appointmentNo': '#12345',
+        'sitterName': 'Parent 1',
+        'address': '123 Green Street',
+        'date': '02/06/2025',
+        'time': '12:00 am - 11:00 pm',
+        'status': 'confirmed',
+      },
+      {
+        'appointmentNo': '#67890',
+        'sitterName': 'Parent 2',
+        'address': '456 Leaf Avenue',
+        'date': '05/06/2025',
+        'time': '10:00 am - 5:00 pm',
+        'status': 'confirmed',
+      },
+    ];
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
@@ -32,29 +54,418 @@ class SitterConfirmedAppointment extends StatelessWidget {
           },
         ),
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisSize: MainAxisSize.max,
-          children: [
-            Image.asset(
-              'assets/images/plant.png',
-              width: screenWidth * 0.9,
-              height: screenHeight * 0.2,
+      body:
+          appointments.isNotEmpty
+              ? ListView.builder(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.01,
+                ),
+                itemCount: appointments.length,
+                itemBuilder: (context, index) {
+                  var appointment = appointments[index];
+                  final status = appointment['status'];
+                  return Card(
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
+                    ),
+                    color: Colors.white,
+                    child: Padding(
+                      padding: EdgeInsets.all(screenWidth * 0.03),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: screenWidth * 0.065,
+                                    backgroundImage: AssetImage(
+                                      'assets/images/profile.png',
+                                    ),
+                                  ),
+                                  SizedBox(width: screenWidth * 0.03),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Appointment No. ${appointment['appointmentNo']}',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit',
+                                          color: Colors.grey[600],
+                                        ),
+                                      ),
+                                      Text(
+                                        appointment['sitterName'],
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          fontFamily: 'Outfit-Bold',
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              // Display appointment status
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.03,
+                                      vertical: screenHeight * 0.005,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          status == 'confirmed'
+                                              ? Colors.green[200]
+                                              : Colors.transparent,
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      status == 'confirmed' ? 'CONFIRMED' : '',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontFamily: 'Outfit-Bold',
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  ),
+                                  GestureDetector(
+                                    onTapDown: (details) {
+                                      _showPopupMenu(
+                                        context,
+                                        details.globalPosition,
+                                      );
+                                    },
+                                    child: Icon(
+                                      Icons.more_vert,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Expanded(
+                                child: Text(
+                                  appointment['address'],
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit',
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.007),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_today_outlined,
+                                color: Colors.grey,
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['date'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                  color: Colors.black87,
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.03),
+                              Icon(Icons.access_time, color: Colors.grey),
+                              SizedBox(width: screenWidth * 0.02),
+                              Text(
+                                appointment['time'],
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black87,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: screenHeight * 0.015),
+                          Divider(),
+                          SizedBox(height: screenHeight * 0.015),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              // Reschedule Button
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.08,
+                                    vertical: screenHeight * 0.01,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  _showRescheduleDialog(context);
+                                },
+                                child: Text(
+                                  'RESCHEDULE',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              OutlinedButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => AppointmentOverview(
+                                            showButtonsAndText: false,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.08,
+                                    vertical: screenHeight * 0.01,
+                                  ),
+                                  side: BorderSide(color: AppColors.darkGreen),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  'VIEW DETAILS',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                height: screenHeight * 0.04,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  shape: BoxShape.rectangle,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
+                                    width: screenWidth * 0.002,
+                                  ),
+                                ),
+                                child: IconButton(
+                                  onPressed: () {},
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/chat.svg',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              )
+              : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    'assets/images/plant.png',
+                    width: screenWidth * 0.9,
+                    height: screenHeight * 0.2,
+                  ),
+                  Text(
+                    "You don't have any \n appointments yet!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Unbounded-Bold',
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+                ],
+              ),
+    );
+  }
+
+  void _showPopupMenu(BuildContext context, Offset position) async {
+    final RenderBox overlay =
+        Overlay.of(context).context.findRenderObject() as RenderBox;
+
+    await showMenu(
+      context: context,
+      position: RelativeRect.fromRect(
+        Rect.fromPoints(position, position),
+        Offset.zero & overlay.size,
+      ),
+      items: [
+        PopupMenuItem(
+          value: 'cancel',
+          child: Text('Cancel', style: TextStyle(fontFamily: 'Outfit')),
+        ),
+      ],
+      elevation: 8.0,
+    ).then((value) {
+      if (value == 'cancel') {
+        _showCancelDialog(context);
+      }
+    });
+  }
+
+  void _showRescheduleDialog(BuildContext context) {
+    DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
+    DateTime now = DateTime.now();
+    Duration difference = appointmentDateTime.difference(now);
+
+    String message = '';
+    if (difference.inHours >= 48) {
+      message = 'You can reschedule without any platform fee deduction.';
+    } else {
+      message = 'Rescheduling within 48 hours will incur a platform fee.';
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Text(
+            'Reschedule Appointment',
+            style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
+          ),
+          content: Text(
+            message,
+            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'Cancel',
+                style: TextStyle(
+                  color: AppColors.gray,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
             ),
-            Text(
-              "You don't have any \n appointments yet!",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontFamily: 'Unbounded-Bold',
-                color: AppColors.mediumGreen,
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryButton,
+              ),
+              onPressed: () {},
+              child: Text(
+                'Proceed',
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  color: Colors.white,
+                ),
               ),
             ),
           ],
-        ),
-      ),
+        );
+      },
+    );
+  }
+
+  // Cancel dialog logic
+  void _showCancelDialog(BuildContext context) {
+    DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
+    DateTime now = DateTime.now();
+    Duration difference = appointmentDateTime.difference(now);
+
+    String refundPolicy;
+    if (difference.inHours >= 48) {
+      refundPolicy =
+          'Since the appointment is more than 48 hours away, you will receive a 100% refund of service charges (platform fees retained).';
+    } else {
+      refundPolicy =
+          'Since the appointment is less than 48 hours away, you will receive a 50% refund of service charges. Platform fees are retained, and of the retained service charges, 20% will be kept by the platform and 80% will go to the sitter.';
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Text(
+            'Confirm Cancellation',
+            style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
+          ),
+          content: Text(
+            refundPolicy,
+            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'No, Keep',
+                style: TextStyle(
+                  color: AppColors.gray,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primaryButton,
+              ),
+              onPressed: () {},
+              child: Text(
+                'Yes, Cancel',
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

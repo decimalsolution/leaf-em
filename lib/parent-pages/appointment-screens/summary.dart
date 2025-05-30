@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/progress-divider.dart';
 
 class Summary extends StatelessWidget {
   const Summary({super.key});
@@ -11,35 +12,51 @@ class Summary extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        titleSpacing: -screenWidth * 0.02,
-        title: Text(
-          'Summary',
-          style: TextStyle(
-            color: AppColors.lightGreen,
-            fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            color: AppColors.mediumGreen,
-            size: screenWidth * 0.04,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
+      // appBar: AppBar(
+      //   backgroundColor: Colors.transparent,
+      //   titleSpacing: -screenWidth * 0.02,
+      //   title: Text(
+      //     'Summary',
+      //     style: TextStyle(
+      //       color: AppColors.lightGreen,
+      //       fontSize: 24,
+      //       fontFamily: 'Unbounded-Bold',
+      //     ),
+      //   ),
+      //   leading: IconButton(
+      //     icon: Icon(
+      //       Icons.arrow_back_ios,
+      //       color: AppColors.mediumGreen,
+      //       size: screenWidth * 0.04,
+      //     ),
+      //     onPressed: () {
+      //       Navigator.pop(context);
+      //     },
+      //   ),
+      // ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(screenWidth * 0.03),
           child: Column(
             mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Summary',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.lightGreen,
+                      fontFamily: 'Unbounded-Medium',
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              ProgressDivider(currentStep: 6, totalSteps: 6),
+              SizedBox(height: screenHeight * 0.02),
               Card(
                 color: Colors.white,
                 child: Padding(
@@ -132,6 +149,7 @@ class Summary extends StatelessWidget {
                   ),
                 ),
               ),
+              Spacer(),
               CustomButton(
                 text: 'SEND YOUR REQUEST',
                 onPressed: () {

@@ -7,7 +7,10 @@ import 'package:leaf_em/parent-pages/appointment-screens/stripe-account.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentOverview extends StatefulWidget {
-  const AppointmentOverview({super.key});
+  final bool showButtonsAndText;
+
+  const AppointmentOverview({Key? key, this.showButtonsAndText = true})
+    : super(key: key);
 
   @override
   State<AppointmentOverview> createState() => _AppointmentOverviewState();
@@ -96,7 +99,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              if (!isaccepted)
+              // Conditionally display buttons and text based on `showButtonsAndText`
+              if (widget.showButtonsAndText && !isaccepted)
                 Container(
                   padding: EdgeInsets.all(screenWidth * 0.03),
                   decoration: BoxDecoration(
@@ -180,12 +184,17 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                     ],
                   ),
                 ),
-              SizedBox(height: screenHeight * 0.02),
+              // SizedBox(height: screenHeight * 0.02),
+              // Map and address display
               Card(
                 color: Colors.white,
                 elevation: 2,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  side: BorderSide(
+                    color: AppColors.darkGreen,
+                    width: screenWidth * 0.002,
+                  ),
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(screenWidth * 0.03),
@@ -246,6 +255,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
+              // Appointment Information Section
               Row(
                 children: [
                   Icon(
@@ -290,8 +300,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                           SizedBox(width: screenWidth * 0.02),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
+                            children: const [
+                              Text(
                                 'Appointment No: 96',
                                 style: TextStyle(
                                   fontSize: 14,
@@ -299,7 +309,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                   color: Colors.grey,
                                 ),
                               ),
-                              const Text(
+                              Text(
                                 'Sitter Name',
                                 style: TextStyle(
                                   fontFamily: 'Outfit-Bold',
@@ -391,10 +401,10 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                     children: [
                       _buildPaymentItem('6–10 Plants', '\$15.00'),
                       _buildPaymentItem('INDOOR POTTED', '\$5.00'),
-                      _buildPaymentItem('Dust Leaves (5 Plants)', '5.00'),
+                      _buildPaymentItem('Dust Leaves (5 Plants)', '\$5.00'),
                       _buildPaymentItem('1–100 SQ.FT.', '\$10.00'),
                       _buildPaymentItem('OUTDOOR GARDEN', '\$5.00'),
-                      _buildPaymentItem('Harvesting (100 Sq/FT)', '5.00'),
+                      _buildPaymentItem('Harvesting (100 Sq/FT)', '\$5.00'),
                       const Divider(),
                       _buildPaymentItem('SUB TOTAL', '\$35.50', isBold: true),
                       _buildPaymentItem('Platform Fees', '\$3.50'),
@@ -405,45 +415,47 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
-              isaccepted
-                  ? CustomButton(
-                    text: 'MAKE PAYMENT',
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const StripeAccount(),
-                        ),
-                      );
-                    },
-                  )
-                  : Container(
-                    padding: EdgeInsets.all(screenWidth * 0.05),
-                    decoration: BoxDecoration(
-                      color: AppColors.lightGreen.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Image.asset(
-                          'assets/icons/infoBadg.png',
-                          width: screenWidth * 0.04,
-                        ),
-                        SizedBox(width: screenWidth * 0.02),
-                        Expanded(
-                          child: Text(
-                            "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
-                            style: TextStyle(
-                              fontFamily: 'Outfit',
-                              fontSize: 14,
+              widget.showButtonsAndText
+                  ? isaccepted
+                      ? CustomButton(
+                        text: 'MAKE PAYMENT',
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const StripeAccount(),
                             ),
-                            textAlign: TextAlign.justify,
-                          ),
+                          );
+                        },
+                      )
+                      : Container(
+                        padding: EdgeInsets.all(screenWidth * 0.05),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                      ],
-                    ),
-                  ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Image.asset(
+                              'assets/icons/infoBadg.png',
+                              width: screenWidth * 0.04,
+                            ),
+                            SizedBox(width: screenWidth * 0.02),
+                            Expanded(
+                              child: Text(
+                                "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
+                                style: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontSize: 14,
+                                ),
+                                textAlign: TextAlign.justify,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                  : Container(),
             ],
           ),
         ),

@@ -159,7 +159,7 @@ class Validators {
     }
 
     // Check for at least one special character
-    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]-_'))) {
+    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       return 'Password must contain at least one special character';
     }
 

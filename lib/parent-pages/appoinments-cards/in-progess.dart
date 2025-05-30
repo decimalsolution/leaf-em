@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/extras/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -10,6 +14,7 @@ class InProgress extends StatefulWidget {
 }
 
 class _InProgressState extends State<InProgress> {
+  bool hasInProgressAppointments = true;
   List<Map<String, String>> inProgressAppointments = [
     {
       'appointmentNo': '34567',
@@ -17,6 +22,9 @@ class _InProgressState extends State<InProgress> {
       'address': '456 Maple Avenue, City',
       'date': '15 May 2025',
       'time': '2:00 PM',
+      'status': 'In Progress',
+      'latitude': '37.7749',
+      'longitude': '-122.4194',
     },
     {
       'appointmentNo': '34568',
@@ -24,53 +32,18 @@ class _InProgressState extends State<InProgress> {
       'address': '789 Pine Street, City',
       'date': '16 May 2025',
       'time': '3:00 PM',
+      'status': 'In Progress',
+      'latitude': '34.0522',
+      'longitude': '-118.2437',
     },
   ];
-
-  void _showEndAppointmentDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('End Appointment'),
-            content: Text('Are you sure you want to end this appointment?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text('No'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: Text('Yes, End'),
-              ),
-            ],
-          ),
-    );
-  }
-
-  void _showReportDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            title: Text('Report Issue'),
-            content: Text('Report an issue with this appointment?'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text('Cancel'),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: Text('Report'),
-              ),
-            ],
-          ),
-    );
+  Future<void> _openGoogleMaps(String latitude, String longitude) async {
+    final url = 'https://www.google.com/maps?q=$latitude,$longitude';
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      throw 'Could not open Google Maps';
+    }
   }
 
   @override
@@ -98,24 +71,22 @@ class _InProgressState extends State<InProgress> {
         ),
       ),
       body:
-          inProgressAppointments.isEmpty
-              ? Center(
-                child: Text(
-                  "You don't have any in progress appointments!",
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Outfit-Bold',
-                    color: AppColors.mediumGreen,
-                  ),
-                ),
-              )
-              : ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.05),
+          hasInProgressAppointments
+              ? ListView.builder(
+                padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: inProgressAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = inProgressAppointments[index];
+                  final status = appointment['status'] ?? 'In Progress';
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      side: BorderSide(
+                        color: AppColors.darkGreen,
+                        width: screenWidth * 0.002,
+                      ),
+                    ),
                     color: Colors.white,
                     child: Padding(
                       padding: EdgeInsets.all(screenWidth * 0.03),
@@ -151,6 +122,30 @@ class _InProgressState extends State<InProgress> {
                                     ),
                                   ),
                                 ],
+                              ),
+                              Spacer(),
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      status == 'In Progress'
+                                          ? Colors.green[200]
+                                          : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                ),
+                                child: Text(
+                                  status == 'In Progress' ? 'IN PROGRESS' : '',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -211,12 +206,12 @@ class _InProgressState extends State<InProgress> {
                             children: [
                               ElevatedButton(
                                 onPressed: () {
-                                  _showEndAppointmentDialog(context);
+                                  _openGoogleMaps('37.7749', '-122.4194');
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
+                                    horizontal: screenWidth * 0.08,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -226,7 +221,7 @@ class _InProgressState extends State<InProgress> {
                                   ),
                                 ),
                                 child: Text(
-                                  'END',
+                                  'VIEW LOCATION',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Medium',
@@ -236,22 +231,29 @@ class _InProgressState extends State<InProgress> {
                               ),
                               OutlinedButton(
                                 onPressed: () {
-                                  _showReportDialog(context);
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => AppointmentOverview(
+                                            showButtonsAndText: false,
+                                          ),
+                                    ),
+                                  );
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
+                                    horizontal: screenWidth * 0.05,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
+                                      screenWidth * 0.02,
                                     ),
                                   ),
                                 ),
                                 child: Text(
-                                  'DISPUTE',
+                                  'VIEW DETAILS',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit-Medium',
@@ -286,6 +288,45 @@ class _InProgressState extends State<InProgress> {
                     ),
                   );
                 },
+              )
+              : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Image.asset(
+                    'assets/images/plant.png',
+                    width: screenWidth * 0.9,
+                    height: screenHeight * 0.2,
+                  ),
+                  Text(
+                    "You don't have any \n appointments yet!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Unbounded-Bold',
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.05,
+                    ),
+                    child: CustomButton(
+                      text: 'FIND A SITTER',
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return BookAppointmnet();
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
     );
   }

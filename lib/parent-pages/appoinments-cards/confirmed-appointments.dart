@@ -411,7 +411,9 @@ class ConfirmedAppointments extends StatelessWidget {
                                     context,
                                     MaterialPageRoute(
                                       builder:
-                                          (context) => AppointmentOverview(),
+                                          (context) => AppointmentOverview(
+                                            showButtonsAndText: false,
+                                          ),
                                     ),
                                   );
                                 },

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
@@ -60,9 +61,11 @@ class _PlantParentSectionState extends State<PlantParentSection> {
               SizedBox(height: size.height * 0.02),
               InkWell(
                 onTap: () {
-                  Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (context) => InProgress()));
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => CancelledAppointment(),
+                    ),
+                  );
                 },
                 child: ButtonCards(
                   title: 'Cancelled Appointments',

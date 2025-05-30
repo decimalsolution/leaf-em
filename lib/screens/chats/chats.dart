@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/chats/archived-chats.dart';
-import 'package:leaf_em/parent-pages/chats/chatscreen.dart';
+import 'package:leaf_em/screens/chats/archived-chats.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
 
-class ParentChats extends StatefulWidget {
-  const ParentChats({super.key});
+class Chats extends StatefulWidget {
+  const Chats({super.key});
 
   @override
-  State<ParentChats> createState() => _ParentChatsState();
+  State<Chats> createState() => _ChatsState();
 }
 
-class _ParentChatsState extends State<ParentChats> {
+class _ChatsState extends State<Chats> {
   final List<Map<String, dynamic>> chatData = [
     {
       'name': 'Kirsten Michelle',

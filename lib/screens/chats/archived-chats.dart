@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/chats/chatscreen.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
 
 class ArchivedChatsScreen extends StatefulWidget {
   final List<Map<String, dynamic>> chats;

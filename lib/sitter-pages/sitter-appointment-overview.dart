@@ -3,9 +3,19 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
-  const SitterAppointmentOverview({super.key});
+  final bool showAcceptRejectButtons;
+  final String? parentName; // Added for better user experience
+  final String? appointmentNumber; // Added for better user experience
+
+  const SitterAppointmentOverview({
+    super.key,
+    this.showAcceptRejectButtons = true,
+    this.parentName,
+    this.appointmentNumber,
+  });
 
   @override
   State<SitterAppointmentOverview> createState() =>
@@ -16,12 +26,14 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   bool _isAccepted = false;
   bool _saveChanges = false;
   bool _isEditing = false;
-  late GoogleMapController mapController;
+  bool _isLoadingLocation = true;
+  GoogleMapController? mapController;
   LatLng? _currentLatLng;
   String? _currentAddress;
   double _baseRate = 15.00;
   final double _serviceFeePercentage = 0.10;
   final String _serviceDescription = '1-5 Plants';
+
   double get _serviceFee => _baseRate * _serviceFeePercentage;
   double get _total => _baseRate + _serviceFee;
 
@@ -37,44 +49,71 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   @override
   void dispose() {
     _rateController.dispose();
+    mapController?.dispose();
     super.dispose();
   }
 
   Future<void> _getCurrentLocation() async {
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      return;
-    }
-
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() {
+          _isLoadingLocation = false;
+          _currentAddress = 'Location services are disabled';
+        });
         return;
       }
-    }
 
-    if (permission == LocationPermission.deniedForever) {
-      return;
-    }
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          setState(() {
+            _isLoadingLocation = false;
+            _currentAddress = 'Location permissions are denied';
+          });
+          return;
+        }
+      }
 
-    Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+      if (permission == LocationPermission.deniedForever) {
+        setState(() {
+          _isLoadingLocation = false;
+          _currentAddress = 'Location permissions are permanently denied';
+        });
+        return;
+      }
 
-    setState(() {
-      _currentLatLng = LatLng(position.latitude, position.longitude);
-    });
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
 
-    List<Placemark> placemarks = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
-    );
-    if (placemarks.isNotEmpty) {
-      final place = placemarks.first;
       setState(() {
-        _currentAddress =
-            "${place.street}, ${place.locality}, ${place.administrativeArea}";
+        _currentLatLng = LatLng(position.latitude, position.longitude);
+      });
+
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        setState(() {
+          _currentAddress =
+              "${place.street ?? ''}, ${place.locality ?? ''}, ${place.administrativeArea ?? ''}";
+          _isLoadingLocation = false;
+        });
+      } else {
+        setState(() {
+          _currentAddress = 'Address not found';
+          _isLoadingLocation = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isLoadingLocation = false;
+        _currentAddress = 'Error getting location: ${e.toString()}';
       });
     }
   }
@@ -83,6 +122,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        // Reset the controller text when dialog opens
         _rateController.text = _baseRate.toStringAsFixed(2);
         return AlertDialog(
           title: Text(
@@ -98,7 +138,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
             children: [
               TextField(
                 controller: _rateController,
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Rate (\$)',
                   hintStyle: TextStyle(
@@ -119,13 +161,13 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                   ),
                   filled: true,
                   fillColor: Colors.white,
-                  prefixIcon: Icon(Icons.attach_money),
+                  prefixIcon: const Icon(Icons.attach_money),
                 ),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
                 'Current Service: $_serviceDescription',
-                style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                style: const TextStyle(fontFamily: 'Outfit', fontSize: 14),
               ),
             ],
           ),
@@ -148,14 +190,23 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 if (newRate != null && newRate > 0) {
                   setState(() {
                     _baseRate = newRate;
+                    _saveChanges = true;
+                    _isEditing = false;
                   });
+                  Navigator.of(context).pop();
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Please enter a valid rate greater than 0'),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
                 }
-                Navigator.of(context).pop();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
               ),
-              child: Text(
+              child: const Text(
                 'SAVE',
                 style: TextStyle(
                   color: Colors.white,
@@ -169,10 +220,67 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     );
   }
 
+  void _handleAccept() {
+    setState(() {
+      _isAccepted = true;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Appointment accepted successfully!'),
+        backgroundColor: Colors.green,
+        duration: Duration(seconds: 2),
+      ),
+    );
+    Future.delayed(const Duration(milliseconds: 500), () {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => PendingAppointments()),
+      );
+    });
+  }
+
+  void _handleReject() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Reject Appointment'),
+          content: const Text(
+            'Are you sure you want to reject this appointment?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('CANCEL'),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop(); // Go back to previous screen
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Appointment rejected'),
+                    backgroundColor: Colors.red,
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+              child: const Text(
+                'REJECT',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: -screenWidth * 0.02,
@@ -198,6 +306,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Notification banner when changes are saved
               if (_saveChanges)
                 Container(
                   padding: EdgeInsets.all(screenWidth * 0.03),
@@ -224,7 +333,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       SizedBox(width: screenWidth * 0.02),
                       Expanded(
                         child: Text(
-                          "Please await Parent Name decision on the updated amount \$${_total.toStringAsFixed(2)}. for the Appointment No. # Thank you for your patience!",
+                          "Please await ${widget.parentName ?? 'Parent Name'} decision on the updated amount \$${_total.toStringAsFixed(2)} for the Appointment No. ${widget.appointmentNumber ?? '#'}. Thank you for your patience!",
                           style: TextStyle(
                             fontSize: 14,
                             color: AppColors.mediumGreen,
@@ -237,6 +346,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                   ),
                 ),
               if (_saveChanges) SizedBox(height: screenHeight * 0.02),
+
+              // Location section
               Row(
                 children: [
                   Icon(Icons.location_on, color: AppColors.mediumGreen),
@@ -276,8 +387,23 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         borderRadius: BorderRadius.circular(screenWidth * 0.03),
                       ),
                       child:
-                          _currentLatLng == null
+                          _isLoadingLocation
                               ? const Center(child: CircularProgressIndicator())
+                              : _currentLatLng == null
+                              ? Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[300],
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.03,
+                                  ),
+                                ),
+                                child: const Center(
+                                  child: Text(
+                                    'Location not available',
+                                    style: TextStyle(color: Colors.grey),
+                                  ),
+                                ),
+                              )
                               : ClipRRect(
                                 borderRadius: BorderRadius.circular(
                                   screenWidth * 0.03,
@@ -318,6 +444,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
+
+              // Appointment summary section
               Row(
                 children: [
                   Icon(
@@ -333,8 +461,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       fontFamily: 'Unbounded-Medium',
                     ),
                   ),
-                  Spacer(),
-                  if (_isAccepted)
+                  const Spacer(),
+                  if (!_isAccepted && widget.showAcceptRejectButtons)
                     IconButton(
                       icon: Image.asset(
                         'assets/images/edit.png',
@@ -343,7 +471,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       ),
                       onPressed: () {
                         setState(() {
-                          _isEditing = true;
+                          _isEditing = !_isEditing;
                         });
                       },
                     ),
@@ -373,19 +501,20 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          if (_isAccepted)
+                          if (_isAccepted || _isEditing)
                             Icon(
-                              _isEditing ? Icons.edit : Icons.arrow_forward_ios,
+                              _isEditing ? Icons.edit : Icons.check_circle,
                               color:
                                   _isEditing
                                       ? AppColors.primaryButton
                                       : Colors.green,
-                              size: screenWidth * 0.03,
+                              size: screenWidth * 0.04,
                             ),
-                          SizedBox(width: screenWidth * 0.015),
+                          if (_isAccepted || _isEditing)
+                            SizedBox(width: screenWidth * 0.015),
                           Text(
                             _serviceDescription,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 16,
                               fontFamily: 'Outfit',
                             ),
@@ -423,7 +552,10 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         ),
                         Text(
                           '\$${_baseRate.toStringAsFixed(2)}',
-                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit',
+                          ),
                         ),
                       ],
                     ),
@@ -437,7 +569,10 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         ),
                         Text(
                           '\$${_serviceFee.toStringAsFixed(2)}',
-                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit',
+                          ),
                         ),
                       ],
                     ),
@@ -449,112 +584,53 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       children: [
                         const Text(
                           'Total',
-                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         Text(
                           '\$${_total.toStringAsFixed(2)}',
-                          style: TextStyle(fontSize: 16, fontFamily: 'Outfit'),
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit',
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
-                    SizedBox(height: screenHeight * 0.02),
-                    if (_isEditing)
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {
-                                setState(() {
-                                  _isEditing = false;
-                                  _rateController.text = _baseRate
-                                      .toStringAsFixed(2);
-                                });
-                              },
-                              style: OutlinedButton.styleFrom(
-                                side: BorderSide(color: AppColors.darkGreen),
-                                padding: EdgeInsets.symmetric(
-                                  vertical: screenHeight * 0.015,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.03,
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                'DISCARD',
-                                style: TextStyle(
-                                  color: AppColors.darkGreen,
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  _saveChanges = true;
-                                  _isEditing = false;
-                                });
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryButton,
-                                padding: EdgeInsets.symmetric(
-                                  vertical: screenHeight * 0.015,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.03,
-                                  ),
-                                ),
-                              ),
-                              child: const Text(
-                                'SAVE CHANGES',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    SizedBox(height: screenHeight * 0.01),
                   ],
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
-              if (!_isAccepted)
+              if (widget.showAcceptRejectButtons && !_isAccepted)
                 Row(
                   children: [
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {
-                          setState(() {
-                            _isAccepted = true;
-                          });
-                        },
+                        onPressed: _handleAccept,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryButton,
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
                         ),
                         child: const Text(
                           'ACCEPT',
-                          style: TextStyle(color: Colors.white),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 16,
+                          ),
                         ),
                       ),
                     ),
                     SizedBox(width: screenWidth * 0.02),
                     Expanded(
                       child: OutlinedButton(
-                        onPressed: () {},
+                        onPressed: _handleReject,
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: AppColors.darkGreen),
                           padding: EdgeInsets.symmetric(

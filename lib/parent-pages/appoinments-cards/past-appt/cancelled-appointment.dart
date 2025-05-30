@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class CancelledAppointment extends StatefulWidget {
@@ -186,7 +186,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return BookAppointmnet();
+                                      return Bookappointment();
                                     },
                                   ),
                                 );
@@ -228,7 +228,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => BookAppointmnet(),
+                            builder: (context) => Bookappointment(),
                           ),
                         );
                       },

@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/quiz-timeout-screen.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quizz-details.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 // ignore: depend_on_referenced_packages
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:leaf_em/services/quiz_service.dart';
 
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
@@ -24,57 +26,60 @@ class _TestScreenState extends State<TestScreen> {
   int _totalAttemptsRemaining = 6;
   DateTime? _lockUntil;
   bool _isLoading = true;
+  String? _errorMessage;
 
-  final List<Map<String, dynamic>> _questions = [
-    {
-      'question':
-          'What are some of the things you should do if you find pests such as spider mites or mealybugs on plants?',
-      'options': [
-        'A. Use chemical pesticides',
-        'B. Introduce predatory insects to the environment',
-        'C. Isolate the infested plant from others',
-        'D. Any of the above, depending on the severity of the infestation',
-      ],
-      'correctAnswer':
-          'D. Any of the above, depending on the severity of the infestation',
-    },
-    {
-      'question':
-          'Which of the following is essential for photosynthesis in plants?',
-      'options': [
-        'A. Carbon dioxide',
-        'B. Oxygen',
-        'C. Nitrogen',
-        'D. Hydrogen',
-      ],
-      'correctAnswer': 'A. Carbon dioxide',
-    },
-    {
-      'question': 'What is the primary source of energy for plants?',
-      'options': ['A. Water', 'B. Sunlight', 'C. Soil', 'D. Air'],
-      'correctAnswer': 'B. Sunlight',
-    },
-    {
-      'question': 'Which nutrient is most important for leaf growth in plants?',
-      'options': ['A. Nitrogen', 'B. Phosphorus', 'C. Potassium', 'D. Calcium'],
-      'correctAnswer': 'A. Nitrogen',
-    },
-    {
-      'question': 'What is the best way to water plants to prevent root rot?',
-      'options': [
-        'A. Water the plants every day',
-        'B. Water the plants only when the soil is dry',
-        'C. Water the plants from the top',
-        'D. Water the plants from the bottom',
-      ],
-      'correctAnswer': 'B. Water the plants only when the soil is dry',
-    },
-  ];
+  List<Map<String, dynamic>> _questions = [];
 
   @override
   void initState() {
     super.initState();
-    _loadAttemptData();
+    _initializeQuiz();
+  }
+
+  Future<void> _initializeQuiz() async {
+    // await _loadAttemptData();
+    await _fetchQuestions();
+  }
+
+  Future<void> _fetchQuestions() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final quizService = QuizService();
+    final result = await quizService.fetchQuizQuestions();
+    if (result['success'] == true && result['data'] != null) {
+      final List apiQuestions = result['data'];
+      _questions =
+          apiQuestions.map<Map<String, dynamic>>((q) {
+            return {
+              'question': q['description'],
+              'options':
+                  (q['answers'] as List)
+                      .map((a) => a['title'] as String)
+                      .toList(),
+              'correctAnswer':
+                  (q['answers'] as List).firstWhere(
+                    (a) => a['is_correct'] == true,
+                  )['title'],
+              'raw': q, // keep raw for possible future use
+            };
+          }).toList();
+      setState(() {
+        _isLoading = false;
+        _currentQuestionIndex = 0;
+        _userAnswers.clear();
+        _secondsRemaining = 180;
+      });
+      if (_attemptsRemaining > 0 && _totalAttemptsRemaining > 0) {
+        _startTimer();
+      }
+    } else {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = result['message'] ?? 'Failed to load questions.';
+      });
+    }
   }
 
   Future<void> _loadAttemptData() async {
@@ -261,7 +266,14 @@ class _TestScreenState extends State<TestScreen> {
               TextButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  _navigateToSignInScreen();
+                  Navigator.of(context).pushAndRemoveUntil(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              QuizTimeoutScreen(unlockTime: _lockUntil!),
+                    ),
+                    (route) => false,
+                  );
                 },
                 child: Text(
                   'OK',
@@ -434,6 +446,148 @@ class _TestScreenState extends State<TestScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt('quiz_score', score);
     await prefs.setDouble('quiz_percentage', percentage);
+
+    // Prepare answers payload for submission
+    List<Map<String, String>> answersPayload = [];
+    for (int i = 0; i < _questions.length; i++) {
+      final q = _questions[i];
+      final userAnswer = _userAnswers[i];
+      if (userAnswer != null) {
+        final answerObj = (q['raw']['answers'] as List).firstWhere(
+          (a) => a['title'] == userAnswer,
+          orElse: () => null,
+        );
+        if (answerObj != null) {
+          answersPayload.add({
+            'question_id': q['raw']['_id'],
+            'answer_id': answerObj['_id'],
+          });
+        } else {
+          answersPayload.add({'question_id': q['raw']['_id'], 'answer_id': ''});
+        }
+      } else {
+        answersPayload.add({'question_id': q['raw']['_id'], 'answer_id': ''});
+      }
+    }
+    int timeElapsed = 180 - _secondsRemaining;
+
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Center(child: CircularProgressIndicator()),
+    );
+
+    // Submit quiz
+    final quizService = QuizService();
+    final submitResult = await quizService.submitQuiz(
+      answers: answersPayload,
+      timeElapsed: timeElapsed,
+    );
+
+    Navigator.pop(context); // Remove loading dialog
+
+    if (submitResult['success'] != true) {
+      // Show improved error dialog
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) {
+          final screenWidth = MediaQuery.of(context).size.width;
+          final screenHeight = MediaQuery.of(context).size.height;
+          return AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
+            ),
+            backgroundColor: Colors.white,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: screenWidth * 0.07,
+              vertical: screenHeight * 0.04,
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  color: AppColors.coral,
+                  size: screenWidth * 0.15,
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'Submission Failed',
+                  style: TextStyle(
+                    color: AppColors.coral,
+                    fontFamily: 'Unbounded-Bold',
+                    fontSize: 22,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  submitResult['message'] ??
+                      'We couldn\'t submit your quiz. Please check your connection or try again shortly.',
+                  style: TextStyle(
+                    color: AppColors.darkGray,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 16,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.coral,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.04,
+                          vertical: screenHeight * 0.015,
+                        ),
+                      ),
+                      icon: Icon(Icons.refresh, color: Colors.white),
+                      label: Text(
+                        'Retry',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'Outfit-Bold',
+                        ),
+                      ),
+                      onPressed: () async {
+                        Navigator.pop(context);
+                        setState(() {
+                          _isLoading = true;
+                        });
+                        _userAnswers.clear();
+                        _currentQuestionIndex = 0;
+                        _secondsRemaining = 180;
+                        _timer?.cancel();
+                        await _fetchQuestions();
+                        // _fetchQuestions will set _isLoading = false and start timer if needed
+                      },
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Close',
+                        style: TextStyle(
+                          color: AppColors.coral,
+                          fontFamily: 'Outfit-Bold',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      );
+      return;
+    }
 
     // Capture attempts BEFORE decrement for dialog logic
     int attemptsBefore = _attemptsRemaining;
@@ -699,6 +853,35 @@ class _TestScreenState extends State<TestScreen> {
       );
     }
 
+    if (_errorMessage != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                _errorMessage!,
+                style: TextStyle(color: Colors.red, fontSize: 18),
+              ),
+              SizedBox(height: 16),
+              ElevatedButton(onPressed: _fetchQuestions, child: Text('Retry')),
+            ],
+          ),
+        ),
+      );
+    }
+
+    if (_questions.isEmpty) {
+      return Scaffold(
+        body: Center(
+          child: Text(
+            'No quiz questions available.',
+            style: TextStyle(fontSize: 18),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -810,83 +993,92 @@ class _TestScreenState extends State<TestScreen> {
               minHeight: 5,
             ),
             SizedBox(height: screenHeight * 0.03),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.04,
-                vertical: screenHeight * 0.02,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.shade300,
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "${_currentQuestionIndex + 1}. ${_questions[_currentQuestionIndex]['question']}",
-                    style: TextStyle(
-                      fontFamily: 'Outfit-Bold',
-                      fontSize: 18,
-                      color: AppColors.mediumGreen,
+            Expanded(
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.04,
+                  vertical: screenHeight * 0.02,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.shade300,
+                      spreadRadius: 2,
+                      blurRadius: 5,
                     ),
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                  ..._questions[_currentQuestionIndex]['options'].map(
-                    (option) => RadioListTile<String>(
-                      value: option,
-                      groupValue: _userAnswers[_currentQuestionIndex],
-                      onChanged: (value) {
-                        setState(() {
-                          _userAnswers[_currentQuestionIndex] = value!;
-                        });
-                      },
-                      title: Text(
-                        option,
+                  ],
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        "${_currentQuestionIndex + 1}. ${_questions[_currentQuestionIndex]['question']}",
                         style: TextStyle(
-                          fontSize: 16,
-                          color: AppColors.darkGray,
-                          fontFamily: 'Outfit-Medium',
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 18,
+                          color: AppColors.mediumGreen,
                         ),
                       ),
-                      activeColor: AppColors.coral,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
-                    child: ElevatedButton(
-                      onPressed:
-                          _userAnswers[_currentQuestionIndex] != null
-                              ? _nextQuestion
-                              : null,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryButton,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
+                      SizedBox(height: screenHeight * 0.02),
+                      ..._questions[_currentQuestionIndex]['options']
+                          .map<Widget>(
+                            (option) => RadioListTile<String>(
+                              value: option,
+                              groupValue: _userAnswers[_currentQuestionIndex],
+                              onChanged: (value) {
+                                setState(() {
+                                  _userAnswers[_currentQuestionIndex] = value!;
+                                });
+                              },
+                              title: Text(
+                                option,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.darkGray,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
+                              ),
+                              activeColor: AppColors.coral,
+                            ),
+                          )
+                          .toList(),
+                      Padding(
+                        padding: EdgeInsets.all(screenWidth * 0.04),
+                        child: ElevatedButton(
+                          onPressed:
+                              _userAnswers[_currentQuestionIndex] != null
+                                  ? _nextQuestion
+                                  : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryButton,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                            ),
+                            minimumSize: Size(
+                              double.infinity,
+                              screenHeight * 0.06,
+                            ),
+                          ),
+                          child: Text(
+                            _currentQuestionIndex == _questions.length - 1
+                                ? 'FINISH'
+                                : 'CONTINUE',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              color: Colors.white,
+                              fontFamily: 'Outfit-Bold',
+                            ),
                           ),
                         ),
-                        minimumSize: Size(double.infinity, screenHeight * 0.06),
                       ),
-                      child: Text(
-                        _currentQuestionIndex == _questions.length - 1
-                            ? 'FINISH'
-                            : 'CONTINUE',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ],

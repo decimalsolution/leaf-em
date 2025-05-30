@@ -16,6 +16,7 @@ class CheckrPendingScreen extends StatefulWidget {
   final String? formUrl;
   // final VoidCallback? onRefresh;
   final bool isRefreshing;
+  final bool isAlreadyApproved;
 
   const CheckrPendingScreen({
     super.key,
@@ -25,6 +26,7 @@ class CheckrPendingScreen extends StatefulWidget {
     this.formUrl,
     // this.onRefresh,
     this.isRefreshing = false,
+    this.isAlreadyApproved = false,
   });
 
   @override
@@ -38,7 +40,24 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
   @override
   void initState() {
     super.initState();
-    _startPolling();
+    if (widget.isAlreadyApproved) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _showResultDialog(
+            context,
+            isApproved: true,
+            onContinue: () {
+              Navigator.of(context).pop();
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => TestScreen()));
+            },
+          );
+        }
+      });
+    } else {
+      _startPolling();
+    }
   }
 
   @override

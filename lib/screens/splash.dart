@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/screens/homescreen.dart';
-import 'package:leaf_em/bloc/user/user_event.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
-import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/quiz-timeout-screen.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -38,7 +38,8 @@ class _SplashScreenState extends State<SplashScreen> {
       final authService = AuthService();
       final result = await authService.getMe();
       if (result['success'] == true) {
-        final userJson = result['data']['user'] ?? result['data'];
+        print(result['data']);
+        final userJson = result['data'];
         final user = User.fromJson(userJson);
         if (mounted) {
           context.read<UserBloc>().add(SetUser(user));
@@ -81,9 +82,35 @@ class _SplashScreenState extends State<SplashScreen> {
 
             final checkrCandidateId = user.checkrCandidateId;
             if (checkrCandidateId != null) {
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (context) => CheckrPendingScreen()),
-              );
+              if (user.status == 'pending') {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => CheckrPendingScreen(),
+                  ),
+                );
+              } else {
+                print("user recent attempts: ${user}");
+                if (user.recentAttempts >= 30) {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (context) => QuizTimeoutScreen(
+                            unlockTime: user.lastAttemptTime!.add(
+                              Duration(hours: 12),
+                            ),
+                          ),
+                    ),
+                  );
+                } else {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              CheckrPendingScreen(isAlreadyApproved: true),
+                    ),
+                  );
+                }
+              }
               return;
             }
 

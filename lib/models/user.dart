@@ -38,6 +38,8 @@ class User {
   final String? stripeAccountId;
   final bool isCheckerStatus;
   final String currentStep;
+  final int recentAttempts;
+  final DateTime? lastAttemptTime;
 
   User({
     required this.id,
@@ -77,6 +79,8 @@ class User {
     this.stripeAccountId,
     required this.isCheckerStatus,
     required this.currentStep,
+    this.recentAttempts = 0,
+    this.lastAttemptTime,
   });
 
   factory User.fromJson(Map<String, dynamic> json) {
@@ -136,6 +140,11 @@ class User {
       stripeAccountId: json['stripe_account_id'],
       isCheckerStatus: json['is_checker_status'] ?? false,
       currentStep: json['current_step'] ?? "personal_info",
+      recentAttempts: json['recent_attempts'] ?? 0,
+      lastAttemptTime:
+          json['last_attempt_time'] != null
+              ? DateTime.tryParse(json['last_attempt_time'])
+              : null,
     );
   }
 }

@@ -49,6 +49,21 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
         }
       }
     });
+    // Add listener to format expiry date as MM/YY
+    _expiryDateController.addListener(() {
+      String text = _expiryDateController.text.replaceAll('/', '');
+      if (text.length > 4) text = text.substring(0, 4);
+      String formatted = text;
+      if (text.length > 2) {
+        formatted = text.substring(0, 2) + '/' + text.substring(2);
+      }
+      if (formatted != _expiryDateController.text) {
+        _expiryDateController.value = TextEditingValue(
+          text: formatted,
+          selection: TextSelection.collapsed(offset: formatted.length),
+        );
+      }
+    });
   }
 
   @override

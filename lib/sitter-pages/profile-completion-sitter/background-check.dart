@@ -145,73 +145,11 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                     MediaQuery.of(context).size.width;
                                 final double screenHeight =
                                     MediaQuery.of(context).size.height;
-                                return AlertDialog(
-                                  contentPadding: EdgeInsets.all(
-                                    screenWidth * 0.02,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.05,
-                                    ),
-                                  ),
-                                  backgroundColor: Colors.white,
-                                  title: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Select Your Payment Method",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Colors.black,
-                                          fontSize: 14,
-                                          fontFamily: 'Outfit',
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      SizedBox(height: screenHeight * 0.04),
-                                      CustomButton(
-                                        text: '+ ADD NEW CARD',
-                                        onPressed: () {
-                                          showAddCardBottomSheet(context);
-                                        },
-                                      ),
-                                      SizedBox(height: screenHeight * 0.02),
-                                      Center(
-                                        child: SizedBox(
-                                          width: screenWidth * 0.9,
-                                          height: screenHeight * 0.05,
-                                          child: ElevatedButton(
-                                            style: ElevatedButton.styleFrom(
-                                              elevation: 0,
-                                              backgroundColor: Colors.white,
-                                              shape: RoundedRectangleBorder(
-                                                side: BorderSide(
-                                                  color: AppColors.darkGreen,
-                                                  width: screenWidth * 0.0015,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      screenWidth * 0.01,
-                                                    ),
-                                              ),
-                                            ),
-                                            onPressed:
-                                                () => Navigator.pop(context),
-                                            child: Text(
-                                              "CONTINUE",
-                                              style: TextStyle(
-                                                color: AppColors.darkGreen,
-                                                fontSize: 16,
-                                                fontFamily: 'Outfit-Bold',
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                return buildPaymentMethodModal(
+                                  context,
+                                  screenWidth,
+                                  screenHeight,
+                                  showAddCardBottomSheet,
                                 );
                               },
                             );
@@ -471,13 +409,31 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             ),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
-              child: CustomButton(
-                text: 'RUN BACKGROUND CHECK',
-                isLoading: _isBackgroundCheckLoading,
-                onPressed:
-                    _isBackgroundCheckLoading
-                        ? null
-                        : () => _runBackgroundCheckFlow(context, size),
+              child: Consumer<PaymentCardProvider>(
+                builder: (context, cardProvider, child) {
+                  final hasCard = cardProvider.cards.isNotEmpty;
+                  return Column(
+                    children: [
+                      CustomButton(
+                        text: 'RUN BACKGROUND CHECK',
+                        isLoading: _isBackgroundCheckLoading,
+                        onPressed:
+                            (!hasCard || _isBackgroundCheckLoading)
+                                ? null
+                                : () => _runBackgroundCheckFlow(context, size),
+                      ),
+                      if (!hasCard)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Text(
+                            'Please add a payment card before running the background check.',
+                            style: TextStyle(color: Colors.red, fontSize: 14),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
             SizedBox(height: size.height * 0.02),
@@ -570,10 +526,32 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
                                               const CheckrPendingScreen(),
                                     ),
                                   );
-                                  if (await canLaunchUrl(Uri.parse(formUrl))) {
-                                    await launchUrl(
-                                      Uri.parse(formUrl),
-                                      mode: LaunchMode.externalApplication,
+                                  final uri = Uri.parse(formUrl);
+                                  bool launched = false;
+                                  if (await canLaunchUrl(uri)) {
+                                    try {
+                                      launched = await launchUrl(
+                                        uri,
+                                        mode: LaunchMode.externalApplication,
+                                      );
+                                    } catch (_) {}
+                                    if (!launched) {
+                                      try {
+                                        launched = await launchUrl(
+                                          uri,
+                                          mode: LaunchMode.platformDefault,
+                                        );
+                                      } catch (_) {}
+                                    }
+                                  }
+                                  if (!launched) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Could not open the link. Please check your email for instructions.',
+                                        ),
+                                        backgroundColor: Colors.red,
+                                      ),
                                     );
                                   }
                                 }
@@ -657,5 +635,269 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
             ),
       );
     }
+  }
+
+  Widget buildPaymentMethodModal(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+    void Function(BuildContext) showAddCardBottomSheet,
+  ) {
+    final cardProvider = Provider.of<PaymentCardProvider>(
+      context,
+      listen: false,
+    );
+    String? selectedCardId =
+        cardProvider.cards.isNotEmpty
+            ? cardProvider.cards
+                .firstWhere(
+                  (c) => c.isDefault,
+                  orElse: () => cardProvider.cards.first,
+                )
+                .id
+            : null;
+    return StatefulBuilder(
+      builder: (context, setState) {
+        return _PaymentMethodModalContent(
+          screenWidth: screenWidth,
+          screenHeight: screenHeight,
+          showAddCardBottomSheet: showAddCardBottomSheet,
+          selectedCardId: selectedCardId,
+          onCardSelected: (id) {
+            setState(() {
+              selectedCardId = id;
+            });
+          },
+          onContinue: () {
+            if (selectedCardId != null) {
+              cardProvider.setDefaultCard(selectedCardId!);
+              Navigator.pop(context);
+            }
+          },
+        );
+      },
+    );
+  }
+}
+
+class _PaymentMethodModalContent extends StatelessWidget {
+  final double screenWidth;
+  final double screenHeight;
+  final void Function(BuildContext) showAddCardBottomSheet;
+  final String? selectedCardId;
+  final ValueChanged<String> onCardSelected;
+  final VoidCallback onContinue;
+
+  const _PaymentMethodModalContent({
+    required this.screenWidth,
+    required this.screenHeight,
+    required this.showAddCardBottomSheet,
+    required this.selectedCardId,
+    required this.onCardSelected,
+    required this.onContinue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      contentPadding: EdgeInsets.all(screenWidth * 0.02),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(screenWidth * 0.05),
+      ),
+      backgroundColor: Colors.white,
+      title: Column(
+        mainAxisAlignment: MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Select Your Payment Method",
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 14,
+              fontFamily: 'Outfit',
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.01),
+          Consumer<PaymentCardProvider>(
+            builder: (context, cardProvider, child) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (cardProvider.cards.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8.0),
+                      child: Text(
+                        'No cards found. Please add a card.',
+                        style: TextStyle(color: Colors.red, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  if (cardProvider.cards.isNotEmpty)
+                    SizedBox(
+                      width: double.infinity,
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children:
+                              cardProvider.cards
+                                  .map(
+                                    (card) => GestureDetector(
+                                      onTap: () => onCardSelected(card.id),
+                                      child: Container(
+                                        margin: EdgeInsets.symmetric(
+                                          vertical: 4,
+                                          horizontal: 0,
+                                        ),
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 8,
+                                          horizontal: 8,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color:
+                                              selectedCardId == card.id
+                                                  ? AppColors.lightGreen
+                                                      .withOpacity(0.12)
+                                                  : Colors.white,
+                                          border: Border.all(
+                                            color:
+                                                selectedCardId == card.id
+                                                    ? AppColors.darkGreen
+                                                    : Colors.grey[300]!,
+                                            width:
+                                                selectedCardId == card.id
+                                                    ? 2
+                                                    : 1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
+                                          children: [
+                                            Radio<String>(
+                                              value: card.id,
+                                              groupValue: selectedCardId,
+                                              onChanged:
+                                                  (value) =>
+                                                      onCardSelected(value!),
+                                              activeColor: AppColors.darkGreen,
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              materialTapTargetSize:
+                                                  MaterialTapTargetSize
+                                                      .shrinkWrap,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Icon(
+                                              Icons.credit_card,
+                                              color: AppColors.darkGreen,
+                                              size: 22,
+                                            ),
+                                            SizedBox(width: 8),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text(
+                                                          '**** **** **** ${card.cardNumber.substring(card.cardNumber.length - 4)}',
+                                                          style: TextStyle(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontSize: 15,
+                                                            color:
+                                                                AppColors
+                                                                    .darkGreen,
+                                                          ),
+                                                          overflow:
+                                                              TextOverflow
+                                                                  .ellipsis,
+                                                          maxLines: 1,
+                                                        ),
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        card.expiryDate,
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey,
+                                                        ),
+                                                        overflow:
+                                                            TextOverflow
+                                                                .ellipsis,
+                                                        maxLines: 1,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  SizedBox(height: 2),
+                                                  Text(
+                                                    card.cardHolderName,
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.black87,
+                                                    ),
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    maxLines: 1,
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                        ),
+                      ),
+                    ),
+                  SizedBox(height: 12),
+                  CustomButton(
+                    text: '+ ADD NEW CARD',
+                    onPressed: () {
+                      showAddCardBottomSheet(context);
+                    },
+                  ),
+                  SizedBox(height: 16),
+                  Center(
+                    child: SizedBox(
+                      width: screenWidth * 0.9,
+                      height: screenHeight * 0.05,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 0,
+                          backgroundColor: AppColors.darkGreen,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.01,
+                            ),
+                          ),
+                        ),
+                        onPressed: selectedCardId == null ? null : onContinue,
+                        child: Text(
+                          "CONTINUE",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Bold',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

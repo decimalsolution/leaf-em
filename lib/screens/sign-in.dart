@@ -18,6 +18,10 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'dart:io' show Platform;
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -128,6 +132,117 @@ class _SignInState extends State<SignIn> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result['message'] ?? 'Login failed')),
       );
+    }
+  }
+
+  Future<void> _handleGoogleSignIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+      if (googleUser == null) {
+        // User cancelled the sign-in
+        setState(() {
+          _isLoading = false;
+        });
+        return;
+      }
+
+      setState(() {
+        _isLoading = false;
+      });
+      print("Google sign-in successful: ${googleUser}");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Google sign-in successful: ${googleUser.email}'),
+        ),
+      );
+      // TODO: Integrate with your backend and navigate as needed
+    } catch (error) {
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Google sign-in failed: $error')));
+    }
+  }
+
+  Future<void> _handleFacebookSignIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final LoginResult result = await FacebookAuth.instance.login();
+      if (result.status == LoginStatus.success) {
+        final AccessToken accessToken = result.accessToken!;
+        final userData = await FacebookAuth.instance.getUserData();
+        setState(() {
+          _isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Facebook sign-in successful: \\${userData['name']}'),
+          ),
+        );
+        // TODO: Integrate with your backend and navigate as needed
+      } else if (result.status == LoginStatus.cancelled) {
+        setState(() {
+          _isLoading = false;
+        });
+        // User cancelled the login
+      } else {
+        setState(() {
+          _isLoading = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Facebook sign-in failed: \\${result.message}'),
+          ),
+        );
+      }
+    } catch (error) {
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Facebook sign-in failed: $error')),
+      );
+    }
+  }
+
+  Future<void> _handleAppleSignIn() async {
+    setState(() {
+      _isLoading = true;
+    });
+    try {
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+      setState(() {
+        _isLoading = false;
+      });
+      print("Apple sign-in successful: \\${credential}");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Apple sign-in successful: \\${credential.email ?? 'No email'}',
+          ),
+        ),
+      );
+      // TODO: Integrate with your backend and navigate as needed
+    } catch (error) {
+      print("Apple sign-in failed: $error");
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Apple sign-in failed: $error')));
     }
   }
 
@@ -372,44 +487,52 @@ class _SignInState extends State<SignIn> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Container(
-                      padding: EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.black),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: SvgPicture.asset(
-                        'assets/images/facebook.svg',
-                        height: screenHeight * 0.025,
-                      ),
-                    ),
-                    SizedBox(width: screenWidth * 0.03),
-                    Container(
-                      padding: EdgeInsets.all(15),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.black),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: SvgPicture.asset(
-                        'assets/images/google.svg',
-                        height: screenHeight * 0.025,
+                    GestureDetector(
+                      onTap: _isLoading ? null : _handleFacebookSignIn,
+                      child: Container(
+                        padding: EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.black),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: SvgPicture.asset(
+                          'assets/images/facebook.svg',
+                          height: screenHeight * 0.025,
+                        ),
                       ),
                     ),
                     SizedBox(width: screenWidth * 0.03),
+                    GestureDetector(
+                      onTap: _isLoading ? null : _handleGoogleSignIn,
+                      child: Container(
+                        padding: EdgeInsets.all(15),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: Colors.black),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: SvgPicture.asset(
+                          'assets/images/google.svg',
+                          height: screenHeight * 0.025,
+                        ),
+                      ),
+                    ),
                     // if (Platform.isIOS) ...[
                     //   SizedBox(width: screenWidth * 0.03),
-                    //   Container(
-                    //     padding: EdgeInsets.all(15),
-                    //     decoration: BoxDecoration(
-                    //       color: Colors.white,
-                    //       border: Border.all(color: Colors.black),
-                    //       borderRadius: BorderRadius.circular(8),
-                    //     ),
-                    //     child: SvgPicture.asset(
-                    //       'assets/images/apple.svg',
-                    //       height: screenHeight * 0.025,
+                    //   GestureDetector(
+                    //     onTap: _isLoading ? null : _handleAppleSignIn,
+                    //     child: Container(
+                    //       padding: EdgeInsets.all(15),
+                    //       decoration: BoxDecoration(
+                    //         color: Colors.white,
+                    //         border: Border.all(color: Colors.black),
+                    //         borderRadius: BorderRadius.circular(8),
+                    //       ),
+                    //       child: SvgPicture.asset(
+                    //         'assets/images/apple.svg',
+                    //         height: screenHeight * 0.025,
+                    //       ),
                     //     ),
                     //   ),
                     // ],

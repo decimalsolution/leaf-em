@@ -36,6 +36,7 @@ class CheckrPendingScreen extends StatefulWidget {
 class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
   Timer? _pollingTimer;
   bool _isPolling = false;
+  bool _isRefreshing = false;
 
   @override
   void initState() {
@@ -202,6 +203,9 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
   }
 
   Future<void> onRefresh() async {
+    setState(() {
+      _isRefreshing = true;
+    });
     final authService = AuthService();
     final result = await authService.getCheckrStatus();
     if (result['success'] == true) {
@@ -229,7 +233,20 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
             },
           );
         }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Status Refreshed. You will be notified as soon as a decision is made.',
+              textAlign: TextAlign.center,
+            ),
+            backgroundColor: AppColors.mediumGreen,
+          ),
+        );
       }
+      setState(() {
+        _isRefreshing = false;
+      });
     }
   }
 
@@ -238,232 +255,241 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
     final size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.04,
-                vertical: size.height * 0.01,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(), // Placeholder for alignment
-                  IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/icons/user-rounded.svg',
-                      color: AppColors.lightGreen,
-                      width: size.width * 0.06,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => SitterProfile(
-                                userType: '',
-                                isLimitedView: true,
-                              ),
-                        ),
-                      );
-                    },
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: size.width * 0.04,
+                    vertical: size.height * 0.01,
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.1),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.mediumGreen,
+                      SizedBox(), // Placeholder for alignment
+                      IconButton(
+                        icon: SvgPicture.asset(
+                          'assets/icons/user-rounded.svg',
+                          color: AppColors.lightGreen,
+                          width: size.width * 0.06,
                         ),
-                      ),
-                      SizedBox(height: size.height * 0.04),
-                      Text(
-                        widget.isExpired
-                            ? 'Your background check invitation has expired.'
-                            : 'Your background check is under review.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.mediumGreen,
-                          fontFamily: 'Unbounded-Medium',
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.02),
-                      Text(
-                        widget.isExpired
-                            ? 'Please resend the invitation to continue your background check.'
-                            : 'Please wait while we review your information. You will be notified as soon as a decision is made.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: AppColors.darkGreen,
-                          fontFamily: 'Outfit-Regular',
-                        ),
-                      ),
-                      if (widget.formUrl != null &&
-                          widget.formUrl!.isNotEmpty) ...[
-                        SizedBox(height: size.height * 0.04),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed:
-                                widget.isResending || widget.isRefreshing
-                                    ? null
-                                    : () async {
-                                      if (await canLaunchUrl(
-                                        Uri.parse(widget.formUrl!),
-                                      )) {
-                                        await launchUrl(
-                                          Uri.parse(widget.formUrl!),
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      }
-                                    },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                vertical: size.height * 0.018,
-                              ),
+                        onPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => SitterProfile(
+                                    userType: '',
+                                    isLimitedView: true,
+                                  ),
                             ),
-                            child: Text(
-                              'Open Background Check Link',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Bold',
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (widget.isExpired) ...[
-                        SizedBox(height: size.height * 0.02),
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: widget.isResending ? null : onResend,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                vertical: size.height * 0.018,
-                              ),
-                            ),
-                            child:
-                                widget.isResending
-                                    ? SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                        strokeWidth: 2.5,
-                                      ),
-                                    )
-                                    : Text(
-                                      'Resend Invitation',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit-Bold',
-                                      ),
-                                    ),
-                          ),
-                        ),
-                      ],
-                      SizedBox(height: size.height * 0.02),
-                      if (!widget.isExpired) ...[
-                        SizedBox(
-                          width: double.infinity,
-                          child: ElevatedButton(
-                            onPressed: widget.isRefreshing ? null : onRefresh,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.darkGreen,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: EdgeInsets.symmetric(
-                                vertical: size.height * 0.018,
-                              ),
-                            ),
-                            child:
-                                widget.isRefreshing
-                                    ? SizedBox(
-                                      width: 22,
-                                      height: 22,
-                                      child: CircularProgressIndicator(
-                                        valueColor:
-                                            AlwaysStoppedAnimation<Color>(
-                                              Colors.white,
-                                            ),
-                                        strokeWidth: 2.5,
-                                      ),
-                                    )
-                                    : Text(
-                                      'Refresh Status',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit-Bold',
-                                      ),
-                                    ),
-                          ),
-                        ),
-                        SizedBox(height: size.height * 0.02),
-                      ],
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          onPressed: () async {
-                            const supportEmail = 'support@leafemapp.com';
-                            final mailto =
-                                'mailto:$supportEmail?subject=Background%20Check%20Support';
-                            if (await canLaunchUrl(Uri.parse(mailto))) {
-                              await launchUrl(Uri.parse(mailto));
-                            }
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: AppColors.mediumGreen),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            padding: EdgeInsets.symmetric(
-                              vertical: size.height * 0.018,
-                            ),
-                          ),
-                          child: Text(
-                            'Contact Support',
-                            style: TextStyle(
-                              color: AppColors.mediumGreen,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Bold',
-                            ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ],
                   ),
                 ),
-              ),
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.1,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              AppColors.mediumGreen,
+                            ),
+                          ),
+                          SizedBox(height: size.height * 0.04),
+                          Text(
+                            widget.isExpired
+                                ? 'Your background check invitation has expired.'
+                                : 'Your background check is under review.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.mediumGreen,
+                              fontFamily: 'Unbounded-Medium',
+                            ),
+                          ),
+                          SizedBox(height: size.height * 0.02),
+                          Text(
+                            widget.isExpired
+                                ? 'Please resend the invitation to continue your background check.'
+                                : 'Please wait while we review your information. You will be notified as soon as a decision is made.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Outfit-Regular',
+                            ),
+                          ),
+                          if (widget.formUrl != null &&
+                              widget.formUrl!.isNotEmpty) ...[
+                            SizedBox(height: size.height * 0.04),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed:
+                                    widget.isResending || widget.isRefreshing
+                                        ? null
+                                        : () async {
+                                          if (await canLaunchUrl(
+                                            Uri.parse(widget.formUrl!),
+                                          )) {
+                                            await launchUrl(
+                                              Uri.parse(widget.formUrl!),
+                                              mode:
+                                                  LaunchMode
+                                                      .externalApplication,
+                                            );
+                                          }
+                                        },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: size.height * 0.018,
+                                  ),
+                                ),
+                                child: Text(
+                                  'Open Background Check Link',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Bold',
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                          if (widget.isExpired) ...[
+                            SizedBox(height: size.height * 0.02),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: widget.isResending ? null : onResend,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: size.height * 0.018,
+                                  ),
+                                ),
+                                child:
+                                    widget.isResending
+                                        ? SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  Colors.white,
+                                                ),
+                                            strokeWidth: 2.5,
+                                          ),
+                                        )
+                                        : Text(
+                                          'Resend Invitation',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontFamily: 'Outfit-Bold',
+                                          ),
+                                        ),
+                              ),
+                            ),
+                          ],
+                          SizedBox(height: size.height * 0.02),
+                          if (!widget.isExpired) ...[
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed:
+                                    widget.isRefreshing ? null : onRefresh,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.darkGreen,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: size.height * 0.018,
+                                  ),
+                                ),
+                                child:
+                                    widget.isRefreshing || _isRefreshing
+                                        ? SizedBox(
+                                          width: 22,
+                                          height: 22,
+                                          child: CircularProgressIndicator(
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  Colors.white,
+                                                ),
+                                            strokeWidth: 2.5,
+                                          ),
+                                        )
+                                        : Text(
+                                          'Refresh Status',
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 16,
+                                            fontFamily: 'Outfit-Bold',
+                                          ),
+                                        ),
+                              ),
+                            ),
+                            SizedBox(height: size.height * 0.02),
+                          ],
+                          SizedBox(
+                            width: double.infinity,
+                            child: OutlinedButton(
+                              onPressed: () async {
+                                const supportEmail = 'support@leafemapp.com';
+                                final mailto =
+                                    'mailto:$supportEmail?subject=Background%20Check%20Support';
+                                if (await canLaunchUrl(Uri.parse(mailto))) {
+                                  await launchUrl(Uri.parse(mailto));
+                                }
+                              },
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(color: AppColors.mediumGreen),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: EdgeInsets.symmetric(
+                                  vertical: size.height * 0.018,
+                                ),
+                              ),
+                              child: Text(
+                                'Contact Support',
+                                style: TextStyle(
+                                  color: AppColors.mediumGreen,
+                                  fontSize: 16,
+                                  fontFamily: 'Outfit-Bold',
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

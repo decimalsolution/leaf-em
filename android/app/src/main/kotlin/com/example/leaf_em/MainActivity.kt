@@ -1,4 +1,4 @@
-package com.example.leaf_em
+package com.leafem.test
 
 import io.flutter.embedding.android.FlutterActivity
 

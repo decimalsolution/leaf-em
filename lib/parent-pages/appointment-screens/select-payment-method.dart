@@ -168,7 +168,7 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
         ),
       ),
       builder: (context) {
-        return AddCardBottomSheet();
+        return AddCardBottomSheet(parentContext: context);
       },
     );
   }

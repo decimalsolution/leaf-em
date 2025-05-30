@@ -9,6 +9,10 @@ import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'dart:async';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
 
 class SitterOnboarding extends StatefulWidget {
   final String userType;
@@ -20,6 +24,8 @@ class SitterOnboarding extends StatefulWidget {
 }
 
 class _SitterOnboardingState extends State<SitterOnboarding> {
+  bool _isBackgroundCheckLoading = false;
+
   @override
   void initState() {
     super.initState();
@@ -31,6 +37,11 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
       );
       cardProvider.fetchCardsFromBackend();
     });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
   }
 
   @override
@@ -462,84 +473,11 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
               padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
               child: CustomButton(
                 text: 'RUN BACKGROUND CHECK',
-                onPressed: () {
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder:
-                        (context) => AlertDialog(
-                          contentPadding: EdgeInsets.all(size.width * 0.05),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              size.width * 0.05,
-                            ),
-                          ),
-                          backgroundColor: Colors.white,
-                          title: Column(
-                            children: [
-                              Icon(
-                                Icons.check_circle,
-                                color: Colors.green,
-                                size: size.width * 0.135,
-                              ),
-                              SizedBox(height: size.height * 0.01),
-                              Text(
-                                "Success",
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                          content: Text(
-                            "You've Completed Your Profile Successfully take the Quiz to Complete Your Account Setup!",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Medium',
-                            ),
-                          ),
-                          actions: [
-                            Center(
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => TestScreen(),
-                                    ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      size.width * 0.03,
-                                    ),
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: size.width * 0.2,
-                                    vertical: size.height * 0.015,
-                                  ),
-                                ),
-                                child: Text(
-                                  'TAKE QUIZ',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                  );
-                },
+                isLoading: _isBackgroundCheckLoading,
+                onPressed:
+                    _isBackgroundCheckLoading
+                        ? null
+                        : () => _runBackgroundCheckFlow(context, size),
               ),
             ),
             SizedBox(height: size.height * 0.02),
@@ -561,5 +499,163 @@ class _SitterOnboardingState extends State<SitterOnboarding> {
         return AddCardBottomSheet(parentContext: context);
       },
     );
+  }
+
+  Future<void> _runBackgroundCheckFlow(BuildContext context, Size size) async {
+    setState(() {
+      _isBackgroundCheckLoading = true;
+    });
+    final authService = AuthService();
+    final result = await authService.runBackgroundCheck();
+    setState(() {
+      _isBackgroundCheckLoading = false;
+    });
+    if (result['success'] == true) {
+      final data = result['data'];
+      final formUrl = data['invitation']['invitation_url'];
+      // Show dialog, then start polling automatically
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder:
+            (context) => AlertDialog(
+              contentPadding: EdgeInsets.all(size.width * 0.05),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(size.width * 0.05),
+              ),
+              backgroundColor: Colors.white,
+              title: Column(
+                children: [
+                  Icon(
+                    Icons.email,
+                    color: Colors.green,
+                    size: size.width * 0.135,
+                  ),
+                  SizedBox(height: size.height * 0.01),
+                  Text(
+                    "Email Sent!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              content: Text(
+                "An email has been sent to you with instructions to complete your background check. You can also open the form directly.",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              actions: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed:
+                            formUrl.isNotEmpty
+                                ? () async {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              const CheckrPendingScreen(),
+                                    ),
+                                  );
+                                  if (await canLaunchUrl(Uri.parse(formUrl))) {
+                                    await launchUrl(
+                                      Uri.parse(formUrl),
+                                      mode: LaunchMode.externalApplication,
+                                    );
+                                  }
+                                }
+                                : null,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              size.width * 0.03,
+                            ),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.05,
+                            vertical: size.height * 0.015,
+                          ),
+                        ),
+                        child: Text(
+                          'Open Link',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => const CheckrPendingScreen(),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.darkGreen,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              size.width * 0.03,
+                            ),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.05,
+                            vertical: size.height * 0.015,
+                          ),
+                        ),
+                        child: Text(
+                          'OK',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+      );
+    } else {
+      showDialog(
+        context: context,
+        builder:
+            (context) => AlertDialog(
+              title: Text('Error'),
+              content: Text(
+                result['message'] ?? 'Failed to run background check.',
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text('OK'),
+                ),
+              ],
+            ),
+      );
+    }
   }
 }

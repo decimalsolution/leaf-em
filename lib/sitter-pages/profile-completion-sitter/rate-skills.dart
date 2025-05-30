@@ -72,6 +72,7 @@ class _RateSkillsState extends State<RateSkills> {
     }
 
     final List<dynamic> data = result['data'] ?? [];
+    print(data);
     _services =
         data.map<ServiceCategory>((group) {
           return ServiceCategory.fromJson(group);
@@ -114,15 +115,11 @@ class _RateSkillsState extends State<RateSkills> {
     Map<String, Map<String, dynamic>> userServiceMap,
     List<dynamic> userServices,
   ) {
-    print("userServiceMap: $userServiceMap");
-    print("userServices: $userServices");
     for (final category in _services) {
       _selectedOptions[category.title] = {};
       _rateControllers[category.title] = {};
 
       for (final option in category.options) {
-        print("option: ${option.id}");
-        print("option.constantId: ${option.constantId}");
         final userService = _findMatchingUserService(
           userServices,
           option.id,

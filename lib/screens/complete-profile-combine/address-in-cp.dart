@@ -272,6 +272,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _updateMarker(_currentPosition!);
       });
     } catch (e) {
+      print("error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
@@ -306,6 +307,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   // Function to update the address from latitude and longitude
   Future<void> _updateAddressFromLatLng(LatLng position) async {
+    print("position: $position");
     try {
       final url =
           'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18';
@@ -316,6 +318,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
           headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
         ),
       );
+      print("response: ${response.data}");
       if (response.statusCode == 200) {
         final data = response.data;
         final address = data['display_name'] ?? 'Unknown address';
@@ -326,6 +329,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         throw Exception('Failed to reverse geocode');
       }
     } catch (e) {
+      print("error: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,

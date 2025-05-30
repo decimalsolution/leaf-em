@@ -11,6 +11,7 @@ import 'package:leaf_em/screens/homescreen.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
@@ -77,6 +78,15 @@ class _SplashScreenState extends State<SplashScreen> {
                       () => BirthdayScreen(userType: 'Plant Parent'),
                       () => AddresstoCompleteProfile(userType: 'Plant Parent'),
                     ];
+
+            final checkrCandidateId = user.checkrCandidateId;
+            if (checkrCandidateId != null) {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (context) => CheckrPendingScreen()),
+              );
+              return;
+            }
+
             final currentStepIndex = steps.indexOf(user.currentStep);
             if (currentStepIndex != -1) {
               // Remove splash and push all previous steps + current

@@ -3,7 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/stripe-account.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentOverview extends StatefulWidget {
@@ -422,7 +422,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                         onPressed: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => const StripeAccount(),
+                              builder: (context) => const SelectPaymentMethod(),
                             ),
                           );
                         },

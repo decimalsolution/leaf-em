@@ -11,7 +11,7 @@ class AppointmentData {
   final String location;
   final List<String> selectedPlants;
   final Map<String, bool> equipmentSelections;
-  final DateTimeRange dateRange;
+  final DateTime selectedDate;
   final TimeOfDay startTime;
   final TimeOfDay endTime;
   final bool isRecurring;
@@ -29,7 +29,7 @@ class AppointmentData {
     required this.location,
     required this.selectedPlants,
     required this.equipmentSelections,
-    required this.dateRange,
+    required this.selectedDate,
     required this.startTime,
     required this.endTime,
     required this.isRecurring,
@@ -63,7 +63,7 @@ class Summary extends StatelessWidget {
         ...serviceState.selectedBedGarden,
       ],
       equipmentSelections: serviceState.equipmentSelections,
-      dateRange: serviceState.dateRange,
+      selectedDate: serviceState.selectedDate ?? DateTime.now(),
       startTime: serviceState.startTime,
       endTime: serviceState.endTime,
       isRecurring: serviceState.isRecurring,
@@ -163,7 +163,7 @@ class Summary extends StatelessWidget {
                             title: 'Date',
                             price: DateFormat(
                               'MMM d, yyyy',
-                            ).format(appointmentData.dateRange.start),
+                            ).format(appointmentData.selectedDate),
                           ),
                           SummaryItem(
                             title: 'Time',

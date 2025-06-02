@@ -51,10 +51,7 @@ class ServiceSelectionState {
   };
 
   // Data from AppointmentDateTime screen
-  DateTimeRange dateRange = DateTimeRange(
-    start: DateTime.now(),
-    end: DateTime.now(),
-  );
+  DateTime? selectedDate;
   TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
   TimeOfDay endTime = const TimeOfDay(hour: 13, minute: 0);
   bool isRecurring = false;
@@ -102,7 +99,7 @@ class ServiceSelectionState {
       'Potting Soil': false,
     };
 
-    dateRange = DateTimeRange(start: DateTime.now(), end: DateTime.now());
+    selectedDate = null;
     startTime = const TimeOfDay(hour: 12, minute: 0);
     endTime = const TimeOfDay(hour: 13, minute: 0);
     isRecurring = false;

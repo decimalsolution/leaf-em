@@ -18,37 +18,34 @@ class AppointmentDateTime extends StatefulWidget {
 class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   final ServiceSelectionState _state = ServiceSelectionState();
   bool _hasSelectedDate = false;
-  String _dateRangeText = '';
+  String _dateText = '';
 
   @override
   void initState() {
     super.initState();
-    _updateDateRangeText();
+    _updateDateText();
   }
 
-  void _updateDateRangeText() {
+  void _updateDateText() {
     if (!_hasSelectedDate) {
       setState(() {
-        _dateRangeText = 'Select a date';
+        _dateText = 'Select a date';
       });
       return;
     }
 
     final DateFormat formatter = DateFormat('MMM d, yyyy');
     setState(() {
-      _dateRangeText =
-          _state.dateRange.start == _state.dateRange.end
-              ? formatter.format(_state.dateRange.start)
-              : '${formatter.format(_state.dateRange.start)} - ${formatter.format(_state.dateRange.end)}';
+      _dateText = formatter.format(_state.selectedDate ?? DateTime.now());
     });
   }
 
-  Future<void> _selectDateRange(BuildContext context) async {
-    final picked = await showDateRangePicker(
+  Future<void> _selectDate(BuildContext context) async {
+    final picked = await showDatePicker(
       context: context,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
-      initialDateRange: _state.dateRange,
+      initialDate: _state.selectedDate ?? DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: ThemeData.light().copyWith(
@@ -68,9 +65,9 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
 
     if (picked != null) {
       setState(() {
-        _state.dateRange = picked;
+        _state.selectedDate = picked;
         _hasSelectedDate = true;
-        _updateDateRangeText();
+        _updateDateText();
       });
     }
   }
@@ -169,10 +166,10 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                 ),
                 SizedBox(height: screenHeight * 0.01),
                 InkWell(
-                  onTap: () => _selectDateRange(context),
+                  onTap: () => _selectDate(context),
                   child: Container(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.035),
+                      borderRadius: BorderRadius.circular(screenWidth * 0.025),
                       border: Border.all(
                         color: AppColors.darkGreen,
                         width: screenWidth * 0.003,
@@ -181,12 +178,12 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: screenWidth * 0.03,
-                        vertical: screenHeight * 0.02,
+                        vertical: screenHeight * 0.012,
                       ),
                       child: Row(
                         children: [
                           Text(
-                            _dateRangeText,
+                            _dateText,
                             style: TextStyle(
                               fontSize: 18,
                               color:
@@ -200,7 +197,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           const Spacer(),
                           Icon(
                             Icons.calendar_today_outlined,
-                            size: screenWidth * 0.065,
+                            size: screenWidth * 0.06,
                             color: AppColors.darkGreen,
                           ),
                         ],
@@ -239,7 +236,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: screenWidth * 0.05,
-                                vertical: screenHeight * 0.02,
+                                vertical: screenHeight * 0.012,
                               ),
                               decoration: BoxDecoration(
                                 border: Border.all(color: AppColors.darkGreen),
@@ -289,7 +286,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                             child: Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: screenWidth * 0.05,
-                                vertical: screenHeight * 0.02,
+                                vertical: screenHeight * 0.012,
                               ),
                               decoration: BoxDecoration(
                                 border: Border.all(color: AppColors.darkGreen),
@@ -395,9 +392,15 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           groupValue: _state.recurrencePattern,
                           activeColor: AppColors.primaryButton,
                           onChanged: (String? value) {
-                            setState(() {
-                              _state.recurrencePattern = value!;
-                            });
+                            if (value != null) {
+                              setState(() {
+                                _state.recurrencePattern = value;
+                                // Reset end condition when pattern changes
+                                _state.endCondition = null;
+                                _state.selectedEndDate = null;
+                                _state.occurrenceCount = null;
+                              });
+                            }
                           },
                         ),
                       ),
@@ -416,9 +419,15 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           groupValue: _state.recurrencePattern,
                           activeColor: AppColors.primaryButton,
                           onChanged: (String? value) {
-                            setState(() {
-                              _state.recurrencePattern = value!;
-                            });
+                            if (value != null) {
+                              setState(() {
+                                _state.recurrencePattern = value;
+                                // Reset end condition when pattern changes
+                                _state.endCondition = null;
+                                _state.selectedEndDate = null;
+                                _state.occurrenceCount = null;
+                              });
+                            }
                           },
                         ),
                       ),
@@ -437,9 +446,15 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           groupValue: _state.recurrencePattern,
                           activeColor: AppColors.primaryButton,
                           onChanged: (String? value) {
-                            setState(() {
-                              _state.recurrencePattern = value!;
-                            });
+                            if (value != null) {
+                              setState(() {
+                                _state.recurrencePattern = value;
+                                // Reset end condition when pattern changes
+                                _state.endCondition = null;
+                                _state.selectedEndDate = null;
+                                _state.occurrenceCount = null;
+                              });
+                            }
                           },
                         ),
                       ),
@@ -484,39 +499,57 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           color: AppColors.darkGreen,
                         ),
                         onTap: () async {
+                          if (_state.selectedDate == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  "Please select an appointment date first",
+                                ),
+                              ),
+                            );
+                            return;
+                          }
                           DateTime? firstDate;
                           DateTime? lastDate;
-
-                          // Set date constraints based on recurrence pattern
                           switch (_state.recurrencePattern) {
                             case 'Weekly':
-                              firstDate = _state.dateRange.start;
-                              lastDate = _state.dateRange.start.add(
+                              firstDate = _state.selectedDate!.add(
+                                const Duration(days: 7),
+                              );
+                              lastDate = _state.selectedDate!.add(
                                 const Duration(days: 365),
-                              ); // 1 year max
+                              );
                               break;
                             case 'Fortnightly':
-                              firstDate = _state.dateRange.start;
-                              lastDate = _state.dateRange.start.add(
+                              firstDate = _state.selectedDate!.add(
+                                const Duration(days: 14),
+                              );
+                              lastDate = _state.selectedDate!.add(
                                 const Duration(days: 730),
-                              ); // 2 years max
+                              );
                               break;
                             case 'Monthly':
-                              firstDate = _state.dateRange.start;
-                              lastDate = _state.dateRange.start.add(
-                                const Duration(days: 1095),
-                              ); // 3 years max
+                              firstDate = DateTime(
+                                _state.selectedDate!.year,
+                                _state.selectedDate!.month + 1,
+                                _state.selectedDate!.day,
+                              );
+                              lastDate = DateTime(
+                                _state.selectedDate!.year + 3,
+                                _state.selectedDate!.month,
+                                _state.selectedDate!.day,
+                              );
                               break;
                             default:
-                              firstDate = _state.dateRange.start;
+                              firstDate = _state.selectedDate!.add(
+                                const Duration(days: 1),
+                              );
                               lastDate = DateTime(2100);
                           }
 
                           final picked = await showDatePicker(
                             context: context,
-                            initialDate:
-                                _state.selectedEndDate ??
-                                _state.dateRange.start,
+                            initialDate: _state.selectedEndDate ?? firstDate,
                             firstDate: firstDate,
                             lastDate: lastDate,
                             builder: (context, child) {
@@ -601,6 +634,11 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                               ),
                             ),
                             errorText: _validateOccurrences(),
+                            errorStyle: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.coral,
+                              fontSize: 12,
+                            ),
                           ),
                           onChanged: (value) {
                             setState(() {

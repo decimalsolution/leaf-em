@@ -6,6 +6,8 @@ import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/tab-pages/plant-parent-section.dart';
 import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -60,13 +62,26 @@ class _HomescreenState extends State<Homescreen> {
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: screenWidth * 0.08,
-                        backgroundColor: Colors.grey,
-                        child: Icon(
-                          Icons.person,
-                          size: screenWidth * 0.1,
-                          color: Colors.white,
+                      InkWell(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      isPlantSitter
+                                          ? const SitterProfileInfo()
+                                          : const ParentProfileInfo(),
+                            ),
+                          );
+                        },
+                        child: CircleAvatar(
+                          radius: screenWidth * 0.08,
+                          backgroundColor: Colors.grey,
+                          child: Icon(
+                            Icons.person,
+                            size: screenWidth * 0.1,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                       SizedBox(width: screenWidth * 0.04),

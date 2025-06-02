@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 
 class PendingAppointments extends StatefulWidget {
   const PendingAppointments({super.key});
@@ -236,7 +237,15 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                             children: [
                               ElevatedButton(
                                 onPressed: () {
-                                  // Add your navigation logic here
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              SitterAppointmentOverview(
+                                                showAcceptRejectButtons: false,
+                                              ),
+                                    ),
+                                  );
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,

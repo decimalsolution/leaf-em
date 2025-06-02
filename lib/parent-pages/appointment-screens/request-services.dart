@@ -59,58 +59,56 @@ class _RequestServicesState extends State<RequestServices> {
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(screenWidth * 0.03),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
-                  'Request Services',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.lightGreen,
-                    fontFamily: 'Unbounded-Medium',
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                ProgressDivider(currentStep: 2, totalSteps: 6),
-                SizedBox(height: screenHeight * 0.02),
-                Center(
-                  child: Container(
-                    width: screenWidth * 0.7,
-                    height: screenHeight * 0.075,
-                    margin: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.07,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    ),
-                    child: Row(
-                      children: [
-                        _buildTabButton('Potted', isPotted),
-                        _buildTabButton('Bed & Garden', !isPotted),
-                      ],
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
+                    'Request Services',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.lightGreen,
+                      fontFamily: 'Unbounded-Medium',
                     ),
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Expanded(
-                  child:
-                      isPotted
-                          ? PottedPlants(
-                            selectedItems:
-                                ServiceSelectionState().selectedPotted,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedPotted = items;
-                            },
-                          )
-                          : BedGarden(
-                            selectedItems:
-                                ServiceSelectionState().selectedBedGarden,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedBedGarden = items;
-                            },
-                          ),
-                ),
-              ],
+                  SizedBox(height: screenHeight * 0.01),
+                  ProgressDivider(currentStep: 2, totalSteps: 6),
+                  SizedBox(height: screenHeight * 0.02),
+                  Center(
+                    child: Container(
+                      width: screenWidth * 0.7,
+                      height: screenHeight * 0.075,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.07,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                      ),
+                      child: Row(
+                        children: [
+                          _buildTabButton('Potted', isPotted),
+                          _buildTabButton('Bed & Garden', !isPotted),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.02),
+                  isPotted
+                      ? PottedPlants(
+                        selectedItems: ServiceSelectionState().selectedPotted,
+                        onSelectionChanged: (items) {
+                          ServiceSelectionState().selectedPotted = items;
+                        },
+                      )
+                      : BedGarden(
+                        selectedItems:
+                            ServiceSelectionState().selectedBedGarden,
+                        onSelectionChanged: (items) {
+                          ServiceSelectionState().selectedBedGarden = items;
+                        },
+                      ),
+                ],
+              ),
             ),
           ),
         ),
@@ -119,7 +117,7 @@ class _RequestServicesState extends State<RequestServices> {
   }
 
   Widget _buildTabButton(String text, bool isSelected) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -128,14 +126,14 @@ class _RequestServicesState extends State<RequestServices> {
           });
         },
         child: Container(
-          margin: EdgeInsets.all(size.width * 0.02),
+          margin: EdgeInsets.all(screenWidth * 0.02),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? AppColors.darkGreen : Colors.white,
-            borderRadius: BorderRadius.circular(size.width * 0.03),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
             border: Border.all(
               color: isSelected ? Colors.white : AppColors.primaryButton,
-              width: isSelected ? size.width * 0.005 : size.width * 0.002,
+              width: isSelected ? screenWidth * 0.005 : screenWidth * 0.002,
             ),
           ),
           child: Text(

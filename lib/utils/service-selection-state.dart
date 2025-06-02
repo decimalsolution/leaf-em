@@ -13,16 +13,23 @@ class ServiceSelectionState {
   // Data for PottedPlants
   String? selectedPottedPlantOption;
   double wateringCost = 0.0;
-  List<String> selectedAdditionalServices = [];
-  int numberOfPlantsForAdditionalServices = 0;
-  double additionalServicesCost = 0.0;
+  List<String> selectedIndoorPottedServices = [];
+  List<String> selectedOutdoorPottedServices = [];
+  int numberOfIndoorPlants = 0;
+  int numberOfOutdoorPlants = 0;
+  double indoorPottedServicesCost = 0.0;
+  double outdoorPottedServicesCost = 0.0;
   double totalPottedCost = 0.0;
+
   // Data for BedGarden
   String? selectedBedGardenOption;
   double bedGardenWateringCost = 0.0;
-  List<String> selectedBedGardenAdditionalServices = [];
-  double areaForAdditionalServices = 0.0;
-  double bedGardenAdditionalServicesCost = 0.0;
+  List<String> selectedIndoorBedGardenServices = [];
+  List<String> selectedOutdoorBedGardenServices = [];
+  double indoorBedGardenArea = 0.0;
+  double outdoorBedGardenArea = 0.0;
+  double indoorBedGardenServicesCost = 0.0;
+  double outdoorBedGardenServicesCost = 0.0;
   double totalBedGardenCost = 0.0;
 
   // Data from Bookappointment screen
@@ -61,16 +68,22 @@ class ServiceSelectionState {
     selectedBedGarden = [];
     selectedPottedPlantOption = null;
     wateringCost = 0.0;
-    selectedAdditionalServices = [];
-    numberOfPlantsForAdditionalServices = 0;
-    additionalServicesCost = 0.0;
+    selectedIndoorPottedServices = [];
+    selectedOutdoorPottedServices = [];
+    numberOfIndoorPlants = 0;
+    numberOfOutdoorPlants = 0;
+    indoorPottedServicesCost = 0.0;
+    outdoorPottedServicesCost = 0.0;
     totalPottedCost = 0.0;
 
     selectedBedGardenOption = null;
     bedGardenWateringCost = 0.0;
-    selectedBedGardenAdditionalServices = [];
-    areaForAdditionalServices = 0.0;
-    bedGardenAdditionalServicesCost = 0.0;
+    selectedIndoorBedGardenServices = [];
+    selectedOutdoorBedGardenServices = [];
+    indoorBedGardenArea = 0.0;
+    outdoorBedGardenArea = 0.0;
+    indoorBedGardenServicesCost = 0.0;
+    outdoorBedGardenServicesCost = 0.0;
     totalBedGardenCost = 0.0;
 
     selectedServices = [];

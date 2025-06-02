@@ -23,8 +23,11 @@ class BedGarden extends StatefulWidget {
 class _BedGardenState extends State<BedGarden> {
   String? _selectedOption;
   double _wateringCost = 0.0;
-  double _additionalServicesCost = 0.0;
+  // ignore: unused_field
+  final double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
+  double _indoorBedGardenServicesCost = 0.0;
+  double _outdoorBedGardenServicesCost = 0.0;
 
   final Map<String, double> _pricing = {
     '1-100 Sq.ft.': 10.00,
@@ -43,21 +46,24 @@ class _BedGardenState extends State<BedGarden> {
     'Planting': 0.30,
   };
 
-  List<String> _selectedAdditionalServices = [];
-  int _areaForAdditionalServices = 0;
+  // ignore: unused_field
+  final List<String> _selectedAdditionalServices = [];
+  // ignore: unused_field
+  final int _areaForAdditionalServices = 0;
 
   @override
   void initState() {
     super.initState();
     _selectedOption = ServiceSelectionState().selectedBedGardenOption;
-    _selectedAdditionalServices =
-        ServiceSelectionState().selectedBedGardenAdditionalServices;
-    _areaForAdditionalServices =
-        ServiceSelectionState().areaForAdditionalServices.toInt();
     _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
-    _additionalServicesCost =
-        ServiceSelectionState().bedGardenAdditionalServicesCost;
-    _updateTotalCost();
+    _indoorBedGardenServicesCost =
+        ServiceSelectionState().indoorBedGardenServicesCost;
+    _outdoorBedGardenServicesCost =
+        ServiceSelectionState().outdoorBedGardenServicesCost;
+    _totalCost =
+        _wateringCost +
+        _indoorBedGardenServicesCost +
+        _outdoorBedGardenServicesCost;
   }
 
   void _updateWateringCost(String? option) {
@@ -72,54 +78,46 @@ class _BedGardenState extends State<BedGarden> {
 
   void _updateTotalCost() {
     setState(() {
-      _totalCost = _wateringCost + _additionalServicesCost;
+      _totalCost =
+          _wateringCost +
+          _indoorBedGardenServicesCost +
+          _outdoorBedGardenServicesCost;
       ServiceSelectionState().totalBedGardenCost = _totalCost;
     });
   }
 
   void _showIndoorBedGardenDialog() {
-    List<String> indoorSelectedServices = [];
-
     showIndoorBedGardenDialog(
       context: context,
-      selectedServices: indoorSelectedServices,
+      selectedServices: ServiceSelectionState().selectedIndoorBedGardenServices,
       pricing: _additionalServicesPricing,
-      initialArea: _areaForAdditionalServices,
+      initialArea: ServiceSelectionState().indoorBedGardenArea.toInt(),
       onConfirm: (selected, area, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _areaForAdditionalServices = area;
-          _additionalServicesCost = cost;
+          ServiceSelectionState().selectedIndoorBedGardenServices = selected;
+          ServiceSelectionState().indoorBedGardenArea = area.toDouble();
+          ServiceSelectionState().indoorBedGardenServicesCost = cost;
+          _indoorBedGardenServicesCost = cost;
           _updateTotalCost();
-          ServiceSelectionState().selectedBedGardenAdditionalServices =
-              selected;
-          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
-          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
         });
       },
     );
   }
 
   void _showOutdoorBedGardenDialog() {
-    List<String> outdoorSelectedServices = List.from(
-      _selectedAdditionalServices,
-    );
-
     showOutdoorBedGardenDialog(
       context: context,
-      selectedServices: outdoorSelectedServices,
+      selectedServices:
+          ServiceSelectionState().selectedOutdoorBedGardenServices,
       pricing: _additionalServicesPricing,
-      initialArea: _areaForAdditionalServices,
+      initialArea: ServiceSelectionState().outdoorBedGardenArea.toInt(),
       onConfirm: (selected, area, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _areaForAdditionalServices = area;
-          _additionalServicesCost = cost;
+          ServiceSelectionState().selectedOutdoorBedGardenServices = selected;
+          ServiceSelectionState().outdoorBedGardenArea = area.toDouble();
+          ServiceSelectionState().outdoorBedGardenServicesCost = cost;
+          _outdoorBedGardenServicesCost = cost;
           _updateTotalCost();
-          ServiceSelectionState().selectedBedGardenAdditionalServices =
-              selected;
-          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
-          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
         });
       },
     );
@@ -130,18 +128,17 @@ class _BedGardenState extends State<BedGarden> {
       // Save all state data
       ServiceSelectionState().selectedBedGardenOption = _selectedOption;
       ServiceSelectionState().bedGardenWateringCost = _wateringCost;
-      ServiceSelectionState().selectedBedGardenAdditionalServices =
-          _selectedAdditionalServices;
-      ServiceSelectionState().areaForAdditionalServices =
-          _areaForAdditionalServices.toDouble();
-      ServiceSelectionState().bedGardenAdditionalServicesCost =
-          _additionalServicesCost;
       ServiceSelectionState().totalBedGardenCost = _totalCost;
 
       print('BedGarden navigation data saved successfully');
       print('Selected option: $_selectedOption');
       print('Total cost: $_totalCost');
-      print('Additional services: $_selectedAdditionalServices');
+      print(
+        'Indoor services: ${ServiceSelectionState().selectedIndoorBedGardenServices}',
+      );
+      print(
+        'Outdoor services: ${ServiceSelectionState().selectedOutdoorBedGardenServices}',
+      );
 
       // Navigate to SelectPlants screen
       await Navigator.of(
@@ -153,7 +150,6 @@ class _BedGardenState extends State<BedGarden> {
       print('Error during navigation: $e');
       print('Stack trace: $stackTrace');
 
-      // Show error snackbar to user
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -263,11 +259,13 @@ class _BedGardenState extends State<BedGarden> {
               ],
             ),
           ),
-          if (_selectedAdditionalServices.isNotEmpty)
+          if (ServiceSelectionState()
+              .selectedIndoorBedGardenServices
+              .isNotEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
               child: Text(
-                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
+                "Selected Indoor Services: ${ServiceSelectionState().selectedIndoorBedGardenServices.join(', ')}",
                 style: TextStyle(
                   fontSize: 16,
                   fontFamily: 'Outfit',
@@ -275,6 +273,21 @@ class _BedGardenState extends State<BedGarden> {
                 ),
               ),
             ),
+          if (ServiceSelectionState()
+              .selectedOutdoorBedGardenServices
+              .isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                "Selected Outdoor Services: ${ServiceSelectionState().selectedOutdoorBedGardenServices.join(', ')}",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
+          SizedBox(height: screenHeight * 0.03),
           Center(
             child: TextButton.icon(
               onPressed: () {

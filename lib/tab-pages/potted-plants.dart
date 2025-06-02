@@ -24,7 +24,8 @@ class PottedPlants extends StatefulWidget {
 class _PottedPlantsState extends State<PottedPlants> {
   String? _selectedOption;
   double _wateringCost = 0.0;
-  double _additionalServicesCost = 0.0;
+  double _indoorPottedServicesCost = 0.0;
+  double _outdoorPottedServicesCost = 0.0;
   double _totalCost = 0.0;
 
   final Map<String, double> _pricing = {
@@ -46,27 +47,32 @@ class _PottedPlantsState extends State<PottedPlants> {
     'Dust Leaves': 1.50,
     'Propagation': 4.00,
   };
-  List<String> _selectedAdditionalServices = [];
-  int _numberOfPlantsForAdditionalServices = 0;
+  // ignore: unused_field
+  final List<String> _selectedAdditionalServices = [];
+  // ignore: unused_field
+  final int _numberOfPlantsForAdditionalServices = 0;
 
   @override
   void initState() {
     super.initState();
     _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
-    _selectedAdditionalServices =
-        ServiceSelectionState().selectedAdditionalServices;
-    _numberOfPlantsForAdditionalServices =
-        ServiceSelectionState().numberOfPlantsForAdditionalServices;
     _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
-    _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
-    _updateTotalCost();
+    _indoorPottedServicesCost =
+        ServiceSelectionState().indoorPottedServicesCost;
+    _outdoorPottedServicesCost =
+        ServiceSelectionState().outdoorPottedServicesCost;
+    _totalCost =
+        _wateringCost + _indoorPottedServicesCost + _outdoorPottedServicesCost;
   }
 
   void _updateWateringCost(String? option) {
     setState(() {
       _selectedOption = option;
       _wateringCost = option != null ? _pricing[option]! : 0.0;
-      _updateTotalCost();
+      _totalCost =
+          _wateringCost +
+          _indoorPottedServicesCost +
+          _outdoorPottedServicesCost;
       ServiceSelectionState().selectedPottedPlantOption = option;
       ServiceSelectionState().wateringCost = _wateringCost;
     });
@@ -74,7 +80,10 @@ class _PottedPlantsState extends State<PottedPlants> {
 
   void _updateTotalCost() {
     setState(() {
-      _totalCost = _wateringCost + _additionalServicesCost;
+      _totalCost =
+          _wateringCost +
+          _indoorPottedServicesCost +
+          _outdoorPottedServicesCost;
       ServiceSelectionState().totalPottedCost = _totalCost;
     });
   }
@@ -82,19 +91,16 @@ class _PottedPlantsState extends State<PottedPlants> {
   void _showIndoorPottedDialog() {
     showIndoorPottedDialog(
       context: context,
-      selectedServices: _selectedAdditionalServices,
+      selectedServices: ServiceSelectionState().selectedIndoorPottedServices,
       pricing: _additionalServicesPricing,
-      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      initialPlantCount: ServiceSelectionState().numberOfIndoorPlants,
       onConfirm: (selected, count, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _numberOfPlantsForAdditionalServices = count;
-          _additionalServicesCost = cost;
+          ServiceSelectionState().selectedIndoorPottedServices = selected;
+          ServiceSelectionState().numberOfIndoorPlants = count;
+          ServiceSelectionState().indoorPottedServicesCost = cost;
+          _indoorPottedServicesCost = cost;
           _updateTotalCost();
-
-          ServiceSelectionState().selectedAdditionalServices = selected;
-          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
-          ServiceSelectionState().additionalServicesCost = cost;
         });
       },
     );
@@ -103,19 +109,16 @@ class _PottedPlantsState extends State<PottedPlants> {
   void _showOutdoorPottedDialog() {
     showOutdoorPottedDialog(
       context: context,
-      selectedServices: _selectedAdditionalServices,
+      selectedServices: ServiceSelectionState().selectedOutdoorPottedServices,
       servicePricing: _additionalServicesPricing,
-      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      initialPlantCount: ServiceSelectionState().numberOfOutdoorPlants,
       onConfirm: (selected, count, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _numberOfPlantsForAdditionalServices = count;
-          _additionalServicesCost = cost;
+          ServiceSelectionState().selectedOutdoorPottedServices = selected;
+          ServiceSelectionState().numberOfOutdoorPlants = count;
+          ServiceSelectionState().outdoorPottedServicesCost = cost;
+          _outdoorPottedServicesCost = cost;
           _updateTotalCost();
-
-          ServiceSelectionState().selectedAdditionalServices = selected;
-          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
-          ServiceSelectionState().additionalServicesCost = cost;
         });
       },
     );
@@ -126,16 +129,17 @@ class _PottedPlantsState extends State<PottedPlants> {
       // Save all state data
       ServiceSelectionState().selectedPottedPlantOption = _selectedOption;
       ServiceSelectionState().wateringCost = _wateringCost;
-      ServiceSelectionState().selectedAdditionalServices =
-          _selectedAdditionalServices;
-      ServiceSelectionState().numberOfPlantsForAdditionalServices =
-          _numberOfPlantsForAdditionalServices;
-      ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
       ServiceSelectionState().totalPottedCost = _totalCost;
 
       print('Navigation data saved successfully');
       print('Selected option: $_selectedOption');
       print('Total cost: $_totalCost');
+      print(
+        'Indoor services: ${ServiceSelectionState().selectedIndoorPottedServices}',
+      );
+      print(
+        'Outdoor services: ${ServiceSelectionState().selectedOutdoorPottedServices}',
+      );
 
       // Navigate to SelectPlants screen
       await Navigator.of(
@@ -147,7 +151,6 @@ class _PottedPlantsState extends State<PottedPlants> {
       print('Error during navigation: $e');
       print('Stack trace: $stackTrace');
 
-      // Show error snackbar to user
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -257,11 +260,23 @@ class _PottedPlantsState extends State<PottedPlants> {
               ],
             ),
           ),
-          if (_selectedAdditionalServices.isNotEmpty)
+          if (ServiceSelectionState().selectedIndoorPottedServices.isNotEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
               child: Text(
-                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
+                "Selected Indoor Services: ${ServiceSelectionState().selectedIndoorPottedServices.join(', ')}",
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ),
+          if (ServiceSelectionState().selectedOutdoorPottedServices.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                "Selected Outdoor Services: ${ServiceSelectionState().selectedOutdoorPottedServices.join(', ')}",
                 style: TextStyle(
                   fontSize: 16,
                   fontFamily: 'Outfit',

@@ -66,7 +66,7 @@ class CheckOutDialog extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 16),
+                  SizedBox(width: screenWidth * 0.05),
                   SizedBox(
                     width: screenWidth * 0.3,
                     child: ElevatedButton(

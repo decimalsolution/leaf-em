@@ -467,6 +467,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       onChanged: (String? value) {
                         setState(() {
                           _state.endCondition = value!;
+                          _state.occurrenceCount = null;
                         });
                       },
                     ),
@@ -483,11 +484,58 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                           color: AppColors.darkGreen,
                         ),
                         onTap: () async {
+                          DateTime? firstDate;
+                          DateTime? lastDate;
+
+                          // Set date constraints based on recurrence pattern
+                          switch (_state.recurrencePattern) {
+                            case 'Weekly':
+                              firstDate = _state.dateRange.start;
+                              lastDate = _state.dateRange.start.add(
+                                const Duration(days: 365),
+                              ); // 1 year max
+                              break;
+                            case 'Fortnightly':
+                              firstDate = _state.dateRange.start;
+                              lastDate = _state.dateRange.start.add(
+                                const Duration(days: 730),
+                              ); // 2 years max
+                              break;
+                            case 'Monthly':
+                              firstDate = _state.dateRange.start;
+                              lastDate = _state.dateRange.start.add(
+                                const Duration(days: 1095),
+                              ); // 3 years max
+                              break;
+                            default:
+                              firstDate = _state.dateRange.start;
+                              lastDate = DateTime(2100);
+                          }
+
                           final picked = await showDatePicker(
                             context: context,
-                            initialDate: DateTime.now(),
-                            firstDate: DateTime.now(),
-                            lastDate: DateTime(2100),
+                            initialDate:
+                                _state.selectedEndDate ??
+                                _state.dateRange.start,
+                            firstDate: firstDate,
+                            lastDate: lastDate,
+                            builder: (context, child) {
+                              return Theme(
+                                data: ThemeData.light().copyWith(
+                                  colorScheme: ColorScheme.light(
+                                    primary: AppColors.mediumGreen,
+                                    onPrimary: Colors.white,
+                                    surface: AppColors.cream,
+                                    onSurface: Colors.black,
+                                    secondary: AppColors.lightGreen,
+                                  ),
+                                  dialogTheme: DialogThemeData(
+                                    backgroundColor: AppColors.cream,
+                                  ),
+                                ),
+                                child: child!,
+                              );
+                            },
                           );
                           if (picked != null) {
                             setState(() {
@@ -507,6 +555,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       onChanged: (String? value) {
                         setState(() {
                           _state.endCondition = value!;
+                          _state.selectedEndDate = null;
                         });
                       },
                     ),
@@ -551,6 +600,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                                 width: screenWidth * 0.003,
                               ),
                             ),
+                            errorText: _validateOccurrences(),
                           ),
                           onChanged: (value) {
                             setState(() {
@@ -567,5 +617,20 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
         ),
       ),
     );
+  }
+
+  String? _validateOccurrences() {
+    if (_state.endCondition == 'Occurrences') {
+      if (_state.occurrenceCount == null) {
+        return 'Please enter number of occurrences';
+      }
+      if (_state.occurrenceCount! <= 0) {
+        return 'Number of occurrences must be greater than 0';
+      }
+      if (_state.occurrenceCount! > 100) {
+        return 'Maximum 100 occurrences allowed';
+      }
+    }
+    return null;
   }
 }

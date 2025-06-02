@@ -4,7 +4,6 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/widgets/custom-dropdown.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -22,9 +21,190 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController categorycontroller = TextEditingController();
   final TextEditingController addressController = TextEditingController();
 
+  String? selectedCategory;
   String? selectedAddress;
+  bool isCategoryDropdownOpen = false;
+  bool isAddressDropdownOpen = false;
+  OverlayEntry? _overlayEntry;
+  final LayerLink _categoryLayerLink = LayerLink();
+  final LayerLink _addressLayerLink = LayerLink();
   File? _image;
   final ImagePicker _picker = ImagePicker();
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _showCategoryDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _categoryLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers']
+                            .map(
+                              (category) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedCategory = category;
+                                    categorycontroller.text = category;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedCategory == category
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    category,
+                                    style: TextStyle(
+                                      color:
+                                          selectedCategory == category
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _showAddressDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _addressLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Home', 'Office', 'Garden', 'Balcony', 'Other']
+                            .map(
+                              (address) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedAddress = address;
+                                    addressController.text = address;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedAddress == address
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    address,
+                                    style: TextStyle(
+                                      color:
+                                          selectedAddress == address
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    super.dispose();
+  }
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
@@ -410,17 +590,55 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 ),
               ),
               SizedBox(height: size.height * 0.01),
-              CustomSearchableDropdown(
-                hintText: 'Select a Category',
-                items: ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers'],
-                selectedItems: [],
-                enableSearch: false,
-                hasError: false,
-                onChanged: (value) {
-                  setState(() {
-                    categorycontroller.text = value!;
-                  });
-                },
+              CompositedTransformTarget(
+                link: _categoryLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    color: Colors.white,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isCategoryDropdownOpen = !isCategoryDropdownOpen;
+                        if (isCategoryDropdownOpen) {
+                          _showCategoryDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedCategory ?? 'Select a Category',
+                            style: TextStyle(
+                              color:
+                                  selectedCategory == null
+                                      ? AppColors.gray
+                                      : Colors.black,
+                              fontSize: 18,
+                              fontFamily: 'Outfit',
+                            ),
+                          ),
+                          Icon(
+                            isCategoryDropdownOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.darkGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               SizedBox(height: size.height * 0.01),
               buildTextArea(
@@ -437,17 +655,55 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 ),
               ),
               SizedBox(height: size.height * 0.01),
-              CustomSearchableDropdown(
-                hintText: 'e.g. Home',
-                items: ['Home', ' Office'],
-                selectedItems: [],
-                enableSearch: false,
-                hasError: false,
-                onChanged: (value) {
-                  setState(() {
-                    addressController.text = value!;
-                  });
-                },
+              CompositedTransformTarget(
+                link: _addressLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isAddressDropdownOpen = !isAddressDropdownOpen;
+                        if (isAddressDropdownOpen) {
+                          _showAddressDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedAddress ?? 'Select an Address',
+                            style: TextStyle(
+                              color:
+                                  selectedAddress == null
+                                      ? AppColors.gray
+                                      : Colors.black,
+                              fontSize: 18,
+                              fontFamily: 'Outfit',
+                            ),
+                          ),
+                          Icon(
+                            isAddressDropdownOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.darkGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               SizedBox(height: size.height * 0.01),
               buildTextField(

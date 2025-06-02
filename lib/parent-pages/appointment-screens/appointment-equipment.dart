@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class AppointmentEquipment extends StatefulWidget {
   const AppointmentEquipment({super.key});
@@ -12,18 +13,7 @@ class AppointmentEquipment extends StatefulWidget {
 }
 
 class _AppointmentEquipmentState extends State<AppointmentEquipment> {
-  final Map<String, bool> _equipmentSelections = {
-    'Watering Can': false,
-    'Plant Mister': false,
-    'Pruning Shears': false,
-    'Garden Gloves': false,
-    'Trowel': false,
-    'Plant Stakes': false,
-    'Fertilizer': false,
-    'Pesticides': false,
-    'Fungicides': false,
-    'Potting Soil': false,
-  };
+  final ServiceSelectionState _state = ServiceSelectionState();
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +74,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
               Expanded(
                 child: ListView(
                   children:
-                      _equipmentSelections.keys.map((equipment) {
+                      _state.equipmentSelections.keys.map((equipment) {
                         return CheckboxListTile(
                           title: Text(
                             equipment,
@@ -94,10 +84,11 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
                               fontFamily: 'Outfit-Regular',
                             ),
                           ),
-                          value: _equipmentSelections[equipment],
+                          value: _state.equipmentSelections[equipment],
                           onChanged: (bool? value) {
                             setState(() {
-                              _equipmentSelections[equipment] = value ?? false;
+                              _state.equipmentSelections[equipment] =
+                                  value ?? false;
                             });
                           },
                           activeColor: AppColors.mediumGreen,
@@ -110,11 +101,6 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
               CustomButton(
                 text: 'CONTINUE',
                 onPressed: () {
-                  // List<String> selectedEquipment =
-                  //       _equipmentSelections.entries
-                  //           .where((entry) => entry.value)
-                  //           .map((entry) => entry.key)
-                  //           .toList();
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => AppointmentDateTime(),

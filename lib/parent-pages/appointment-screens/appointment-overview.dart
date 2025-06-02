@@ -9,8 +9,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 class AppointmentOverview extends StatefulWidget {
   final bool showButtonsAndText;
 
-  const AppointmentOverview({Key? key, this.showButtonsAndText = true})
-    : super(key: key);
+  const AppointmentOverview({super.key, this.showButtonsAndText = true});
 
   @override
   State<AppointmentOverview> createState() => _AppointmentOverviewState();

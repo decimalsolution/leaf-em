@@ -3,6 +3,46 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:intl/intl.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
+
+class AppointmentData {
+  final List<String> services;
+  final String location;
+  final List<String> selectedPlants;
+  final Map<String, bool> equipmentSelections;
+  final DateTimeRange dateRange;
+  final TimeOfDay startTime;
+  final TimeOfDay endTime;
+  final bool isRecurring;
+  final String? recurrencePattern;
+  final String? endCondition;
+  final DateTime? selectedEndDate;
+  final int? occurrenceCount;
+  final double totalPottedCost;
+  final double totalBedGardenCost;
+  final List<String> selectedPotted;
+  final List<String> selectedBedGarden;
+
+  AppointmentData({
+    required this.services,
+    required this.location,
+    required this.selectedPlants,
+    required this.equipmentSelections,
+    required this.dateRange,
+    required this.startTime,
+    required this.endTime,
+    required this.isRecurring,
+    this.recurrencePattern,
+    this.endCondition,
+    this.selectedEndDate,
+    this.occurrenceCount,
+    required this.totalPottedCost,
+    required this.totalBedGardenCost,
+    required this.selectedPotted,
+    required this.selectedBedGarden,
+  });
+}
 
 class Summary extends StatelessWidget {
   const Summary({super.key});
@@ -11,29 +51,37 @@ class Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
+    // Get data from ServiceSelectionState
+    final serviceState = ServiceSelectionState();
+
+    final appointmentData = AppointmentData(
+      services: serviceState.selectedServices,
+      location: serviceState.selectedLocation,
+      selectedPlants: [
+        ...serviceState.selectedPotted,
+        ...serviceState.selectedBedGarden,
+      ],
+      equipmentSelections: serviceState.equipmentSelections,
+      dateRange: serviceState.dateRange,
+      startTime: serviceState.startTime,
+      endTime: serviceState.endTime,
+      isRecurring: serviceState.isRecurring,
+      recurrencePattern: serviceState.recurrencePattern,
+      endCondition: serviceState.endCondition,
+      selectedEndDate: serviceState.selectedEndDate,
+      occurrenceCount: serviceState.occurrenceCount,
+      totalPottedCost: serviceState.totalPottedCost,
+      totalBedGardenCost: serviceState.totalBedGardenCost,
+      selectedPotted: serviceState.selectedPotted,
+      selectedBedGarden: serviceState.selectedBedGarden,
+    );
+    final subtotal =
+        appointmentData.totalPottedCost + appointmentData.totalBedGardenCost;
+    final platformFee = subtotal * 0.1;
+    final total = subtotal + platformFee;
+
     return Scaffold(
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   titleSpacing: -screenWidth * 0.02,
-      //   title: Text(
-      //     'Summary',
-      //     style: TextStyle(
-      //       color: AppColors.lightGreen,
-      //       fontSize: 24,
-      //       fontFamily: 'Unbounded-Bold',
-      //     ),
-      //   ),
-      //   leading: IconButton(
-      //     icon: Icon(
-      //       Icons.arrow_back_ios,
-      //       color: AppColors.mediumGreen,
-      //       size: screenWidth * 0.04,
-      //     ),
-      //     onPressed: () {
-      //       Navigator.pop(context);
-      //     },
-      //   ),
-      // ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(screenWidth * 0.03),
@@ -57,99 +105,114 @@ class Summary extends StatelessWidget {
               SizedBox(height: screenHeight * 0.01),
               ProgressDivider(currentStep: 6, totalSteps: 6),
               SizedBox(height: screenHeight * 0.02),
-              Card(
-                color: Colors.white,
-                child: Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'EQUIPMENT/CHEMICALS',
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
-                          fontSize: 16,
-                        ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Card(
+                    color: Colors.white,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (appointmentData.services.isNotEmpty) ...[
+                            _buildSectionTitle('SERVICES'),
+                            ...appointmentData.services.map(
+                              (service) =>
+                                  SummaryItem(title: service, price: ''),
+                            ),
+                            SizedBox(height: screenHeight * 0.02),
+                          ],
+                          _buildSectionTitle('LOCATION'),
+                          SummaryItem(
+                            title: appointmentData.location,
+                            price: '',
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          if (appointmentData.selectedPotted.isNotEmpty) ...[
+                            _buildSectionTitle('POTTED PLANTS'),
+                            ...appointmentData.selectedPotted.map(
+                              (plant) => SummaryItem(
+                                title: plant,
+                                price:
+                                    '\$${appointmentData.totalPottedCost.toStringAsFixed(2)}',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.02),
+                          ],
+                          if (appointmentData.selectedBedGarden.isNotEmpty) ...[
+                            _buildSectionTitle('BED & GARDEN'),
+                            ...appointmentData.selectedBedGarden.map(
+                              (plant) => SummaryItem(
+                                title: plant,
+                                price:
+                                    '\$${appointmentData.totalBedGardenCost.toStringAsFixed(2)}',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.02),
+                          ],
+                          _buildSectionTitle('EQUIPMENT/CHEMICALS'),
+                          ...appointmentData.equipmentSelections.entries
+                              .where((entry) => entry.value)
+                              .map(
+                                (entry) =>
+                                    SummaryItem(title: entry.key, price: ''),
+                              ),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildSectionTitle('APPOINTMENT TIME'),
+                          SummaryItem(
+                            title: 'Date',
+                            price: DateFormat(
+                              'MMM d, yyyy',
+                            ).format(appointmentData.dateRange.start),
+                          ),
+                          SummaryItem(
+                            title: 'Time',
+                            price:
+                                '${appointmentData.startTime.format(context)} - ${appointmentData.endTime.format(context)}',
+                          ),
+                          if (appointmentData.isRecurring) ...[
+                            SummaryItem(
+                              title: 'Recurrence',
+                              price: appointmentData.recurrencePattern ?? '',
+                            ),
+                            if (appointmentData.endCondition == 'Date' &&
+                                appointmentData.selectedEndDate != null)
+                              SummaryItem(
+                                title: 'End Date',
+                                price: DateFormat(
+                                  'MMM d, yyyy',
+                                ).format(appointmentData.selectedEndDate!),
+                              ),
+                            if (appointmentData.endCondition == 'Occurrences' &&
+                                appointmentData.occurrenceCount != null)
+                              SummaryItem(
+                                title: 'Number of Occurrences',
+                                price:
+                                    appointmentData.occurrenceCount.toString(),
+                              ),
+                          ],
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildSectionTitle('PRICING'),
+                          SummaryItem(
+                            title: 'SUBTOTAL',
+                            price: '\$${subtotal.toStringAsFixed(2)}',
+                            isBold: true,
+                          ),
+                          SummaryItem(
+                            title: 'Platform Service Fee',
+                            price: '\$${platformFee.toStringAsFixed(2)}',
+                          ),
+                          SummaryItem(
+                            title: 'TOTAL',
+                            price: '\$${total.toStringAsFixed(2)}',
+                            isBold: true,
+                          ),
+                        ],
                       ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Text(
-                        'Equipments & Chemicals',
-                        style: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 14,
-                          fontFamily: 'Outfit',
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Text(
-                        'POTTED',
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(title: '6-10 Plants', price: '\$5.00'),
-                      const SummaryItem(
-                        title: 'Indoor Potted',
-                        price: '\$5.00',
-                      ),
-                      const SummaryItem(
-                        title: 'Dust Leaves (05 Plants)',
-                        price: '\$5.00',
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Text(
-                        'BEDS & GARDEN',
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(
-                        title: '1-100 Sq.ft.',
-                        price: '\$10.00',
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Text(
-                        'OUTDOOR GARDEN',
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(
-                        title: 'Harvesting (0100 Sq/FT)',
-                        price: '\$5.00',
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(
-                        title: 'SUBTOTAL',
-                        price: '\$35.00',
-                        isBold: true,
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(
-                        title: 'Platform Service Fee',
-                        price: '\$3.50',
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const SummaryItem(
-                        title: 'TOTAL',
-                        price: '\$38.50',
-                        isBold: true,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-              Spacer(),
               CustomButton(
                 text: 'SEND YOUR REQUEST',
                 onPressed: () {
@@ -194,26 +257,6 @@ class Summary extends StatelessWidget {
                                   );
                                 },
                               ),
-                              // Container(
-                              //   width: double.infinity,
-                              //   padding: const EdgeInsets.symmetric(
-                              //     vertical: 14,
-                              //   ),
-                              //   decoration: BoxDecoration(
-                              //     color: Color(0xFFE6B8B8),
-                              //     borderRadius: BorderRadius.circular(10),
-                              //   ),
-                              //   child: Center(
-                              //     child: Text(
-                              //       'SEE MY REQUESTS',
-                              //       style: TextStyle(
-                              //         color: Colors.white.withOpacity(0.7),
-                              //         fontWeight: FontWeight.bold,
-                              //         letterSpacing: 1,
-                              //       ),
-                              //     ),
-                              //   ),
-                              // ),
                             ],
                           ),
                         ),
@@ -224,6 +267,20 @@ class Summary extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'Outfit-Medium',
+          color: AppColors.mediumGreen,
+          fontSize: 16,
         ),
       ),
     );
@@ -244,23 +301,28 @@ class SummaryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: TextStyle(
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              fontFamily: 'Outfit',
+            ),
           ),
-        ),
-        Text(
-          price,
-          style: TextStyle(
-            fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-            fontFamily: 'Outfit',
-          ),
-        ),
-      ],
+          if (price.isNotEmpty)
+            Text(
+              price,
+              style: TextStyle(
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontFamily: 'Outfit',
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

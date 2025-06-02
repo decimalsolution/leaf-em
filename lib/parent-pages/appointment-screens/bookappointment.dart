@@ -7,6 +7,7 @@ import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart'; // Add this import
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class Bookappointment extends StatefulWidget {
   const Bookappointment({super.key});
@@ -16,8 +17,7 @@ class Bookappointment extends StatefulWidget {
 }
 
 class _BookappointmentState extends State<Bookappointment> {
-  List<String> selectedServices = [];
-  String selectedLocation = "Location";
+  final ServiceSelectionState _state = ServiceSelectionState();
   String? currentLocation;
   bool showInfoBox = true;
   String? selectedRatingFilter = 'All Ratings';
@@ -87,8 +87,6 @@ class _BookappointmentState extends State<Bookappointment> {
   @override
   void initState() {
     super.initState();
-    // Don't automatically get location on init
-    // _getCurrentLocation();
   }
 
   Future<void> _getCurrentLocation() async {
@@ -316,11 +314,10 @@ class _BookappointmentState extends State<Bookappointment> {
                             enableSearch: false,
                             hintText: 'Location(Home/Office)',
                             items: ['Location 1', 'Location 2', 'Location 3'],
-                            selectedItems: [selectedLocation],
+                            selectedItems: [_state.selectedLocation],
                             onChanged: (value) {
                               setState(() {
-                                selectedLocation = value ?? "Location";
-                                // Get current location when a location is selected
+                                _state.selectedLocation = value ?? "Location";
                                 if (value != null && value != "Location") {
                                   _getCurrentLocation();
                                 } else {
@@ -369,10 +366,10 @@ class _BookappointmentState extends State<Bookappointment> {
                             builder:
                                 (context) => FilterDialog(
                                   availableServices: availableServices,
-                                  selectedServices: selectedServices,
+                                  selectedServices: _state.selectedServices,
                                   onSave: (updatedServices) {
                                     setState(() {
-                                      selectedServices = updatedServices;
+                                      _state.selectedServices = updatedServices;
                                     });
                                   },
                                 ),
@@ -380,9 +377,9 @@ class _BookappointmentState extends State<Bookappointment> {
                         },
                         controller: TextEditingController(
                           text:
-                              selectedServices.isEmpty
+                              _state.selectedServices.isEmpty
                                   ? "Select your services"
-                                  : selectedServices.join(", "),
+                                  : _state.selectedServices.join(", "),
                         ),
                         decoration: InputDecoration(
                           filled: true,
@@ -449,7 +446,8 @@ class _BookappointmentState extends State<Bookappointment> {
                       ),
                       onChanged: (value) {
                         setState(() {
-                          selectedLocation = value.isEmpty ? "Location" : value;
+                          _state.selectedLocation =
+                              value.isEmpty ? "Location" : value;
                         });
                       },
                     ),

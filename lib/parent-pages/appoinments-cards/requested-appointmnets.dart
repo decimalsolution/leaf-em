@@ -320,12 +320,12 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               children: [
                                 ElevatedButton(
                                   style: ButtonStyle(
-                                    backgroundColor: MaterialStateProperty.all(
+                                    backgroundColor: WidgetStateProperty.all(
                                       status == 'pending'
                                           ? Colors.grey[300]
                                           : AppColors.primaryButton,
                                     ),
-                                    shape: MaterialStateProperty.all(
+                                    shape: WidgetStateProperty.all(
                                       RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(
                                           screenWidth * 0.03,

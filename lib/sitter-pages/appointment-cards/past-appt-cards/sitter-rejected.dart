@@ -66,6 +66,7 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                 itemCount: rejectedAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = rejectedAppointments[index];
+                  // ignore: unused_local_variable
                   final status = appointment['status'];
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),

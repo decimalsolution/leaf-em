@@ -14,6 +14,14 @@ class AppointmentEquipment extends StatefulWidget {
 
 class _AppointmentEquipmentState extends State<AppointmentEquipment> {
   final ServiceSelectionState _state = ServiceSelectionState();
+  bool _isOtherSelected = false;
+  final TextEditingController _otherController = TextEditingController();
+
+  @override
+  void dispose() {
+    _otherController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -73,34 +81,97 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
               SizedBox(height: screenHeight * 0.015),
               Expanded(
                 child: ListView(
-                  children:
-                      _state.equipmentSelections.keys.map((equipment) {
-                        return CheckboxListTile(
-                          title: Text(
-                            equipment,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 18,
+                  children: [
+                    ..._state.equipmentSelections.keys.map((equipment) {
+                      return CheckboxListTile(
+                        title: Text(
+                          equipment,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 18,
+                            fontFamily: 'Outfit-Regular',
+                          ),
+                        ),
+                        value: _state.equipmentSelections[equipment],
+                        onChanged: (bool? value) {
+                          setState(() {
+                            _state.equipmentSelections[equipment] =
+                                value ?? false;
+                          });
+                        },
+                        activeColor: AppColors.mediumGreen,
+                        checkColor: Colors.white,
+                        controlAffinity: ListTileControlAffinity.leading,
+                      );
+                    }).toList(),
+                    CheckboxListTile(
+                      title: Text(
+                        'Other',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 18,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
+                      value: _isOtherSelected,
+                      onChanged: (bool? value) {
+                        setState(() {
+                          _isOtherSelected = value ?? false;
+                          if (!_isOtherSelected) {
+                            _otherController.clear();
+                          }
+                        });
+                      },
+                      activeColor: AppColors.mediumGreen,
+                      checkColor: Colors.white,
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                    if (_isOtherSelected)
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.05,
+                          vertical: screenHeight * 0.01,
+                        ),
+                        child: TextField(
+                          controller: _otherController,
+                          decoration: InputDecoration(
+                            hintText: 'Enter equipment or chemical name',
+                            hintStyle: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 16,
                               fontFamily: 'Outfit-Regular',
                             ),
+                            enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColors.mediumGreen,
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(
+                                color: AppColors.mediumGreen,
+                                width: 2,
+                              ),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
-                          value: _state.equipmentSelections[equipment],
-                          onChanged: (bool? value) {
-                            setState(() {
-                              _state.equipmentSelections[equipment] =
-                                  value ?? false;
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                          checkColor: Colors.white,
-                          controlAffinity: ListTileControlAffinity.leading,
-                        );
-                      }).toList(),
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Regular',
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               CustomButton(
                 text: 'CONTINUE',
                 onPressed: () {
+                  if (_isOtherSelected && _otherController.text.isNotEmpty) {
+                    _state.equipmentSelections[_otherController.text] = true;
+                  }
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => AppointmentDateTime(),

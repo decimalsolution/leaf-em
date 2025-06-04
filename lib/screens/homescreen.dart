@@ -27,12 +27,14 @@ class Homescreen extends StatefulWidget {
 class _HomescreenState extends State<Homescreen> {
   double? _quizScore;
   bool isPlantSitter = true;
+  bool wasInitiallyParent = false;
 
   @override
   void initState() {
     super.initState();
     _loadScore();
     isPlantSitter = widget.initialIsPlantSitter;
+    wasInitiallyParent = !widget.initialIsPlantSitter;
   }
 
   Future<void> _loadScore() async {
@@ -225,6 +227,9 @@ class _HomescreenState extends State<Homescreen> {
   }
 
   Widget _buildPlantSitterSection(BuildContext context) {
-    return PlantSitterSection(score: _quizScore ?? 0.0);
+    return PlantSitterSection(
+      score: _quizScore ?? 0.0,
+      isParentViewingSitterSide: wasInitiallyParent && isPlantSitter,
+    );
   }
 }

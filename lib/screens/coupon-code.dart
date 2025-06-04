@@ -21,29 +21,31 @@ class _CouponCodeState extends State<CouponCode> {
 
   Future<void> fetchCoupons() async {
     await Future.delayed(Duration(seconds: 2));
-    setState(() {
-      coupons = [
-        {
-          'code': 'LEAF10',
-          'percentage': '10% OFF',
-          'description': 'on your first plant sitting!',
-          'validity': 'Valid until: 30 June 2025',
-        },
-        {
-          'code': 'GREEN20',
-          'percentage': '20% OFF',
-          'description': 'for 3 or more bookings.',
-          'validity': 'Valid until: 15 July 2025',
-        },
-        {
-          'code': 'PLANTLOVE',
-          'percentage': '15% OFF',
-          'description': 'on any booking.',
-          'validity': 'Valid until: 10 August 2025',
-        },
-      ];
-      isLoading = false;
-    });
+    if (mounted) {
+      setState(() {
+        coupons = [
+          {
+            'code': 'LEAF10',
+            'percentage': '10% OFF',
+            'description': 'on your first plant sitting!',
+            'validity': 'Valid until: 30 June 2025',
+          },
+          {
+            'code': 'GREEN20',
+            'percentage': '20% OFF',
+            'description': 'for 3 or more bookings.',
+            'validity': 'Valid until: 15 July 2025',
+          },
+          {
+            'code': 'PLANTLOVE',
+            'percentage': '15% OFF',
+            'description': 'on any booking.',
+            'validity': 'Valid until: 10 August 2025',
+          },
+        ];
+        isLoading = false;
+      });
+    }
   }
 
   @override

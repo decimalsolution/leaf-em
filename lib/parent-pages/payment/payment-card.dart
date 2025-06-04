@@ -17,7 +17,6 @@ class PaymentCard {
     this.isDefault = false,
   });
 
-  // Method to get masked card number for display
   String get maskedCardNumber {
     if (cardNumber.length < 4) {
       return cardNumber;
@@ -25,7 +24,6 @@ class PaymentCard {
     return '**** **** **** ${cardNumber.substring(cardNumber.length - 4)}';
   }
 
-  // Create a copy of the card with updated values
   PaymentCard copyWith({
     String? cardHolderName,
     String? cardNumber,

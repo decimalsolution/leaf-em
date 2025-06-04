@@ -119,7 +119,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cream,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(screenWidth * 0.03),
@@ -136,7 +136,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: AppColors.cream,
+      backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(screenWidth * 0.03),
@@ -189,14 +189,14 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Card deleted successfully'),
-                              backgroundColor: AppColors.darkGreen,
+                              backgroundColor: Colors.green,
                             ),
                           );
                         } catch (e) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text('Failed to delete card: $e'),
-                              backgroundColor: Colors.red,
+                              backgroundColor: AppColors.coral,
                             ),
                           );
                         } finally {

@@ -27,9 +27,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime(2007, 12, 31),
-      firstDate: DateTime(1900, 1, 1),
-      lastDate: DateTime(2007, 12, 31),
+      initialDate:
+          selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
+      firstDate: DateTime(1900),
+      lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
     );
 
     if (picked != null && picked != selectedDate) {

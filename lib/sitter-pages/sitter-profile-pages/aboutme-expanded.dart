@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/multiple-selection-field.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class AboutMeExpanded extends StatefulWidget {
   const AboutMeExpanded({super.key});
@@ -19,6 +20,8 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
   TextEditingController biographyController = TextEditingController();
   TextEditingController experienceController = TextEditingController();
   String? selectedSkill;
+  String? biographyError;
+  String? experienceError;
 
   List<String> skillOptions = [
     'Watering',
@@ -30,6 +33,38 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
     'Outdoor Plants',
     'Plant Identification',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    biographyController.addListener(_validateBiography);
+    experienceController.addListener(_validateExperience);
+  }
+
+  @override
+  void dispose() {
+    biographyController.dispose();
+    experienceController.dispose();
+    super.dispose();
+  }
+
+  void _validateBiography() {
+    setState(() {
+      biographyError = Validators.validateBio(biographyController.text);
+    });
+  }
+
+  void _validateExperience() {
+    setState(() {
+      experienceError = Validators.validateExperience(
+        experienceController.text,
+      );
+    });
+  }
+
+  bool _isFormValid() {
+    return biographyError == null && experienceError == null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +141,9 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
                           keyboardType: TextInputType.text,
                           controller: biographyController,
                           maxLines: 3,
+                          hasError: biographyError != null,
+                          errorText: biographyError,
+                          onChanged: (value) => _validateBiography(),
                         ),
                         SizedBox(height: screenHeight * 0.02),
                         MultipleSelectionField(
@@ -121,43 +159,15 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
                             });
                           },
                         ),
-                        // DropdownButtonFormField<String>(
-                        //   value: selectedSkill,
-                        //   onChanged: (String? newValue) {
-                        //     setState(() {
-                        //       selectedSkill = newValue!;
-                        //     });
-                        //   },
-                        //   items:
-                        //       skillOptions.map((String skill) {
-                        //         return DropdownMenuItem<String>(
-                        //           value: skill,
-                        //           child: Text(
-                        //             skill,
-                        //             style: TextStyle(
-                        //               fontSize: 18,
-                        //               fontFamily: 'Outfit-Light',
-                        //               color: Colors.black,
-                        //             ),
-                        //           ),
-                        //         );
-                        //       }).toList(),
-                        //   decoration: InputDecoration(
-                        //     hintText: "Skills",
-                        //     hintStyle: TextStyle(
-                        //       fontSize: 18,
-                        //       fontFamily: 'Outfit-Light',
-                        //       color: Colors.black,
-                        //     ),
-                        //     border: OutlineInputBorder(),
-                        //   ),
-                        // ),
                         SizedBox(height: screenHeight * 0.02),
                         CustomTextInput(
                           placeholder: 'Years of Experience',
                           keyboardType: TextInputType.number,
                           controller: experienceController,
                           maxLines: 1,
+                          hasError: experienceError != null,
+                          errorText: experienceError,
+                          onChanged: (value) => _validateExperience(),
                         ),
                         SizedBox(height: screenHeight * 0.02),
                         Padding(
@@ -172,6 +182,8 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
                                 onPressed: () {
                                   setState(() {
                                     isEditingAboutMe = false;
+                                    biographyError = null;
+                                    experienceError = null;
                                   });
                                 },
                                 child: Text(
@@ -186,10 +198,14 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
                               ),
                               TextButton(
                                 onPressed: () {
-                                  setState(() {
-                                    isEditingAboutMe = false;
-                                    isAboutMeExpanded = false;
-                                  });
+                                  _validateBiography();
+                                  _validateExperience();
+                                  if (_isFormValid()) {
+                                    setState(() {
+                                      isEditingAboutMe = false;
+                                      isAboutMeExpanded = false;
+                                    });
+                                  }
                                 },
                                 child: Text(
                                   "SAVE CHANGES",

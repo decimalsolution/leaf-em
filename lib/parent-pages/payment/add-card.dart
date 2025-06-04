@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/utils/card-validators.dart';
@@ -23,6 +24,12 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   final TextEditingController _cvvController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  // Validation state variables
+  String? cardHolderError;
+  String? cardNumberError;
+  String? expiryDateError;
+  String? cvvError;
+
   @override
   void initState() {
     super.initState();
@@ -38,6 +45,46 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           );
         }
       }
+      _validateCardNumber();
+    });
+
+    // Add validation listeners
+    _cardHolderController.addListener(_validateCardHolder);
+    _expiryDateController.addListener(_validateExpiryDate);
+    _cvvController.addListener(_validateCVV);
+  }
+
+  void _validateCardHolder() {
+    setState(() {
+      cardHolderError = CardValidator.validateCardHolder(
+        _cardHolderController.text,
+      );
+    });
+  }
+
+  void _validateCardNumber() {
+    setState(() {
+      cardNumberError = CardValidator.validateCardNumber(
+        _cardNumberController.text,
+        _cvvController.text,
+      );
+    });
+  }
+
+  void _validateExpiryDate() {
+    setState(() {
+      expiryDateError = CardValidator.validateExpiryDate(
+        _expiryDateController.text,
+      );
+    });
+  }
+
+  void _validateCVV() {
+    setState(() {
+      cvvError = CardValidator.validateCVV(
+        _cvvController.text,
+        _cardNumberController.text,
+      );
     });
   }
 
@@ -51,7 +98,18 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   }
 
   void _addCard() async {
-    if (_formKey.currentState!.validate() && isCheckedTerms) {
+    // Validate all fields
+    _validateCardHolder();
+    _validateCardNumber();
+    _validateExpiryDate();
+    _validateCVV();
+
+    if (_formKey.currentState!.validate() &&
+        isCheckedTerms &&
+        cardHolderError == null &&
+        cardNumberError == null &&
+        expiryDateError == null &&
+        cvvError == null) {
       setState(() {
         isLoading = true;
       });
@@ -156,6 +214,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                     keyboardType: TextInputType.text,
                     controller: _cardHolderController,
                     validator: CardValidator.validateCardHolder,
+                    hasError: cardHolderError != null,
+                    errorText: cardHolderError,
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Text(
@@ -177,6 +237,12 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                           value,
                           _cvvController.text,
                         ),
+                    hasError: cardNumberError != null,
+                    errorText: cardNumberError,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(19),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                   ),
                   SizedBox(height: screenHeight * 0.02),
                   Row(
@@ -204,6 +270,13 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                 keyboardType: TextInputType.datetime,
                                 controller: _expiryDateController,
                                 validator: CardValidator.validateExpiryDate,
+                                hasError: expiryDateError != null,
+                                errorText: expiryDateError,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(5),
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  _ExpiryDateFormatter(),
+                                ],
                               ),
                             ),
                           ],
@@ -231,12 +304,18 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                 placeholder: '321',
                                 maxLines: 1,
                                 keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(3),
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
                                 controller: _cvvController,
                                 validator:
                                     (value) => CardValidator.validateCVV(
                                       value,
                                       _cardNumberController.text,
                                     ),
+                                hasError: cvvError != null,
+                                errorText: cvvError,
                               ),
                             ),
                           ],
@@ -402,5 +481,24 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
         );
       },
     );
+  }
+}
+
+class _ExpiryDateFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text.replaceAll('/', '');
+    if (text.length >= 2) {
+      return TextEditingValue(
+        text: '${text.substring(0, 2)}/${text.substring(2)}',
+        selection: TextSelection.collapsed(
+          offset: newValue.selection.baseOffset + 1,
+        ),
+      );
+    }
+    return newValue;
   }
 }

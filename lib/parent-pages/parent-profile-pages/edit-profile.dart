@@ -96,7 +96,25 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   void _validateDOB() {
     setState(() {
-      dobError = selectedDate == null ? 'Please select a date of birth' : null;
+      if (selectedDate == null) {
+        dobError = 'Please select a date of birth';
+      } else {
+        final today = DateTime.now();
+        final age =
+            today.year -
+            selectedDate!.year -
+            (today.month < selectedDate!.month ||
+                    (today.month == selectedDate!.month &&
+                        today.day < selectedDate!.day)
+                ? 1
+                : 0);
+
+        if (age < 18) {
+          dobError = 'You must be at least 18 years old';
+        } else {
+          dobError = null;
+        }
+      }
     });
   }
 
@@ -111,9 +129,10 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate:
+          selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
     );
     if (picked != null && picked != selectedDate) {
       setState(() {
@@ -164,7 +183,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
         isEditing = false;
         isExpanded = false;
       });
-      // TODO: Implement actual save functionality
     }
   }
 

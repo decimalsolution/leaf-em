@@ -233,7 +233,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                         status == 'pending'
                                             ? 'PENDING'
                                             : status == 'accepted'
-                                            ? 'ACCEPTED NOT PAID'
+                                            ? 'ACCEPTED / NOT PAID'
                                             : '',
                                         style: TextStyle(
                                           fontSize: 12,

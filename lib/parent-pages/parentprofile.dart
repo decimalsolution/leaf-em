@@ -75,7 +75,11 @@ class _ParentprofileState extends State<Parentprofile> {
               _buildListTile(context, 'View Coupon Code', const CouponCode()),
               _buildListTile(context, 'Payment Methods', PaymentMethods()),
               _buildListTile(context, 'View Payments', ViewPayments()),
-              _buildListTile(context, 'Dispute Status', const DisputeStatus()),
+              _buildListTile(
+                context,
+                'Dispute Status',
+                const DisputeStatus(userType: 'Plant Parent'),
+              ),
               _buildListTile(context, 'Reviews & Raitng', ViewEditReviews()),
               _buildListTile(context, 'Contact Support', ContactSupport()),
               _buildListTile(context, "About Leaf'Em", AboutUsScreen()),

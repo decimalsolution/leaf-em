@@ -174,133 +174,138 @@ class _PottedPlantsState extends State<PottedPlants> {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: screenHeight * 0.02),
-          Text(
-            "Watering Service",
-            style: TextStyle(
-              fontSize: 24,
-              fontFamily: 'Outfit-Bold',
-              color: AppColors.darkGreen,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: screenHeight * 0.02),
+            Text(
+              "Watering Service",
+              style: TextStyle(
+                fontSize: 24,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
             ),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          Text(
-            "Select No. of Plants:",
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.gray,
-              fontFamily: 'Outfit',
+            SizedBox(height: screenHeight * 0.01),
+            Text(
+              "Select No. of Plants:",
+              style: TextStyle(
+                fontSize: 16,
+                color: AppColors.gray,
+                fontFamily: 'Outfit',
+              ),
             ),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          ..._pricing.keys.map((option) {
-            return RadioListTile<String>(
-              title: Row(
+            SizedBox(height: screenHeight * 0.01),
+            ..._pricing.keys.map((option) {
+              return RadioListTile<String>(
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      option,
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Light',
+                        fontSize: 14,
+                      ),
+                    ),
+                    Text(
+                      '\$${(_pricing[option]!).toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontFamily: 'Outfit-Light',
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
+                ),
+                value: option,
+                groupValue: _selectedOption,
+                onChanged: (value) => _updateWateringCost(value),
+                activeColor: AppColors.primaryButton,
+              );
+            }),
+            SizedBox(height: screenHeight * 0.02),
+            Container(
+              padding: EdgeInsets.symmetric(
+                vertical: screenHeight * 0.015,
+                horizontal: screenWidth * 0.03,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.neutralBeige,
+                border: Border.all(
+                  color: AppColors.darkGreen,
+                  width: screenWidth * 0.003,
+                ),
+                borderRadius: BorderRadius.circular(screenWidth * 0.02),
+              ),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    option,
-                    style: TextStyle(fontFamily: 'Outfit-Light', fontSize: 14),
+                    "Cost:",
+                    style: TextStyle(
+                      fontFamily: 'Outfit-Light',
+                      fontSize: 18,
+                      color: AppColors.gray,
+                    ),
                   ),
                   Text(
-                    '\$${(_pricing[option]!).toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontFamily: 'Outfit-Light',
+                    '\$${_totalCost.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontFamily: 'Outfit-Medium',
+                      color: AppColors.primaryButton,
                       fontSize: 16,
                     ),
                   ),
                 ],
               ),
-              value: option,
-              groupValue: _selectedOption,
-              onChanged: (value) => _updateWateringCost(value),
-              activeColor: AppColors.primaryButton,
-            );
-          }),
-          SizedBox(height: screenHeight * 0.02),
-          Container(
-            padding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.015,
-              horizontal: screenWidth * 0.03,
             ),
-            decoration: BoxDecoration(
-              color: AppColors.neutralBeige,
-              border: Border.all(
-                color: AppColors.darkGreen,
-                width: screenWidth * 0.003,
-              ),
-              borderRadius: BorderRadius.circular(screenWidth * 0.02),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Cost:",
+            if (_selectedAdditionalServices.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+                child: Text(
+                  "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
                   style: TextStyle(
-                    fontFamily: 'Outfit-Light',
-                    fontSize: 18,
-                    color: AppColors.gray,
+                    fontSize: 16,
+                    fontFamily: 'Outfit',
+                    color: AppColors.darkGreen,
                   ),
                 ),
-                Text(
-                  '\$${_totalCost.toStringAsFixed(2)}',
+              ),
+            SizedBox(height: screenHeight * 0.03),
+            Center(
+              child: TextButton.icon(
+                onPressed: () {
+                  showAdditionalServicesDialog(
+                    context,
+                    onIndoorPressed: _showIndoorPottedDialog,
+                    onOutdoorPressed: _showOutdoorPottedDialog,
+                  );
+                },
+                icon: Icon(
+                  Icons.add,
+                  color: AppColors.darkGreen,
+                  size: screenWidth * 0.05,
+                ),
+                label: Text(
+                  "ADD ADDITIONAL SERVICES",
                   style: TextStyle(
-                    fontFamily: 'Outfit-Medium',
-                    color: AppColors.primaryButton,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Bold',
                     fontSize: 16,
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (_selectedAdditionalServices.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
-              child: Text(
-                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Outfit',
-                  color: AppColors.darkGreen,
-                ),
               ),
             ),
-          SizedBox(height: screenHeight * 0.03),
-          Center(
-            child: TextButton.icon(
-              onPressed: () {
-                showAdditionalServicesDialog(
-                  context,
-                  onIndoorPressed: _showIndoorPottedDialog,
-                  onOutdoorPressed: _showOutdoorPottedDialog,
-                );
-              },
-              icon: Icon(
-                Icons.add,
-                color: AppColors.darkGreen,
-                size: screenWidth * 0.05,
-              ),
-              label: Text(
-                "ADD ADDITIONAL SERVICES",
-                style: TextStyle(
-                  color: AppColors.darkGreen,
-                  fontFamily: 'Outfit-Bold',
-                  fontSize: 16,
-                ),
-              ),
+            SizedBox(height: screenHeight * 0.03),
+            ButtonAble(
+              text: 'CONTINUE',
+              onPressed: _selectedOption == null ? null : _saveAndNavigate,
             ),
-          ),
-          SizedBox(height: screenHeight * 0.03),
-          ButtonAble(
-            text: 'CONTINUE',
-            onPressed: _selectedOption == null ? null : _saveAndNavigate,
-          ),
-          SizedBox(height: screenHeight * 0.02),
-        ],
+            SizedBox(height: screenHeight * 0.02),
+          ],
+        ),
       ),
     );
   }

@@ -2,14 +2,74 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/service_location_service.dart';
 
-class ViewSitterProfile extends StatelessWidget {
-  const ViewSitterProfile({super.key});
+class ViewSitterProfile extends StatefulWidget {
+  final User sitter;
+  const ViewSitterProfile({super.key, required this.sitter});
+
+  @override
+  State<ViewSitterProfile> createState() => _ViewSitterProfileState();
+}
+
+class _ViewSitterProfileState extends State<ViewSitterProfile> {
+  final ServiceLocationService _serviceLocationService =
+      ServiceLocationService();
+  // Map<String, dynamic>? sitterPrices;
+  List<dynamic>? sitterPrices;
+  bool isLoadingPrices = false;
+  String? pricesError;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSitterPrices();
+  }
+
+  Future<void> _fetchSitterPrices() async {
+    setState(() {
+      isLoadingPrices = true;
+      pricesError = null;
+    });
+    final result = await _serviceLocationService
+        .fetchGroupedServiceLocationsForSitter(widget.sitter.id!);
+    if (result['success'] == true) {
+      setState(() {
+        sitterPrices = result['data'];
+        isLoadingPrices = false;
+      });
+      print('Sitter prices:');
+      print(result['data']);
+    } else {
+      setState(() {
+        pricesError = result['message'] ?? 'Failed to fetch prices';
+        isLoadingPrices = false;
+      });
+      print('Error fetching prices: ${result['message']}');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    String sitterName =
+        ((widget.sitter.firstName ?? '') + ' ' + (widget.sitter.lastName ?? ''))
+            .trim();
+    String sitterEmail = widget.sitter.email ?? 'N/A';
+    String sitterAbout = widget.sitter.aboutMe ?? 'No description provided.';
+    String sitterExperience =
+        widget.sitter.experience != null
+            ? "${widget.sitter.experience} years"
+            : 'N/A';
+    String sitterPhone = widget.sitter.phoneNumber ?? 'N/A';
+    double sitterRating = widget.sitter.avgRating ?? 0.0;
+    ImageProvider sitterImage =
+        widget.sitter.profileImageId != null &&
+                widget.sitter.profileImageId!.link.isNotEmpty
+            ? NetworkImage(widget.sitter.profileImageId!.link)
+            : AssetImage('assets/images/profile.png');
     return DefaultTabController(
       length: 3,
       initialIndex: 0,
@@ -17,7 +77,7 @@ class ViewSitterProfile extends StatelessWidget {
         appBar: AppBar(
           titleSpacing: -screenWidth * 0.02,
           title: Text(
-            'Sitter Name',
+            sitterName.isNotEmpty ? sitterName : 'Sitter',
             style: TextStyle(
               color: AppColors.mediumGreen,
               fontSize: 24,
@@ -58,8 +118,7 @@ class ViewSitterProfile extends StatelessWidget {
                     backgroundColor: AppColors.darkGreen,
                     child: CircleAvatar(
                       radius: screenWidth * 0.09,
-                      backgroundImage:
-                          Image.asset('assets/images/profile.png').image,
+                      backgroundImage: sitterImage,
                     ),
                   ),
                 ),
@@ -69,7 +128,7 @@ class ViewSitterProfile extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
               child: Text(
-                'SITTER NAME',
+                sitterName.isNotEmpty ? sitterName : 'SITTER NAME',
                 style: TextStyle(
                   fontSize: 20,
                   fontFamily: 'Unbounded-Medium',
@@ -108,8 +167,8 @@ class ViewSitterProfile extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: screenHeight * 0.01),
-                          const Text(
-                            'Description',
+                          Text(
+                            sitterAbout,
                             style: TextStyle(
                               fontSize: 16,
                               fontFamily: 'Outfit',
@@ -124,8 +183,8 @@ class ViewSitterProfile extends StatelessWidget {
                             ),
                           ),
                           SizedBox(height: screenHeight * 0.01),
-                          const Text(
-                            'Work Experience',
+                          Text(
+                            sitterExperience,
                             style: TextStyle(
                               fontSize: 16,
                               fontFamily: 'Outfit',
@@ -140,8 +199,8 @@ class ViewSitterProfile extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 8),
-                          const Text(
-                            'Email: email@email.com\nPhone: phone number',
+                          Text(
+                            'Email: $sitterEmail\nPhone: $sitterPhone',
                             style: TextStyle(
                               fontSize: 16,
                               fontFamily: 'Outfit',
@@ -186,119 +245,76 @@ class ViewSitterProfile extends StatelessWidget {
                   // Prices Tab
                   Column(
                     children: [
-                      SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.03,
-                              ),
-                              child: Container(
-                                padding: EdgeInsets.all(screenWidth * 0.03),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey),
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'OUTDOOR BEDS',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit-Bold',
+                      Expanded(
+                        child:
+                            isLoadingPrices
+                                ? Center(child: CircularProgressIndicator())
+                                : pricesError != null
+                                ? Center(child: Text(pricesError!))
+                                : sitterPrices == null
+                                ? Center(child: Text('No prices available.'))
+                                : ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  itemCount: (sitterPrices as List).length,
+                                  itemBuilder: (context, catIdx) {
+                                    final category =
+                                        (sitterPrices as List)[catIdx];
+                                    final String categoryName =
+                                        category['_id'] ?? 'Category';
+                                    final List locations =
+                                        category['locations'] ?? [];
+                                    return Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.03,
+                                        vertical: screenHeight * 0.01,
                                       ),
-                                    ),
-                                    SizedBox(height: screenHeight * 0.01),
-                                    Text(
-                                      'PRICES (based on sq ft)',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColors.gray,
-                                        fontFamily: 'Outfit',
+                                      child: Container(
+                                        padding: EdgeInsets.all(
+                                          screenWidth * 0.03,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: Colors.grey,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            screenWidth * 0.02,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              categoryName.toUpperCase(),
+                                              style: TextStyle(
+                                                fontSize: 18,
+                                                fontFamily: 'Outfit-Bold',
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: screenHeight * 0.01,
+                                            ),
+                                            ...locations.map<Widget>((loc) {
+                                              final service =
+                                                  loc['service'] ?? {};
+                                              final String serviceName =
+                                                  service['name'] ?? 'Service';
+                                              final rate = loc['rate'];
+                                              return _buildPriceRow(
+                                                serviceName,
+                                                rate != null
+                                                    ? '\$${rate.toString()}'
+                                                    : '-',
+                                                context,
+                                              );
+                                            }).toList(),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(height: screenHeight * 0.01),
-                                    _buildPriceRow(
-                                      'TILLING / BED PREP',
-                                      '\$1.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow(
-                                      'CONSULTATION',
-                                      '\$20.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow(
-                                      'FROST PREP - BEDS',
-                                      '\$1.00',
-                                      context,
-                                    ),
-                                  ],
+                                    );
+                                  },
                                 ),
-                              ),
-                            ),
-                            SizedBox(height: screenHeight * 0.015),
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.03,
-                              ),
-                              child: Container(
-                                padding: EdgeInsets.all(screenWidth * 0.03),
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.grey),
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'INDOOR POTTED',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit-Bold',
-                                      ),
-                                    ),
-                                    SizedBox(height: screenHeight * 0.01),
-                                    _buildPriceRow(
-                                      'PEST CONTROL',
-                                      '\$5.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow(
-                                      'DUST LEAVES',
-                                      '\$1.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow(
-                                      'CONSULTATION',
-                                      '\$10.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow('MIST', '\$0.50', context),
-                                    _buildPriceRow(
-                                      'TRIM / PRUNE',
-                                      '\$2.00',
-                                      context,
-                                    ),
-                                    _buildPriceRow(
-                                      'REPOTTING',
-                                      '\$5.00',
-                                      context,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
-                      Spacer(),
                       Padding(
                         padding: EdgeInsets.all(screenWidth * 0.03),
                         child: CustomButton(

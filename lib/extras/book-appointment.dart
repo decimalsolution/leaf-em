@@ -341,12 +341,12 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => ViewSitterProfile(),
-                                        ),
-                                      );
+                                      // Navigator.of(context).push(
+                                      //   MaterialPageRoute(
+                                      //     builder:
+                                      //         (context) => ViewSitterProfile(),
+                                      //   ),
+                                      // );
                                     },
                                     child: Container(
                                       width: screenWidth * 0.13,
@@ -386,13 +386,13 @@ class _BookAppointmnetState extends State<BookAppointmnet> {
                                         SizedBox(height: screenHeight * 0.005),
                                         InkWell(
                                           onTap: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) =>
-                                                        ViewSitterProfile(),
-                                              ),
-                                            );
+                                            // Navigator.of(context).push(
+                                            //   MaterialPageRoute(
+                                            //     builder:
+                                            //         (context) =>
+                                            //             ViewSitterProfile(),
+                                            //   ),
+                                            // );
                                           },
                                           child: Row(
                                             mainAxisAlignment:

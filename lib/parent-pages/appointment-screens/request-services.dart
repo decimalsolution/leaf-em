@@ -30,10 +30,8 @@ class _RequestServicesState extends State<RequestServices> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return WillPopScope(
-      onWillPop: () async {
-        return true;
-      },
+    return PopScope(
+      canPop: true,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
         // appBar: AppBar(
@@ -92,23 +90,32 @@ class _RequestServicesState extends State<RequestServices> {
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.02),
-                Expanded(
-                  child:
-                      isPotted
-                          ? PottedPlants(
-                            selectedItems:
-                                ServiceSelectionState().selectedPotted,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedPotted = items;
-                            },
-                          )
-                          : BedGarden(
-                            selectedItems:
-                                ServiceSelectionState().selectedBedGarden,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedBedGarden = items;
-                            },
-                          ),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: SizedBox(
+                      height:
+                          screenHeight *
+                          0.7, // Ensures enough space for scrolling
+                      child:
+                          isPotted
+                              ? PottedPlants(
+                                selectedItems:
+                                    ServiceSelectionState().selectedPotted,
+                                onSelectionChanged: (items) {
+                                  ServiceSelectionState().selectedPotted =
+                                      items;
+                                },
+                              )
+                              : BedGarden(
+                                selectedItems:
+                                    ServiceSelectionState().selectedBedGarden,
+                                onSelectionChanged: (items) {
+                                  ServiceSelectionState().selectedBedGarden =
+                                      items;
+                                },
+                              ),
+                    ),
+                  ),
                 ),
               ],
             ),

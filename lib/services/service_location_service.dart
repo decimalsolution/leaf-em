@@ -106,4 +106,39 @@ class ServiceLocationService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> fetchGroupedServiceLocationsForSitter(
+    String plantSitterId,
+  ) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.get(
+        '$apiBaseUrl/service-locations/grouped/$plantSitterId',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'],
+          'message': response.data['message'] ?? 'Fetched successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to fetch service locations',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

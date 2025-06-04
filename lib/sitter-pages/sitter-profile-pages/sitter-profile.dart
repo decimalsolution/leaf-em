@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/stripe-account.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
+import 'package:leaf_em/screens/coupon-code.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/availability.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/backgroundcheck.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/bank-info.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/servicearea.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/set-my-rate.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
@@ -50,7 +51,8 @@ class _SitterProfileState extends State<SitterProfile> {
             _buildListTile(context, 'Service Area', ServiceArea()),
             _buildListTile(context, 'Set My Rate', SetMyRate()),
             _buildListTile(context, 'Availability', Availability()),
-            _buildListTile(context, 'Bank Information', BankInfo()),
+            _buildListTile(context, 'View Coupon Code', CouponCode()),
+            _buildListTile(context, 'Connect Stripe', StripeAccount()),
             _buildListTile(context, 'Background Checkr', Backgroundcheck()),
             _buildListTile(context, 'Earnings', Wallet()),
             _buildListTile(context, 'Contact Support', ContactSupport()),

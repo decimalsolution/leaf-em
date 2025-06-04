@@ -12,13 +12,20 @@ class Wallet extends StatefulWidget {
 
 class _WalletState extends State<Wallet> {
   TextEditingController dateController = TextEditingController();
+  List<Map<String, dynamic>> filteredEarnings = [];
   final List<Map<String, dynamic>> earnings = [
-    {'appointmentNo': 72, 'date': '07-21-2024', 'amount': 8.80},
-    {'appointmentNo': 62, 'date': '06-14-2024', 'amount': 8.00},
-    {'appointmentNo': 55, 'date': '06-09-2024', 'amount': 5.00},
-    {'appointmentNo': 44, 'date': '05-29-2024', 'amount': 0.50},
-    {'appointmentNo': 33, 'date': '05-16-2024', 'amount': 0.75},
+    {'appointmentNo': 72, 'date': '07-21-2025', 'amount': 8.80},
+    {'appointmentNo': 62, 'date': '06-14-2025', 'amount': 8.00},
+    {'appointmentNo': 55, 'date': '06-09-2025', 'amount': 5.00},
+    {'appointmentNo': 44, 'date': '05-29-2025', 'amount': 0.50},
+    {'appointmentNo': 33, 'date': '05-16-2025', 'amount': 0.75},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    filteredEarnings = List.from(earnings);
+  }
 
   Future<void> _selectDate() async {
     DateTime? pickedDate = await showDatePicker(
@@ -27,8 +34,26 @@ class _WalletState extends State<Wallet> {
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
+
+    if (pickedDate != null) {
+      setState(() {
+        dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        filteredEarnings =
+            earnings.where((earning) {
+              DateTime earningDate = DateFormat(
+                'MM-dd-yyyy',
+              ).parse(earning['date']);
+              return DateFormat('yyyy-MM-dd').format(earningDate) ==
+                  dateController.text;
+            }).toList();
+      });
+    }
+  }
+
+  void _clearDateFilter() {
     setState(() {
-      dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate!);
+      dateController.clear();
+      filteredEarnings = List.from(earnings);
     });
   }
 
@@ -54,56 +79,70 @@ class _WalletState extends State<Wallet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TextField(
-              controller: dateController,
-              readOnly: true,
-              onTap: _selectDate,
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 20,
-                fontFamily: 'Outfit-Thin',
-                fontWeight: FontWeight.w900,
-              ),
-              decoration: InputDecoration(
-                hintText: "Search by date",
-                hintStyle: TextStyle(
-                  color: AppColors.gray,
-                  fontSize: 18,
-                  fontFamily: 'Outfit-Light',
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.width * 0.025),
-                  borderSide: BorderSide(
-                    color: const Color(0xFF304D0A),
-                    width: size.width * 0.003,
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: dateController,
+                    readOnly: true,
+                    onTap: _selectDate,
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 20,
+                      fontFamily: 'Outfit-Thin',
+                      fontWeight: FontWeight.w900,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: "Search by date",
+                      hintStyle: TextStyle(
+                        color: AppColors.gray,
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Light',
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.025),
+                        borderSide: BorderSide(
+                          color: AppColors.darkGreen,
+                          width: size.width * 0.003,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.025),
+                        borderSide: BorderSide(
+                          color: AppColors.darkGreen,
+                          width: size.width * 0.003,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.025),
+                        borderSide: BorderSide(
+                          color: AppColors.darkGreen,
+                          width: size.width * 0.003,
+                        ),
+                      ),
+                      suffixIcon: IconButton(
+                        icon: Icon(
+                          dateController.text.isEmpty
+                              ? Icons.calendar_today_outlined
+                              : Icons.close,
+                          color: Colors.black,
+                        ),
+                        onPressed:
+                            dateController.text.isEmpty
+                                ? _selectDate
+                                : _clearDateFilter,
+                      ),
+                    ),
                   ),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.width * 0.025),
-                  borderSide: BorderSide(
-                    color: const Color(0xFF304D0A),
-                    width: size.width * 0.003,
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.width * 0.025),
-                  borderSide: BorderSide(
-                    color: const Color(0xFF304D0A),
-                    width: size.width * 0.003,
-                  ),
-                ),
-                suffixIcon: Icon(
-                  Icons.calendar_today_outlined,
-                  color: Colors.black,
-                ),
-              ),
+              ],
             ),
             SizedBox(height: size.height * 0.02),
             Expanded(
               child:
-                  earnings.isNotEmpty
+                  filteredEarnings.isNotEmpty
                       ? ListView.builder(
-                        itemCount: earnings.length,
+                        itemCount: filteredEarnings.length,
                         itemBuilder: (context, index) {
                           return Padding(
                             padding: EdgeInsets.symmetric(
@@ -137,7 +176,7 @@ class _WalletState extends State<Wallet> {
                                         ),
                                       ),
                                       Text(
-                                        '${earnings[index]['appointmentNo']} (Appointment)',
+                                        '${filteredEarnings[index]['appointmentNo']} (Appointment)',
                                         style: TextStyle(
                                           fontFamily: 'Outfit-Medium',
                                           fontSize: 16,
@@ -149,7 +188,7 @@ class _WalletState extends State<Wallet> {
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
                                       Text(
-                                        '\$${earnings[index]['amount'].toStringAsFixed(2)}',
+                                        '\$${filteredEarnings[index]['amount'].toStringAsFixed(2)}',
                                         style: TextStyle(
                                           fontSize: 24,
                                           fontFamily: 'Outfit-Medium',
@@ -157,7 +196,7 @@ class _WalletState extends State<Wallet> {
                                         ),
                                       ),
                                       Text(
-                                        earnings[index]['date'],
+                                        filteredEarnings[index]['date'],
                                         style: TextStyle(
                                           color: AppColors.neutralGray,
                                           fontSize: 14,
@@ -184,7 +223,7 @@ class _WalletState extends State<Wallet> {
                             ),
                             SizedBox(height: size.height * 0.01),
                             Text(
-                              "You don't have any \n earnings yet!",
+                              "No earnings found for the selected date!",
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 20,

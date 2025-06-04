@@ -3,7 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/coupon-code.dart';
+import 'package:leaf_em/screens/coupon-code.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/dispute-status.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/view-reviews.dart';

@@ -896,6 +896,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                             address: selectedAddress ?? "Home",
                             careInstructions: careInstructionsController.text,
                             imagePath: _image?.path,
+                            category: selectedCategory,
                           );
                           Navigator.pop(context, newPlant);
                         }

@@ -324,12 +324,18 @@ class _MyPlantsState extends State<MyPlants> {
                   ),
                   SizedBox(width: size.width * 0.01),
                   IconButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      final updatedPlant = await Navigator.of(context).push(
                         MaterialPageRoute(
                           builder: (context) => EditPlantInfo(plant: plant),
                         ),
                       );
+                      if (updatedPlant != null) {
+                        setState(() {
+                          _plantService.updatePlant(plant, updatedPlant);
+                          _refreshPlants();
+                        });
+                      }
                     },
                     icon: Icon(
                       Icons.edit_outlined,

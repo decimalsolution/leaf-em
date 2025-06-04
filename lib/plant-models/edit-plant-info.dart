@@ -19,6 +19,13 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   late final TextEditingController addressController;
   late final TextEditingController categoryController;
 
+  String? plantNameError;
+  String? categoryError;
+  String? descriptionError;
+  String? addressError;
+  String? locationError;
+  String? careInstructionsError;
+
   String? selectedAddress;
   String? selectedCategory;
   bool isAddressDropdownOpen = false;
@@ -46,6 +53,28 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
     );
     selectedAddress = widget.plant.address;
     selectedCategory = widget.plant.category;
+
+    // Add listeners to clear errors when text changes
+    plantNameController.addListener(() {
+      if (plantNameController.text.isNotEmpty) {
+        setState(() => plantNameError = null);
+      }
+    });
+    descriptionController.addListener(() {
+      if (descriptionController.text.isNotEmpty) {
+        setState(() => descriptionError = null);
+      }
+    });
+    locationController.addListener(() {
+      if (locationController.text.isNotEmpty) {
+        setState(() => locationError = null);
+      }
+    });
+    careInstructionsController.addListener(() {
+      if (careInstructionsController.text.isNotEmpty) {
+        setState(() => careInstructionsError = null);
+      }
+    });
   }
 
   void _removeOverlay() {
@@ -215,6 +244,50 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
     );
 
     Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  bool _validateForm() {
+    bool isValid = true;
+    setState(() {
+      plantNameError = null;
+      categoryError = null;
+      descriptionError = null;
+      addressError = null;
+      locationError = null;
+      careInstructionsError = null;
+
+      if (plantNameController.text.trim().isEmpty) {
+        plantNameError = 'Please enter a plant name';
+        isValid = false;
+      }
+
+      if (selectedCategory == null) {
+        categoryError = 'Please select a plant category';
+        isValid = false;
+      }
+
+      if (descriptionController.text.trim().isEmpty) {
+        descriptionError = 'Please enter a plant description';
+        isValid = false;
+      }
+
+      if (selectedAddress == null) {
+        addressError = 'Please select a plant address';
+        isValid = false;
+      }
+
+      if (locationController.text.trim().isEmpty) {
+        locationError = 'Please enter the plant location';
+        isValid = false;
+      }
+
+      if (careInstructionsController.text.trim().isEmpty) {
+        careInstructionsError = 'Please enter care instructions';
+        isValid = false;
+      }
+    });
+
+    return isValid;
   }
 
   @override
@@ -435,19 +508,21 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        final updatedPlant = Plant(
-                          name:
-                              plantNameController.text.isNotEmpty
-                                  ? plantNameController.text
-                                  : "Unnamed Plant",
-                          description: descriptionController.text,
-                          location: locationController.text,
-                          address: selectedAddress ?? "Home",
-                          careInstructions: careInstructionsController.text,
-                          category: selectedCategory,
-                          imagePath: widget.plant.imagePath,
-                        );
-                        Navigator.pop(context, updatedPlant);
+                        if (_validateForm()) {
+                          final updatedPlant = Plant(
+                            name:
+                                plantNameController.text.isNotEmpty
+                                    ? plantNameController.text
+                                    : "Unnamed Plant",
+                            description: descriptionController.text,
+                            location: locationController.text,
+                            address: selectedAddress ?? "Home",
+                            careInstructions: careInstructionsController.text,
+                            category: selectedCategory,
+                            imagePath: widget.plant.imagePath,
+                          );
+                          Navigator.pop(context, updatedPlant);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryButton,
@@ -482,6 +557,13 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Enter your Plant Name") {
+      errorText = plantNameError;
+    } else if (label == "Enter your Plant Location") {
+      errorText = locationError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -496,11 +578,55 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
             ),
           ),
           SizedBox(height: size.height * 0.01),
-          CustomTextInput(
-            placeholder: hint,
-            keyboardType: TextInputType.text,
-            maxLines: 1,
+          TextField(
             controller: controller,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontFamily: 'Outfit',
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              hintText: hint,
+              hintStyle: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
+              ),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                vertical: size.height * 0.02,
+                horizontal: size.width * 0.04,
+              ),
+            ),
           ),
         ],
       ),
@@ -513,6 +639,13 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Description") {
+      errorText = descriptionError;
+    } else if (label == "Enter Care Instructions") {
+      errorText = careInstructionsError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -527,11 +660,56 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
             ),
           ),
           SizedBox(height: size.height * 0.01),
-          CustomTextInput(
-            placeholder: hint,
-            keyboardType: TextInputType.text,
-            maxLines: 4,
+          TextField(
             controller: controller,
+            maxLines: 3,
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 18,
+              fontFamily: 'Outfit',
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: Colors.white,
+              enabledBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              hintText: hint,
+              hintStyle: TextStyle(
+                color: AppColors.gray,
+                fontSize: 18,
+                fontFamily: 'Outfit-Light',
+              ),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.03,
+                vertical: size.height * 0.01,
+              ),
+            ),
           ),
         ],
       ),

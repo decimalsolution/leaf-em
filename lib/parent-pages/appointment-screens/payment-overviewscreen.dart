@@ -43,6 +43,8 @@ class PaymentOverviewScreen extends StatelessWidget {
               _buildSummaryCard(context),
               SizedBox(height: screenHeight * 0.02),
               _buildChemicalEquipmentCard(context),
+              SizedBox(height: screenHeight * 0.02),
+              _buildCouponCodeSection(context),
             ],
           ),
         ),
@@ -157,6 +159,68 @@ class PaymentOverviewScreen extends StatelessWidget {
           Text(
             'Watering Can',
             style: TextStyle(fontSize: 14, color: Colors.black54),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCouponCodeSection(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Apply Coupon Code',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+          SizedBox(height: screenWidth * 0.02),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey.shade300),
+                    borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                  ),
+                  child: TextField(
+                    decoration: const InputDecoration(
+                      hintText: 'Enter coupon code',
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen,
+                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                ),
+                child: TextButton(
+                  onPressed: () {
+                    // TODO: Implement coupon code validation
+                  },
+                  child: const Text(
+                    'Apply',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

@@ -313,7 +313,7 @@ class _BookappointmentState extends State<Bookappointment> {
                           child: CustomSearchableDropdown(
                             enableSearch: false,
                             hintText: 'Location(Home/Office)',
-                            items: ['Location 1', 'Location 2', 'Location 3'],
+                            items: ['HOME', 'OFFICE'],
                             selectedItems: [_state.selectedLocation],
                             onChanged: (value) {
                               setState(() {

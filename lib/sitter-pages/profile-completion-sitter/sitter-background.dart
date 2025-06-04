@@ -6,6 +6,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -46,12 +47,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
 
   void validateInputs() {
     setState(() {
-      sitterBioError =
-          sitterBioController.text.isEmpty ? 'Please enter a bio.' : null;
-      sitterExperienceError =
-          sitterExperienceController.text.isEmpty
-              ? 'Please enter your years of experience.'
-              : null;
+      sitterBioError = Validators.validateBio(sitterBioController.text);
+      sitterExperienceError = Validators.validateExperience(
+        sitterExperienceController.text,
+      );
     });
   }
 
@@ -180,77 +179,20 @@ class _SitterBackgroundState extends State<SitterBackground> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TextField(
+                            CustomTextInput(
                               controller: sitterBioController,
-                              maxLines: 4,
-                              maxLength: 500,
-                              style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
-                              ),
+                              placeholder: 'Tell us about yourself *',
+                              maxLines: 5,
+                              keyboardType: TextInputType.multiline,
+                              hasError: sitterBioError != null,
+                              errorText: sitterBioError,
                               onChanged: (value) {
                                 setState(() {
-                                  sitterBioError = null;
+                                  sitterBioError = Validators.validateBio(
+                                    value,
+                                  );
                                 });
                               },
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: Colors.white,
-                                hintText:
-                                    'Write a brief bio about your experience with plants.',
-                                hintStyle: const TextStyle(
-                                  color: Color(0xff6C6963),
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Thin',
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.05,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color:
-                                        sitterBioError != null
-                                            ? AppColors.coral
-                                            : AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.03,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color:
-                                        sitterBioError != null
-                                            ? AppColors.coral
-                                            : AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color:
-                                        sitterBioError != null
-                                            ? AppColors.coral
-                                            : AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.03,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.coral,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                              ),
                             ),
                             if (sitterBioError != null)
                               Text(
@@ -264,19 +206,20 @@ class _SitterBackgroundState extends State<SitterBackground> {
                           ],
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.01),
+                      SizedBox(height: screenHeight * 0.02),
                       CustomTextInput(
-                        placeholder: 'Enter years of experience (e.g. 3) *',
-                        maxLines: 1,
                         controller: sitterExperienceController,
+                        placeholder: 'Years of Experience *',
+                        maxLines: 1,
+                        keyboardType: TextInputType.number,
+                        hasError: sitterExperienceError != null,
                         errorText: sitterExperienceError,
-                        hasError: sitterBioError != null,
                         onChanged: (value) {
                           setState(() {
-                            sitterExperienceError = null;
+                            sitterExperienceError =
+                                Validators.validateExperience(value);
                           });
                         },
-                        keyboardType: TextInputType.number,
                       ),
                       SizedBox(height: screenHeight * 0.03),
                     ],

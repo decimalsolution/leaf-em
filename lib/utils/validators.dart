@@ -351,4 +351,177 @@ class Validators {
 
     return null;
   }
+
+  // Street address validation
+  static String? validateStreetAddress(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Street address is required';
+    }
+
+    if (value.trim().length < 5) {
+      return 'Street address must be at least 5 characters';
+    }
+
+    if (value.trim().length > 100) {
+      return 'Street address cannot exceed 100 characters';
+    }
+
+    // Allow letters, numbers, spaces, and common address characters
+    if (!RegExp(r'^[a-zA-Z0-9\s\-\.,#]+$').hasMatch(value.trim())) {
+      return 'Street address contains invalid characters';
+    }
+
+    return null;
+  }
+
+  // Bio validation
+  static String? validateBio(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Bio is required';
+    }
+
+    if (value.trim().length < 50) {
+      return 'Bio must be at least 50 characters';
+    }
+
+    if (value.trim().length > 500) {
+      return 'Bio cannot exceed 500 characters';
+    }
+
+    // Check for potentially harmful content
+    if (value.contains(RegExp(r'<[^>]*>|javascript:|data:'))) {
+      return 'Bio contains invalid content';
+    }
+
+    return null;
+  }
+
+  // Experience validation
+  static String? validateExperience(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Experience is required';
+    }
+
+    // Try to parse the experience as a number
+    final experience = double.tryParse(value);
+    if (experience == null) {
+      return 'Experience must be a valid number';
+    }
+
+    if (experience < 0) {
+      return 'Experience cannot be negative';
+    }
+
+    if (experience > 100) {
+      return 'Experience seems unusually high';
+    }
+
+    return null;
+  }
+
+  // User type validation
+  static String? validateUserType(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please select a user type';
+    }
+
+    final validTypes = ['Plant Parent', 'Plant Sitter'];
+    if (!validTypes.contains(value)) {
+      return 'Please select a valid user type';
+    }
+
+    return null;
+  }
+
+  // Terms and conditions validation
+  static String? validateTermsAndConditions(bool? value) {
+    if (value == null || !value) {
+      return 'You must accept the terms and conditions';
+    }
+    return null;
+  }
+
+  // Enhanced location validation
+  static String? validateLocationEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Location is required';
+    }
+
+    final validLocations = ['Home', 'Office', 'Other'];
+    final normalizedValue = value.trim().toLowerCase();
+
+    if (!validLocations.any((loc) => normalizedValue == loc.toLowerCase())) {
+      return 'Please select a valid location type (Home, Office, or Other)';
+    }
+
+    return null;
+  }
+
+  // Enhanced street2 validation (optional field)
+  static String? validateStreet2(String? value) {
+    // If empty, it's valid since it's optional
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    if (value.trim().length > 100) {
+      return 'Street address 2 cannot exceed 100 characters';
+    }
+
+    // Allow letters, numbers, spaces, and common address characters
+    if (!RegExp(r'^[a-zA-Z0-9\s\-\.,#]+$').hasMatch(value.trim())) {
+      return 'Street address 2 contains invalid characters';
+    }
+
+    return null;
+  }
+
+  // Enhanced phone number validation
+  static String? validatePhoneEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Phone number is required';
+    }
+
+    // Remove all non-digit characters
+    final cleanedNumber = value.replaceAll(RegExp(r'\D'), '');
+
+    // Validate US phone number format (10 digits)
+    if (cleanedNumber.length != 10) {
+      return 'Please enter a valid 10-digit phone number';
+    }
+
+    // Additional checks for area codes
+    final areaCode = cleanedNumber.substring(0, 3);
+    final invalidAreaCodes = ['000', '911', '555'];
+    final validAreaCodes = RegExp(r'^[2-9][0-9]{2}$');
+
+    if (invalidAreaCodes.contains(areaCode)) {
+      return 'Invalid area code';
+    }
+
+    if (!validAreaCodes.hasMatch(areaCode)) {
+      return 'Invalid area code format';
+    }
+
+    return null;
+  }
+
+  // Enhanced zip code validation
+  static String? validateZipCodeEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Zip code is required';
+    }
+
+    // US zip code pattern: either 5 digits or 5+4 format
+    if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
+      return 'Enter a valid zip code (e.g., 12345 or 12345-6789)';
+    }
+
+    // Additional validation for first digit (cannot be 0)
+    if (value.trim().startsWith('0')) {
+      return 'Invalid zip code format';
+    }
+
+    return null;
+  }
 }

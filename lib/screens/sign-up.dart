@@ -33,6 +33,8 @@ class _SignupState extends State<Signup> {
   String? _phoneError;
   String? _passwordError;
   String? _confirmPasswordError;
+  String? _userTypeError;
+  String? _termsError;
 
   @override
   void initState() {
@@ -76,7 +78,7 @@ class _SignupState extends State<Signup> {
 
   void _validatePhone() {
     setState(() {
-      _phoneError = Validators.validatePhone(_phoneController.text);
+      _phoneError = Validators.validatePhoneEnhanced(_phoneController.text);
     });
   }
 
@@ -101,6 +103,18 @@ class _SignupState extends State<Signup> {
     });
   }
 
+  void _validateUserType(String? value) {
+    setState(() {
+      _userTypeError = Validators.validateUserType(value);
+    });
+  }
+
+  void _validateTerms(bool? value) {
+    setState(() {
+      _termsError = Validators.validateTermsAndConditions(value);
+    });
+  }
+
   bool _validateAllFields() {
     isFormValidated = true;
     _validateFirstName();
@@ -109,6 +123,8 @@ class _SignupState extends State<Signup> {
     _validatePhone();
     _validatePassword();
     _validateConfirmPassword();
+    _validateUserType(userType);
+    _validateTerms(isChecked);
 
     return _firstNameError == null &&
         _lastNameError == null &&
@@ -116,6 +132,8 @@ class _SignupState extends State<Signup> {
         _phoneError == null &&
         _passwordError == null &&
         _confirmPasswordError == null &&
+        _userTypeError == null &&
+        _termsError == null &&
         isChecked &&
         userType != null;
   }
@@ -642,6 +660,7 @@ Electronic Communications. You consent to receive electronic communications from
                         onChanged: (bool? value) {
                           setState(() {
                             isChecked = value ?? false;
+                            _validateTerms(value);
                           });
                         },
                       ),
@@ -670,6 +689,18 @@ Electronic Communications. You consent to receive electronic communications from
                     ],
                   ),
                 ),
+                if (_termsError != null)
+                  Padding(
+                    padding: EdgeInsets.only(left: size.width * 0.03, top: 4),
+                    child: Text(
+                      _termsError!,
+                      style: TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ),
                 Padding(
                   padding: EdgeInsets.only(
                     left: size.width * 0.05,

@@ -14,6 +14,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -51,6 +52,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   String? _cityError;
   String? _zipCodeError;
   String? _street1Error;
+  String? _street2Error;
   String? _apartmentError;
 
   // Selected state value for dropdown
@@ -65,6 +67,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     _validateCity(cityController.text);
     _validateZipCode(zipCodeController.text);
     _validateStreet1(street1Controller.text);
+    _validateStreet2(street2Controller.text);
 
     if (widget.userType == 'Plant Parent') {
       _validateApartmentNumber(apartmentNumberController.text);
@@ -76,6 +79,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _cityError != null ||
         _zipCodeError != null ||
         _street1Error != null ||
+        _street2Error != null ||
         (widget.userType == 'Plant Parent' && _apartmentError != null)) {
       isValid = false;
     }
@@ -85,63 +89,43 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   void _validateLocation(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _locationError = 'Location is required';
-      } else {
-        _locationError = null;
-      }
+      _locationError = Validators.validateLocationEnhanced(value);
     });
   }
 
   void _validateState(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _stateError = 'State is required';
-      } else {
-        _stateError = null;
-      }
+      _stateError = Validators.validateState(value);
     });
   }
 
   void _validateCity(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _cityError = 'City is required';
-      } else {
-        _cityError = null;
-      }
+      _cityError = Validators.validateCity(value);
     });
   }
 
   void _validateZipCode(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _zipCodeError = 'Zip Code is required';
-      } else if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
-        _zipCodeError = 'Enter a valid zip code';
-      } else {
-        _zipCodeError = null;
-      }
+      _zipCodeError = Validators.validateZipCodeEnhanced(value);
     });
   }
 
   void _validateStreet1(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _street1Error = 'Street 1 is required';
-      } else {
-        _street1Error = null;
-      }
+      _street1Error = Validators.validateStreetAddress(value);
+    });
+  }
+
+  void _validateStreet2(String value) {
+    setState(() {
+      _street2Error = Validators.validateStreet2(value);
     });
   }
 
   void _validateApartmentNumber(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _apartmentError = 'Apartment Number is required';
-      } else {
-        _apartmentError = null;
-      }
+      _apartmentError = Validators.validateApartmentNumber(value);
     });
   }
 
@@ -190,7 +174,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (!serviceEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.coral,
           content: Text(
             'Location services are disabled.',
             style: TextStyle(
@@ -210,7 +194,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       if (permission == LocationPermission.denied) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.coral,
             content: Text(
               'Location permission denied.',
               style: TextStyle(
@@ -228,7 +212,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (permission == LocationPermission.deniedForever) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.coral,
           content: Text(
             'Location permission permanently denied.',
             style: TextStyle(
@@ -736,6 +720,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             maxLines: 1,
                             keyboardType: TextInputType.text,
                             controller: street2Controller,
+                            hasError: _street2Error != null,
+                            errorText: _street2Error,
+                            onChanged: (value) {
+                              _validateStreet2(value);
+                            },
                           ),
                           if (widget.userType == 'Plant Parent') ...[
                             SizedBox(height: screenHeight * 0.015),

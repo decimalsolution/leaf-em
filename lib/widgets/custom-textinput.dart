@@ -17,6 +17,7 @@ class CustomTextInput extends StatefulWidget {
   final Function()? onEditingComplete;
   final int maxLines;
   final List<TextInputFormatter>? inputFormatters;
+  final bool readOnly;
 
   const CustomTextInput({
     super.key,
@@ -32,6 +33,7 @@ class CustomTextInput extends StatefulWidget {
     this.onEditingComplete,
     required this.maxLines,
     this.inputFormatters,
+    this.readOnly = false,
   });
 
   @override
@@ -78,6 +80,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
           validator: widget.validator,
           maxLines: widget.maxLines,
           inputFormatters: widget.inputFormatters,
+          readOnly: widget.readOnly,
           style: const TextStyle(
             color: Colors.black,
             fontSize: 16,

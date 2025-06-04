@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/utils/validators.dart';
+import 'package:flutter/services.dart';
 
 class EditProfileWidget extends StatefulWidget {
   const EditProfileWidget({super.key});
@@ -23,6 +25,14 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   TextEditingController dobController = TextEditingController();
   List<String> selectedGenders = [];
   bool isGenderDropdownOpen = false;
+
+  // Validation error states
+  String? firstNameError;
+  String? lastNameError;
+  String? contactError;
+  String? genderError;
+  String? dobError;
+
   final genderOptions = [
     "Select All",
     "Male",
@@ -39,6 +49,65 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     "Other",
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    // Add listeners for real-time validation
+    firstnameController.addListener(_validateFirstName);
+    lastnameController.addListener(_validateLastName);
+    contactController.addListener(_validateContact);
+  }
+
+  @override
+  void dispose() {
+    firstnameController.dispose();
+    lastnameController.dispose();
+    emailController.dispose();
+    contactController.dispose();
+    genderController.dispose();
+    dobController.dispose();
+    super.dispose();
+  }
+
+  void _validateFirstName() {
+    setState(() {
+      firstNameError = Validators.validateFristname(firstnameController.text);
+    });
+  }
+
+  void _validateLastName() {
+    setState(() {
+      lastNameError = Validators.validateLastname(lastnameController.text);
+    });
+  }
+
+  void _validateContact() {
+    setState(() {
+      contactError = Validators.validatePhoneEnhanced(contactController.text);
+    });
+  }
+
+  void _validateGender() {
+    setState(() {
+      genderError =
+          selectedGenders.isEmpty ? 'Please select at least one gender' : null;
+    });
+  }
+
+  void _validateDOB() {
+    setState(() {
+      dobError = selectedDate == null ? 'Please select a date of birth' : null;
+    });
+  }
+
+  bool _isFormValid() {
+    return firstNameError == null &&
+        lastNameError == null &&
+        contactError == null &&
+        genderError == null &&
+        dobError == null;
+  }
+
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -49,6 +118,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
+        dobController.text = "${picked.day}/${picked.month}/${picked.year}";
+        _validateDOB();
       });
     }
   }
@@ -71,14 +142,30 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   void cancelEditing() {
     setState(() {
       isEditing = false;
+      // Reset validation errors
+      firstNameError = null;
+      lastNameError = null;
+      contactError = null;
+      genderError = null;
+      dobError = null;
     });
   }
 
   void saveChanges() {
-    setState(() {
-      isEditing = false;
-      isExpanded = false;
-    });
+    // Validate all fields before saving
+    _validateFirstName();
+    _validateLastName();
+    _validateContact();
+    _validateGender();
+    _validateDOB();
+
+    if (_isFormValid()) {
+      setState(() {
+        isEditing = false;
+        isExpanded = false;
+      });
+      // TODO: Implement actual save functionality
+    }
   }
 
   @override
@@ -140,7 +227,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                     isEditing
                         ? [
                           Text(
-                            'First Name',
+                            'First Name *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -152,9 +239,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             placeholder: 'First Name',
                             maxLines: 1,
                             keyboardType: TextInputType.text,
+                            hasError: firstNameError != null,
+                            errorText: firstNameError,
+                            onChanged: (value) => _validateFirstName(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Last Name',
+                            'Last Name *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -166,9 +257,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             placeholder: 'Last Name',
                             maxLines: 1,
                             keyboardType: TextInputType.text,
+                            hasError: lastNameError != null,
+                            errorText: lastNameError,
+                            onChanged: (value) => _validateLastName(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Email',
+                            'Email *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -180,9 +275,11 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             placeholder: 'Email',
                             maxLines: 1,
                             keyboardType: TextInputType.emailAddress,
+                            readOnly: true,
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Contact Number',
+                            'Contact Number *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -194,9 +291,17 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             placeholder: 'Contact Number',
                             maxLines: 1,
                             keyboardType: TextInputType.phone,
+                            hasError: contactError != null,
+                            errorText: contactError,
+                            onChanged: (value) => _validateContact(),
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(10),
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Gender',
+                            'Gender *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -215,7 +320,12 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                 vertical: screenHeight * 0.015,
                               ),
                               decoration: BoxDecoration(
-                                border: Border.all(color: AppColors.darkGreen),
+                                border: Border.all(
+                                  color:
+                                      genderError != null
+                                          ? AppColors.coral
+                                          : AppColors.darkGreen,
+                                ),
                                 borderRadius: BorderRadius.circular(
                                   screenWidth * 0.03,
                                 ),
@@ -261,6 +371,21 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                               ),
                             ),
                           ),
+                          if (genderError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.02,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Text(
+                                genderError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
                           if (isGenderDropdownOpen)
                             Container(
                               constraints: BoxConstraints(
@@ -281,35 +406,26 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                               ),
                               child: ListView.builder(
                                 shrinkWrap: true,
-                                physics: AlwaysScrollableScrollPhysics(),
                                 itemCount: genderOptions.length,
                                 itemBuilder: (context, index) {
                                   final option = genderOptions[index];
                                   final isSelected = selectedGenders.contains(
                                     option,
                                   );
-                                  return InkWell(
+                                  return GestureDetector(
                                     onTap: () {
                                       setState(() {
                                         if (option == "Select All") {
-                                          if (genderOptions
-                                              .where(
-                                                (opt) => opt != "Select All",
-                                              )
-                                              .every(
-                                                (opt) => selectedGenders
-                                                    .contains(opt),
-                                              )) {
-                                            selectedGenders.clear();
-                                          } else {
+                                          if (!isSelected) {
                                             selectedGenders.clear();
                                             selectedGenders.addAll(
-                                              genderOptions.where(
-                                                (opt) => opt != "Select All",
-                                              ),
+                                              genderOptions,
                                             );
+                                            isGenderDropdownOpen = false;
+                                          } else {
+                                            selectedGenders.clear();
+                                            isGenderDropdownOpen = false;
                                           }
-                                          isGenderDropdownOpen = false;
                                         } else {
                                           if (isSelected) {
                                             selectedGenders.remove(option);
@@ -317,6 +433,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                             selectedGenders.add(option);
                                           }
                                         }
+                                        _validateGender();
                                       });
                                     },
                                     child: Padding(
@@ -377,6 +494,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                                     );
                                                   }
                                                 }
+                                                _validateGender();
                                               });
                                             },
                                           ),
@@ -399,8 +517,9 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                 },
                               ),
                             ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Date of Birth',
+                            'Date of Birth *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -415,7 +534,12 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                 horizontal: screenWidth * 0.03,
                               ),
                               decoration: BoxDecoration(
-                                border: Border.all(color: Colors.green[900]!),
+                                border: Border.all(
+                                  color:
+                                      dobError != null
+                                          ? AppColors.coral
+                                          : AppColors.darkGreen,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -423,24 +547,42 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    selectedDate == null
-                                        ? "Birth Date"
-                                        : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                                    dobController.text.isEmpty
+                                        ? 'Select Date'
+                                        : dobController.text,
                                     style: TextStyle(
                                       fontSize: 18,
-                                      color: Colors.black,
+                                      color:
+                                          dobController.text.isEmpty
+                                              ? Colors.grey
+                                              : Colors.black,
                                       fontFamily: 'Outfit-Thin',
                                       fontWeight: FontWeight.w900,
                                     ),
                                   ),
                                   Icon(
-                                    Icons.calendar_today_outlined,
-                                    color: Colors.black54,
+                                    Icons.calendar_today,
+                                    color: Colors.black,
                                   ),
                                 ],
                               ),
                             ),
                           ),
+                          if (dobError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.02,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Text(
+                                dobError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
                         ]
                         : [
                           Text(

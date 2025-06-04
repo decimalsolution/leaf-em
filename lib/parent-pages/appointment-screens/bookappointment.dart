@@ -230,521 +230,1002 @@ class _BookappointmentState extends State<Bookappointment> {
               SizedBox(height: screenHeight * 0.01),
               ProgressDivider(currentStep: 1, totalSteps: 6),
               SizedBox(height: screenHeight * 0.02),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(screenWidth * 0.03),
-                decoration: BoxDecoration(
-                  color: AppColors.darkGreen,
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          "Your Location",
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Medium',
-                          ),
-                        ),
-                        if (isLoadingLocation) ...[
-                          SizedBox(width: screenWidth * 0.02),
-                          SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    SizedBox(height: screenHeight * 0.005),
-                    if (shouldShowLocation) ...[
-                      Text(
-                        isLoadingLocation
-                            ? "Getting your location..."
-                            : (currentLocation == null ||
-                                currentLocation!.isEmpty)
-                            ? "Unable to get location"
-                            : currentLocation!,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                      ),
-                      // Add refresh button
-                      if (!isLoadingLocation && currentLocation != null) ...[
-                        SizedBox(height: screenHeight * 0.01),
-                        GestureDetector(
-                          onTap: _getCurrentLocation,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.refresh,
-                                color: Colors.white70,
-                                size: 16,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                "Refresh location",
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 12,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ] else ...[
-                      Text(
-                        "Select a location to see your current address",
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                      ),
-                    ],
-                    SizedBox(height: screenHeight * 0.01),
-                    Row(
-                      children: [
-                        SizedBox(
-                          width: screenWidth * 0.40,
-                          child: CustomSearchableDropdown(
-                            enableSearch: false,
-                            hintText: 'Location(Home/Office)',
-                            items: ['Location 1', 'Location 2', 'Location 3'],
-                            selectedItems: [selectedLocation],
-                            onChanged: (value) {
-                              setState(() {
-                                selectedLocation = value ?? "Location";
-                                // Get current location when a location is selected
-                                if (value != null && value != "Location") {
-                                  _getCurrentLocation();
-                                } else {
-                                  shouldShowLocation = false;
-                                  currentLocation = null;
-                                }
-                              });
-                            },
-                            hasError: false,
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.02),
-                        SizedBox(
-                          width: screenWidth * 0.40,
-                          child: CustomSearchableDropdown(
-                            enableSearch: false,
-                            hintText: 'Filter by Rating',
-                            items: [
-                              'All Ratings',
-                              '1 +',
-                              '2 +',
-                              '3 +',
-                              '4 +',
-                              '5',
-                            ],
-                            selectedItems: [selectedRatingFilter!],
-                            onChanged: (value) {
-                              setState(() {
-                                selectedRatingFilter = value ?? 'All Ratings';
-                              });
-                            },
-                            hasError: false,
-                            isRatingFilter: true,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    SizedBox(
-                      width: screenWidth * 0.9,
-                      child:
-                          isServicesLoading
-                              ? Center(child: CircularProgressIndicator())
-                              : TextField(
-                                readOnly: true,
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder:
-                                        (context) => FilterDialog(
-                                          availableServices:
-                                              availableServices
-                                                  .map((s) => s.name ?? '')
-                                                  .where(
-                                                    (name) => name.isNotEmpty,
-                                                  )
-                                                  .toList(),
-                                          selectedServices: selectedServices,
-                                          onSave: (updatedServices) {
-                                            setState(() {
-                                              selectedServices =
-                                                  updatedServices;
-                                            });
-                                          },
-                                        ),
-                                  );
-                                },
-                                controller: TextEditingController(
-                                  text:
-                                      selectedServices.isEmpty
-                                          ? "Select your services"
-                                          : selectedServices.join(", "),
-                                ),
-                                decoration: InputDecoration(
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  suffixIcon: Icon(
-                                    Icons.keyboard_arrow_down_sharp,
-                                    size: screenWidth * 0.06,
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.015,
-                                  ),
-                                  disabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.white),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.white),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(color: Colors.white),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                    borderSide: const BorderSide(
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.black,
-                                ),
-                              ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Search',
-                        hintStyle: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                        filled: true,
-                        fillColor: Colors.white,
-                        prefixIcon: Icon(Icons.search, color: Colors.black54),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                      onChanged: (value) {
-                        setState(() {
-                          selectedLocation = value.isEmpty ? "Location" : value;
-                        });
-                      },
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                  ],
-                ),
+              LocationSelector(
+                isLoadingLocation: isLoadingLocation,
+                currentLocation: currentLocation,
+                shouldShowLocation: shouldShowLocation,
+                onRefresh: _getCurrentLocation,
+                selectedLocation: selectedLocation,
+                onLocationChanged: (value) {
+                  setState(() {
+                    selectedLocation = value ?? "Location";
+                    if (value != null && value != "Location") {
+                      _getCurrentLocation();
+                    } else {
+                      shouldShowLocation = false;
+                      currentLocation = null;
+                    }
+                  });
+                },
+                selectedRatingFilter: selectedRatingFilter!,
+                onRatingFilterChanged: (value) {
+                  setState(() {
+                    selectedRatingFilter = value ?? 'All Ratings';
+                  });
+                },
+                availableServices: availableServices,
+                selectedServices: selectedServices,
+                isServicesLoading: isServicesLoading,
+                onServicesChanged: (updatedServices) {
+                  setState(() {
+                    selectedServices = updatedServices;
+                  });
+                },
+                onSearchChanged: (value) {
+                  setState(() {
+                    selectedLocation = value.isEmpty ? "Location" : value;
+                  });
+                },
               ),
               if (showInfoBox)
-                Container(
-                  padding: EdgeInsets.all(screenWidth * 0.03),
-                  margin: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.03,
-                    vertical: screenHeight * 0.01,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.green,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.info_outline, color: AppColors.darkGreen),
-                      SizedBox(width: screenWidth * 0.02),
-                      Expanded(
-                        child: Text(
-                          'Be sure to select a saved address to use your saved entry instructions! Otherwise, you\'ll need to tell your sitter via chat how to enter your property.',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.darkGreen,
-                            fontFamily: 'Outfit-Medium',
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            showInfoBox = false;
-                          });
-                        },
-                        child: Icon(
-                          Icons.close,
-                          color: Colors.black,
-                          size: screenWidth * 0.04,
-                        ),
-                      ),
-                    ],
-                  ),
+                InfoBox(
+                  onClose: () {
+                    setState(() {
+                      showInfoBox = false;
+                    });
+                  },
+                  screenWidth: screenWidth,
+                  screenHeight: screenHeight,
                 ),
               Expanded(
-                child:
-                    isSittersLoading
-                        ? Center(child: CircularProgressIndicator())
-                        : sittersError != null
-                        ? Center(child: Text(sittersError!))
-                        : filteredSitters.isEmpty
-                        ? Center(child: Text('No sitters found.'))
-                        : ListView.builder(
-                          itemCount: filteredSitters.length,
-                          itemBuilder: (context, index) {
-                            final sitter = filteredSitters[index];
-                            return Container(
-                              margin: EdgeInsets.all(screenWidth * 0.02),
-                              padding: EdgeInsets.all(screenWidth * 0.03),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  screenWidth * 0.03,
-                                ),
-                                border: Border.all(
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.002,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black26,
-                                    blurRadius: 5,
-                                    offset: Offset(0, 2),
-                                  ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      ViewSitterProfile(
-                                                        sitter: sitter,
-                                                      ),
-                                            ),
-                                          );
-                                        },
-                                        child: Container(
-                                          width: screenWidth * 0.13,
-                                          height: screenHeight * 0.06,
-                                          decoration: BoxDecoration(
-                                            color: Colors.grey[400],
-                                            borderRadius: BorderRadius.circular(
-                                              screenWidth * 0.01,
-                                            ),
-                                          ),
-                                          child: Center(
-                                            child: Image.asset(
-                                              'assets/images/profile.png',
-                                              fit: BoxFit.cover,
-                                              width: screenWidth * 0.13,
-                                              height: screenHeight * 0.06,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(width: screenWidth * 0.02),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              (sitter.firstName ?? '') +
-                                                  (sitter.lastName != null
-                                                      ? ' ' + sitter.lastName!
-                                                      : ''),
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontFamily: 'Outfit-Medium',
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              height: screenHeight * 0.005,
-                                            ),
-                                            Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.star,
-                                                  color: Colors.yellow[700],
-                                                  size: 16,
-                                                ),
-                                                SizedBox(
-                                                  width: screenWidth * 0.01,
-                                                ),
-                                                Text(
-                                                  "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}/5",
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontFamily: 'Outfit-Medium',
-                                                    color: Colors.black,
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                  width: screenWidth * 0.02,
-                                                ),
-                                                Text(
-                                                  sitter.experience != null
-                                                      ? "${sitter.experience} years experience"
-                                                      : "Experience N/A",
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    fontFamily: 'Outfit-Medium',
-                                                    color: Colors.black54,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      IconButton(
-                                        onPressed: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(
-                                              builder:
-                                                  (context) =>
-                                                      ViewSitterProfile(
-                                                        sitter: sitter,
-                                                      ),
-                                            ),
-                                          );
-                                        },
-                                        icon: Icon(
-                                          Icons.arrow_forward_ios,
-                                          color: Colors.black54,
-                                          size: screenWidth * 0.03,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: screenHeight * 0.01),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: OutlinedButton(
-                                          style: OutlinedButton.styleFrom(
-                                            side: BorderSide(
-                                              color: AppColors.darkGreen,
-                                              width: screenWidth * 0.002,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    screenWidth * 0.03,
-                                                  ),
-                                            ),
-                                          ),
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) =>
-                                                        ViewSitterProfile(
-                                                          sitter: sitter,
-                                                        ),
-                                              ),
-                                            );
-                                          },
-                                          child: Text(
-                                            'VIEW PROFILE',
-                                            style: TextStyle(
-                                              color: AppColors.darkGreen,
-                                              fontSize: 14,
-                                              fontFamily: 'Outfit-Medium',
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(width: screenWidth * 0.02),
-                                      Expanded(
-                                        child: ElevatedButton(
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder:
-                                                    (context) =>
-                                                        RequestServices(),
-                                              ),
-                                            );
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.primaryButton,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(
-                                                    screenWidth * 0.03,
-                                                  ),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            "SEND A REQUEST",
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 14,
-                                              fontFamily: 'Outfit-Medium',
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
+                child: SitterList(
+                  sitters: filteredSitters,
+                  isSittersLoading: isSittersLoading,
+                  sittersError: sittersError,
+                  screenWidth: screenWidth,
+                  screenHeight: screenHeight,
+                  onViewProfile: (sitter) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => ViewSitterProfile(sitter: sitter),
+                      ),
+                    );
+                  },
+                  onSendRequest: (sitter) {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => RequestServices(),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+// LocationSelector widget
+class LocationSelector extends StatelessWidget {
+  final bool isLoadingLocation;
+  final String? currentLocation;
+  final bool shouldShowLocation;
+  final VoidCallback onRefresh;
+  final String selectedLocation;
+  final ValueChanged<String?> onLocationChanged;
+  final String selectedRatingFilter;
+  final ValueChanged<String?> onRatingFilterChanged;
+  final List<Service> availableServices;
+  final List<String> selectedServices;
+  final bool isServicesLoading;
+  final ValueChanged<List<String>> onServicesChanged;
+  final ValueChanged<String> onSearchChanged;
+
+  const LocationSelector({
+    super.key,
+    required this.isLoadingLocation,
+    required this.currentLocation,
+    required this.shouldShowLocation,
+    required this.onRefresh,
+    required this.selectedLocation,
+    required this.onLocationChanged,
+    required this.selectedRatingFilter,
+    required this.onRatingFilterChanged,
+    required this.availableServices,
+    required this.selectedServices,
+    required this.isServicesLoading,
+    required this.onServicesChanged,
+    required this.onSearchChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: AppColors.darkGreen,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TextField(
+            decoration: InputDecoration(
+              hintText: 'Search',
+              hintStyle: TextStyle(
+                color: AppColors.gray,
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              prefixIcon: Icon(Icons.search, color: Colors.black54),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                borderSide: BorderSide.none,
+              ),
+            ),
+            onChanged: onSearchChanged,
+          ),
+          SizedBox(height: screenHeight * 0.01),
+          // Horizontal scrollable filter badges
+          FilterBadgeRow(
+            screenWidth: screenWidth,
+            selectedLocation: selectedLocation,
+            onLocationChanged: onLocationChanged,
+            selectedRatingFilter: selectedRatingFilter,
+            onRatingFilterChanged: onRatingFilterChanged,
+            availableServices: availableServices,
+            selectedServices: selectedServices,
+            onServicesChanged: onServicesChanged,
+            isServicesLoading: isServicesLoading,
+            context: context,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// InfoBox widget
+class InfoBox extends StatelessWidget {
+  final VoidCallback onClose;
+  final double screenWidth;
+  final double screenHeight;
+  const InfoBox({
+    super.key,
+    required this.onClose,
+    required this.screenWidth,
+    required this.screenHeight,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.04),
+      margin: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.01,
+        vertical: screenHeight * 0.012,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.035),
+        boxShadow: [
+          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+        ],
+        border: Border(left: BorderSide(color: AppColors.lightGreen, width: 6)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(right: screenWidth * 0.03),
+            child: Icon(
+              Icons.info_rounded,
+              color: AppColors.lightGreen,
+              size: screenWidth * 0.09,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Important',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.004),
+                Text(
+                  "Be sure to select a saved address to use your saved entry instructions! Otherwise, you'll need to tell your sitter via chat how to enter your property.",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(width: screenWidth * 0.01),
+          GestureDetector(
+            onTap: onClose,
+            child: Icon(
+              Icons.close,
+              color: Colors.black54,
+              size: screenWidth * 0.05,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// SitterList widget
+class SitterList extends StatelessWidget {
+  final List<User> sitters;
+  final bool isSittersLoading;
+  final String? sittersError;
+  final double screenWidth;
+  final double screenHeight;
+  final void Function(User) onViewProfile;
+  final void Function(User) onSendRequest;
+  const SitterList({
+    super.key,
+    required this.sitters,
+    required this.isSittersLoading,
+    required this.sittersError,
+    required this.screenWidth,
+    required this.screenHeight,
+    required this.onViewProfile,
+    required this.onSendRequest,
+  });
+  @override
+  Widget build(BuildContext context) {
+    if (isSittersLoading) {
+      return Center(child: CircularProgressIndicator());
+    } else if (sittersError != null) {
+      return Center(child: Text(sittersError!));
+    } else if (sitters.isEmpty) {
+      return Center(child: Text('No sitters found.'));
+    }
+    return ListView.builder(
+      itemCount: sitters.length,
+      itemBuilder: (context, index) {
+        final sitter = sitters[index];
+        return SitterCard(
+          sitter: sitter,
+          screenWidth: screenWidth,
+          screenHeight: screenHeight,
+          onViewProfile: () => onViewProfile(sitter),
+          onSendRequest: () => onSendRequest(sitter),
+        );
+      },
+    );
+  }
+}
+
+// SitterCard widget
+class SitterCard extends StatelessWidget {
+  final User sitter;
+  final double screenWidth;
+  final double screenHeight;
+  final VoidCallback onViewProfile;
+  final VoidCallback onSendRequest;
+  const SitterCard({
+    super.key,
+    required this.sitter,
+    required this.screenWidth,
+    required this.screenHeight,
+    required this.onViewProfile,
+    required this.onSendRequest,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: EdgeInsets.all(screenWidth * 0.02),
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        border: Border.all(
+          color: AppColors.darkGreen,
+          width: screenWidth * 0.002,
+        ),
+        boxShadow: [
+          BoxShadow(color: Colors.black26, blurRadius: 5, offset: Offset(0, 2)),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: onViewProfile,
+                child: Container(
+                  width: screenWidth * 0.13,
+                  height: screenHeight * 0.06,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[400],
+                    borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/profile.png',
+                      fit: BoxFit.cover,
+                      width: screenWidth * 0.13,
+                      height: screenHeight * 0.06,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      (sitter.firstName ?? '') +
+                          (sitter.lastName != null
+                              ? ' ' + sitter.lastName!
+                              : ''),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Medium',
+                        color: Colors.black,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.005),
+                    Row(
+                      children: [
+                        Icon(Icons.star, color: Colors.yellow[700], size: 16),
+                        SizedBox(width: screenWidth * 0.01),
+                        Text(
+                          "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}/5",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontFamily: 'Outfit-Medium',
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(width: screenWidth * 0.02),
+                        Text(
+                          sitter.experience != null
+                              ? "${sitter.experience} years experience"
+                              : "Experience N/A",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontFamily: 'Outfit-Medium',
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                onPressed: onViewProfile,
+                icon: Icon(
+                  Icons.arrow_forward_ios,
+                  color: Colors.black54,
+                  size: screenWidth * 0.03,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: screenHeight * 0.01),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: AppColors.darkGreen,
+                      width: screenWidth * 0.002,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    ),
+                  ),
+                  onPressed: onViewProfile,
+                  child: Text(
+                    'VIEW PROFILE',
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 14,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: onSendRequest,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryButton,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    ),
+                  ),
+                  child: Text(
+                    "SEND A REQUEST",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// FilterBadgeRow widget
+class FilterBadgeRow extends StatelessWidget {
+  final double screenWidth;
+  final String selectedLocation;
+  final ValueChanged<String?> onLocationChanged;
+  final String selectedRatingFilter;
+  final ValueChanged<String?> onRatingFilterChanged;
+  final List<Service> availableServices;
+  final List<String> selectedServices;
+  final ValueChanged<List<String>> onServicesChanged;
+  final bool isServicesLoading;
+  final BuildContext context;
+
+  const FilterBadgeRow({
+    super.key,
+    required this.screenWidth,
+    required this.selectedLocation,
+    required this.onLocationChanged,
+    required this.selectedRatingFilter,
+    required this.onRatingFilterChanged,
+    required this.availableServices,
+    required this.selectedServices,
+    required this.onServicesChanged,
+    required this.isServicesLoading,
+    required this.context,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          FilterBadge(
+            label:
+                selectedLocation == "Location" ? "Location" : selectedLocation,
+            icon: Icons.location_on,
+            onTap: () async {
+              final result = await showModalBottomSheet<String>(
+                context: this.context,
+                builder:
+                    (ctx) => _LocationDropdownSheet(selected: selectedLocation),
+              );
+              if (result != null) onLocationChanged(result);
+            },
+          ),
+          SizedBox(width: 8),
+          FilterBadge(
+            label:
+                selectedServices.isEmpty
+                    ? "Services"
+                    : "${selectedServices.length} Service${selectedServices.length == 1 ? '' : 's'}",
+            icon: Icons.miscellaneous_services,
+            onTap: () async {
+              final result = await showModalBottomSheet<List<String>>(
+                context: this.context,
+                isScrollControlled: true,
+                builder:
+                    (context) => _ServicesBottomSheet(
+                      availableServices:
+                          availableServices
+                              .map((s) => s.name ?? '')
+                              .where((name) => name.isNotEmpty)
+                              .toList(),
+                      selectedServices: selectedServices,
+                    ),
+              );
+              if (result != null) onServicesChanged(result);
+            },
+            isLoading: isServicesLoading,
+          ),
+          SizedBox(width: 8),
+          FilterBadge(
+            label: selectedRatingFilter,
+            icon: Icons.star,
+            onTap: () async {
+              final result = await showModalBottomSheet<String>(
+                context: this.context,
+                builder:
+                    (ctx) =>
+                        _RatingDropdownSheet(selected: selectedRatingFilter),
+              );
+              if (result != null) onRatingFilterChanged(result);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FilterBadge extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+  final bool isLoading;
+  const FilterBadge({
+    super.key,
+    required this.label,
+    required this.icon,
+    required this.onTap,
+    this.isLoading = false,
+  });
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: isLoading ? null : onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.darkGreen, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 2,
+              offset: Offset(0, 1),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: AppColors.darkGreen, size: 18),
+            SizedBox(width: 6),
+            isLoading
+                ? SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.darkGreen,
+                  ),
+                )
+                : Text(
+                  label,
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 14,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+            Icon(Icons.arrow_drop_down, color: AppColors.darkGreen, size: 18),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Helper bottom sheets for dropdowns
+class _LocationDropdownSheet extends StatelessWidget {
+  final String selected;
+  const _LocationDropdownSheet({super.key, required this.selected});
+  @override
+  Widget build(BuildContext context) {
+    final locations = ['Location 1', 'Location 2', 'Location 3'];
+    return DraggableScrollableSheet(
+      expand: false,
+      maxChildSize: 0.9,
+      minChildSize: 0.3,
+      initialChildSize: 0.9,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, -2),
+              ),
+            ],
+          ),
+          child: ListView(
+            controller: scrollController,
+            padding: EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
+            shrinkWrap: true,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  margin: EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Text(
+                'Select Location',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              SizedBox(height: 8),
+              Divider(),
+              SizedBox(height: 8),
+              ...locations.map(
+                (loc) => Container(
+                  decoration: BoxDecoration(
+                    color:
+                        selected == loc
+                            ? AppColors.lightGreen.withOpacity(0.15)
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    title: Text(
+                      loc,
+                      style: TextStyle(
+                        fontWeight:
+                            selected == loc
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                        color: AppColors.darkGreen,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                    trailing:
+                        selected == loc
+                            ? Icon(Icons.check, color: AppColors.darkGreen)
+                            : null,
+                    onTap: () => Navigator.of(context).pop(loc),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RatingDropdownSheet extends StatelessWidget {
+  final String selected;
+  const _RatingDropdownSheet({super.key, required this.selected});
+  @override
+  Widget build(BuildContext context) {
+    final ratings = ['All Ratings', '1 +', '2 +', '3 +', '4 +', '5'];
+    return DraggableScrollableSheet(
+      expand: false,
+      maxChildSize: 0.9,
+      minChildSize: 0.3,
+      initialChildSize: 0.9,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, -2),
+              ),
+            ],
+          ),
+          child: ListView(
+            controller: scrollController,
+            padding: EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
+            shrinkWrap: true,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  margin: EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Text(
+                'Select Rating',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+              SizedBox(height: 8),
+              Divider(),
+              SizedBox(height: 8),
+              ...ratings.map(
+                (r) => Container(
+                  decoration: BoxDecoration(
+                    color:
+                        selected == r
+                            ? AppColors.lightGreen.withOpacity(0.15)
+                            : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: ListTile(
+                    title: Text(
+                      r,
+                      style: TextStyle(
+                        fontWeight:
+                            selected == r ? FontWeight.bold : FontWeight.normal,
+                        color: AppColors.darkGreen,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                    trailing:
+                        selected == r
+                            ? Icon(Icons.check, color: AppColors.darkGreen)
+                            : null,
+                    onTap: () => Navigator.of(context).pop(r),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+// Add this new bottom sheet for services selection
+class _ServicesBottomSheet extends StatefulWidget {
+  final List<String> availableServices;
+  final List<String> selectedServices;
+  const _ServicesBottomSheet({
+    super.key,
+    required this.availableServices,
+    required this.selectedServices,
+  });
+  @override
+  State<_ServicesBottomSheet> createState() => _ServicesBottomSheetState();
+}
+
+class _ServicesBottomSheetState extends State<_ServicesBottomSheet> {
+  late List<String> _selected;
+  @override
+  void initState() {
+    super.initState();
+    _selected = List<String>.from(widget.selectedServices);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    return DraggableScrollableSheet(
+      expand: false,
+      maxChildSize: 0.8,
+      minChildSize: 0.3,
+      initialChildSize: 0.5,
+      builder: (context, scrollController) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, -2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 5,
+                  margin: EdgeInsets.only(top: 12, bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Heading
+                    Text(
+                      'Select Services',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Divider(),
+                    // Selected chips
+                    if (_selected.isNotEmpty) ...[
+                      SizedBox(height: 8),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children:
+                              _selected
+                                  .map(
+                                    (service) => Padding(
+                                      padding: const EdgeInsets.only(
+                                        right: 8.0,
+                                      ),
+                                      child: Chip(
+                                        label: Text(service),
+                                        backgroundColor: AppColors.lightGreen
+                                            .withOpacity(0.2),
+                                        labelStyle: TextStyle(
+                                          color: AppColors.darkGreen,
+                                          fontSize: 12,
+                                          fontFamily: 'Outfit-Medium',
+                                        ),
+                                        deleteIcon: Icon(Icons.close, size: 18),
+                                        onDeleted: () {
+                                          setState(() {
+                                            _selected.remove(service);
+                                          });
+                                        },
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Divider(),
+                    ],
+                  ],
+                ),
+              ),
+              SizedBox(height: 8),
+              // Scrollable area for checkboxes
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: ListView(
+                    controller: scrollController,
+                    children: [
+                      ...widget.availableServices.map(
+                        (service) => Column(
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                color:
+                                    _selected.contains(service)
+                                        ? AppColors.lightGreen.withOpacity(0.15)
+                                        : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: CheckboxListTile(
+                                value: _selected.contains(service),
+                                title: Text(
+                                  service,
+                                  style: TextStyle(
+                                    fontWeight:
+                                        _selected.contains(service)
+                                            ? FontWeight.bold
+                                            : FontWeight.normal,
+                                    color: AppColors.darkGreen,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                                activeColor: AppColors.darkGreen,
+                                onChanged: (checked) {
+                                  setState(() {
+                                    if (checked == true) {
+                                      _selected.add(service);
+                                    } else {
+                                      _selected.remove(service);
+                                    }
+                                  });
+                                },
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: 3),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                    ],
+                  ),
+                ),
+              ),
+              // Sticky action buttons
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    Divider(),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: Text('Cancel'),
+                        ),
+                        SizedBox(width: 8),
+                        ElevatedButton(
+                          onPressed: () => Navigator.of(context).pop(_selected),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.darkGreen,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text('Save'),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 16),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

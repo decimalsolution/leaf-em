@@ -86,16 +86,12 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                           Row(
                             children: [
                               CircleAvatar(
-                                radius: screenWidth * 0.04,
-                                backgroundColor: AppColors.darkGreen
-                                    .withOpacity(0.1),
-                                child: Icon(
-                                  Icons.person,
-                                  color: AppColors.darkGreen,
-                                  size: screenWidth * 0.05,
+                                radius: screenWidth * 0.065,
+                                backgroundImage: AssetImage(
+                                  'assets/images/profile.png',
                                 ),
                               ),
-                              SizedBox(width: screenWidth * 0.02),
+                              SizedBox(width: screenWidth * 0.03),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -124,19 +120,17 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                                   vertical: screenHeight * 0.005,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppColors.rememberMeColor.withOpacity(
-                                    0.2,
-                                  ),
+                                  color: Colors.orange[100],
                                   borderRadius: BorderRadius.circular(
                                     screenWidth * 0.02,
                                   ),
                                 ),
                                 child: Text(
-                                  status.toUpperCase(),
+                                  'REJECTED',
                                   style: TextStyle(
-                                    color: AppColors.rememberMeColor,
                                     fontSize: 12,
                                     fontFamily: 'Outfit-Bold',
+                                    color: Colors.orange,
                                   ),
                                 ),
                               ),
@@ -148,14 +142,13 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                               Icon(
                                 Icons.location_on_outlined,
                                 color: Colors.grey,
-                                size: 20,
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
                                   appointment['address'],
                                   style: TextStyle(
-                                    fontSize: 14,
+                                    fontSize: 16,
                                     fontFamily: 'Outfit',
                                     color: Colors.black87,
                                   ),
@@ -163,7 +156,7 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                               ),
                             ],
                           ),
-                          SizedBox(height: screenHeight * 0.015),
+                          SizedBox(height: screenHeight * 0.007),
                           Row(
                             children: [
                               Icon(
@@ -210,7 +203,7 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                       height: screenHeight * 0.2,
                     ),
                     Text(
-                      "You don't have any \n rejected appointments!",
+                      "You don't have any \n rejected appointments yet!",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,

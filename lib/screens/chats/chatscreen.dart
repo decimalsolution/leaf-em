@@ -2,63 +2,146 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:super_context_menu/super_context_menu.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/chat_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key});
+  final User user;
+  const ChatScreen({super.key, required this.user});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  final List<Map<String, dynamic>> _messages = [
-    {
-      'sender': 'Kirsten',
-      'text': 'Do these dates work?',
-      'time': '07:07 PM',
-      'isMe': false,
-    },
-    {'sender': 'Me', 'text': 'Yes they do', 'time': '07:08 PM', 'isMe': true},
-  ];
-
+  final List<Map<String, dynamic>> _messages = [];
   final TextEditingController _textController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   int? _editingIndex;
+  bool _isSending = false;
+  bool _isLoadingMessages = false;
+  String? _senderId;
 
-  void _sendMessage() {
-    final text = _textController.text.trim();
-    if (text.isEmpty) return;
+  @override
+  void initState() {
+    super.initState();
+    _loadMessages();
+  }
 
-    final time = TimeOfDay.now().format(context);
-
+  Future<void> _loadMessages() async {
     setState(() {
-      if (_editingIndex != null) {
+      _isLoadingMessages = true;
+    });
+    final userState = context.read<UserBloc>().state;
+    String? senderId;
+    if (userState is UserLoaded) {
+      senderId = userState.user.id;
+      _senderId = senderId;
+    }
+    if (senderId == null) {
+      setState(() {
+        _isLoadingMessages = false;
+      });
+      return;
+    }
+    final chatService = ChatService();
+    final result = await chatService.fetchMessages(
+      senderId: senderId,
+      receiverId: widget.user.id,
+    );
+    if (result['success'] == true && result['data'] is List) {
+      setState(() {
+        _messages.clear();
+        for (final msg in result['data']) {
+          _messages.add({
+            'sender':
+                msg['sender_id'] == senderId
+                    ? 'Me'
+                    : widget.user.firstName ?? '',
+            'text': msg['message'],
+            'time':
+                msg['created_at'] != null ? _formatTime(msg['created_at']) : '',
+            'isMe': msg['sender_id'] == senderId,
+          });
+        }
+        _isLoadingMessages = false;
+      });
+    } else {
+      setState(() {
+        _isLoadingMessages = false;
+      });
+    }
+  }
+
+  String _formatTime(String isoString) {
+    try {
+      final dt = DateTime.parse(isoString).toLocal();
+      final hour = dt.hour > 12 ? dt.hour - 12 : dt.hour;
+      final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+      final min = dt.minute.toString().padLeft(2, '0');
+      return '${hour == 0 ? 12 : hour}:$min $ampm';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _textController.text.trim();
+    if (text.isEmpty || _isSending) return;
+    if (_editingIndex != null) {
+      // Local edit only
+      setState(() {
         _messages[_editingIndex!] = {
           'sender': 'Me',
           'text': text,
-          'time': time,
+          'time': TimeOfDay.now().format(context),
           'isMe': true,
         };
         _editingIndex = null;
-      } else {
+        _textController.clear();
+      });
+      return;
+    }
+    setState(() {
+      _isSending = true;
+    });
+    final chatService = ChatService();
+    final result = await chatService.sendMessage(
+      receiverId: widget.user.id,
+      message: text,
+    );
+    setState(() {
+      _isSending = false;
+    });
+    if (result['success'] == true) {
+      final now = TimeOfDay.now();
+      final formattedTime = now.format(context);
+      setState(() {
         _messages.add({
           'sender': 'Me',
           'text': text,
-          'time': time,
+          'time': formattedTime,
           'isMe': true,
         });
-      }
-      _textController.clear();
-    });
-
-    // Scroll to bottom
-    Future.delayed(Duration(milliseconds: 100), () {
-      _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
-        duration: Duration(milliseconds: 300),
-        curve: Curves.easeOut,
+        _textController.clear();
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_scrollController.hasClients) {
+          _scrollController.animateTo(
+            _scrollController.position.maxScrollExtent,
+            duration: Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
+        }
+      });
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result['message'] ?? 'Failed to send message')),
       );
-    });
+    }
   }
 
   void _copyMessage(String text) {
@@ -204,9 +287,15 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   @override
+  void dispose() {
+    _scrollController.dispose();
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-
     return Scaffold(
       backgroundColor: AppColors.neutralBeige,
       appBar: AppBar(
@@ -222,12 +311,16 @@ class _ChatScreenState extends State<ChatScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundImage: Image.asset('assets/images/profile.png').image,
+              backgroundImage:
+                  widget.user.profileImageId != null &&
+                          widget.user.profileImageId!.link.isNotEmpty
+                      ? NetworkImage(widget.user.profileImageId!.link)
+                      : Image.asset('assets/images/profile.png').image,
               radius: size.width * 0.05,
             ),
             SizedBox(width: size.width * 0.03),
             Text(
-              'Sitter Name',
+              '${widget.user.firstName ?? ''} ${widget.user.lastName ?? ''}',
               style: TextStyle(fontFamily: 'Outfit-Bold', color: Colors.black),
             ),
           ],
@@ -272,7 +365,7 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: size.width * 0.03),
               child: Text(
-                'Today, 07:07 PM',
+                _isLoadingMessages ? 'Loading messages...' : 'Today',
                 style: TextStyle(
                   color: AppColors.neutralGray,
                   fontSize: 14,
@@ -282,71 +375,76 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
           Expanded(
-            child: ListView.builder(
-              controller: _scrollController,
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                return ContextMenuWidget(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: size.width * 0.03,
-                      vertical: size.width * 0.02,
-                    ),
-                    child: Row(
-                      mainAxisAlignment:
-                          _messages[index]['isMe']
-                              ? MainAxisAlignment.end
-                              : MainAxisAlignment.start,
-                      children: [
-                        Column(
-                          crossAxisAlignment:
-                              _messages[index]['isMe']
-                                  ? CrossAxisAlignment.end
-                                  : CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(size.width * 0.03),
-                              decoration: BoxDecoration(
-                                color:
-                                    _messages[index]['isMe']
-                                        ? AppColors.darkGreen
-                                        : AppColors.cream,
-                                borderRadius: BorderRadius.circular(
-                                  size.width * 0.02,
-                                ),
-                              ),
-                              child: Text(
-                                _messages[index]['text'],
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color:
+            child:
+                _isLoadingMessages
+                    ? Center(child: CircularProgressIndicator())
+                    : ListView.builder(
+                      controller: _scrollController,
+                      itemCount: _messages.length,
+                      itemBuilder: (context, index) {
+                        return ContextMenuWidget(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.03,
+                              vertical: size.width * 0.02,
+                            ),
+                            child: Row(
+                              mainAxisAlignment:
+                                  _messages[index]['isMe']
+                                      ? MainAxisAlignment.end
+                                      : MainAxisAlignment.start,
+                              children: [
+                                Column(
+                                  crossAxisAlignment:
                                       _messages[index]['isMe']
-                                          ? Colors.white
-                                          : Colors.black,
-                                  fontFamily: 'Outfit',
+                                          ? CrossAxisAlignment.end
+                                          : CrossAxisAlignment.start,
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(
+                                        size.width * 0.03,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            _messages[index]['isMe']
+                                                ? AppColors.darkGreen
+                                                : AppColors.cream,
+                                        borderRadius: BorderRadius.circular(
+                                          size.width * 0.02,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        _messages[index]['text'],
+                                        style: TextStyle(
+                                          fontSize: 18,
+                                          color:
+                                              _messages[index]['isMe']
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                          fontFamily: 'Outfit',
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: size.width * 0.01),
+                                    Text(
+                                      _messages[index]['time'],
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontFamily: 'Outfit',
+                                        color: AppColors.neutralGray,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
+                              ],
                             ),
-                            SizedBox(height: size.width * 0.01),
-                            Text(
-                              _messages[index]['time'],
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'Outfit',
-                                color: AppColors.neutralGray,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                          ),
+                          menuProvider: (request) {
+                            return Menu(children: _getMessageMenuItems(index));
+                          },
+                        );
+                      },
                     ),
-                  ),
-                  menuProvider: (request) {
-                    return Menu(children: _getMessageMenuItems(index));
-                  },
-                );
-              },
-            ),
           ),
           Container(
             padding: EdgeInsets.all(size.width * 0.03),
@@ -389,9 +487,26 @@ class _ChatScreenState extends State<ChatScreen> {
                 CircleAvatar(
                   radius: size.width * 0.06,
                   backgroundColor: AppColors.coral,
-                  child: IconButton(
-                    icon: Icon(Icons.send_rounded, color: Colors.white),
-                    onPressed: _sendMessage,
+                  child: Center(
+                    child:
+                        _isSending
+                            ? SizedBox(
+                              width: size.width * 0.06,
+                              height: size.width * 0.06,
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                            : IconButton(
+                              icon: Icon(
+                                Icons.send_rounded,
+                                color: Colors.white,
+                              ),
+                              onPressed: _isSending ? null : _sendMessage,
+                            ),
                   ),
                 ),
               ],

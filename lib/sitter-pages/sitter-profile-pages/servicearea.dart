@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/add-service-area.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:leaf_em/services/service_area_service.dart';
 
 class ServiceArea extends StatefulWidget {
   const ServiceArea({super.key});
@@ -14,6 +14,9 @@ class ServiceArea extends StatefulWidget {
 
 class _ServiceAreaState extends State<ServiceArea> {
   List<Map<String, dynamic>> _serviceAreas = [];
+  bool _isLoading = true;
+  String? _error;
+  final ServiceAreaService _serviceAreaService = ServiceAreaService();
 
   @override
   void initState() {
@@ -22,22 +25,22 @@ class _ServiceAreaState extends State<ServiceArea> {
   }
 
   Future<void> _loadServiceAreas() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    List<String> serviceAreas = prefs.getStringList('service_areas') ?? [];
     setState(() {
-      _serviceAreas =
-          serviceAreas
-              .map((area) => jsonDecode(area) as Map<String, dynamic>)
-              .toList();
+      _isLoading = true;
+      _error = null;
     });
-  }
-
-  Future<void> _deleteServiceArea(int index) async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    List<String> serviceAreas = prefs.getStringList('service_areas') ?? [];
-    serviceAreas.removeAt(index);
-    await prefs.setStringList('service_areas', serviceAreas);
-    _loadServiceAreas();
+    try {
+      final areas = await _serviceAreaService.getAllServiceAreas();
+      setState(() {
+        _serviceAreas = areas;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -68,7 +71,34 @@ class _ServiceAreaState extends State<ServiceArea> {
         ),
       ),
       body:
-          _serviceAreas.isEmpty
+          _isLoading
+              ? Center(child: CircularProgressIndicator())
+              : _error != null
+              ? Center(
+                child: Padding(
+                  padding: EdgeInsets.all(screenWidth * 0.08),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error, color: Colors.red, size: 48),
+                      SizedBox(height: 16),
+                      Text(
+                        'Failed to load service areas.',
+                        style: TextStyle(fontSize: 18, color: Colors.red),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        _error!,
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 24),
+                      CustomButton(text: 'Retry', onPressed: _loadServiceAreas),
+                    ],
+                  ),
+                ),
+              )
+              : _serviceAreas.isEmpty
               ? Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -117,6 +147,7 @@ class _ServiceAreaState extends State<ServiceArea> {
                       itemCount: _serviceAreas.length,
                       itemBuilder: (context, index) {
                         final area = _serviceAreas[index];
+                        print(area);
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -125,7 +156,7 @@ class _ServiceAreaState extends State<ServiceArea> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    area['name'] ?? 'Unnamed',
+                                    area['label'] ?? 'Unnamed',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
                                       fontSize: 18,
@@ -154,8 +185,7 @@ class _ServiceAreaState extends State<ServiceArea> {
                                     MaterialPageRoute(
                                       builder:
                                           (context) => AddServiceArea(
-                                            serviceArea: area,
-                                            index: index,
+                                            serviceAreaId: area['_id'],
                                           ),
                                     ),
                                   );
@@ -163,7 +193,209 @@ class _ServiceAreaState extends State<ServiceArea> {
                                     _loadServiceAreas();
                                   }
                                 } else if (value == 'delete') {
-                                  _deleteServiceArea(index);
+                                  if (_serviceAreas.length == 1) {
+                                    final screenWidth =
+                                        MediaQuery.of(context).size.width;
+                                    final screenHeight =
+                                        MediaQuery.of(context).size.height;
+                                    await showDialog(
+                                      context: context,
+                                      builder:
+                                          (context) => AlertDialog(
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            content: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/plants.png',
+                                                  height: screenHeight * 0.18,
+                                                ),
+                                                SizedBox(
+                                                  height: screenHeight * 0.02,
+                                                ),
+                                                Text(
+                                                  'Cannot Delete',
+                                                  style: TextStyle(
+                                                    fontSize: 20,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: AppColors.lightGreen,
+                                                    fontFamily:
+                                                        'Unbounded-Bold',
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  height: screenHeight * 0.02,
+                                                ),
+                                                Text(
+                                                  'You must have at least one service area. Add another before deleting this one.',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    color: AppColors.darkGray,
+                                                    fontFamily: 'Outfit',
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  height: screenHeight * 0.03,
+                                                ),
+                                                ElevatedButton(
+                                                  onPressed:
+                                                      () => Navigator.pop(
+                                                        context,
+                                                      ),
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor:
+                                                        AppColors.primaryButton,
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            screenWidth * 0.01,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                  child: Text(
+                                                    'OK',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                    );
+                                    return;
+                                  }
+                                  final screenWidth =
+                                      MediaQuery.of(context).size.width;
+                                  final screenHeight =
+                                      MediaQuery.of(context).size.height;
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder:
+                                        (context) => AlertDialog(
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
+                                          content: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Image.asset(
+                                                'assets/images/plants.png',
+                                                height: screenHeight * 0.18,
+                                              ),
+                                              SizedBox(
+                                                height: screenHeight * 0.02,
+                                              ),
+                                              Text(
+                                                'Delete Service Area',
+                                                style: TextStyle(
+                                                  fontSize: 20,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.lightGreen,
+                                                  fontFamily: 'Unbounded-Bold',
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                height: screenHeight * 0.02,
+                                              ),
+                                              Text(
+                                                'Are you sure you want to delete this service area?',
+                                                textAlign: TextAlign.center,
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  color: AppColors.darkGray,
+                                                  fontFamily: 'Outfit',
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                height: screenHeight * 0.03,
+                                              ),
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceEvenly,
+                                                children: [
+                                                  ElevatedButton(
+                                                    onPressed:
+                                                        () => Navigator.pop(
+                                                          context,
+                                                          false,
+                                                        ),
+                                                    style: ElevatedButton.styleFrom(
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              screenWidth *
+                                                                  0.01,
+                                                            ),
+                                                      ),
+                                                      backgroundColor:
+                                                          Colors.white,
+                                                      side: BorderSide(
+                                                        color:
+                                                            AppColors.darkGreen,
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      'No',
+                                                      style: TextStyle(
+                                                        color:
+                                                            AppColors.darkGreen,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  ElevatedButton(
+                                                    onPressed:
+                                                        () => Navigator.pop(
+                                                          context,
+                                                          true,
+                                                        ),
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor:
+                                                          AppColors
+                                                              .primaryButton,
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              screenWidth *
+                                                                  0.01,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                    child: Text(
+                                                      'Yes',
+                                                      style: TextStyle(
+                                                        color: Colors.white,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                  );
+                                  if (confirm == true) {
+                                    setState(() {
+                                      _isLoading = true;
+                                    });
+                                    try {
+                                      await _serviceAreaService
+                                          .deleteServiceArea(area['_id']);
+                                      await _loadServiceAreas();
+                                    } catch (e) {
+                                      setState(() {
+                                        _error = e.toString();
+                                        _isLoading = false;
+                                      });
+                                    }
+                                  }
                                 }
                               },
                               itemBuilder:

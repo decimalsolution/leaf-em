@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 
 class SitterEditProfile extends StatefulWidget {
   const SitterEditProfile({super.key});
@@ -12,8 +18,8 @@ class SitterEditProfile extends StatefulWidget {
 class _SitterEditProfileState extends State<SitterEditProfile> {
   bool isExpanded = false;
   bool isEditing = false;
-  String? selectedGender;
   DateTime? selectedDate;
+  bool isGenderDropdownOpen = false;
 
   TextEditingController nameController = TextEditingController();
   TextEditingController firstnameController = TextEditingController();
@@ -22,6 +28,40 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   TextEditingController contactController = TextEditingController();
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
+  List<String> selectedGenders = [];
+  final genderOptions = [
+    "Select All",
+    "Male",
+    "Female",
+    "Transgender Male",
+    "Transgender Female",
+    "Non-Binary",
+    "Gender not listed",
+    "Prefer not to share",
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final state = context.read<UserBloc>().state;
+    if (state is UserLoaded && state.user.email != null) {
+      final user = state.user;
+      nameController.text = "${user.firstName} ${user.lastName}";
+      firstnameController.text = user.firstName ?? "";
+      lastnameController.text = user.lastName ?? "";
+      emailController.text = user.email ?? "";
+      contactController.text = user.phoneNumber ?? "";
+      genderController.text = user.gender?.join(', ') ?? "";
+      selectedGenders = user.gender ?? [];
+      if (user.dateOfBirth != null) {
+        selectedDate = user.dateOfBirth;
+        dobController.text =
+            "${user.dateOfBirth!.day}/${user.dateOfBirth!.month}/${user.dateOfBirth!.year}";
+      } else {
+        dobController.text = "";
+      }
+    }
+  }
 
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -58,11 +98,45 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
     });
   }
 
-  void saveChanges() {
-    setState(() {
-      isEditing = false;
-      isExpanded = false;
-    });
+  void saveChanges() async {
+    final profileData = {
+      'first_name': firstnameController.text.trim(),
+      'last_name': lastnameController.text.trim(),
+      'phone_number': contactController.text.trim(),
+      'gender': selectedGenders.where((g) => g != "Select All").toList(),
+      'date_of_birth':
+          selectedDate != null
+              ? "${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}"
+              : null,
+    };
+    if (contactController.text.trim().isEmpty) {
+      profileData.remove('phone_number');
+    }
+    final AuthService _authService = AuthService();
+    final result = await _authService.updateProfile(profileData);
+    if (result['success'] == true && result['data'] != null) {
+      final updatedUser = User.fromJson(result['data']);
+      if (mounted) {
+        context.read<UserBloc>().add(SetUser(updatedUser));
+        setState(() {
+          isEditing = false;
+          isExpanded = false;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Profile updated successfully'),
+          ),
+        );
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Failed to update profile'),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -164,6 +238,7 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                             placeholder: 'Email',
                             keyboardType: TextInputType.emailAddress,
                             maxLines: 1,
+                            enabled: false,
                           ),
                           Text(
                             'Contact Number',
@@ -187,74 +262,202 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                               color: Colors.black,
                             ),
                           ),
-                          DropdownButtonFormField<String>(
-                            menuMaxHeight: screenHeight * 0.2,
-                            isExpanded: true,
-                            dropdownColor: Colors.white,
-                            value: selectedGender,
-                            hint: Text(
-                              'Gender',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: Colors.black,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            decoration: InputDecoration(
-                              border: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: Colors.green[900]!,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              focusedBorder: OutlineInputBorder(
-                                borderSide: BorderSide(
-                                  color: Colors.green[900]!,
-                                ),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              contentPadding: EdgeInsets.symmetric(
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                isGenderDropdownOpen = !isGenderDropdownOpen;
+                              });
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
                                 horizontal: screenWidth * 0.03,
                                 vertical: screenHeight * 0.015,
                               ),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: AppColors.darkGreen),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      child: Row(
+                                        children: [
+                                          Text(
+                                            selectedGenders.isEmpty
+                                                ? 'Select Gender'
+                                                : selectedGenders
+                                                    .where(
+                                                      (gender) =>
+                                                          gender !=
+                                                          "Select All",
+                                                    )
+                                                    .join(', '),
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Colors.black,
+                                              fontFamily: 'Outfit-Thin',
+                                              fontWeight: FontWeight.w900,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    isGenderDropdownOpen
+                                        ? Icons.keyboard_arrow_up
+                                        : Icons.expand_more,
+                                    color: Colors.black,
+                                  ),
+                                ],
+                              ),
                             ),
-                            items:
-                                [
-                                  "Male",
-                                  "Female",
-                                  "Transgender Male",
-                                  "Transgender Female",
-                                  "Non-Binary",
-                                  "Gender not listed",
-                                  "Prefer not to share",
-                                ].map((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(
-                                      value,
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        color: Colors.black,
-                                        fontFamily: 'Outfit-Thin',
-                                        fontWeight: FontWeight.w900,
+                          ),
+                          if (isGenderDropdownOpen)
+                            Container(
+                              constraints: BoxConstraints(
+                                maxHeight: screenHeight * 0.15,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(color: AppColors.darkGreen),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: screenWidth * 0.01,
+                                  ),
+                                ],
+                              ),
+                              child: ListView.builder(
+                                shrinkWrap: true,
+                                physics: AlwaysScrollableScrollPhysics(),
+                                itemCount: genderOptions.length,
+                                itemBuilder: (context, index) {
+                                  final option = genderOptions[index];
+                                  final isSelected = selectedGenders.contains(
+                                    option,
+                                  );
+                                  return InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        if (option == "Select All") {
+                                          if (genderOptions
+                                              .where(
+                                                (opt) => opt != "Select All",
+                                              )
+                                              .every(
+                                                (opt) => selectedGenders
+                                                    .contains(opt),
+                                              )) {
+                                            selectedGenders.clear();
+                                          } else {
+                                            selectedGenders.clear();
+                                            selectedGenders.addAll(
+                                              genderOptions.where(
+                                                (opt) => opt != "Select All",
+                                              ),
+                                            );
+                                          }
+                                          isGenderDropdownOpen = false;
+                                        } else {
+                                          if (isSelected) {
+                                            selectedGenders.remove(option);
+                                          } else {
+                                            selectedGenders.add(option);
+                                          }
+                                        }
+                                      });
+                                    },
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.03,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Checkbox(
+                                            value: isSelected,
+                                            activeColor: AppColors.mediumGreen,
+                                            onChanged: (bool? value) {
+                                              setState(() {
+                                                if (option == "Select All") {
+                                                  if (value == true) {
+                                                    selectedGenders.clear();
+                                                    selectedGenders.addAll(
+                                                      genderOptions,
+                                                    );
+                                                    isGenderDropdownOpen =
+                                                        false;
+                                                  } else {
+                                                    selectedGenders.clear();
+                                                    isGenderDropdownOpen =
+                                                        false;
+                                                  }
+                                                } else {
+                                                  if (value == true) {
+                                                    if (!selectedGenders
+                                                        .contains(option)) {
+                                                      selectedGenders.add(
+                                                        option,
+                                                      );
+                                                    }
+                                                    if (genderOptions
+                                                        .where(
+                                                          (opt) =>
+                                                              opt !=
+                                                              "Select All",
+                                                        )
+                                                        .every(
+                                                          (opt) =>
+                                                              selectedGenders
+                                                                  .contains(
+                                                                    opt,
+                                                                  ),
+                                                        )) {
+                                                      selectedGenders.add(
+                                                        "Select All",
+                                                      );
+                                                    }
+                                                  } else {
+                                                    selectedGenders.remove(
+                                                      option,
+                                                    );
+                                                    selectedGenders.remove(
+                                                      "Select All",
+                                                    );
+                                                  }
+                                                }
+                                              });
+                                            },
+                                          ),
+                                          SizedBox(width: screenWidth * 0.01),
+                                          Expanded(
+                                            child: Text(
+                                              option,
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                color: Colors.black,
+                                                fontFamily: 'Outfit-Thin',
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   );
-                                }).toList(),
-                            onChanged: (newValue) {
-                              setState(() {
-                                selectedGender = newValue;
-                              });
-                            },
-                            icon: Icon(Icons.expand_more, color: Colors.black),
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: Colors.black,
-                              fontFamily: 'Outfit-Thin',
-                              fontWeight: FontWeight.w900,
+                                },
+                              ),
                             ),
-                          ),
                           Text(
                             'Date of Birth',
                             style: TextStyle(
@@ -299,65 +502,17 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                           ),
                         ]
                         : [
-                          Text(
-                            'Name',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
                           buildReadOnlyField("Full Name", nameController.text),
-                          Text(
-                            'Email',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
+                          buildReadOnlyField("Email", emailController.text),
                           buildReadOnlyField(
-                            "Email Address",
-                            emailController.text,
-                          ),
-                          Text(
-                            'Contact Number',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
-                          buildReadOnlyField(
-                            "Contact ",
+                            "Contact Number",
                             contactController.text,
                           ),
-                          Text(
-                            'Gender',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
-                          buildReadOnlyField("Gender", genderController.text),
-                          Text(
-                            'Date of Birth',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Light',
-                            ),
-                          ),
                           buildReadOnlyField(
-                            "Date of Birth",
-                            dobController.text,
+                            selectedGenders.length > 1 ? 'Genders' : 'Gender',
+                            selectedGenders,
                           ),
+                          buildReadOnlyField("Date of Birth", selectedDate),
                           SizedBox(height: screenHeight * 0.01),
                         ],
               ),
@@ -403,19 +558,46 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
     );
   }
 
-  Widget buildReadOnlyField(String label, String value) {
+  Widget buildReadOnlyField(String label, dynamic value) {
     final double screenHeight = MediaQuery.of(context).size.height;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.001),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Light',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.003),
+                Text(
+                  value is String
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value
+                      : value is List
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value.join(', ')
+                      : value is DateTime
+                      ? "${value.day}/${value.month}/${value.year}"
+                      : "No Data",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Light',
+                  ),
+                ),
+              ],
             ),
           ),
         ],

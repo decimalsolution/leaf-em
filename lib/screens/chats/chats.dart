@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/chats/archived-chats.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/users_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class Chats extends StatefulWidget {
   const Chats({super.key});
@@ -11,33 +16,64 @@ class Chats extends StatefulWidget {
 }
 
 class _ChatsState extends State<Chats> {
-  final List<Map<String, dynamic>> chatData = [
-    {
-      'name': 'Kirsten Michelle',
-      'appointmentNo': '104',
-      'message': 'Do these dates work?',
-      'time': '07:07 PM',
-      'unreadCount': 3,
-      'avatar': 'assets/images/profile.png',
-    },
-    {
-      'name': 'Danny Galbraith',
-      'appointmentNo': '86',
-      'message': 'No I need 15',
-      'time': '12:21 PM',
-      'unreadCount': 0,
-      'avatar': 'assets/images/profile.png',
-    },
-  ];
+  List<User> users = [];
+  List<User> archivedUsers = [];
+  bool isLoading = true;
+  String? error;
 
-  List<Map<String, dynamic>> archivedChats = [];
-  bool hasChats = true;
+  @override
+  void initState() {
+    super.initState();
+    _fetchUsers();
+  }
 
-  void _archiveChat(int index) {
+  Future<void> _fetchUsers() async {
     setState(() {
-      archivedChats.add(chatData[index]);
-      chatData.removeAt(index);
-      hasChats = chatData.isNotEmpty;
+      isLoading = true;
+      error = null;
+    });
+    try {
+      final result = await UsersService().fetchAllUsers();
+      if (result['success'] == true && result['data'] != null) {
+        final List<dynamic> data = result['data'];
+        final userState = context.read<UserBloc>().state;
+        String? currentUserId;
+        if (userState is UserLoaded) {
+          currentUserId = userState.user.id;
+        }
+        users =
+            data
+                .map((json) => User.fromJson(json))
+                .where((u) => currentUserId == null || u.id != currentUserId)
+                .toList();
+        setState(() {
+          isLoading = false;
+        });
+      } else {
+        setState(() {
+          error = result['message'] ?? 'Failed to fetch users';
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        error = e.toString();
+        isLoading = false;
+      });
+    }
+  }
+
+  void _archiveUser(int index) {
+    setState(() {
+      archivedUsers.add(users[index]);
+      users.removeAt(index);
+    });
+  }
+
+  void _unarchiveUser(User user) {
+    setState(() {
+      users.insert(0, user);
+      archivedUsers.remove(user);
     });
   }
 
@@ -123,15 +159,39 @@ class _ChatsState extends State<Chats> {
           ),
           Expanded(
             child:
-                hasChats || archivedChats.isNotEmpty
-                    ? ListView.separated(
+                isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : error != null
+                    ? Center(
+                      child: Text(
+                        error!,
+                        style: const TextStyle(
+                          color: Colors.red,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    )
+                    : (users.isEmpty && archivedUsers.isEmpty)
+                    ? const Center(
+                      child: Text(
+                        'No Result Found',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Outfit-Bold',
+                        ),
+                      ),
+                    )
+                    : ListView.separated(
                       itemCount:
-                          chatData.length + (archivedChats.isNotEmpty ? 1 : 0),
+                          users.length + (archivedUsers.isNotEmpty ? 1 : 0),
                       separatorBuilder:
                           (_, __) =>
                               Divider(color: Colors.grey[300], height: 1),
                       itemBuilder: (context, index) {
-                        if (archivedChats.isNotEmpty && index == 0) {
+                        if (archivedUsers.isNotEmpty && index == 0) {
                           return Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: size.width * 0.04,
@@ -155,27 +215,22 @@ class _ChatsState extends State<Chats> {
                                   MaterialPageRoute(
                                     builder:
                                         (_) => ArchivedChatsScreen(
-                                          chats: archivedChats,
+                                          chats: archivedUsers,
                                         ),
                                   ),
                                 );
-
-                                if (result != null && mounted) {
-                                  setState(() {
-                                    chatData.insert(0, result);
-                                    archivedChats.remove(result);
-                                    hasChats = true;
-                                  });
+                                if (result != null &&
+                                    mounted &&
+                                    result is User) {
+                                  _unarchiveUser(result);
                                 }
                               },
                             ),
                           );
                         }
-
                         final adjustedIndex =
-                            archivedChats.isNotEmpty ? index - 1 : index;
-                        final chat = chatData[adjustedIndex];
-
+                            archivedUsers.isNotEmpty ? index - 1 : index;
+                        final user = users[adjustedIndex];
                         return GestureDetector(
                           onLongPressStart: (details) async {
                             final selected = await showMenu(
@@ -200,44 +255,33 @@ class _ChatsState extends State<Chats> {
                                 ),
                               ],
                             );
-
                             if (selected == 'archive') {
-                              _archiveChat(adjustedIndex);
+                              _archiveUser(adjustedIndex);
                             }
                           },
                           child: ListTile(
                             leading: CircleAvatar(
                               radius: size.width * 0.075,
-                              backgroundImage: AssetImage(chat['avatar']),
+                              backgroundImage:
+                                  user.profileImageId != null &&
+                                          user.profileImageId!.link.isNotEmpty
+                                      ? NetworkImage(user.profileImageId!.link)
+                                      : const AssetImage(
+                                            'assets/images/profile.png',
+                                          )
+                                          as ImageProvider,
                             ),
-                            title: RichText(
-                              text: TextSpan(
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w400,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black,
-                                ),
-                                children: [
-                                  TextSpan(
-                                    text: chat['name'],
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  TextSpan(
-                                    text:
-                                        ' Appointment No. ${chat['appointmentNo']}',
-                                    style: const TextStyle(
-                                      color: Colors.grey,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                ],
+                            title: Text(
+                              '${user.firstName ?? ''} ${user.lastName ?? ''}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                                fontFamily: 'Outfit',
+                                color: Colors.black,
                               ),
                             ),
                             subtitle: Text(
-                              chat['message'],
+                              user.email ?? '',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: Colors.grey[600],
@@ -246,61 +290,16 @@ class _ChatsState extends State<Chats> {
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
-                            trailing: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  chat['time'],
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.grey[600],
-                                    fontWeight: FontWeight.w400,
-                                    fontFamily: 'Outfit',
-                                  ),
-                                ),
-                                if (chat['unreadCount'] > 0)
-                                  Container(
-                                    margin: EdgeInsets.only(
-                                      top: size.width * 0.01,
-                                    ),
-                                    padding: EdgeInsets.all(size.width * 0.02),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.coral,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Text(
-                                      chat['unreadCount'].toString(),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: 'Outfit',
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ),
                             onTap: () {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (context) => const ChatScreen(),
+                                  builder: (context) => ChatScreen(user: user),
                                 ),
                               );
                             },
                           ),
                         );
                       },
-                    )
-                    : const Center(
-                      child: Text(
-                        'No Result Found',
-                        style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                      ),
                     ),
           ),
         ],

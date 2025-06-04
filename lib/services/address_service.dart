@@ -40,4 +40,16 @@ class AddressService {
       throw Exception('Failed to add address: ${response.body}');
     }
   }
+
+  Future<void> deleteAddress(String id) async {
+    final token = AuthStorage().accessToken;
+    if (token == null) throw Exception('No access token');
+    final response = await http.delete(
+      Uri.parse('$apiBaseUrl/addresses/$id'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('Failed to delete address: ${response.body}');
+    }
+  }
 }

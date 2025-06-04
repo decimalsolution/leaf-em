@@ -71,4 +71,39 @@ class ServiceLocationService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> updateServiceLocationRates(
+    List<Map<String, dynamic>> rates,
+  ) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.patch(
+        '$apiBaseUrl/service-locations/update-rates',
+        data: {'service_rates': rates},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'],
+          'message': response.data['message'] ?? 'Rates updated successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to update rates',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

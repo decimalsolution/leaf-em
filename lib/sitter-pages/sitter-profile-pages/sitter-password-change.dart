@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:leaf_em/services/auth_service.dart';
 
 class SitterChangePassword extends StatefulWidget {
   const SitterChangePassword({super.key});
@@ -16,6 +17,9 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
   TextEditingController oldPasswordController = TextEditingController();
   TextEditingController newPasswordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
+
+  AuthService _authService = AuthService();
+  bool isLoading = false;
 
   void toggleExpand() {
     setState(() {
@@ -36,11 +40,38 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
     });
   }
 
-  void saveChanges() {
+  void saveChanges() async {
     setState(() {
-      isChanging = false;
-      isExpanded = false;
+      isLoading = true;
     });
+    final oldPassword = oldPasswordController.text.trim();
+    final newPassword = newPasswordController.text.trim();
+    final confirmPassword = confirmPasswordController.text.trim();
+    final result = await _authService.changePassword(
+      oldPassword,
+      newPassword,
+      confirmPassword,
+    );
+    setState(() {
+      isLoading = false;
+    });
+    if (result['success'] == true) {
+      setState(() {
+        isChanging = false;
+        isExpanded = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Password updated successfully'),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(result['message'] ?? 'Failed to update password'),
+        ),
+      );
+    }
   }
 
   @override
@@ -88,7 +119,7 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                           ),
                           onPressed: toggleExpand,
                         )
-                        : null),
+                        : SizedBox()),
           ),
           if (isExpanded)
             Padding(
@@ -146,16 +177,23 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                     ),
                   ),
                   TextButton(
-                    onPressed: saveChanges,
-                    child: Text(
-                      "SAVE CHANGES",
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 14,
-                        fontFamily: 'Outfit-Bold',
-                        color: AppColors.darkGreen,
-                      ),
-                    ),
+                    onPressed: isLoading ? null : saveChanges,
+                    child:
+                        isLoading
+                            ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                            : Text(
+                              "SAVE CHANGES",
+                              style: TextStyle(
+                                fontWeight: FontWeight.w900,
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Bold',
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
                   ),
                 ],
               ),
@@ -165,34 +203,50 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
     );
   }
 
-  Widget buildReadOnlyField(String label, String value) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
-              color: Colors.black,
+  Widget buildReadOnlyField(String label, dynamic value) {
+    final double screenHeight = MediaQuery.of(context).size.height;
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.001),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Light',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.003),
+                Text(
+                  value is String
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value
+                      : value is List
+                      ? value.isEmpty
+                          ? "No Data"
+                          : value.join(', ')
+                      : value is DateTime
+                      ? "${value.day}/${value.month}/${value.year}"
+                      : "No Data",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Light',
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        SizedBox(height: 4),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Outfit-Light',
-              color: Colors.black,
-            ),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

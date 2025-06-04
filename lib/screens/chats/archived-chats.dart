@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
+import 'package:leaf_em/models/user.dart';
 
 class ArchivedChatsScreen extends StatefulWidget {
-  final List<Map<String, dynamic>> chats;
+  final List<User> chats;
 
   const ArchivedChatsScreen({super.key, required this.chats});
 
@@ -12,7 +13,7 @@ class ArchivedChatsScreen extends StatefulWidget {
 }
 
 class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
-  List<Map<String, dynamic>> get chats => widget.chats;
+  List<User> get chats => widget.chats;
 
   void _showUnarchiveOptions(
     BuildContext context,
@@ -81,7 +82,7 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
                 itemCount: chats.length,
                 separatorBuilder: (_, __) => const Divider(),
                 itemBuilder: (context, index) {
-                  final chat = chats[index];
+                  final user = chats[index];
 
                   return GestureDetector(
                     onLongPressStart:
@@ -92,10 +93,15 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
                         ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundImage: AssetImage(chat['avatar']),
+                        backgroundImage:
+                            user.profileImageId != null &&
+                                    user.profileImageId!.link.isNotEmpty
+                                ? NetworkImage(user.profileImageId!.link)
+                                : const AssetImage('assets/images/profile.png')
+                                    as ImageProvider,
                       ),
                       title: Text(
-                        chat['name'],
+                        '${user.firstName ?? ''} ${user.lastName ?? ''}',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w900,
@@ -104,7 +110,7 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
                         ),
                       ),
                       subtitle: Text(
-                        chat['message'],
+                        user.email ?? '',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey[600],
@@ -115,7 +121,7 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => const ChatScreen(),
+                            builder: (context) => ChatScreen(user: user),
                           ),
                         );
                       },

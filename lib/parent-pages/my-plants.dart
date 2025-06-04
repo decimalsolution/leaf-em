@@ -43,7 +43,7 @@ class _MyPlantsState extends State<MyPlants> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'My Plants',
           style: TextStyle(
@@ -241,7 +241,7 @@ class _MyPlantsState extends State<MyPlants> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(size.width * 0.04),
         ),
-        color: Color(0xFFF6F2EB),
+        color: Colors.white,
         child: Padding(
           padding: EdgeInsets.all(size.width * 0.02),
           child: Column(
@@ -327,7 +327,7 @@ class _MyPlantsState extends State<MyPlants> {
                     onPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => EditPlantInfo(),
+                          builder: (context) => EditPlantInfo(plant: plant),
                         ),
                       );
                     },

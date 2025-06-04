@@ -1,22 +1,233 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class EditPlantInfo extends StatefulWidget {
-  const EditPlantInfo({super.key});
+  final Plant plant;
+  const EditPlantInfo({super.key, required this.plant});
 
   @override
   State<EditPlantInfo> createState() => _EditPlantInfoState();
 }
 
 class _EditPlantInfoState extends State<EditPlantInfo> {
-  final TextEditingController plantNameController = TextEditingController();
-  final TextEditingController descriptionController = TextEditingController();
-  final TextEditingController locationController = TextEditingController();
-  final TextEditingController careInstructionsController =
-      TextEditingController();
+  late final TextEditingController plantNameController;
+  late final TextEditingController descriptionController;
+  late final TextEditingController locationController;
+  late final TextEditingController careInstructionsController;
+  late final TextEditingController addressController;
+  late final TextEditingController categoryController;
 
   String? selectedAddress;
+  String? selectedCategory;
+  bool isAddressDropdownOpen = false;
+  bool isCategoryDropdownOpen = false;
+  OverlayEntry? _overlayEntry;
+  final LayerLink _addressLayerLink = LayerLink();
+  final LayerLink _categoryLayerLink = LayerLink();
+
+  @override
+  void initState() {
+    super.initState();
+    plantNameController = TextEditingController(text: widget.plant.name);
+    descriptionController = TextEditingController(
+      text: widget.plant.description,
+    );
+    locationController = TextEditingController(
+      text: widget.plant.location ?? '',
+    );
+    careInstructionsController = TextEditingController(
+      text: widget.plant.careInstructions ?? '',
+    );
+    addressController = TextEditingController(text: widget.plant.address ?? '');
+    categoryController = TextEditingController(
+      text: widget.plant.category ?? '',
+    );
+    selectedAddress = widget.plant.address;
+    selectedCategory = widget.plant.category;
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _showCategoryDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _categoryLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers']
+                            .map(
+                              (category) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedCategory = category;
+                                    categoryController.text = category;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedCategory == category
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    category,
+                                    style: TextStyle(
+                                      color:
+                                          selectedCategory == category
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _showAddressDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _addressLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Home', 'Office']
+                            .map(
+                              (address) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedAddress = address;
+                                    addressController.text = address;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedAddress == address
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    address,
+                                    style: TextStyle(
+                                      color:
+                                          selectedAddress == address
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    plantNameController.dispose();
+    descriptionController.dispose();
+    locationController.dispose();
+    careInstructionsController.dispose();
+    addressController.dispose();
+    categoryController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -59,12 +270,131 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                 "e.g. Snake Plant",
                 plantNameController,
               ),
+              Text(
+                'Select Plant Category',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
+              CompositedTransformTarget(
+                link: _categoryLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isCategoryDropdownOpen = !isCategoryDropdownOpen;
+                        if (isCategoryDropdownOpen) {
+                          _showCategoryDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedCategory ?? 'Select a Category',
+                            style: TextStyle(
+                              color:
+                                  selectedCategory == null
+                                      ? AppColors.gray
+                                      : Colors.black,
+                              fontSize: 18,
+                              fontFamily: 'Outfit',
+                            ),
+                          ),
+                          Icon(
+                            isCategoryDropdownOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.darkGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
               buildTextArea(
                 "Description",
                 "Type your text here...",
                 descriptionController,
               ),
-              buildDropdownField(),
+              Text(
+                'Add Plant Address',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
+              CompositedTransformTarget(
+                link: _addressLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isAddressDropdownOpen = !isAddressDropdownOpen;
+                        if (isAddressDropdownOpen) {
+                          _showAddressDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            selectedAddress ?? 'Select an Address',
+                            style: TextStyle(
+                              color:
+                                  selectedAddress == null
+                                      ? AppColors.gray
+                                      : Colors.black,
+                              fontSize: 18,
+                              fontFamily: 'Outfit',
+                            ),
+                          ),
+                          Icon(
+                            isAddressDropdownOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: AppColors.darkGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: size.height * 0.01),
               buildTextField(
                 "Enter your Plant Location",
                 "e.g. Living Room",
@@ -105,7 +435,7 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        final newPlant = Plant(
+                        final updatedPlant = Plant(
                           name:
                               plantNameController.text.isNotEmpty
                                   ? plantNameController.text
@@ -114,8 +444,10 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                           location: locationController.text,
                           address: selectedAddress ?? "Home",
                           careInstructions: careInstructionsController.text,
+                          category: selectedCategory,
+                          imagePath: widget.plant.imagePath,
                         );
-                        Navigator.pop(context, newPlant);
+                        Navigator.pop(context, updatedPlant);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryButton,
@@ -126,7 +458,7 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                         ),
                       ),
                       child: const Text(
-                        "ADD PLANT",
+                        "SAVE CHANGES",
                         style: TextStyle(
                           color: Colors.white,
                           fontFamily: 'Outfit-Bold',
@@ -164,30 +496,11 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
             ),
           ),
           SizedBox(height: size.height * 0.01),
-          TextField(
+          CustomTextInput(
+            placeholder: hint,
+            keyboardType: TextInputType.text,
+            maxLines: 1,
             controller: controller,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            decoration: InputDecoration(
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
-              ),
-              hintText: hint,
-              hintStyle: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit-Light',
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
-              ),
-            ),
           ),
         ],
       ),
@@ -214,100 +527,11 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
             ),
           ),
           SizedBox(height: size.height * 0.01),
-          TextField(
-            controller: controller,
+          CustomTextInput(
+            placeholder: hint,
+            keyboardType: TextInputType.text,
             maxLines: 4,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit-Light',
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.green[900]!),
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
-                vertical: size.height * 0.01,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget buildDropdownField() {
-    final size = MediaQuery.of(context).size;
-    return Padding(
-      padding: EdgeInsets.only(bottom: size.height * 0.015),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            "Add Plant Address",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          SizedBox(height: size.height * 0.01),
-          DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: Colors.green[900]!),
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
-              ),
-            ),
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            hint: Text(
-              "e.g. Home",
-              style: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit',
-              ),
-            ),
-            items:
-                ["Home", "Office", "Garden", "Other"]
-                    .map(
-                      (address) => DropdownMenuItem(
-                        value: address,
-                        child: Text(
-                          address,
-                          style: TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                            fontFamily: 'Outfit',
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
-            onChanged: (value) {
-              setState(() {
-                selectedAddress = value;
-              });
-            },
+            controller: controller,
           ),
         ],
       ),

@@ -21,6 +21,14 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController categorycontroller = TextEditingController();
   final TextEditingController addressController = TextEditingController();
 
+  String? plantNameError;
+  String? categoryError;
+  String? descriptionError;
+  String? addressError;
+  String? locationError;
+  String? careInstructionsError;
+  String? imageError;
+
   String? selectedCategory;
   String? selectedAddress;
   bool isCategoryDropdownOpen = false;
@@ -30,6 +38,32 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final LayerLink _addressLayerLink = LayerLink();
   File? _image;
   final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    // Add listeners to clear errors when text changes
+    plantNameController.addListener(() {
+      if (plantNameController.text.isNotEmpty) {
+        setState(() => plantNameError = null);
+      }
+    });
+    descriptionController.addListener(() {
+      if (descriptionController.text.isNotEmpty) {
+        setState(() => descriptionError = null);
+      }
+    });
+    locationController.addListener(() {
+      if (locationController.text.isNotEmpty) {
+        setState(() => locationError = null);
+      }
+    });
+    careInstructionsController.addListener(() {
+      if (careInstructionsController.text.isNotEmpty) {
+        setState(() => careInstructionsError = null);
+      }
+    });
+  }
 
   void _removeOverlay() {
     _overlayEntry?.remove();
@@ -70,6 +104,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                   setState(() {
                                     selectedCategory = category;
                                     categorycontroller.text = category;
+                                    categoryError = null;
                                   });
                                   _removeOverlay();
                                 },
@@ -145,13 +180,14 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     shrinkWrap: true,
                     padding: EdgeInsets.zero,
                     children:
-                        ['Home', 'Office', 'Garden', 'Balcony', 'Other']
+                        ['Home', 'Office']
                             .map(
                               (address) => InkWell(
                                 onTap: () {
                                   setState(() {
                                     selectedAddress = address;
                                     addressController.text = address;
+                                    addressError = null;
                                   });
                                   _removeOverlay();
                                 },
@@ -203,6 +239,11 @@ class _AddNewPlantState extends State<AddNewPlant> {
   @override
   void dispose() {
     _removeOverlay();
+    // Remove listeners
+    plantNameController.removeListener(() {});
+    descriptionController.removeListener(() {});
+    locationController.removeListener(() {});
+    careInstructionsController.removeListener(() {});
     super.dispose();
   }
 
@@ -211,33 +252,60 @@ class _AddNewPlantState extends State<AddNewPlant> {
     if (pickedFile != null) {
       setState(() {
         _image = File(pickedFile.path);
+        imageError = null;
       });
       Navigator.of(context).pop();
     }
   }
 
   bool _validateForm() {
-    if (plantNameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please enter a plant name', style: TextStyle()),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
+    bool isValid = true;
+    setState(() {
+      plantNameError = null;
+      categoryError = null;
+      descriptionError = null;
+      addressError = null;
+      locationError = null;
+      careInstructionsError = null;
+      imageError = null;
 
-    if (_image == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please add a plant photo'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
+      if (plantNameController.text.trim().isEmpty) {
+        plantNameError = 'Please enter a plant name';
+        isValid = false;
+      }
 
-    return true;
+      if (selectedCategory == null) {
+        categoryError = 'Please select a plant category';
+        isValid = false;
+      }
+
+      if (descriptionController.text.trim().isEmpty) {
+        descriptionError = 'Please enter a plant description';
+        isValid = false;
+      }
+
+      if (selectedAddress == null) {
+        addressError = 'Please select a plant address';
+        isValid = false;
+      }
+
+      if (locationController.text.trim().isEmpty) {
+        locationError = 'Please enter the plant location';
+        isValid = false;
+      }
+
+      if (careInstructionsController.text.trim().isEmpty) {
+        careInstructionsError = 'Please enter care instructions';
+        isValid = false;
+      }
+
+      if (_image == null) {
+        imageError = 'Please add a plant photo';
+        isValid = false;
+      }
+    });
+
+    return isValid;
   }
 
   @override
@@ -352,7 +420,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     },
                   );
                 },
-                child:
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     _image == null
                         ? DottedBorder(
                           borderType: BorderType.RRect,
@@ -574,6 +644,20 @@ class _AddNewPlantState extends State<AddNewPlant> {
                             ),
                           ),
                         ),
+                    if (imageError != null)
+                      Padding(
+                        padding: EdgeInsets.only(top: size.height * 0.005),
+                        child: Text(
+                          imageError!,
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            fontSize: 14,
+                            fontFamily: 'Outfit',
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               SizedBox(height: size.height * 0.02),
               buildTextField(
@@ -594,7 +678,12 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 link: _categoryLayerLink,
                 child: Container(
                   decoration: BoxDecoration(
-                    border: Border.all(color: AppColors.darkGreen),
+                    border: Border.all(
+                      color:
+                          categoryError != null
+                              ? AppColors.coral
+                              : AppColors.darkGreen,
+                    ),
                     borderRadius: BorderRadius.circular(size.width * 0.03),
                     color: Colors.white,
                   ),
@@ -614,26 +703,48 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         horizontal: size.width * 0.03,
                         vertical: size.height * 0.015,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            selectedCategory ?? 'Select a Category',
-                            style: TextStyle(
-                              color:
-                                  selectedCategory == null
-                                      ? AppColors.gray
-                                      : Colors.black,
-                              fontSize: 18,
-                              fontFamily: 'Outfit',
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                selectedCategory ?? 'Select a Category',
+                                style: TextStyle(
+                                  color:
+                                      selectedCategory == null
+                                          ? AppColors.gray
+                                          : Colors.black,
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                              Icon(
+                                isCategoryDropdownOpen
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color:
+                                    categoryError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
+                              ),
+                            ],
+                          ),
+                          if (categoryError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: size.height * 0.005,
+                              ),
+                              child: Text(
+                                categoryError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
                             ),
-                          ),
-                          Icon(
-                            isCategoryDropdownOpen
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
-                            color: AppColors.darkGreen,
-                          ),
                         ],
                       ),
                     ),
@@ -660,7 +771,12 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: AppColors.darkGreen),
+                    border: Border.all(
+                      color:
+                          addressError != null
+                              ? AppColors.coral
+                              : AppColors.darkGreen,
+                    ),
                     borderRadius: BorderRadius.circular(size.width * 0.03),
                   ),
                   child: InkWell(
@@ -679,26 +795,48 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         horizontal: size.width * 0.03,
                         vertical: size.height * 0.015,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            selectedAddress ?? 'Select an Address',
-                            style: TextStyle(
-                              color:
-                                  selectedAddress == null
-                                      ? AppColors.gray
-                                      : Colors.black,
-                              fontSize: 18,
-                              fontFamily: 'Outfit',
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                selectedAddress ?? 'Select an Address',
+                                style: TextStyle(
+                                  color:
+                                      selectedAddress == null
+                                          ? AppColors.gray
+                                          : Colors.black,
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                              Icon(
+                                isAddressDropdownOpen
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color:
+                                    addressError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
+                              ),
+                            ],
+                          ),
+                          if (addressError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: size.height * 0.005,
+                              ),
+                              child: Text(
+                                addressError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
                             ),
-                          ),
-                          Icon(
-                            isAddressDropdownOpen
-                                ? Icons.keyboard_arrow_up
-                                : Icons.keyboard_arrow_down,
-                            color: AppColors.darkGreen,
-                          ),
                         ],
                       ),
                     ),
@@ -796,6 +934,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Enter your Plant Name") {
+      errorText = plantNameError;
+    } else if (label == "Enter your Plant Location") {
+      errorText = locationError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -821,15 +966,32 @@ class _AddNewPlantState extends State<AddNewPlant> {
               filled: true,
               fillColor: Colors.white,
               enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               disabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               hintText: hint,
@@ -838,11 +1000,15 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 fontSize: 18,
                 fontFamily: 'Outfit-Light',
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
               ),
               contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
+                vertical: size.height * 0.02,
+                horizontal: size.width * 0.04,
               ),
             ),
           ),
@@ -857,6 +1023,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Description") {
+      errorText = descriptionError;
+    } else if (label == "Enter Care Instructions") {
+      errorText = careInstructionsError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -883,26 +1056,38 @@ class _AddNewPlantState extends State<AddNewPlant> {
               filled: true,
               fillColor: Colors.white,
               enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
-
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
               hintText: hint,
               hintStyle: TextStyle(
                 color: AppColors.gray,
                 fontSize: 18,
                 fontFamily: 'Outfit-Light',
               ),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: AppColors.darkGreen,
-                  width: size.width * 0.3,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
               ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: size.width * 0.03,

@@ -63,10 +63,15 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => EditPlantInfo()));
+            onPressed: () async {
+              final updatedPlant = await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => EditPlantInfo(plant: widget.plant),
+                ),
+              );
+              if (updatedPlant != null && widget.onUpdate != null) {
+                widget.onUpdate!(updatedPlant);
+              }
             },
             child: Text(
               'Edit',
@@ -303,12 +308,16 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      final updatedPlant = await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => EditPlantInfo(),
+                          builder:
+                              (context) => EditPlantInfo(plant: widget.plant),
                         ),
                       );
+                      if (updatedPlant != null && widget.onUpdate != null) {
+                        widget.onUpdate!(updatedPlant);
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       side: BorderSide(color: AppColors.mediumGreen),

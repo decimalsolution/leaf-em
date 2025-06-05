@@ -15,19 +15,80 @@ class DisputeScreen extends StatefulWidget {
 
 class _DisputeScreenState extends State<DisputeScreen> {
   final ImagePicker _picker = ImagePicker();
-  XFile? _image;
+  List<XFile> _images = [];
+  final int _maxFiles = 5;
+  final List<String> _allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+
+  bool _isValidFileType(String path) {
+    final extension = path.split('.').last.toLowerCase();
+    return _allowedExtensions.contains(extension);
+  }
 
   Future<void> _pickImage(ImageSource source) async {
     try {
-      final pickedImage = await _picker.pickImage(source: source);
-      if (pickedImage != null) {
-        setState(() {
-          _image = pickedImage;
-        });
+      if (_images.length >= _maxFiles) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Maximum $_maxFiles files allowed'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      final pickedImages = await _picker.pickMultiImage();
+      if (pickedImages.isNotEmpty) {
+        final validImages =
+            pickedImages
+                .where((image) => _isValidFileType(image.path))
+                .toList();
+        final invalidImages =
+            pickedImages
+                .where((image) => !_isValidFileType(image.path))
+                .toList();
+
+        if (invalidImages.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Only JPG, JPEG, PNG and PDF files are allowed'),
+              backgroundColor: AppColors.coral,
+            ),
+          );
+        }
+
+        if (validImages.isNotEmpty) {
+          final remainingSlots = _maxFiles - _images.length;
+          final imagesToAdd = validImages.take(remainingSlots).toList();
+
+          setState(() {
+            _images.addAll(imagesToAdd);
+          });
+
+          if (validImages.length > remainingSlots) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Only $remainingSlots more file(s) can be added'),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+        }
       }
     } catch (e) {
-      print("Error picking image: $e");
+      print("Error picking images: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error picking images'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
+  }
+
+  void _removeImage(int index) {
+    setState(() {
+      _images.removeAt(index);
+    });
   }
 
   @override
@@ -49,176 +110,268 @@ class _DisputeScreenState extends State<DisputeScreen> {
         ),
         backgroundColor: Colors.transparent,
       ),
-      body: Padding(
-        padding: EdgeInsets.all(screenWidth * 0.03),
-        child: Column(
-          children: [
-            SingleChildScrollView(
-              child: Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'APPOINTMENT NO.',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    CustomTextInput(
-                      placeholder: '37',
-                      keyboardType: TextInputType.number,
-                      maxLines: 1,
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    Text(
-                      'TITLE',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    CustomTextInput(
-                      placeholder: 'Plant Care',
-                      keyboardType: TextInputType.text,
-                      maxLines: 1,
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    Text(
-                      'REASON',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    Padding(
-                      padding: EdgeInsets.only(right: screenWidth * 0.05),
-                      child: TextField(
-                        maxLines: 3,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.03),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'APPOINTMENT NO.',
                         style: TextStyle(
-                          color: Colors.black,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          fontWeight: FontWeight.w900,
+                          fontSize: 12,
+                          color: AppColors.gray,
+                          fontFamily: 'Outfit-Medium',
                         ),
-                        decoration: InputDecoration(
-                          filled: true,
-                          fillColor: Colors.white,
-                          hintText:
-                              'Please provide a brief description of the issue.....',
-                          hintStyle: TextStyle(
-                            color: Color(0xff6C6963),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      CustomTextInput(
+                        placeholder: '37',
+                        keyboardType: TextInputType.number,
+                        maxLines: 1,
+                        readOnly: true,
+                      ),
+                      SizedBox(height: screenHeight * 0.02),
+                      Text(
+                        'TITLE',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.gray,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      CustomTextInput(
+                        placeholder: 'Plant Care',
+                        keyboardType: TextInputType.text,
+                        maxLines: 1,
+                      ),
+                      SizedBox(height: screenHeight * 0.02),
+                      Text(
+                        'REASON',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.gray,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      Padding(
+                        padding: EdgeInsets.only(right: screenWidth * 0.05),
+                        child: TextField(
+                          maxLines: 3,
+                          style: TextStyle(
+                            color: Colors.black,
                             fontSize: 16,
                             fontFamily: 'Outfit-Thin',
+                            fontWeight: FontWeight.w900,
                           ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.035,
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintText:
+                                'Please provide a brief description of the issue.....',
+                            hintStyle: TextStyle(
+                              color: AppColors.gray,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Thin',
                             ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
                             ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.035,
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
                             ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.035,
-                            ),
-                            borderSide: BorderSide(
-                              color: Color(0xFF304D0A),
-                              width: screenWidth * 0.003,
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    Text(
-                      'UPLOAD PICTURES',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray,
-                        fontFamily: 'Outfit-Medium',
+                      SizedBox(height: screenHeight * 0.02),
+                      Text(
+                        'UPLOAD PICTURES',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.gray,
+                          fontFamily: 'Outfit-Medium',
+                        ),
                       ),
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    GestureDetector(
-                      onTap: () {
-                        _pickImage(ImageSource.gallery);
-                      },
-                      child:
-                          _image == null
-                              ? DottedBorder(
-                                borderType: BorderType.RRect,
-                                radius: const Radius.circular(12),
-                                dashPattern: const [8, 4],
-                                color: Colors.grey,
-                                strokeWidth: 2,
-                                child: Container(
-                                  width: double.infinity,
-                                  height: screenHeight * 0.15,
-                                  alignment: Alignment.center,
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.cloud_upload_outlined,
-                                        size: 28,
-                                        color: AppColors.primaryButton,
-                                      ),
-                                      SizedBox(height: screenHeight * 0.005),
-                                      Text(
-                                        'Click to upload',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: AppColors.primaryButton,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      SizedBox(height: screenHeight * 0.01),
-                                      Text(
-                                        'PDF, JPG, PNG (max. 10MB)',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.grey,
-                                          fontFamily: 'Outfit-Medium',
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
+                      SizedBox(height: screenHeight * 0.02),
+                      GestureDetector(
+                        onTap: () {
+                          _pickImage(ImageSource.gallery);
+                        },
+                        child: DottedBorder(
+                          borderType: BorderType.RRect,
+                          radius: const Radius.circular(12),
+                          dashPattern: const [8, 4],
+                          color: Colors.grey,
+                          strokeWidth: 2,
+                          child: Container(
+                            width: double.infinity,
+                            height: screenHeight * 0.15,
+                            alignment: Alignment.center,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.cloud_upload_outlined,
+                                  size: 28,
+                                  color: AppColors.primaryButton,
+                                ),
+                                SizedBox(height: screenHeight * 0.005),
+                                Text(
+                                  'Click to upload',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.primaryButton,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
-                              )
-                              : Image.file(
-                                File(_image!.path),
-                                height: screenHeight * 0.15,
-                                width: double.infinity,
-                                fit: BoxFit.cover,
+                                SizedBox(height: screenHeight * 0.01),
+                                Text(
+                                  'JPG, JPEG, PNG, PDF (max. 5 files)',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey,
+                                    fontFamily: 'Outfit-Medium',
+                                    fontWeight: FontWeight.w400,
+                                  ),
+                                ),
+                                if (_images.isNotEmpty) ...[
+                                  SizedBox(height: screenHeight * 0.01),
+                                  Text(
+                                    '${_images.length}/$_maxFiles files selected',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.primaryButton,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (_images.isNotEmpty) ...[
+                        SizedBox(height: screenHeight * 0.02),
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 10,
                               ),
-                    ),
-                  ],
+                          itemCount: _images.length,
+                          itemBuilder: (context, index) {
+                            return Stack(
+                              children: [
+                                Image.file(
+                                  File(_images[index].path),
+                                  fit: BoxFit.cover,
+                                ),
+                                Positioned(
+                                  right: 0,
+                                  top: 0,
+                                  child: IconButton(
+                                    icon: Icon(Icons.close, color: Colors.red),
+                                    onPressed: () => _removeImage(index),
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Spacer(),
-            CustomButton(text: 'SUBMIT', onPressed: () {}),
-            SizedBox(height: screenHeight * 0.01),
-          ],
+              CustomButton(
+                text: 'SUBMIT',
+                onPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: Text(
+                          'Confirm Submission',
+                          style: TextStyle(
+                            color: AppColors.darkGreen,
+                            fontSize: 20,
+                          ),
+                        ),
+                        content: Text(
+                          'Are you sure you want to submit this dispute?',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 16,
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close dialog
+                            },
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(color: AppColors.gray),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                              Navigator.of(context).pop();
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Dispute has been successfully submitted',
+                                  ),
+                                  backgroundColor: AppColors.darkGreen,
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'OK',
+                              style: TextStyle(color: AppColors.darkGreen),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                },
+              ),
+              SizedBox(height: screenHeight * 0.01),
+            ],
+          ),
         ),
       ),
     );

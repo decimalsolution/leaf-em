@@ -172,6 +172,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.coral,
@@ -192,6 +193,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: AppColors.coral,
@@ -210,6 +212,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     }
 
     if (permission == LocationPermission.deniedForever) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: AppColors.coral,
@@ -229,6 +232,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     Position position = await Geolocator.getCurrentPosition(
       desiredAccuracy: LocationAccuracy.high,
     );
+    if (!mounted) return;
     setState(() {
       _currentPosition = LatLng(position.latitude, position.longitude);
       _selectedPosition = _currentPosition;
@@ -268,6 +272,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final address = data['display_name'] ?? 'Unknown address';
+        if (!mounted) return;
         setState(() {
           addnewaddressController.text = address;
         });
@@ -276,6 +281,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       }
     } catch (e) {
       print('Error reverse geocoding: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
@@ -314,6 +320,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             double.parse(result['lon']),
           );
 
+          if (!mounted) return;
           setState(() {
             _selectedPosition = newPosition;
             addnewaddressController.text = result['display_name'] ?? query;
@@ -326,6 +333,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             ),
           );
         } else {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: Colors.red,
@@ -345,6 +353,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       }
     } catch (e) {
       print('Error searching address: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,

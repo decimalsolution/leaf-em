@@ -562,7 +562,7 @@ Electronic Communications. You consent to receive electronic communications from
                       if (isFormValidated && userType == null)
                         Center(
                           child: Text(
-                            'You must select at least one option',
+                            'You must select one option',
                             style: TextStyle(
                               color: AppColors.coral,
                               fontSize: 14,

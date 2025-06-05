@@ -103,7 +103,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
                         checkColor: Colors.white,
                         controlAffinity: ListTileControlAffinity.leading,
                       );
-                    }).toList(),
+                    }),
                     CheckboxListTile(
                       title: Text(
                         'Other',

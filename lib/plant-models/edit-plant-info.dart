@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class EditPlantInfo extends StatefulWidget {
   final Plant plant;

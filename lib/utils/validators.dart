@@ -5,14 +5,19 @@ class Validators {
       return 'First name is required';
     }
 
+    // Check if name contains only spaces
+    if (value.trim().isEmpty) {
+      return 'First name cannot be empty';
+    }
+
     // Check if name contains only letters and spaces
     if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
       return 'First name should contain only letters';
     }
 
     // Optional: Minimum and maximum name length
-    if (value.trim().length < 2) {
-      return 'First name must be at least 2 characters long';
+    if (value.trim().length < 3) {
+      return 'First name must be at least 3 characters long';
     }
 
     if (value.trim().length > 50) {
@@ -28,14 +33,19 @@ class Validators {
       return 'Last name is required';
     }
 
+    // Check if name contains only spaces
+    if (value.trim().isEmpty) {
+      return 'Last name cannot be empty';
+    }
+
     // Check if name contains only letters and spaces
     if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
       return 'Last name should contain only letters';
     }
 
     // Optional: Minimum and maximum name length
-    if (value.trim().length < 2) {
-      return 'Last name must be at least 2 characters long';
+    if (value.trim().length < 3) {
+      return 'Last name must be at least 3 characters long';
     }
 
     if (value.trim().length > 50) {
@@ -446,14 +456,6 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Location is required';
     }
-
-    final validLocations = ['Home', 'Office', 'Other'];
-    final normalizedValue = value.trim().toLowerCase();
-
-    if (!validLocations.any((loc) => normalizedValue == loc.toLowerCase())) {
-      return 'Please select a valid location type (Home, Office, or Other)';
-    }
-
     return null;
   }
 

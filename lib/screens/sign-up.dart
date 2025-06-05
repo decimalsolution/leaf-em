@@ -558,12 +558,9 @@ Electronic Communications. You consent to receive electronic communications from
                           ],
                         ),
                       ),
+                      SizedBox(height: size.height * 0.01),
                       if (isFormValidated && userType == null)
-                        Padding(
-                          padding: EdgeInsets.only(
-                            left: size.width * 0.02,
-                            top: size.height * 0.005,
-                          ),
+                        Center(
                           child: Text(
                             'You must select at least one option',
                             style: TextStyle(

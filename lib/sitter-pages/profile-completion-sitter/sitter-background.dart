@@ -194,15 +194,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                                 });
                               },
                             ),
-                            if (sitterBioError != null)
-                              Text(
-                                sitterBioError!,
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Regular',
-                                ),
-                              ),
                           ],
                         ),
                       ),

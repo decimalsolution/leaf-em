@@ -152,7 +152,6 @@ class _DisputeScreenState extends State<DisputeScreen> {
                         keyboardType: TextInputType.text,
                         maxLines: 1,
                       ),
-
                       // SizedBox(height: screenHeight * 0.02),
                       // Text(
                       //   'Type of Dispute',

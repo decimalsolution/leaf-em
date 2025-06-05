@@ -246,7 +246,10 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                     MaterialPageRoute(
                                       builder:
                                           (context) => AppointmentOverview(
-                                            showButtonsAndText: false,
+                                            hasChanges: false,
+                                            isAccepted: false,
+                                            showButtons: false,
+                                            showText: false,
                                           ),
                                     ),
                                   );

@@ -235,7 +235,10 @@ class _InProgressState extends State<InProgress> {
                                     MaterialPageRoute(
                                       builder:
                                           (context) => AppointmentOverview(
-                                            showButtonsAndText: false,
+                                            hasChanges: false,
+                                            isAccepted: false,
+                                            showButtons: false,
+                                            showText: false,
                                           ),
                                     ),
                                   );

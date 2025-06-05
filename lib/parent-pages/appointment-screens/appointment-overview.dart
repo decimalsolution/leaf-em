@@ -7,9 +7,18 @@ import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.d
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class AppointmentOverview extends StatefulWidget {
-  final bool showButtonsAndText;
+  final bool showButtons;
+  final bool showText;
+  final bool hasChanges;
+  final bool isAccepted;
 
-  const AppointmentOverview({super.key, this.showButtonsAndText = true});
+  const AppointmentOverview({
+    super.key,
+    this.showButtons = true,
+    this.showText = true,
+    this.hasChanges = false,
+    this.isAccepted = false,
+  });
 
   @override
   State<AppointmentOverview> createState() => _AppointmentOverviewState();
@@ -98,8 +107,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              // Conditionally display buttons and text based on `showButtonsAndText`
-              if (widget.showButtonsAndText && !isaccepted)
+              // Conditionally display buttons and text based on showText and showButtons
+              if (widget.showText && !widget.isAccepted)
                 Container(
                   padding: EdgeInsets.all(screenWidth * 0.03),
                   decoration: BoxDecoration(
@@ -114,7 +123,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                         children: [
                           Icon(
                             Icons.info_outline,
-                            color: Colors.blue,
+                            color: AppColors.darkGreen,
                             size: screenWidth * 0.05,
                           ),
                           SizedBox(width: screenWidth * 0.02),
@@ -137,9 +146,62 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                         children: [
                           TextButton(
                             onPressed: () {
-                              setState(() {
-                                isaccepted = false;
-                              });
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    title: Text(
+                                      'Confirm Rejection',
+                                      style: TextStyle(
+                                        fontFamily: 'Unbounded-Medium',
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                    content: Text(
+                                      'Are you sure you want to reject this appointment?',
+                                      style: TextStyle(fontFamily: 'Outfit'),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        child: Text(
+                                          'CANCEL',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit',
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                      ),
+                                      ElevatedButton(
+                                        onPressed: () {
+                                          setState(() {
+                                            isaccepted = false;
+                                          });
+                                          Navigator.of(context).pop();
+                                          Navigator.of(
+                                            context,
+                                          ).pushReplacementNamed(
+                                            '/rejected-appointment',
+                                          );
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.primaryButton,
+                                        ),
+                                        child: Text(
+                                          'REJECT',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit',
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
                             },
                             child: Text(
                               "REJECT",
@@ -414,8 +476,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                 ),
               ),
               SizedBox(height: screenHeight * 0.02),
-              widget.showButtonsAndText
-                  ? isaccepted
+              widget.showButtons
+                  ? widget.isAccepted
                       ? CustomButton(
                         text: 'MAKE PAYMENT',
                         onPressed: () {

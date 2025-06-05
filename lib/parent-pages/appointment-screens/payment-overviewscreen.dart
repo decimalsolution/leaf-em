@@ -4,6 +4,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.da
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class PaymentOverviewScreen extends StatelessWidget {
   const PaymentOverviewScreen({super.key});
@@ -60,7 +61,12 @@ class PaymentOverviewScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
-                        return const AppointmentOverview();
+                        return const AppointmentOverview(
+                          hasChanges: false,
+                          isAccepted: true,
+                          showButtons: true,
+                          showText: false,
+                        );
                       },
                     ),
                   );
@@ -184,43 +190,10 @@ class PaymentOverviewScreen extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: screenWidth * 0.02),
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade300),
-                    borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                  ),
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'Enter coupon code',
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: screenWidth * 0.02),
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                ),
-                child: TextButton(
-                  onPressed: () {
-                    // TODO: Implement coupon code validation
-                  },
-                  child: const Text(
-                    'Apply',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          CustomTextInput(
+            placeholder: 'Enter Coupon Code',
+            keyboardType: TextInputType.text,
+            maxLines: 1,
           ),
         ],
       ),

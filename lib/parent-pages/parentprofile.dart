@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/screens/coupon-code.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/dispute-status.dart';
+import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/view-reviews.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
@@ -78,7 +78,7 @@ class _ParentprofileState extends State<Parentprofile> {
               _buildListTile(
                 context,
                 'Dispute Status',
-                const DisputeStatus(userType: 'Plant Parent'),
+                DisputeStatus(userType: 'Plant Parent'),
               ),
               _buildListTile(context, 'Reviews & Raitng', ViewEditReviews()),
               _buildListTile(context, 'Contact Support', ContactSupport()),

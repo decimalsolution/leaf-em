@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/dispute-status.dart';
+import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/stripe-account.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
@@ -58,7 +58,7 @@ class _SitterProfileState extends State<SitterProfile> {
             _buildListTile(
               context,
               'Dispute Status',
-              const DisputeStatus(userType: 'Sitter'),
+              DisputeStatus(userType: 'Sitter'),
             ),
             _buildListTile(context, 'Earnings', Wallet()),
             _buildListTile(context, 'Contact Support', ContactSupport()),

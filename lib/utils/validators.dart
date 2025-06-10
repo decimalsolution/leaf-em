@@ -344,19 +344,18 @@ class Validators {
 
   // Apartment number validation
   static String? validateApartmentNumber(String? value) {
-    // Optional field, so null or empty is fine
     if (value == null || value.trim().isEmpty) {
-      return null;
+      return 'Apartment number is required';
     }
 
-    // Check if it contains only digits
-    if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
-      return 'Apartment number should contain only digits';
+    // Check if it contains only digits and no spaces
+    if (!RegExp(r'^\d+$').hasMatch(value)) {
+      return 'Apartment number should contain only digits with no spaces';
     }
 
     // Maximum length check
-    if (value.trim().length > 4) {
-      return 'Apartment number should not exceed 4 digits';
+    if (value.length > 15) {
+      return 'Apartment number should not exceed 15 digits';
     }
 
     return null;

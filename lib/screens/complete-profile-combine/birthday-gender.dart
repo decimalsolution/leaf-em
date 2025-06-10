@@ -27,9 +27,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
+      keyboardType: TextInputType.datetime,
+
       initialDate:
           selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
-      firstDate: DateTime(1900),
+      firstDate: DateTime(1925),
       lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
     );
 
@@ -44,6 +46,31 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     final pickedFile = await ImagePicker().pickImage(source: source);
 
     if (pickedFile != null) {
+      final fileSize = await File(pickedFile.path).length();
+      if (fileSize > 5 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Image size should not exceed 5MB'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Check file format
+      final fileExtension = pickedFile.path.split('.').last.toLowerCase();
+      if (!['jpg', 'jpeg', 'png'].contains(fileExtension)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Invalid file format. Please upload a valid image (JPG, PNG, JPEG).',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
       final croppedFile = await ImageCropper().cropImage(
         sourcePath: pickedFile.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
@@ -645,8 +672,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                   horizontal: size.width * 0.03,
                                 ),
                                 decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.green[900]!),
-                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  borderRadius: BorderRadius.circular(
+                                    size.width * 0.03,
+                                  ),
                                 ),
                                 child: Row(
                                   mainAxisAlignment:

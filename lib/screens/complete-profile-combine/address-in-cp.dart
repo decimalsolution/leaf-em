@@ -761,6 +761,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             TextField(
                               controller: entryInstructionsController,
                               maxLines: 3,
+                              maxLength: 250,
                               style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 20,

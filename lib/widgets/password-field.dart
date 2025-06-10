@@ -62,7 +62,7 @@ class _PasswordFieldState extends State<PasswordField> {
               ),
               decoration: InputDecoration(
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: screenHeight * 0.02,
+                  vertical: screenHeight * 0.01,
                   horizontal: screenWidth * 0.04,
                 ),
                 constraints: BoxConstraints(
@@ -136,7 +136,7 @@ class _PasswordFieldState extends State<PasswordField> {
                           },
                           child: Padding(
                             padding: EdgeInsets.symmetric(
-                              vertical: screenHeight * 0.02,
+                              vertical: screenHeight * 0.01,
                               horizontal: screenWidth * 0.04,
                             ),
                             child: Text(
@@ -154,34 +154,6 @@ class _PasswordFieldState extends State<PasswordField> {
                         : null,
               ),
             ),
-            // if ((widget.controller.text.isEmpty))
-            //   Padding(
-            //     padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
-            //     child: RichText(
-            //       text: TextSpan(
-            //         children: [
-            //           TextSpan(
-            //             text: widget.hintText.replaceAll('*', '').trim(),
-            //             style: TextStyle(
-            //               color: AppColors.gray,
-            //               fontSize: 16,
-            //               fontFamily: 'Outfit-Thin',
-            //               fontWeight: FontWeight.w900,
-            //             ),
-            //           ),
-            //           if (widget.hintText.contains('*'))
-            //             TextSpan(
-            //               text: ' *',
-            //               style: TextStyle(
-            //                 color: AppColors.coral,
-            //                 fontSize: 18,
-            //                 fontWeight: FontWeight.bold,
-            //               ),
-            //             ),
-            //         ],
-            //       ),
-            //     ),
-            //   ),
           ],
         ),
         if (widget.hasError && widget.errorText != null)

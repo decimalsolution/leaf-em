@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/widgets/custom-dropdown.dart';
+// import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -19,7 +19,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
   List<XFile> _images = [];
   final int _maxFiles = 5;
   final List<String> _allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
-  List<String> _selectedDisputeTypes = [];
+  // List<String> _selectedDisputeTypes = [];
 
   bool _isValidFileType(String path) {
     final extension = path.split('.').last.toLowerCase();

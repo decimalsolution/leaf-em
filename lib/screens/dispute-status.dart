@@ -38,10 +38,10 @@ class DisputeStatus extends StatelessWidget {
       'reason': 'Plant pot was broken during the service.',
       'status': 'pending',
       'submittedDate': '25/05/2025',
-      'sitterName': 'Current Sitter', // This would be the logged-in sitter
+      'sitterName': 'Current Sitter',
       'parentName': 'Alice Johnson',
       'images': 2,
-      'response': null, // Sitter's response to the dispute
+      'response': null,
     },
     {
       'disputeId': '#DIS004',
@@ -220,13 +220,16 @@ class DisputeStatus extends StatelessWidget {
 
   void _showResponseDialog(BuildContext context, Map<String, dynamic> dispute) {
     final TextEditingController responseController = TextEditingController();
+    final formKey = GlobalKey<FormState>();
 
     showDialog(
       context: context,
       builder: (context) {
+        final double screenWidth = MediaQuery.of(context).size.width;
+        final double screenHeight = MediaQuery.of(context).size.height;
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
           ),
           title: Text(
             'Respond to Dispute',
@@ -236,53 +239,90 @@ class DisputeStatus extends StatelessWidget {
               color: AppColors.darkGreen,
             ),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Provide your response to this dispute:',
-                style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
-              ),
-              SizedBox(height: 10),
-              TextField(
-                controller: responseController,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: 'Enter your response...',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Provide your response to this dispute:',
+                  style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                ),
+                SizedBox(height: 10),
+                TextFormField(
+                  controller: responseController,
+                  maxLines: 4,
+                  style: TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 14,
+                    color: Colors.black,
                   ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: AppColors.darkGreen),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Response cannot be empty';
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    hintText: 'Enter your response...',
+                    hintStyle: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                    errorStyle: TextStyle(
+                      fontFamily: 'Outfit',
+                      fontSize: 12,
+                      color: AppColors.coral,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      borderSide: BorderSide(color: AppColors.darkGreen),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      borderSide: BorderSide(color: AppColors.coral),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      borderSide: BorderSide(color: AppColors.coral),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(
                 'Cancel',
-                style: TextStyle(color: Colors.grey, fontFamily: 'Outfit-Bold'),
+                style: TextStyle(
+                  color: Colors.black54,
+                  fontFamily: 'Outfit-Bold',
+                ),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                ),
               ),
               onPressed: () {
-                if (responseController.text.trim().isNotEmpty) {
+                if (formKey.currentState!.validate()) {
                   Navigator.of(context).pop();
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Your response has been submitted'),
-                      backgroundColor: AppColors.darkGreen,
+                      backgroundColor: Colors.green[500],
                     ),
                   );
-                  // Here you would typically update the dispute with the response
                 }
               },
               child: Text(
@@ -327,8 +367,6 @@ class DisputeStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
-
-    // Determine which disputes to show based on user type
     final bool isSitter = userType.toLowerCase().contains('sitter');
     final displayedDisputes = isSitter ? sitterDisputes : parentDisputes;
 

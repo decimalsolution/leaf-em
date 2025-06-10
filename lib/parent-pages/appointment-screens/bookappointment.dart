@@ -6,7 +6,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dar
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart'; // Add this import
+import 'package:geocoding/geocoding.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 
 class Bookappointment extends StatefulWidget {
@@ -22,7 +22,7 @@ class _BookappointmentState extends State<Bookappointment> {
   bool showInfoBox = true;
   String? selectedRatingFilter = 'All Ratings';
   bool isLoadingLocation = false;
-  bool shouldShowLocation = false; // Flag to control when to show location
+  bool shouldShowLocation = false;
 
   final List<String> availableServices = [
     "Propagation",

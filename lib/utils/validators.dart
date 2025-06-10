@@ -196,8 +196,8 @@ class Validators {
     }
 
     // Minimum length check
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters long';
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters long';
     }
 
     return null;

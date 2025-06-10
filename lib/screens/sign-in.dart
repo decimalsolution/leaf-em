@@ -25,8 +25,6 @@ class _SignInState extends State<SignIn> {
   final _passwordController = TextEditingController();
   bool isChecked = false;
   bool _isLoading = false;
-  // String? _email;
-  // String? _password;
   String? _emailError;
   String? _passwordError;
 

@@ -11,11 +11,11 @@ class DisputeStatus extends StatelessWidget {
       'title': 'Plant Care Issue',
       'reason':
           'The sitter did not water the plants as requested and some plants died.',
-      'status': 'pending', // pending, resolved, rejected
+      'status': 'pending',
       'submittedDate': '01/06/2025',
       'sitterName': 'Sitter A',
       'parentName': 'John Doe',
-      'images': 3, // number of images uploaded
+      'images': 3,
     },
     {
       'disputeId': '#DIS002',

@@ -365,13 +365,13 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   void _nextQuestion() {
-    setState(() {
-      if (_currentQuestionIndex < _questions.length - 1) {
+    if (_currentQuestionIndex < _questions.length - 1) {
+      setState(() {
         _currentQuestionIndex++;
-      } else {
-        _showResults(context);
-      }
-    });
+      });
+    } else {
+      _showResults(context);
+    }
   }
 
   void _showTimeUpDialog(BuildContext context) {

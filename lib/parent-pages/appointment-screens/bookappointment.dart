@@ -541,274 +541,277 @@ class SitterCard extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(
-        vertical: screenHeight * 0.012,
-        horizontal: screenWidth * 0.01,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(screenWidth * 0.045),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Accent bar
-            Container(
-              width: 6,
-              decoration: BoxDecoration(
-                color: AppColors.lightGreen,
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(screenWidth * 0.045),
-                  bottomLeft: Radius.circular(screenWidth * 0.045),
-                ),
-              ),
-            ),
-            SizedBox(width: screenWidth * 0.03),
-            // Main content column
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  top: screenHeight * 0.025,
-                  // left: screenWidth * 0.01,
-                  right: screenWidth * 0.03,
-                  bottom: screenHeight * 0.025,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Top row: image and details
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Profile image
-                        Container(
-                          width: screenWidth * 0.18,
-                          height: screenWidth * 0.18,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.lightGreen,
-                                AppColors.darkGreen,
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.lightGreen.withOpacity(0.25),
-                                blurRadius: 10,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(3.0),
-                            child: ClipOval(
-                              child: Image.asset(
-                                'assets/images/profile.png',
-                                fit: BoxFit.cover,
-                                width: screenWidth * 0.16,
-                                height: screenWidth * 0.16,
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.04),
-                        // Details
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Name and rating
-                              Text(
-                                (sitter.firstName ?? '') +
-                                    (sitter.lastName != null
-                                        ? ' ' + sitter.lastName!
-                                        : ''),
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: AppColors.darkGreen,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              SizedBox(height: screenHeight * 0.008),
-                              Row(
-                                children: [
-                                  // Rating pill (smaller)
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.lightGreen.withOpacity(
-                                        0.13,
-                                      ),
-                                      borderRadius: BorderRadius.circular(18),
-                                      border: Border.all(
-                                        color: AppColors.lightGreen,
-                                        width: 1,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.yellow[700]!
-                                              .withOpacity(0.12),
-                                          blurRadius: 4,
-                                          offset: Offset(0, 1),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.star,
-                                          color: Colors.yellow[700],
-                                          size: 16,
-                                          shadows: [
-                                            Shadow(
-                                              color: Colors.yellow[700]!
-                                                  .withOpacity(0.3),
-                                              blurRadius: 4,
-                                              offset: Offset(0, 1),
-                                            ),
-                                          ],
-                                        ),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}",
-                                          style: TextStyle(
-                                            color: AppColors.darkGreen,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13.5,
-                                            fontFamily: 'Outfit-Bold',
-                                            letterSpacing: 0.1,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  // Experience chip (bigger)
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: AppColors.lightGreen,
-                                        width: 1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(18),
-                                      color: AppColors.lightGreen.withOpacity(
-                                        0.08,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          Icons.work_outline,
-                                          color: AppColors.darkGreen,
-                                          size: 17,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Text(
-                                          sitter.experience != null
-                                              ? "${sitter.experience} yrs exp."
-                                              : "Experience N/A",
-                                          style: TextStyle(
-                                            color: AppColors.darkGreen,
-                                            fontFamily: 'Outfit-Bold',
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 13.5,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: screenHeight * 0.018),
-                    // Bottom row: action buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: onViewProfile,
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: AppColors.darkGreen,
-                              side: BorderSide(
-                                color: AppColors.darkGreen,
-                                width: 1.5,
-                              ),
-                              textStyle: TextStyle(
-                                fontFamily: 'Outfit-Medium',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                            ),
-                            child: Text('View Profile'),
-                          ),
-                        ),
-                        SizedBox(width: screenWidth * 0.02),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: onSendRequest,
-                            icon: Icon(
-                              Icons.send,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                            label: Text(
-                              'Send Request',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontFamily: 'Outfit-Medium',
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15,
-                              ),
-                            ),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.primaryButton,
-                              foregroundColor: Colors.white,
-                              elevation: 2,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+    return GestureDetector(
+      onTap: onViewProfile,
+      child: Container(
+        margin: EdgeInsets.symmetric(
+          vertical: screenHeight * 0.012,
+          horizontal: screenWidth * 0.01,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(screenWidth * 0.045),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black12,
+              blurRadius: 16,
+              offset: Offset(0, 6),
             ),
           ],
+        ),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Accent bar
+              Container(
+                width: 6,
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen,
+                  borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(screenWidth * 0.045),
+                    bottomLeft: Radius.circular(screenWidth * 0.045),
+                  ),
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.03),
+              // Main content column
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    top: screenHeight * 0.025,
+                    // left: screenWidth * 0.01,
+                    right: screenWidth * 0.03,
+                    bottom: screenHeight * 0.025,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Top row: image and details
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Profile image
+                          Container(
+                            width: screenWidth * 0.18,
+                            height: screenWidth * 0.18,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.lightGreen,
+                                  AppColors.darkGreen,
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.lightGreen.withOpacity(0.25),
+                                  blurRadius: 10,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(3.0),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/images/profile.png',
+                                  fit: BoxFit.cover,
+                                  width: screenWidth * 0.16,
+                                  height: screenWidth * 0.16,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.04),
+                          // Details
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Name and rating
+                                Text(
+                                  (sitter.firstName ?? '') +
+                                      (sitter.lastName != null
+                                          ? ' ' + sitter.lastName!
+                                          : ''),
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                SizedBox(height: screenHeight * 0.008),
+                                Row(
+                                  children: [
+                                    // Rating pill (smaller)
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.lightGreen.withOpacity(
+                                          0.13,
+                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                        border: Border.all(
+                                          color: AppColors.lightGreen,
+                                          width: 1,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.yellow[700]!
+                                                .withOpacity(0.12),
+                                            blurRadius: 4,
+                                            offset: Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.star,
+                                            color: Colors.yellow[700],
+                                            size: 16,
+                                            shadows: [
+                                              Shadow(
+                                                color: Colors.yellow[700]!
+                                                    .withOpacity(0.3),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(width: 4),
+                                          Text(
+                                            "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}",
+                                            style: TextStyle(
+                                              color: AppColors.darkGreen,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13.5,
+                                              fontFamily: 'Outfit-Bold',
+                                              letterSpacing: 0.1,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    // Experience chip (bigger)
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        border: Border.all(
+                                          color: AppColors.lightGreen,
+                                          width: 1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(18),
+                                        color: AppColors.lightGreen.withOpacity(
+                                          0.08,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.work_outline,
+                                            color: AppColors.darkGreen,
+                                            size: 17,
+                                          ),
+                                          SizedBox(width: 5),
+                                          Text(
+                                            sitter.experience != null
+                                                ? "${sitter.experience} yrs exp."
+                                                : "Experience N/A",
+                                            style: TextStyle(
+                                              color: AppColors.darkGreen,
+                                              fontFamily: 'Outfit-Bold',
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13.5,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: screenHeight * 0.018),
+                      // Bottom row: action buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: onViewProfile,
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.darkGreen,
+                                side: BorderSide(
+                                  color: AppColors.darkGreen,
+                                  width: 1.5,
+                                ),
+                                textStyle: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                              ),
+                              child: Text('View Profile'),
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.02),
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: onSendRequest,
+                              icon: Icon(
+                                Icons.send,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                              label: Text(
+                                'Send Request',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Outfit-Medium',
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryButton,
+                                foregroundColor: Colors.white,
+                                elevation: 2,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

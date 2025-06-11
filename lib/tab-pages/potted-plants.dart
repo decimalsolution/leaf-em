@@ -45,7 +45,7 @@ class _PottedPlantsState extends State<PottedPlants> {
     'Dust Leaves': 1.50,
     'Propagation': 4.00,
   };
-  List<String> _selectedAdditionalServices = [];
+  List<dynamic> _selectedAdditionalServices = [];
   int _numberOfPlantsForAdditionalServices = 0;
 
   @override
@@ -56,15 +56,6 @@ class _PottedPlantsState extends State<PottedPlants> {
         service['service']['name'] as String:
             (service['rate'] as num?)?.toDouble() ?? 0.0,
     };
-    indoorPottedServices =
-        widget.allServices
-            .where((service) => service['_id'] == 'indoor potted')
-            .toList();
-    outdoorPottedServices =
-        widget.allServices
-            .where((service) => service['type'] == 'outdoor potted')
-            .toList();
-
     _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
     _selectedAdditionalServices =
         ServiceSelectionState().selectedAdditionalServices;
@@ -73,9 +64,23 @@ class _PottedPlantsState extends State<PottedPlants> {
     _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
     _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
     _updateTotalCost();
-    print("widget.services ${widget.allServices}");
-    print("indoorPottedServices ${indoorPottedServices}");
-    print("outdoorPottedServices ${outdoorPottedServices}");
+
+    List<dynamic> indoorPottedServicesList =
+        widget.allServices
+            .where((service) => service['_id'] == 'indoor potted')
+            .toList();
+    List<dynamic> outdoorPottedServicesList =
+        widget.allServices
+            .where((service) => service['_id'] == 'outdoor potted')
+            .toList();
+    indoorPottedServices =
+        indoorPottedServicesList.isNotEmpty
+            ? indoorPottedServicesList[0]['locations']
+            : [];
+    outdoorPottedServices =
+        outdoorPottedServicesList.isNotEmpty
+            ? outdoorPottedServicesList[0]['locations']
+            : [];
   }
 
   void _updateWateringCost(String? option) {
@@ -99,6 +104,7 @@ class _PottedPlantsState extends State<PottedPlants> {
     showIndoorPottedDialog(
       context: context,
       selectedServices: _selectedAdditionalServices,
+      allServices: indoorPottedServices,
       pricing: _additionalServicesPricing,
       initialPlantCount: _numberOfPlantsForAdditionalServices,
       onConfirm: (selected, count, cost) {
@@ -120,6 +126,7 @@ class _PottedPlantsState extends State<PottedPlants> {
     showOutdoorPottedDialog(
       context: context,
       selectedServices: _selectedAdditionalServices,
+      allServices: outdoorPottedServices,
       servicePricing: _additionalServicesPricing,
       initialPlantCount: _numberOfPlantsForAdditionalServices,
       onConfirm: (selected, count, cost) {
@@ -280,13 +287,47 @@ class _PottedPlantsState extends State<PottedPlants> {
             if (_selectedAdditionalServices.isNotEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
-                child: Text(
-                  "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit',
-                    color: AppColors.darkGreen,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Selected Additional Services:",
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    ..._selectedAdditionalServices.map<Widget>((service) {
+                      final name = service['service']['name'];
+                      final price = _additionalServicesPricing[name] ?? 0.0;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              name,
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontFamily: 'Outfit',
+                                color: AppColors.gray,
+                              ),
+                            ),
+                            Text(
+                              '\$${price.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontFamily: 'Outfit-Bold',
+                                color: AppColors.primaryButton,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ],
                 ),
               ),
             SizedBox(height: screenHeight * 0.03),
@@ -296,6 +337,8 @@ class _PottedPlantsState extends State<PottedPlants> {
                   showAdditionalServicesDialog(
                     context,
                     type: 'potted',
+                    disableFirstOption: indoorPottedServices.isEmpty,
+                    disableSecondOption: outdoorPottedServices.isEmpty,
                     onIndoorPressed: _showIndoorPottedDialog,
                     onOutdoorPressed: _showOutdoorPottedDialog,
                   );

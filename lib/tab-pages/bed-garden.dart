@@ -12,6 +12,7 @@ class BedGarden extends StatefulWidget {
   final ValueChanged<List<String>> onSelectionChanged;
   final List<dynamic> services;
   final List<dynamic> allServices;
+
   const BedGarden({
     super.key,
     required this.selectedItems,
@@ -29,7 +30,8 @@ class _BedGardenState extends State<BedGarden> {
   double _wateringCost = 0.0;
   double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
-
+  List<dynamic> outdoorBedServices = [];
+  List<dynamic> outdoorGardenServices = [];
   late Map<String, double> _pricing;
 
   final Map<String, double> _additionalServicesPricing = {
@@ -43,7 +45,7 @@ class _BedGardenState extends State<BedGarden> {
     'Planting': 0.30,
   };
 
-  List<String> _selectedAdditionalServices = [];
+  List<dynamic> _selectedAdditionalServices = [];
   int _areaForAdditionalServices = 0;
 
   @override
@@ -63,6 +65,26 @@ class _BedGardenState extends State<BedGarden> {
         service['service']['name'] as String:
             (service['rate'] as num?)?.toDouble() ?? 0.0,
     };
+
+    List<dynamic> outdoorBedServicesList =
+        widget.allServices
+            .where((service) => service['_id'] == 'outdoor beds')
+            .toList();
+    List<dynamic> outdoorGardenServicesList =
+        widget.allServices
+            .where((service) => service['_id'] == 'outdoor garden')
+            .toList();
+    outdoorBedServices =
+        outdoorBedServicesList.isNotEmpty
+            ? outdoorBedServicesList[0]['locations']
+            : [];
+    outdoorGardenServices =
+        outdoorGardenServicesList.isNotEmpty
+            ? outdoorGardenServicesList[0]['locations']
+            : [];
+
+    print("outdoorBedServices ${outdoorBedServices}");
+    print("outdoorGardenServices ${outdoorGardenServices}");
   }
 
   void _updateWateringCost(String? option) {
@@ -83,11 +105,12 @@ class _BedGardenState extends State<BedGarden> {
   }
 
   void _showIndoorBedGardenDialog() {
-    List<String> indoorSelectedServices = [];
+    List<dynamic> indoorSelectedServices = [];
 
     showIndoorBedGardenDialog(
       context: context,
       selectedServices: indoorSelectedServices,
+      allServices: outdoorBedServices,
       pricing: _additionalServicesPricing,
       initialArea: _areaForAdditionalServices,
       onConfirm: (selected, area, cost) {
@@ -106,12 +129,13 @@ class _BedGardenState extends State<BedGarden> {
   }
 
   void _showOutdoorBedGardenDialog() {
-    List<String> outdoorSelectedServices = List.from(
+    List<dynamic> outdoorSelectedServices = List.from(
       _selectedAdditionalServices,
     );
 
     showOutdoorBedGardenDialog(
       context: context,
+      allServices: outdoorGardenServices,
       selectedServices: outdoorSelectedServices,
       pricing: _additionalServicesPricing,
       initialArea: _areaForAdditionalServices,
@@ -271,13 +295,47 @@ class _BedGardenState extends State<BedGarden> {
           if (_selectedAdditionalServices.isNotEmpty)
             Padding(
               padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
-              child: Text(
-                "Selected Additional Services: ${_selectedAdditionalServices.join(', ')}",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Outfit',
-                  color: AppColors.darkGreen,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Selected Additional Services:",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Bold',
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  ..._selectedAdditionalServices.map<Widget>((service) {
+                    final name = service['service']['name'];
+                    final price = _additionalServicesPricing[name] ?? 0.0;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            name,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontFamily: 'Outfit',
+                              color: AppColors.gray,
+                            ),
+                          ),
+                          Text(
+                            '\$${price.toStringAsFixed(2)}',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontFamily: 'Outfit-Bold',
+                              color: AppColors.primaryButton,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ],
               ),
             ),
           Center(
@@ -286,6 +344,8 @@ class _BedGardenState extends State<BedGarden> {
                 showAdditionalServicesDialog(
                   context,
                   type: 'bed-garden',
+                  disableFirstOption: outdoorBedServices.isEmpty,
+                  disableSecondOption: outdoorGardenServices.isEmpty,
                   onIndoorPressed: _showIndoorBedGardenDialog,
                   onOutdoorPressed: _showOutdoorBedGardenDialog,
                 );

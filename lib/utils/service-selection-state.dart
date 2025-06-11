@@ -11,14 +11,14 @@ class ServiceSelectionState {
   // Data for PottedPlants
   String? selectedPottedPlantOption;
   double wateringCost = 0.0;
-  List<String> selectedAdditionalServices = [];
+  List<dynamic> selectedAdditionalServices = [];
   int numberOfPlantsForAdditionalServices = 0;
   double additionalServicesCost = 0.0;
   double totalPottedCost = 0.0;
   // Data for BedGarden
   String? selectedBedGardenOption;
   double bedGardenWateringCost = 0.0;
-  List<String> selectedBedGardenAdditionalServices = [];
+  List<dynamic> selectedBedGardenAdditionalServices = [];
   double areaForAdditionalServices = 0.0;
   double bedGardenAdditionalServicesCost = 0.0;
   double totalBedGardenCost = 0.0;

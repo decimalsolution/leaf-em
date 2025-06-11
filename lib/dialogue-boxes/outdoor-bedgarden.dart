@@ -4,13 +4,14 @@ import 'package:leaf_em/widgets/button-able-disable.dart';
 
 void showOutdoorBedGardenDialog({
   required BuildContext context,
-  required List<String> selectedServices,
+  required List<dynamic> selectedServices,
+  required List<dynamic> allServices,
   required Map<String, double> pricing,
   required int initialArea,
-  required void Function(List<String> selectedServices, int area, double cost)
+  required void Function(List<dynamic> selectedServices, int area, double cost)
   onConfirm,
 }) {
-  List<String> tempSelectedServices = List.from(selectedServices);
+  List<dynamic> tempSelectedServices = List.from(selectedServices);
   int tempArea = initialArea;
   TextEditingController areaController = TextEditingController(
     text: tempArea.toString(),
@@ -26,7 +27,7 @@ void showOutdoorBedGardenDialog({
           // ignore: unused_local_variable
           double dialogCost = tempSelectedServices.fold(
             0.0,
-            (sum, service) => sum + (pricing[service]! * tempArea),
+            (sum, service) => sum + (10 * tempArea),
           );
 
           return Dialog(
@@ -66,10 +67,10 @@ void showOutdoorBedGardenDialog({
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.02),
-                    ...pricing.keys.map((service) {
+                    ...allServices.map((service) {
                       return CheckboxListTile(
                         title: Text(
-                          service,
+                          service['service']['name'],
                           style: const TextStyle(
                             fontFamily: 'Outfit-Light',
                             fontSize: 16,
@@ -136,7 +137,7 @@ void showOutdoorBedGardenDialog({
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '\$${tempSelectedServices.fold(0.0, (sum, service) => sum + (pricing[service]! * tempArea)).toStringAsFixed(2)}',
+                            '\$${tempSelectedServices.fold(0.0, (sum, service) => sum + (service['rate'] * tempArea)).toStringAsFixed(2)}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontFamily: 'Outfit-Medium',
@@ -152,8 +153,7 @@ void showOutdoorBedGardenDialog({
                       onPressed: () {
                         double finalCost = tempSelectedServices.fold(
                           0.0,
-                          (sum, service) =>
-                              sum + (pricing[service]! * tempArea),
+                          (sum, service) => sum + (service['rate'] * tempArea),
                         );
                         onConfirm(tempSelectedServices, tempArea, finalCost);
                         Navigator.of(context).pop();

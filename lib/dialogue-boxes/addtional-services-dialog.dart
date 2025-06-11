@@ -4,6 +4,8 @@ import 'package:leaf_em/app-colors.dart';
 void showAdditionalServicesDialog(
   BuildContext context, {
   required String type,
+  required bool disableFirstOption,
+  required bool disableSecondOption,
   required VoidCallback onIndoorPressed,
   required VoidCallback onOutdoorPressed,
 }) {
@@ -105,22 +107,44 @@ void showAdditionalServicesDialog(
                         onTapUp: (_) => {},
                         onTapCancel: () => {},
                         onTap: () {
-                          Navigator.of(context).pop();
-                          onIndoorPressed();
+                          if (disableFirstOption) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'This sitter does not provide any '
+                                  '${type == 'potted' ? 'indoor potted' : 'outdoor garden'} service.',
+                                ),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            Navigator.of(context).pop();
+                            onIndoorPressed();
+                          }
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           curve: Curves.easeInOut,
                           transform: Matrix4.identity()..scale(scale),
                           decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.mediumGreen,
-                                AppColors.mediumGreen.withOpacity(0.85),
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
+                            gradient:
+                                disableFirstOption
+                                    ? LinearGradient(
+                                      colors: [
+                                        Colors.grey[400]!,
+                                        Colors.grey[500]!,
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    )
+                                    : LinearGradient(
+                                      colors: [
+                                        AppColors.mediumGreen,
+                                        AppColors.mediumGreen.withOpacity(0.85),
+                                      ],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
@@ -183,19 +207,40 @@ void showAdditionalServicesDialog(
                         onTapUp: (_) => {},
                         onTapCancel: () => {},
                         onTap: () {
-                          Navigator.of(context).pop();
-                          onOutdoorPressed();
+                          if (disableSecondOption) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'This sitter does not provide any '
+                                  '${type == 'potted' ? 'outdoor potted' : 'outdoor fence'} service.',
+                                ),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          } else {
+                            Navigator.of(context).pop();
+                            onOutdoorPressed();
+                          }
                         },
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 120),
                           curve: Curves.easeInOut,
                           transform: Matrix4.identity()..scale(scale),
                           decoration: BoxDecoration(
-                            color: AppColors.mediumGreen.withOpacity(0.08),
-                            border: Border.all(
-                              color: AppColors.mediumGreen,
-                              width: 2,
-                            ),
+                            color:
+                                disableSecondOption
+                                    ? Colors.grey[400]!.withOpacity(0.18)
+                                    : AppColors.mediumGreen.withOpacity(0.08),
+                            border:
+                                disableSecondOption
+                                    ? Border.all(
+                                      color: Colors.grey[400]!,
+                                      width: 2,
+                                    )
+                                    : Border.all(
+                                      color: AppColors.mediumGreen,
+                                      width: 2,
+                                    ),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           padding: const EdgeInsets.symmetric(
@@ -207,9 +252,12 @@ void showAdditionalServicesDialog(
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                  color: AppColors.mediumGreen.withOpacity(
-                                    0.13,
-                                  ),
+                                  color:
+                                      disableSecondOption
+                                          ? Colors.grey[400]!.withOpacity(0.18)
+                                          : AppColors.mediumGreen.withOpacity(
+                                            0.13,
+                                          ),
                                   shape: BoxShape.circle,
                                 ),
                                 padding: const EdgeInsets.all(7),
@@ -217,7 +265,10 @@ void showAdditionalServicesDialog(
                                   type == 'potted'
                                       ? Icons.park_rounded
                                       : Icons.fence,
-                                  color: AppColors.mediumGreen,
+                                  color:
+                                      disableSecondOption
+                                          ? Colors.grey[400]!
+                                          : AppColors.mediumGreen,
                                   size: 22,
                                 ),
                               ),

@@ -4,17 +4,18 @@ import 'package:leaf_em/widgets/button-able-disable.dart';
 
 void showIndoorPottedDialog({
   required BuildContext context,
-  required List<String> selectedServices,
+  required List<dynamic> selectedServices,
+  required List<dynamic> allServices,
   required Map<String, double> pricing,
   required int initialPlantCount,
   required void Function(
-    List<String> selectedServices,
+    List<dynamic> selectedServices,
     int plantCount,
     double cost,
   )
   onConfirm,
 }) {
-  List<String> tempSelectedServices = List.from(selectedServices);
+  List<dynamic> tempSelectedServices = List.from(selectedServices);
   int tempNumberOfPlants = initialPlantCount;
   TextEditingController plantsController = TextEditingController(
     text: tempNumberOfPlants.toString(),
@@ -30,7 +31,7 @@ void showIndoorPottedDialog({
           // ignore: unused_local_variable
           double dialogCost = tempSelectedServices.fold(
             0.0,
-            (sum, service) => sum + (pricing[service]! * tempNumberOfPlants),
+            (sum, service) => sum + (10 * tempNumberOfPlants),
           );
           return Dialog(
             shape: RoundedRectangleBorder(
@@ -69,10 +70,10 @@ void showIndoorPottedDialog({
                       ),
                     ),
                     SizedBox(height: screenHeight * 0.02),
-                    ...pricing.keys.map((service) {
+                    ...allServices.map((service) {
                       return CheckboxListTile(
                         title: Text(
-                          service,
+                          service['service']['name'],
                           style: const TextStyle(
                             fontFamily: 'Outfit-Light',
                             fontSize: 16,
@@ -139,7 +140,7 @@ void showIndoorPottedDialog({
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '\$${tempSelectedServices.fold(0.0, (sum, service) => sum + (pricing[service]! * tempNumberOfPlants)).toStringAsFixed(2)}',
+                            '\$${tempSelectedServices.fold(0.0, (sum, service) => sum + (service['rate'] * tempNumberOfPlants)).toStringAsFixed(2)}',
                             style: const TextStyle(
                               color: Colors.white,
                               fontFamily: 'Outfit-Medium',
@@ -155,8 +156,7 @@ void showIndoorPottedDialog({
                       onPressed: () {
                         double finalCost = tempSelectedServices.fold(
                           0.0,
-                          (sum, service) =>
-                              sum + (pricing[service]! * tempNumberOfPlants),
+                          (sum, service) => sum + (10 * tempNumberOfPlants),
                         );
                         onConfirm(
                           tempSelectedServices,

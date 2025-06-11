@@ -12,6 +12,11 @@ import 'package:leaf_em/services/users_service.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/services/leafem_services_service.dart';
 import 'package:leaf_em/models/service.dart';
+import 'package:leaf_em/services/address_service.dart';
+import 'package:leaf_em/models/address.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class Bookappointment extends StatefulWidget {
   const Bookappointment({super.key});
@@ -37,6 +42,10 @@ class _BookappointmentState extends State<Bookappointment> {
   bool isSittersLoading = true;
   String? sittersError;
 
+  List<Address> userAddresses = [];
+  bool isAddressesLoading = true;
+  String? addressesError;
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +53,7 @@ class _BookappointmentState extends State<Bookappointment> {
     // _getCurrentLocation();
     _fetchSitters();
     _fetchServices();
+    _fetchAddresses();
   }
 
   Future<void> _getCurrentLocation() async {
@@ -193,6 +203,34 @@ class _BookappointmentState extends State<Bookappointment> {
     }
   }
 
+  Future<void> _fetchAddresses() async {
+    setState(() {
+      isAddressesLoading = true;
+      addressesError = null;
+    });
+    try {
+      final userState = context.read<UserBloc>().state;
+      if (userState is! UserLoaded) {
+        setState(() {
+          addressesError = 'User not loaded';
+          isAddressesLoading = false;
+        });
+        return;
+      }
+      final fetched = await AddressService().fetchAddresses();
+      setState(() {
+        userAddresses =
+            fetched.where((a) => a.userId == userState.user.id).toList();
+        isAddressesLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        addressesError = e.toString();
+        isAddressesLoading = false;
+      });
+    }
+  }
+
   List<User> getFilteredSitters() {
     if (selectedRatingFilter == 'All Ratings') {
       return sitters;
@@ -267,6 +305,9 @@ class _BookappointmentState extends State<Bookappointment> {
                     selectedLocation = value.isEmpty ? "Location" : value;
                   });
                 },
+                userAddresses: userAddresses,
+                isAddressesLoading: isAddressesLoading,
+                addressesError: addressesError,
               ),
               if (showInfoBox)
                 Dismissible(
@@ -334,6 +375,9 @@ class LocationSelector extends StatelessWidget {
   final bool isServicesLoading;
   final ValueChanged<List<String>> onServicesChanged;
   final ValueChanged<String> onSearchChanged;
+  final List<Address> userAddresses;
+  final bool isAddressesLoading;
+  final String? addressesError;
 
   const LocationSelector({
     super.key,
@@ -350,6 +394,9 @@ class LocationSelector extends StatelessWidget {
     required this.isServicesLoading,
     required this.onServicesChanged,
     required this.onSearchChanged,
+    required this.userAddresses,
+    required this.isAddressesLoading,
+    required this.addressesError,
   });
 
   @override
@@ -397,6 +444,9 @@ class LocationSelector extends StatelessWidget {
             onServicesChanged: onServicesChanged,
             isServicesLoading: isServicesLoading,
             context: context,
+            userAddresses: userAddresses,
+            isAddressesLoading: isAddressesLoading,
+            addressesError: addressesError,
           ),
         ],
       ),
@@ -832,6 +882,9 @@ class FilterBadgeRow extends StatelessWidget {
   final ValueChanged<List<String>> onServicesChanged;
   final bool isServicesLoading;
   final BuildContext context;
+  final List<Address> userAddresses;
+  final bool isAddressesLoading;
+  final String? addressesError;
 
   const FilterBadgeRow({
     super.key,
@@ -845,6 +898,9 @@ class FilterBadgeRow extends StatelessWidget {
     required this.onServicesChanged,
     required this.isServicesLoading,
     required this.context,
+    required this.userAddresses,
+    required this.isAddressesLoading,
+    required this.addressesError,
   });
 
   @override
@@ -861,7 +917,12 @@ class FilterBadgeRow extends StatelessWidget {
               final result = await showModalBottomSheet<String>(
                 context: this.context,
                 builder:
-                    (ctx) => _LocationDropdownSheet(selected: selectedLocation),
+                    (ctx) => _LocationDropdownSheet(
+                      selected: selectedLocation,
+                      addresses: userAddresses,
+                      isLoading: isAddressesLoading,
+                      error: addressesError,
+                    ),
               );
               if (result != null) onLocationChanged(result);
             },
@@ -975,16 +1036,33 @@ class FilterBadge extends StatelessWidget {
 // Helper bottom sheets for dropdowns
 class _LocationDropdownSheet extends StatelessWidget {
   final String selected;
-  const _LocationDropdownSheet({super.key, required this.selected});
+  final List<Address> addresses;
+  final bool isLoading;
+  final String? error;
+  const _LocationDropdownSheet({
+    super.key,
+    required this.selected,
+    required this.addresses,
+    this.isLoading = false,
+    this.error,
+  });
   @override
   Widget build(BuildContext context) {
-    final locations = ['Location 1', 'Location 2', 'Location 3'];
     return DraggableScrollableSheet(
       expand: false,
       maxChildSize: 0.9,
       minChildSize: 0.3,
       initialChildSize: 0.9,
       builder: (context, scrollController) {
+        if (isLoading) {
+          return Center(child: CircularProgressIndicator());
+        }
+        if (error != null) {
+          return Center(child: Text(error!));
+        }
+        if (addresses.isEmpty) {
+          return Center(child: Text('No saved addresses found.'));
+        }
         return Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -1025,33 +1103,44 @@ class _LocationDropdownSheet extends StatelessWidget {
               SizedBox(height: 8),
               Divider(),
               SizedBox(height: 8),
-              ...locations.map(
-                (loc) => Container(
+              ...addresses.map(
+                (address) => Container(
                   decoration: BoxDecoration(
                     color:
-                        selected == loc
+                        selected == address.addressName
                             ? AppColors.lightGreen.withOpacity(0.15)
                             : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: ListTile(
                     title: Text(
-                      loc,
+                      address.addressName,
                       style: TextStyle(
                         fontWeight:
-                            selected == loc
+                            selected == address.addressName
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                         color: AppColors.darkGreen,
-                        fontSize: 14,
+                        fontSize: 16,
                         fontFamily: 'Outfit-Medium',
                       ),
                     ),
+                    subtitle:
+                        address.address != null
+                            ? Text(
+                              address.address!,
+                              style: TextStyle(
+                                color: AppColors.darkGreen.withOpacity(0.7),
+                                fontSize: 14,
+                                fontFamily: 'Outfit',
+                              ),
+                            )
+                            : null,
                     trailing:
-                        selected == loc
+                        selected == address.addressName
                             ? Icon(Icons.check, color: AppColors.darkGreen)
                             : null,
-                    onTap: () => Navigator.of(context).pop(loc),
+                    onTap: () => Navigator.of(context).pop(address.addressName),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

@@ -54,6 +54,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   String? _street1Error;
   String? _street2Error;
   String? _apartmentError;
+  String? _entryInstructionsError;
 
   // Selected state value for dropdown
   String? selectedState;
@@ -71,6 +72,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
     if (widget.userType == 'Plant Parent') {
       _validateApartmentNumber(apartmentNumberController.text);
+      _validateEntryInstructions(entryInstructionsController.text);
     }
 
     // Check if any validation errors exist
@@ -80,7 +82,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _zipCodeError != null ||
         _street1Error != null ||
         _street2Error != null ||
-        (widget.userType == 'Plant Parent' && _apartmentError != null)) {
+        (widget.userType == 'Plant Parent' && _apartmentError != null) ||
+        (widget.userType == 'Plant Parent' &&
+            _entryInstructionsError != null)) {
       isValid = false;
     }
 
@@ -126,6 +130,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   void _validateApartmentNumber(String value) {
     setState(() {
       _apartmentError = Validators.validateApartmentNumber(value);
+    });
+  }
+
+  void _validateEntryInstructions(String value) {
+    setState(() {
+      _entryInstructionsError = Validators.validateEntryInstructions(value);
     });
   }
 
@@ -757,55 +767,19 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               ),
                             ),
                             SizedBox(height: screenHeight * 0.015),
-                            TextField(
-                              controller: entryInstructionsController,
+                            CustomTextInput(
+                              placeholder:
+                                  'Let your sitter know how to get into your home/office...',
+                              keyboardType: TextInputType.streetAddress,
                               maxLines: 3,
-                              maxLength: 250,
-                              style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
-                              ),
-                              decoration: InputDecoration(
-                                filled: true,
-                                fillColor: Colors.white,
-                                hintText:
-                                    'Let your sitter know how to get into your home/office...',
-                                hintStyle: TextStyle(
-                                  color: Color(0xff6C6963),
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Thin',
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.035,
-                                  ),
-                                  borderSide: BorderSide(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.003,
-                                  ),
-                                ),
-                              ),
+                              controller: entryInstructionsController,
+                              hasError: _entryInstructionsError != null,
+                              errorText: _entryInstructionsError,
+                              onChanged: (value) {
+                                _validateEntryInstructions(value);
+                              },
                             ),
+
                             SizedBox(height: screenHeight * 0.015),
                             SizedBox(
                               height: screenHeight * 0.3,

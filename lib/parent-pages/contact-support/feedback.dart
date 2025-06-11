@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key});
@@ -13,6 +14,44 @@ class FeedbackScreen extends StatefulWidget {
 class _FeedbackScreenState extends State<FeedbackScreen> {
   TextEditingController subjectController = TextEditingController();
   TextEditingController messageController = TextEditingController();
+  String? _subjectError;
+  String? _messageError;
+
+  @override
+  void initState() {
+    super.initState();
+    subjectController.addListener(_validateSubject);
+    messageController.addListener(_validateMessage);
+  }
+
+  @override
+  void dispose() {
+    subjectController.dispose();
+    messageController.dispose();
+    super.dispose();
+  }
+
+  void _validateSubject() {
+    setState(() {
+      _subjectError = Validators.validateFeedbackSubject(
+        subjectController.text,
+      );
+    });
+  }
+
+  void _validateMessage() {
+    setState(() {
+      _messageError = Validators.validateFeedbackMessage(
+        messageController.text,
+      );
+    });
+  }
+
+  bool _validateForm() {
+    _validateSubject();
+    _validateMessage();
+    return _subjectError == null && _messageError == null;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +79,30 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           ),
         ),
         titleSpacing: screenWidth * -0.03,
+      ),
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.03),
+        child: CustomButton(
+          text: 'SUBMIT',
+          onPressed: () {
+            if (_validateForm()) {
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    "Feedback submitted!",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 18,
+                    ),
+                  ),
+                  backgroundColor: Colors.green,
+                ),
+              );
+            }
+          },
+        ),
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.all(screenWidth * 0.038),
@@ -71,6 +134,15 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               maxLines: 1,
               controller: subjectController,
               keyboardType: TextInputType.text,
+              hasError: _subjectError != null,
+              errorText: _subjectError,
+              onChanged: (value) {
+                if (_subjectError != null) {
+                  setState(() {
+                    _subjectError = null;
+                  });
+                }
+              },
             ),
             SizedBox(height: screenHeight * 0.02),
             Text(
@@ -83,84 +155,22 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               ),
             ),
             SizedBox(height: screenHeight * 0.02),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.01),
-              child: TextField(
-                controller: messageController,
-                maxLines: 6,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 20,
-                  fontFamily: 'Outfit-Thin',
-                  fontWeight: FontWeight.w900,
-                ),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: Colors.white,
-                  hintText: "Your thoughts here...",
-                  hintStyle: TextStyle(
-                    color: AppColors.gray,
-                    fontSize: 18,
-                    fontFamily: 'Outfit-Thin',
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(
-                      color: Colors.green.shade900,
-                      width: screenWidth * 0.005,
-                    ),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(
-                      color: Colors.green.shade900,
-                      width: screenWidth * 0.003,
-                    ),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(
-                      color: Colors.green.shade900,
-                      width: screenWidth * 0.003,
-                    ),
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(
-                      color: Colors.green.shade900,
-                      width: screenWidth * 0.003,
-                    ),
-                  ),
-                  errorBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(
-                      color: AppColors.coral,
-                      width: screenWidth * 0.003,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            CustomButton(
-              text: 'SUBMIT',
-              onPressed: () {
-                Navigator.of(context).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      "Feedback submitted!",
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'Outfit-Medium',
-                        fontSize: 18,
-                      ),
-                    ),
-                    backgroundColor: Colors.green,
-                  ),
-                );
+            CustomTextInput(
+              placeholder: 'Your thoughts here......',
+              keyboardType: TextInputType.text,
+              maxLines: 5,
+              controller: messageController,
+              hasError: _messageError != null,
+              errorText: _messageError,
+              onChanged: (value) {
+                if (_messageError != null) {
+                  setState(() {
+                    _messageError = null;
+                  });
+                }
               },
             ),
+            // SizedBox(height: screenHeight * 0.02),
           ],
         ),
       ),

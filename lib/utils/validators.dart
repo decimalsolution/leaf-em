@@ -537,4 +537,70 @@ class Validators {
 
     return null;
   }
+
+  // Entry instructions validation
+  static String? validateEntryInstructions(String? value) {
+    // If empty, it's valid since it's optional
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    if (value.trim().length < 5) {
+      return 'Entry instructions must be at least 5 characters long';
+    }
+    if (value.trim().length > 250) {
+      return 'Entry instructions cannot exceed 250 characters';
+    }
+
+    // Count special characters
+    int specialCharCount = 0;
+    for (int i = 0; i < value.length; i++) {
+      if (value[i] == '@' || value[i] == '#') {
+        specialCharCount++;
+      }
+    }
+
+    if (specialCharCount > 2) {
+      return 'Only @ and # are allowed as special characters (max 2)';
+    }
+
+    // Check for other special characters
+    final RegExp specialCharRegex = RegExp(r'[^a-zA-Z0-9\s@#]');
+    if (specialCharRegex.hasMatch(value)) {
+      return 'Only @ and # are allowed as special characters';
+    }
+
+    return null;
+  }
+
+  // Validate Feedback Subject
+  static String? validateFeedbackSubject(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Subject is required';
+    }
+
+    // // Check if subject contains only letters, numbers and spaces
+    // if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value.trim())) {
+    //   return 'Subject should not contain special characters';
+    // }
+    return null;
+  }
+
+  // Validate Feedback Message
+  static String? validateFeedbackMessage(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Message is required';
+    }
+
+    // Optional: Minimum and maximum message length
+    if (value.trim().length < 10) {
+      return 'Message must be at least 10 characters long';
+    }
+
+    if (value.trim().length > 1000) {
+      return 'Message cannot exceed 1000 characters';
+    }
+
+    return null;
+  }
 }

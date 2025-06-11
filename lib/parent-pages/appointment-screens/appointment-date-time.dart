@@ -23,7 +23,20 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   @override
   void initState() {
     super.initState();
+    // Restore previously selected values
+    _hasSelectedDate = _state.selectedDate != null;
     _updateDateText();
+
+    // Restore time values
+    _state.startTime = _state.startTime;
+    _state.endTime = _state.endTime;
+
+    // Restore recurring appointment values
+    _state.isRecurring = _state.isRecurring;
+    _state.recurrencePattern = _state.recurrencePattern;
+    _state.endCondition = _state.endCondition;
+    _state.selectedEndDate = _state.selectedEndDate;
+    _state.occurrenceCount = _state.occurrenceCount;
   }
 
   void _updateDateText() {
@@ -64,6 +77,24 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     );
 
     if (picked != null) {
+      // Check if this is a rescheduling attempt
+      if (_state.originalAppointmentDate != null) {
+        // Compare the picked date with the original appointment date
+        final originalDate = _state.originalAppointmentDate!;
+        if (picked.year == originalDate.year &&
+            picked.month == originalDate.month &&
+            picked.day == originalDate.day) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                "Cannot reschedule to the same date. Please select a different date.",
+              ),
+            ),
+          );
+          return;
+        }
+      }
+
       setState(() {
         _state.selectedDate = picked;
         _hasSelectedDate = true;
@@ -112,12 +143,64 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    // Update date text based on saved state
+    if (_state.selectedDate != null && !_hasSelectedDate) {
+      _hasSelectedDate = true;
+      _updateDateText();
+    }
+
     return Scaffold(
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(screenWidth * 0.03),
         child: CustomButton(
           text: 'CONTINUE',
           onPressed: () {
+            // Validate required fields
+            if (!_hasSelectedDate) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Please select a date")),
+              );
+              return;
+            }
+
+            if (_state.isRecurring) {
+              if (_state.recurrencePattern == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Please select a recurrence pattern"),
+                  ),
+                );
+                return;
+              }
+
+              if (_state.endCondition == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Please select an end condition"),
+                  ),
+                );
+                return;
+              }
+
+              if (_state.endCondition == 'Date' &&
+                  _state.selectedEndDate == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text("Please select an end date")),
+                );
+                return;
+              }
+
+              if (_state.endCondition == 'Occurrences' &&
+                  _state.occurrenceCount == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Please enter number of occurrences"),
+                  ),
+                );
+                return;
+              }
+            }
+
             Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (context) => const Summary()));
@@ -345,6 +428,13 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       onChanged: (bool value) {
                         setState(() {
                           _state.isRecurring = value;
+                          // Reset recurring fields if turning off recurring
+                          if (!value) {
+                            _state.recurrencePattern = null;
+                            _state.endCondition = null;
+                            _state.selectedEndDate = null;
+                            _state.occurrenceCount = null;
+                          }
                         });
                       },
                       activeColor: AppColors.neutralBeige,
@@ -599,6 +689,9 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                         ),
                         child: TextField(
                           keyboardType: TextInputType.number,
+                          controller: TextEditingController(
+                            text: _state.occurrenceCount?.toString() ?? '',
+                          ),
                           style: TextStyle(
                             fontFamily: 'Outfit-Medium',
                             color: AppColors.darkGray,

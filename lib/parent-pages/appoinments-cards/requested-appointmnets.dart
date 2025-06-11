@@ -4,6 +4,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appoi
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -136,7 +137,12 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
           onPressed: () {
-            Navigator.pop(context);
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => MainScreen(userType: 'parent'),
+              ),
+              (route) => false,
+            );
           },
         ),
       ),

@@ -7,6 +7,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 // ignore: must_be_immutable
 class ConfirmedAppointments extends StatelessWidget {
@@ -103,6 +104,10 @@ class ConfirmedAppointments extends StatelessWidget {
                 backgroundColor: AppColors.primaryButton,
               ),
               onPressed: () {
+                // Set the original appointment date before navigating
+                final state = ServiceSelectionState();
+                state.originalAppointmentDate = appointmentDateTime;
+
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
                   MaterialPageRoute(builder: (context) => RequestServices()),

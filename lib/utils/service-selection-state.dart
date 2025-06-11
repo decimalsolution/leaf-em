@@ -52,6 +52,7 @@ class ServiceSelectionState {
 
   // Data from AppointmentDateTime screen
   DateTime? selectedDate;
+  DateTime? originalAppointmentDate;
   TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
   TimeOfDay endTime = const TimeOfDay(hour: 13, minute: 0);
   bool isRecurring = false;
@@ -100,6 +101,7 @@ class ServiceSelectionState {
     };
 
     selectedDate = null;
+    originalAppointmentDate = null;
     startTime = const TimeOfDay(hour: 12, minute: 0);
     endTime = const TimeOfDay(hour: 13, minute: 0);
     isRecurring = false;

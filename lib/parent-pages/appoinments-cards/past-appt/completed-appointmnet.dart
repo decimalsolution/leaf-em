@@ -266,7 +266,8 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => RequestServices(),
+                                      builder:
+                                          (_) => RequestServices(sitterId: ""),
                                     ),
                                   );
                                 },

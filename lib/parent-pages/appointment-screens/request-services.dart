@@ -4,9 +4,11 @@ import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/tab-pages/bed-garden.dart';
 import 'package:leaf_em/tab-pages/potted-plants.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/services/service_location_service.dart';
 
 class RequestServices extends StatefulWidget {
-  const RequestServices({super.key});
+  final String sitterId;
+  const RequestServices({super.key, required this.sitterId});
 
   @override
   State<RequestServices> createState() => _RequestServicesState();
@@ -15,6 +17,14 @@ class RequestServices extends StatefulWidget {
 class _RequestServicesState extends State<RequestServices> {
   bool isPotted = true;
 
+  final ServiceLocationService _serviceLocationService =
+      ServiceLocationService();
+  List<dynamic> sitterServices = [];
+  List<dynamic> sitterServicesPotted = [];
+  List<dynamic> sitterServicesBedGarden = [];
+  bool isLoadingServices = false;
+  String? servicesError;
+
   @override
   void initState() {
     super.initState();
@@ -22,6 +32,47 @@ class _RequestServicesState extends State<RequestServices> {
         ServiceSelectionState().selectedPottedPlantOption != null;
     if (hasPottedSelection) {
       isPotted = true;
+    }
+    _fetchSitterServices();
+  }
+
+  Future<void> _fetchSitterServices() async {
+    setState(() {
+      isLoadingServices = true;
+      servicesError = null;
+    });
+    final result = await _serviceLocationService
+        .fetchGroupedServiceLocationsForSitter(widget.sitterId);
+
+    print("result \\${result}");
+    if (result['success'] == true) {
+      List<dynamic> sitterServicesList = result['data'];
+      List<dynamic> sitterServicesPottedList =
+          sitterServicesList
+              .where((service) => service['type'] == 'plant')
+              .toList();
+      List<dynamic> sitterServicesBedGardenList =
+          sitterServicesList
+              .where((service) => service['type'] == 'square-feet')
+              .toList();
+
+      setState(() {
+        sitterServices = sitterServicesList;
+        sitterServicesPotted =
+            sitterServicesPottedList.isEmpty
+                ? []
+                : sitterServicesPottedList[0]['locations'];
+        sitterServicesBedGarden =
+            sitterServicesBedGardenList.isEmpty
+                ? []
+                : sitterServicesBedGardenList[0]['locations'];
+        isLoadingServices = false;
+      });
+    } else {
+      setState(() {
+        servicesError = result['message'] ?? 'Failed to fetch services';
+        isLoadingServices = false;
+      });
     }
   }
 
@@ -90,33 +141,51 @@ class _RequestServicesState extends State<RequestServices> {
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.02),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: SizedBox(
-                      height:
-                          screenHeight *
-                          0.7, // Ensures enough space for scrolling
-                      child:
-                          isPotted
-                              ? PottedPlants(
-                                selectedItems:
-                                    ServiceSelectionState().selectedPotted,
-                                onSelectionChanged: (items) {
-                                  ServiceSelectionState().selectedPotted =
-                                      items;
-                                },
-                              )
-                              : BedGarden(
-                                selectedItems:
-                                    ServiceSelectionState().selectedBedGarden,
-                                onSelectionChanged: (items) {
-                                  ServiceSelectionState().selectedBedGarden =
-                                      items;
-                                },
-                              ),
+                if (isLoadingServices)
+                  const Expanded(
+                    child: Center(child: CircularProgressIndicator()),
+                  )
+                else if (servicesError != null)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        servicesError!,
+                        style: TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: SizedBox(
+                        height:
+                            screenHeight *
+                            0.7, // Ensures enough space for scrolling
+                        child:
+                            isPotted
+                                ? PottedPlants(
+                                  services: sitterServicesPotted,
+                                  allServices: sitterServices,
+                                  selectedItems:
+                                      ServiceSelectionState().selectedPotted,
+                                  onSelectionChanged: (items) {
+                                    ServiceSelectionState().selectedPotted =
+                                        items;
+                                  },
+                                )
+                                : BedGarden(
+                                  services: sitterServicesBedGarden,
+                                  allServices: sitterServices,
+                                  selectedItems:
+                                      ServiceSelectionState().selectedBedGarden,
+                                  onSelectionChanged: (items) {
+                                    ServiceSelectionState().selectedBedGarden =
+                                        items;
+                                  },
+                                ),
+                      ),
                     ),
                   ),
-                ),
               ],
             ),
           ),

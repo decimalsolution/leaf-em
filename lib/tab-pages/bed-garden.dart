@@ -10,10 +10,14 @@ import 'package:leaf_em/utils/service-selection-state.dart';
 class BedGarden extends StatefulWidget {
   final List<String> selectedItems;
   final ValueChanged<List<String>> onSelectionChanged;
+  final List<dynamic> services;
+  final List<dynamic> allServices;
   const BedGarden({
     super.key,
     required this.selectedItems,
     required this.onSelectionChanged,
+    required this.services,
+    required this.allServices,
   });
 
   @override
@@ -26,11 +30,7 @@ class _BedGardenState extends State<BedGarden> {
   double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
 
-  final Map<String, double> _pricing = {
-    '1-100 Sq.ft.': 10.00,
-    '101-250 Sq.ft.': 15.00,
-    '250+ Sq.ft.': 20.00,
-  };
+  late Map<String, double> _pricing;
 
   final Map<String, double> _additionalServicesPricing = {
     'Weeding': 0.10,
@@ -58,6 +58,11 @@ class _BedGardenState extends State<BedGarden> {
     _additionalServicesCost =
         ServiceSelectionState().bedGardenAdditionalServicesCost;
     _updateTotalCost();
+    _pricing = {
+      for (var service in widget.services)
+        service['service']['name'] as String:
+            (service['rate'] as num?)?.toDouble() ?? 0.0,
+    };
   }
 
   void _updateWateringCost(String? option) {
@@ -280,6 +285,7 @@ class _BedGardenState extends State<BedGarden> {
               onPressed: () {
                 showAdditionalServicesDialog(
                   context,
+                  type: 'bed-garden',
                   onIndoorPressed: _showIndoorBedGardenDialog,
                   onOutdoorPressed: _showOutdoorBedGardenDialog,
                 );

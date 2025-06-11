@@ -303,7 +303,8 @@ class _BookappointmentState extends State<Bookappointment> {
                   onSendRequest: (sitter) {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (context) => RequestServices(),
+                        builder:
+                            (context) => RequestServices(sitterId: sitter.id),
                       ),
                     );
                   },

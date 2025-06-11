@@ -22,6 +22,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'dart:io' show Platform;
+import 'package:leaf_em/utils/auth_navigator.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -104,28 +105,10 @@ class _SignInState extends State<SignIn> {
         refreshToken,
         rememberMe: isChecked,
       );
-      if (user.isOnboarded) {
-        final String userType =
-            user.role == 'plant_sitter' ? 'sitter' : 'parent';
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder:
-                (context) => MainScreen(userType: userType, initialIndex: 0),
-          ),
-        );
-        return;
-      }
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder:
-              (context) => BirthdayScreen(
-                userType:
-                    // TODO: Change this to the actual user type
-                    user.role == 'plant_sitter'
-                        ? 'Plant Sitter'
-                        : 'Plant Parent',
-              ),
-        ),
+      await checkAuthAndNavigate(
+        context,
+        user: user,
+        signInDelay: Duration.zero,
       );
       _showSuccessDialog();
     } else {

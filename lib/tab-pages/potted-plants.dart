@@ -11,10 +11,14 @@ import 'package:leaf_em/utils/service-selection-state.dart';
 class PottedPlants extends StatefulWidget {
   final List<String> selectedItems;
   final ValueChanged<List<String>> onSelectionChanged;
+  final List<dynamic> services;
+  final List<dynamic> allServices;
   const PottedPlants({
     super.key,
     required this.selectedItems,
     required this.onSelectionChanged,
+    required this.services,
+    required this.allServices,
   });
 
   @override
@@ -27,14 +31,7 @@ class _PottedPlantsState extends State<PottedPlants> {
   double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
 
-  final Map<String, double> _pricing = {
-    '1-5 Plants': 10.00,
-    '6-10 Plants': 15.00,
-    '11-20 Plants': 20.00,
-    '21-40 Plants': 30.00,
-    '41 And More': 35.00,
-    'Boarding At Sitter\'s Home': 15.00,
-  };
+  late Map<String, double> _pricing;
 
   final Map<String, double> _additionalServicesPricing = {
     'Trim/Prune': 2.00,
@@ -52,6 +49,11 @@ class _PottedPlantsState extends State<PottedPlants> {
   @override
   void initState() {
     super.initState();
+    _pricing = {
+      for (var service in widget.services)
+        service['service']['name'] as String:
+            (service['rate'] as num?)?.toDouble() ?? 0.0,
+    };
     _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
     _selectedAdditionalServices =
         ServiceSelectionState().selectedAdditionalServices;
@@ -279,6 +281,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                 onPressed: () {
                   showAdditionalServicesDialog(
                     context,
+                    type: 'potted',
                     onIndoorPressed: _showIndoorPottedDialog,
                     onOutdoorPressed: _showOutdoorPottedDialog,
                   );

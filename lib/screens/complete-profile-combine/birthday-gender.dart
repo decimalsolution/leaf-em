@@ -364,7 +364,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     width: size.width * 0.06,
                                   ),
                                   onPressed: () {
-                                    Navigator.of(context).pushReplacement(
+                                    Navigator.of(context).push(
                                       MaterialPageRoute(
                                         builder:
                                             (context) => Parentprofile(

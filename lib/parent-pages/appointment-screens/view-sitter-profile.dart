@@ -39,8 +39,6 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
         sitterPrices = result['data'];
         isLoadingPrices = false;
       });
-      print('Sitter prices:');
-      print(result['data']);
     } else {
       setState(() {
         pricesError = result['message'] ?? 'Failed to fetch prices';
@@ -55,7 +53,7 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     String sitterName =
-        ((widget.sitter.firstName ?? '') + ' ' + (widget.sitter.lastName ?? ''))
+        ('${widget.sitter.firstName ?? ''} ${widget.sitter.lastName ?? ''}')
             .trim();
     String sitterEmail = widget.sitter.email ?? 'N/A';
     String sitterAbout = widget.sitter.aboutMe ?? 'No description provided.';
@@ -322,7 +320,10 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                           onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
-                                builder: (context) => RequestServices(),
+                                builder:
+                                    (context) => RequestServices(
+                                      sitterId: widget.sitter.id,
+                                    ),
                               ),
                             );
                           },

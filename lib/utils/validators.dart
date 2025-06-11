@@ -61,19 +61,19 @@ class Validators {
       return 'Please enter a valid email address';
     }
 
-    final validDomains = [
-      'gmail.com',
-      'yahoo.com',
-      'hotmail.com',
-      'outlook.com',
-      'icloud.com',
-      'protonmail.com',
-    ];
+    // final validDomains = [
+    //   'gmail.com',
+    //   'yahoo.com',
+    //   'hotmail.com',
+    //   'outlook.com',
+    //   'icloud.com',
+    //   'protonmail.com',
+    // ];
 
-    final domain = value.trim().split('@').last.toLowerCase();
-    if (!validDomains.contains(domain)) {
-      return 'Please use a common email provider';
-    }
+    // final domain = value.trim().split('@').last.toLowerCase();
+    // if (!validDomains.contains(domain)) {
+    //   return 'Please use a common email provider';
+    // }
 
     return null;
   }

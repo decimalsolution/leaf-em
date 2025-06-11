@@ -104,7 +104,9 @@ class ConfirmedAppointments extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => RequestServices()),
+                  MaterialPageRoute(
+                    builder: (context) => RequestServices(sitterId: ""),
+                  ),
                 );
               },
               child: Text(

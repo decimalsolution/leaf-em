@@ -220,14 +220,12 @@ class _MyPlantsState extends State<MyPlants> {
                   plant: plant,
                   onDelete: (plant) {
                     setState(() {
-                      // Use the service instead of direct list manipulation
                       _plantService.removePlant(plant);
                       _refreshPlants();
                     });
                   },
                   onUpdate: (updatedPlant) {
                     setState(() {
-                      // Use the service instead of direct list manipulation
                       _plantService.updatePlant(plant, updatedPlant);
                       _refreshPlants();
                     });
@@ -238,6 +236,7 @@ class _MyPlantsState extends State<MyPlants> {
       },
       child: Card(
         elevation: 2,
+        margin: EdgeInsets.all(size.width * 0.01),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(size.width * 0.04),
         ),
@@ -249,24 +248,24 @@ class _MyPlantsState extends State<MyPlants> {
             children: [
               Text(
                 plant.name.toUpperCase(),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.justify,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontFamily: 'Outfit-Bold',
                   color: Colors.black87,
                 ),
-                textAlign: TextAlign.center,
               ),
               if (plant.description.isNotEmpty)
                 Text(
                   plant.description,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.justify,
                   style: TextStyle(
                     fontSize: 12,
                     fontFamily: 'Outfit',
                     color: Colors.black54,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.justify,
                 ),
               SizedBox(height: size.height * 0.02),
               ClipOval(

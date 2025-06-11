@@ -144,7 +144,9 @@ void showAdditionalServicesDialog(
                                 ),
                                 padding: const EdgeInsets.all(7),
                                 child: Icon(
-                                  Icons.home_rounded,
+                                  type == 'potted'
+                                      ? Icons.home_rounded
+                                      : Icons.yard,
                                   color: Colors.white,
                                   size: 22,
                                 ),
@@ -153,7 +155,7 @@ void showAdditionalServicesDialog(
                               Text(
                                 type == 'potted'
                                     ? "INDOOR POTTED"
-                                    : "INDOOR BED GARDEN",
+                                    : "OUTDOOR BED",
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 14,
@@ -212,7 +214,9 @@ void showAdditionalServicesDialog(
                                 ),
                                 padding: const EdgeInsets.all(7),
                                 child: Icon(
-                                  Icons.park_rounded,
+                                  type == 'potted'
+                                      ? Icons.park_rounded
+                                      : Icons.fence,
                                   color: AppColors.mediumGreen,
                                   size: 22,
                                 ),
@@ -221,7 +225,7 @@ void showAdditionalServicesDialog(
                               Text(
                                 type == 'potted'
                                     ? "OUTDOOR POTTED"
-                                    : "OUTDOOR BED GARDEN",
+                                    : "OUTDOOR GARDEN",
                                 style: const TextStyle(
                                   color: Colors.black87,
                                   fontSize: 14,

@@ -30,6 +30,8 @@ class _PottedPlantsState extends State<PottedPlants> {
   double _wateringCost = 0.0;
   double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
+  List<dynamic> indoorPottedServices = [];
+  List<dynamic> outdoorPottedServices = [];
 
   late Map<String, double> _pricing;
 
@@ -54,6 +56,15 @@ class _PottedPlantsState extends State<PottedPlants> {
         service['service']['name'] as String:
             (service['rate'] as num?)?.toDouble() ?? 0.0,
     };
+    indoorPottedServices =
+        widget.allServices
+            .where((service) => service['_id'] == 'indoor potted')
+            .toList();
+    outdoorPottedServices =
+        widget.allServices
+            .where((service) => service['type'] == 'outdoor potted')
+            .toList();
+
     _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
     _selectedAdditionalServices =
         ServiceSelectionState().selectedAdditionalServices;
@@ -62,6 +73,9 @@ class _PottedPlantsState extends State<PottedPlants> {
     _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
     _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
     _updateTotalCost();
+    print("widget.services ${widget.allServices}");
+    print("indoorPottedServices ${indoorPottedServices}");
+    print("outdoorPottedServices ${outdoorPottedServices}");
   }
 
   void _updateWateringCost(String? option) {

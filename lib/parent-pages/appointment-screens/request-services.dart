@@ -36,6 +36,12 @@ class _RequestServicesState extends State<RequestServices> {
     _fetchSitterServices();
   }
 
+  @override
+  void dispose() {
+    ServiceSelectionState().clearSelections();
+    super.dispose();
+  }
+
   Future<void> _fetchSitterServices() async {
     setState(() {
       isLoadingServices = true;
@@ -44,7 +50,6 @@ class _RequestServicesState extends State<RequestServices> {
     final result = await _serviceLocationService
         .fetchGroupedServiceLocationsForSitter(widget.sitterId);
 
-    print("result \\${result}");
     if (result['success'] == true) {
       List<dynamic> sitterServicesList = result['data'];
       List<dynamic> sitterServicesPottedList =

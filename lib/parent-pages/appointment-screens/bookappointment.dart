@@ -314,7 +314,6 @@ class _BookappointmentState extends State<Bookappointment> {
                             enableSearch: false,
                             hintText: 'Location(Home/Office)',
                             items: ['HOME', 'OFFICE'],
-                            selectedItems: [_state.selectedLocation],
                             onChanged: (value) {
                               setState(() {
                                 _state.selectedLocation = value ?? "Location";
@@ -343,7 +342,6 @@ class _BookappointmentState extends State<Bookappointment> {
                               '4 +',
                               '5',
                             ],
-                            selectedItems: [selectedRatingFilter!],
                             onChanged: (value) {
                               setState(() {
                                 selectedRatingFilter = value ?? 'All Ratings';

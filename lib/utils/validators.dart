@@ -347,11 +347,10 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Apartment number is required';
     }
-
-    // Check if it contains only digits and no spaces
-    if (!RegExp(r'^\d+$').hasMatch(value)) {
-      return 'Apartment number should contain only digits with no spaces';
+    if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(value)) {
+      return 'Apartment number should contain only letters and numbers';
     }
+    // Check if it contains only digits and no spaces
 
     // Maximum length check
     if (value.length > 15) {
@@ -367,12 +366,12 @@ class Validators {
       return 'Street address is required';
     }
 
-    if (value.trim().length < 5) {
-      return 'Street address must be at least 5 characters';
+    if (value.trim().length < 3) {
+      return 'Street address must be at least 3 characters';
     }
 
-    if (value.trim().length > 100) {
-      return 'Street address cannot exceed 100 characters';
+    if (value.trim().length > 50) {
+      return 'Street address cannot exceed 50 characters';
     }
 
     // Allow letters, numbers, spaces, and common address characters
@@ -455,6 +454,15 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Location is required';
     }
+    if (value.trim().length < 3) {
+      return 'Location must be at least 3 characters';
+    }
+    if (value.trim().length > 50) {
+      return 'Location cannot exceed 50 characters';
+    }
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
+      return 'Location should contain only letters and spaces';
+    }
     return null;
   }
 
@@ -465,8 +473,12 @@ class Validators {
       return null;
     }
 
-    if (value.trim().length > 100) {
-      return 'Street address 2 cannot exceed 100 characters';
+    if (value.trim().length < 3) {
+      return 'Street address 2 must be at least 3 characters';
+    }
+
+    if (value.trim().length > 50) {
+      return 'Street address 2 cannot exceed 50 characters';
     }
 
     // Allow letters, numbers, spaces, and common address characters

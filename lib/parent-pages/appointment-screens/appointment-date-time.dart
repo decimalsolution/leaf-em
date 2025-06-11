@@ -1,5 +1,3 @@
-// ignore_for_file: unused_field
-
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
@@ -142,20 +140,16 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-
-    // Update date text based on saved state
     if (_state.selectedDate != null && !_hasSelectedDate) {
       _hasSelectedDate = true;
       _updateDateText();
     }
-
     return Scaffold(
       bottomNavigationBar: Padding(
         padding: EdgeInsets.all(screenWidth * 0.03),
         child: CustomButton(
           text: 'CONTINUE',
           onPressed: () {
-            // Validate required fields
             if (!_hasSelectedDate) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(content: Text("Please select a date")),
@@ -428,7 +422,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                       onChanged: (bool value) {
                         setState(() {
                           _state.isRecurring = value;
-                          // Reset recurring fields if turning off recurring
                           if (!value) {
                             _state.recurrencePattern = null;
                             _state.endCondition = null;
@@ -485,7 +478,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                             if (value != null) {
                               setState(() {
                                 _state.recurrencePattern = value;
-                                // Reset end condition when pattern changes
                                 _state.endCondition = null;
                                 _state.selectedEndDate = null;
                                 _state.occurrenceCount = null;
@@ -512,7 +504,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                             if (value != null) {
                               setState(() {
                                 _state.recurrencePattern = value;
-                                // Reset end condition when pattern changes
                                 _state.endCondition = null;
                                 _state.selectedEndDate = null;
                                 _state.occurrenceCount = null;
@@ -539,7 +530,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                             if (value != null) {
                               setState(() {
                                 _state.recurrencePattern = value;
-                                // Reset end condition when pattern changes
                                 _state.endCondition = null;
                                 _state.selectedEndDate = null;
                                 _state.occurrenceCount = null;

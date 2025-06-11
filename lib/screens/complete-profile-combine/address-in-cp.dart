@@ -674,7 +674,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               'Wisconsin',
                               'Wyoming',
                             ],
-                            selectedItems: [],
                             hasError: _stateError != null,
                             errorText: _stateError,
                             onChanged: (value) {
@@ -741,7 +740,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                               placeholder: 'Apartment Number*',
                               maxLines: 1,
                               controller: apartmentNumberController,
-                              keyboardType: TextInputType.number,
+                              keyboardType: TextInputType.text,
                               hasError: _apartmentError != null,
                               errorText: _apartmentError,
                               onChanged: (value) {

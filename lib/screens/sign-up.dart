@@ -625,6 +625,7 @@ Electronic Communications. You consent to receive electronic communications from
                     _validatePhone();
                   },
                 ),
+                SizedBox(height: size.height * 0.02),
                 PasswordField(
                   hintText: 'Password *',
                   controller: _passwordController,
@@ -634,6 +635,7 @@ Electronic Communications. You consent to receive electronic communications from
                     _validatePassword();
                   },
                 ),
+                SizedBox(height: size.height * 0.02),
                 PasswordField(
                   hintText: 'Confirm Password *',
                   controller: _confirmPasswordController,

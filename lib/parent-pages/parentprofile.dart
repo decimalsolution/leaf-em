@@ -25,8 +25,6 @@ class Parentprofile extends StatefulWidget {
 }
 
 class _ParentprofileState extends State<Parentprofile> {
-  // bool _isOnline = true;
-
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -47,28 +45,6 @@ class _ParentprofileState extends State<Parentprofile> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            // ListTile(
-            //   title: Text(
-            //     'Profile Status: ${_isOnline ? "Online" : "Offline"}',
-            //     style: const TextStyle(
-            //       fontSize: 16,
-            //       color: Colors.black,
-            //       fontWeight: FontWeight.w500,
-            //       fontFamily: 'Outfit',
-            //     ),
-            //   ),
-            //   trailing: Switch(
-            //     value: _isOnline,
-            //     activeColor: AppColors.lightGreen,
-            //     inactiveTrackColor: Colors.grey[300],
-            //     onChanged: (value) {
-            //       setState(() {
-            //         _isOnline = value;
-            //       });
-            //     },
-            //   ),
-            // ),
-            // Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
             if (!widget.isLimitedView) ...[
               _buildListTile(context, 'Profile', const ParentProfileInfo()),
               _buildListTile(context, 'Manage Addresses', ManageAddress()),

@@ -185,6 +185,7 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                               color: AppColors.darkGray,
                             ),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Current Password*",
                             controller: oldPasswordController,
@@ -192,6 +193,7 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                             errorText: oldPasswordError,
                             onChanged: (value) => _validateOldPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "New Password*",
                             controller: newPasswordController,
@@ -199,6 +201,7 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                             errorText: newPasswordError,
                             onChanged: (value) => _validateNewPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Confirm New Password*",
                             controller: confirmPasswordController,

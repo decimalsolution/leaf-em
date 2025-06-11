@@ -116,7 +116,6 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
         isChanging = false;
         isExpanded = false;
       });
-      // TODO: Implement actual save functionality
     }
   }
 
@@ -185,6 +184,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                               color: AppColors.darkGray,
                             ),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Current Password*",
                             controller: oldPasswordController,
@@ -192,6 +192,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                             errorText: oldPasswordError,
                             onChanged: (value) => _validateOldPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "New Password*",
                             controller: newPasswordController,
@@ -199,6 +200,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                             errorText: newPasswordError,
                             onChanged: (value) => _validateNewPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Confirm New Password*",
                             controller: confirmPasswordController,

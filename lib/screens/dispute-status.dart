@@ -90,13 +90,14 @@ class DisputeStatus extends StatelessWidget {
 
   void _showDisputeDetails(BuildContext context, Map<String, dynamic> dispute) {
     final bool isSitter = userType.toLowerCase().contains('sitter');
-
+    final double screenWidth = MediaQuery.of(context).size.width;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
+            side: BorderSide(color: AppColors.darkGreen),
           ),
           title: Text(
             isSitter ? 'Dispute Filed Against You' : 'Your Dispute Details',

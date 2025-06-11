@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
@@ -329,7 +329,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => BookAppointmnet(),
+                              builder: (_) => Bookappointment(),
                             ),
                           );
                         },

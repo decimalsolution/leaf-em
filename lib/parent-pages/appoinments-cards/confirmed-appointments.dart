@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
@@ -518,7 +518,7 @@ class ConfirmedAppointments extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                               builder: (context) {
-                                return BookAppointmnet();
+                                return Bookappointment();
                               },
                             ),
                           );

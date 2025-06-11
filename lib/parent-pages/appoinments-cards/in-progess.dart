@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -322,7 +322,7 @@ class _InProgressState extends State<InProgress> {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return BookAppointmnet();
+                              return Bookappointment();
                             },
                           ),
                         );

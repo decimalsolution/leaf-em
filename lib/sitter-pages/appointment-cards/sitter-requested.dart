@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-rejected.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 
 class SitterRequestedAppointment extends StatefulWidget {
@@ -64,6 +65,11 @@ class _SitterRequestedAppointmentState
             ElevatedButton(
               onPressed: () {
                 Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => SitterRejectedAppointment(),
+                  ),
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,

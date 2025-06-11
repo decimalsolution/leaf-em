@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 
 class SitterConfirmedAppointment extends StatelessWidget {
   const SitterConfirmedAppointment({super.key});
@@ -428,9 +429,10 @@ class SitterConfirmedAppointment extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) {
+        final screenWidth = MediaQuery.of(context).size.width;
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
           ),
           title: Text(
             'Confirm Cancellation',
@@ -457,7 +459,12 @@ class SitterConfirmedAppointment extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => SitterCancelled()),
+                );
+              },
               child: Text(
                 'Yes, Cancel',
                 style: TextStyle(

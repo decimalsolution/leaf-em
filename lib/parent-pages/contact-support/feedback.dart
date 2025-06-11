@@ -145,6 +145,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
             CustomButton(
               text: 'SUBMIT',
               onPressed: () {
+                Navigator.of(context).pop();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(

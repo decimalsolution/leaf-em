@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -459,7 +459,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return BookAppointmnet();
+                              return Bookappointment();
                             },
                           ),
                         );

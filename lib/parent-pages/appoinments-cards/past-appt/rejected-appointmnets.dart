@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class RejectedAppointmnet extends StatefulWidget {
@@ -195,7 +195,7 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return BookAppointmnet();
+                                      return Bookappointment();
                                     },
                                   ),
                                 );
@@ -239,7 +239,7 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return BookAppointmnet();
+                              return Bookappointment();
                             },
                           ),
                         );

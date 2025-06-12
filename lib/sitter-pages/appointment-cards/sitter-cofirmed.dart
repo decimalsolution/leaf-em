@@ -22,14 +22,6 @@ class SitterConfirmedAppointment extends StatelessWidget {
         'time': '12:00 am - 11:00 pm',
         'status': 'confirmed',
       },
-      {
-        'appointmentNo': '#67890',
-        'sitterName': 'Parent 2',
-        'address': '456 Leaf Avenue',
-        'date': '05/06/2025',
-        'time': '10:00 am - 5:00 pm',
-        'status': 'confirmed',
-      },
     ];
 
     return Scaffold(
@@ -220,7 +212,7 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.08,
+                                    horizontal: screenWidth * 0.05,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -235,7 +227,7 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                 child: Text(
                                   'RESCHEDULE',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontFamily: 'Outfit-Medium',
                                     color: Colors.white,
                                   ),
@@ -258,7 +250,7 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.08,
+                                    horizontal: screenWidth * 0.05,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
@@ -271,41 +263,41 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                 child: Text(
                                   'VIEW DETAILS',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontFamily: 'Outfit-Medium',
                                     color: AppColors.darkGreen,
                                   ),
                                 ),
                               ),
-                              Container(
-                                height: screenHeight * 0.04,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  shape: BoxShape.rectangle,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
+                              OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.05,
+                                    vertical: screenHeight * 0.01,
                                   ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
+                                  side: BorderSide(color: AppColors.darkGreen),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
                                   ),
                                 ),
-                                child: IconButton(
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => MainScreen(
-                                              userType: '',
-                                              initialIndex: 3,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => MainScreen(
+                                            userType: '',
+                                            initialIndex: 3,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.03,
+                                  height: screenHeight * 0.03,
                                 ),
                               ),
                             ],

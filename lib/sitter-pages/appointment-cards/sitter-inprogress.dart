@@ -190,12 +190,11 @@ class _SitterInProgressState extends State<SitterInProgress> {
                           Divider(),
                           SizedBox(height: screenHeight * 0.015),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               SizedBox(
-                                width: screenWidth * 0.7,
-                                child: CustomButton(
-                                  text: 'CHECK OUT',
+                                width: screenWidth * 0.65,
+                                child: ElevatedButton(
                                   onPressed: () {
                                     Navigator.push(
                                       context,
@@ -204,36 +203,58 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                       ),
                                     );
                                   },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryButton,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.05,
+                                      vertical: screenHeight * 0.01,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'CHECK OUT',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.white,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              Container(
-                                height: screenHeight * 0.04,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
+                              SizedBox(width: screenWidth * 0.02),
+                              OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.05,
+                                    vertical: screenHeight * 0.01,
                                   ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
+                                  side: BorderSide(color: AppColors.darkGreen),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
                                   ),
                                 ),
-                                child: IconButton(
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => MainScreen(
-                                              userType: '',
-                                              initialIndex: 3,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => MainScreen(
+                                            userType: '',
+                                            initialIndex: 3,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.03,
+                                  height: screenHeight * 0.03,
                                 ),
                               ),
                             ],

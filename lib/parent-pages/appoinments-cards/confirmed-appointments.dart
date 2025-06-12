@@ -406,7 +406,7 @@ class ConfirmedAppointments extends StatelessWidget {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: AppColors.primaryButton,
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.08,
+                                      horizontal: screenWidth * 0.05,
                                       vertical: screenHeight * 0.01,
                                     ),
                                     shape: RoundedRectangleBorder(
@@ -421,7 +421,7 @@ class ConfirmedAppointments extends StatelessWidget {
                                   child: Text(
                                     'RESCHEDULE',
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 12,
                                       fontFamily: 'Outfit-Medium',
                                       color: Colors.white,
                                     ),
@@ -444,7 +444,7 @@ class ConfirmedAppointments extends StatelessWidget {
                                   },
                                   style: OutlinedButton.styleFrom(
                                     padding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.08,
+                                      horizontal: screenWidth * 0.05,
                                       vertical: screenHeight * 0.01,
                                     ),
                                     side: BorderSide(
@@ -459,41 +459,43 @@ class ConfirmedAppointments extends StatelessWidget {
                                   child: Text(
                                     'VIEW DETAILS',
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 12,
                                       fontFamily: 'Outfit-Medium',
                                       color: AppColors.darkGreen,
                                     ),
                                   ),
                                 ),
-                                Container(
-                                  height: screenHeight * 0.04,
-                                  decoration: BoxDecoration(
-                                    color: Colors.transparent,
-                                    shape: BoxShape.rectangle,
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.05,
+                                      vertical: screenHeight * 0.01,
                                     ),
-                                    border: Border.all(
+                                    side: BorderSide(
                                       color: AppColors.darkGreen,
-                                      width: screenWidth * 0.002,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
                                     ),
                                   ),
-                                  child: IconButton(
-                                    onPressed: () {
-                                      Navigator.of(context).push(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => MainScreen(
-                                                userType: '',
-                                                initialIndex: 3,
-                                              ),
-                                        ),
-                                      );
-                                    },
-                                    icon: SvgPicture.asset(
-                                      'assets/icons/chat.svg',
-                                      color: AppColors.darkGreen,
-                                    ),
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  child: SvgPicture.asset(
+                                    'assets/icons/chat.svg',
+                                    color: AppColors.darkGreen,
+                                    width: screenWidth * 0.03,
+                                    height: screenHeight * 0.03,
                                   ),
                                 ),
                               ],

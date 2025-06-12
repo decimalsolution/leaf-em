@@ -38,6 +38,7 @@ class _InProgressState extends State<InProgress> {
       'longitude': '-118.2437',
     },
   ];
+
   Future<void> _openGoogleMaps(String latitude, String longitude) async {
     final url = 'https://www.google.com/maps?q=$latitude,$longitude';
     if (await canLaunch(url)) {
@@ -93,6 +94,7 @@ class _InProgressState extends State<InProgress> {
                       padding: EdgeInsets.all(screenWidth * 0.03),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
                             children: [
@@ -205,48 +207,81 @@ class _InProgressState extends State<InProgress> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  _openGoogleMaps('37.7749', '-122.4194');
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.08,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    _openGoogleMaps(
+                                      appointment['latitude']!,
+                                      appointment['longitude']!,
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryButton,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.03,
+                                      vertical: screenHeight * 0.01,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                child: Text(
-                                  'VIEW LOCATION',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
+                                  child: Text(
+                                    'VIEW LOCATION',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                              OutlinedButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => AppointmentOverview(
-                                            hasChanges: false,
-                                            isAccepted: false,
-                                            showButtons: false,
-                                            showText: false,
-                                          ),
+                              SizedBox(width: screenWidth * 0.02),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => AppointmentOverview(
+                                              hasChanges: false,
+                                              isAccepted: false,
+                                              showButtons: false,
+                                              showText: false,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.03,
+                                      vertical: screenHeight * 0.01,
                                     ),
-                                  );
-                                },
+                                    side: BorderSide(
+                                      color: AppColors.darkGreen,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'VIEW DETAILS',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: screenWidth * 0.02),
+                              OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
+                                    horizontal: screenWidth * 0.03,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
@@ -256,45 +291,54 @@ class _InProgressState extends State<InProgress> {
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'VIEW DETAILS',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: AppColors.darkGreen,
-                                  ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => MainScreen(
+                                            userType: '',
+                                            initialIndex: 3,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.03,
+                                  height: screenHeight * 0.03,
                                 ),
                               ),
-                              Container(
-                                height: screenHeight * 0.04,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => MainScreen(
-                                              userType: '',
-                                              initialIndex: 3,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
+                              // Container(
+                              //   height: screenHeight * 0.04,
+                              //   decoration: BoxDecoration(
+                              //     color: Colors.transparent,
+                              //     borderRadius: BorderRadius.circular(
+                              //       screenWidth * 0.02,
+                              //     ),
+                              //     border: Border.all(
+                              //       color: AppColors.darkGreen,
+                              //       width: screenWidth * 0.002,
+                              //     ),
+                              //   ),
+                              //   child: IconButton(
+                              //     onPressed: () {
+                              //       Navigator.of(context).push(
+                              //         MaterialPageRoute(
+                              //           builder:
+                              //               (context) => MainScreen(
+                              //                 userType: '',
+                              //                 initialIndex: 3,
+                              //               ),
+                              //         ),
+                              //       );
+                              //     },
+                              //     icon: SvgPicture.asset(
+                              //       'assets/icons/chat.svg',
+                              //       color: AppColors.darkGreen,
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],

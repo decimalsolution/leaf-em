@@ -119,8 +119,8 @@ class _SitterMissedAppointmentState extends State<SitterMissedAppointment> {
                                   'Missed',
                                   style: TextStyle(
                                     color: AppColors.coral,
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit',
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
                                   ),
                                 ),
                               ),

@@ -242,22 +242,37 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                           ),
                           SizedBox(height: screenHeight * 0.015),
                           Divider(),
-                          SizedBox(height: screenHeight * 0.015),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              SizedBox(
-                                width: screenWidth * 0.4,
-                                child: CustomButton(
-                                  text: 'REVIEW & TIP',
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => WriteReviewScreen(),
-                                      ),
-                                    );
-                                  },
+                              ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.12,
+                                    vertical: screenHeight * 0.01,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
+                                  ),
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => WriteReviewScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Text(
+                                  'REVIEW & TIP',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Medium',
+                                    color: Colors.white,
+                                  ),
                                 ),
                               ),
                               SizedBox(width: screenWidth * 0.02),
@@ -272,8 +287,8 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.014,
+                                    horizontal: screenWidth * 0.12,
+                                    vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
                                   shape: RoundedRectangleBorder(
@@ -285,13 +300,12 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 child: Text(
                                   'BOOK AGAIN',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 12,
                                     fontFamily: 'Outfit-Medium',
                                     color: AppColors.darkGreen,
                                   ),
                                 ),
                               ),
-                              SizedBox(width: screenWidth * 0.02),
                             ],
                           ),
                         ],

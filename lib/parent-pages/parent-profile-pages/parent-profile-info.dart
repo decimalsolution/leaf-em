@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/change-password.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ParentProfileInfo extends StatefulWidget {
   const ParentProfileInfo({super.key});
@@ -18,6 +19,32 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
   String _currentEditingTarget = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedImages();
+  }
+
+  Future<void> _loadSavedImages() async {
+    final prefs = await SharedPreferences.getInstance();
+    final coverImagePath = prefs.getString('parent_cover_image');
+    final profileImagePath = prefs.getString('parent_profile_image');
+
+    setState(() {
+      if (coverImagePath != null) {
+        _coverImage = File(coverImagePath);
+      }
+      if (profileImagePath != null) {
+        _profileImage = File(profileImagePath);
+      }
+    });
+  }
+
+  Future<void> _saveImagePath(String path, String type) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('parent_${type}_image', path);
+  }
 
   void _showImageSourceActionSheet(String target) {
     _currentEditingTarget = target;
@@ -103,8 +130,10 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
       setState(() {
         if (_currentEditingTarget == 'cover') {
           _coverImage = File(image.path);
+          _saveImagePath(image.path, 'cover');
         } else if (_currentEditingTarget == 'profile') {
           _profileImage = File(image.path);
+          _saveImagePath(image.path, 'profile');
         }
       });
     }
@@ -188,7 +217,7 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
                   child: Stack(
                     alignment: Alignment.bottomRight,
                     children: [
-                      InkWell(
+                      GestureDetector(
                         onTap: () => _showImageSourceActionSheet('profile'),
                         child: CircleAvatar(
                           radius: screenWidth * 0.09,

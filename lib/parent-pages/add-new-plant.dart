@@ -4,6 +4,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -42,27 +43,122 @@ class _AddNewPlantState extends State<AddNewPlant> {
   @override
   void initState() {
     super.initState();
-    // Add listeners to clear errors when text changes
-    plantNameController.addListener(() {
-      if (plantNameController.text.isNotEmpty) {
-        setState(() => plantNameError = null);
+    plantNameController.addListener(_validatePlantName);
+    descriptionController.addListener(_validateDescription);
+    locationController.addListener(_validateLocation);
+    careInstructionsController.addListener(_validateCareInstructions);
+  }
+
+  void _validatePlantName() {
+    setState(() {
+      if (plantNameController.text.isEmpty) {
+        plantNameError = 'Please enter a plant name';
+      } else if (plantNameController.text.length < 3) {
+        plantNameError = 'Plant name must be at least 3 characters long';
+      } else if (!RegExp(
+        r'^[a-zA-Z0-9\s-]+$',
+      ).hasMatch(plantNameController.text)) {
+        plantNameError =
+            'Plant name should contain only letters, numbers, spaces and hyphens';
+      } else {
+        plantNameError = null;
       }
     });
-    descriptionController.addListener(() {
-      if (descriptionController.text.isNotEmpty) {
-        setState(() => descriptionError = null);
+  }
+
+  void _validateDescription() {
+    setState(() {
+      if (descriptionController.text.isEmpty) {
+        descriptionError = 'Please enter a plant description';
+      } else if (descriptionController.text.length < 10) {
+        descriptionError = 'Description must be at least 10 characters long';
+      } else if (descriptionController.text.length > 500) {
+        descriptionError = 'Description cannot exceed 500 characters';
+      } else {
+        descriptionError = null;
       }
     });
-    locationController.addListener(() {
-      if (locationController.text.isNotEmpty) {
-        setState(() => locationError = null);
+  }
+
+  void _validateLocation() {
+    setState(() {
+      if (locationController.text.isEmpty) {
+        locationError = 'Please enter the plant location';
+      } else if (locationController.text.length < 3) {
+        locationError = 'Location must be at least 3 characters long';
+      } else if (!RegExp(
+        r'^[a-zA-Z0-9\s-]+$',
+      ).hasMatch(locationController.text)) {
+        locationError =
+            'Location should contain only letters, numbers, spaces and hyphens';
+      } else {
+        locationError = null;
       }
     });
-    careInstructionsController.addListener(() {
-      if (careInstructionsController.text.isNotEmpty) {
-        setState(() => careInstructionsError = null);
+  }
+
+  void _validateCareInstructions() {
+    setState(() {
+      if (careInstructionsController.text.isEmpty) {
+        careInstructionsError = 'Please enter care instructions';
+      } else if (careInstructionsController.text.length < 10) {
+        careInstructionsError =
+            'Care instructions must be at least 10 characters long';
+      } else if (careInstructionsController.text.length > 1000) {
+        careInstructionsError =
+            'Care instructions cannot exceed 1000 characters';
+      } else {
+        careInstructionsError = null;
       }
     });
+  }
+
+  void _validateCategory() {
+    setState(() {
+      if (selectedCategory == null) {
+        categoryError = 'Please select a plant category';
+      } else {
+        categoryError = null;
+      }
+    });
+  }
+
+  void _validateAddress() {
+    setState(() {
+      if (selectedAddress == null) {
+        addressError = 'Please select a plant address';
+      } else {
+        addressError = null;
+      }
+    });
+  }
+
+  void _validateImage() {
+    setState(() {
+      if (_image == null) {
+        imageError = 'Please add a plant photo';
+      } else {
+        imageError = null;
+      }
+    });
+  }
+
+  bool _validateForm() {
+    _validatePlantName();
+    _validateDescription();
+    _validateLocation();
+    _validateCareInstructions();
+    _validateCategory();
+    _validateAddress();
+    _validateImage();
+
+    return plantNameError == null &&
+        descriptionError == null &&
+        locationError == null &&
+        careInstructionsError == null &&
+        categoryError == null &&
+        addressError == null &&
+        imageError == null;
   }
 
   void _removeOverlay() {
@@ -256,56 +352,6 @@ class _AddNewPlantState extends State<AddNewPlant> {
       });
       Navigator.of(context).pop();
     }
-  }
-
-  bool _validateForm() {
-    bool isValid = true;
-    setState(() {
-      plantNameError = null;
-      categoryError = null;
-      descriptionError = null;
-      addressError = null;
-      locationError = null;
-      careInstructionsError = null;
-      imageError = null;
-
-      if (plantNameController.text.trim().isEmpty) {
-        plantNameError = 'Please enter a plant name';
-        isValid = false;
-      }
-
-      if (selectedCategory == null) {
-        categoryError = 'Please select a plant category';
-        isValid = false;
-      }
-
-      if (descriptionController.text.trim().isEmpty) {
-        descriptionError = 'Please enter a plant description';
-        isValid = false;
-      }
-
-      if (selectedAddress == null) {
-        addressError = 'Please select a plant address';
-        isValid = false;
-      }
-
-      if (locationController.text.trim().isEmpty) {
-        locationError = 'Please enter the plant location';
-        isValid = false;
-      }
-
-      if (careInstructionsController.text.trim().isEmpty) {
-        careInstructionsError = 'Please enter care instructions';
-        isValid = false;
-      }
-
-      if (_image == null) {
-        imageError = 'Please add a plant photo';
-        isValid = false;
-      }
-    });
-
-    return isValid;
   }
 
   @override
@@ -1012,6 +1058,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 horizontal: size.width * 0.04,
               ),
             ),
+            onChanged: (value) {
+              if (label == "Enter your Plant Name") {
+                _validatePlantName();
+              } else if (label == "Enter your Plant Location") {
+                _validateLocation();
+              }
+            },
           ),
         ],
       ),
@@ -1095,6 +1148,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 vertical: size.height * 0.01,
               ),
             ),
+            onChanged: (value) {
+              if (label == "Description") {
+                _validateDescription();
+              } else if (label == "Enter Care Instructions") {
+                _validateCareInstructions();
+              }
+            },
           ),
         ],
       ),

@@ -62,11 +62,11 @@ class _SelectPlantsState extends State<SelectPlants> {
               child: Column(
                 children: [
                   Text(
-                    'Select Plants',
+                    'SELECT PLANTS',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       color: AppColors.lightGreen,
-                      fontFamily: 'Unbounded-Medium',
+                      fontFamily: 'Unbounded-Bold',
                     ),
                   ),
                   SizedBox(height: size.height * 0.01),

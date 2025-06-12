@@ -6,6 +6,8 @@ import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:intl/intl.dart';
 
 class RequestedAppointment extends StatefulWidget {
   const RequestedAppointment({super.key});
@@ -16,6 +18,39 @@ class RequestedAppointment extends StatefulWidget {
 
 class _RequestedAppointmentState extends State<RequestedAppointment> {
   bool hasRequestedAppointment = true;
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> appointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchAppointments();
+  }
+
+  Future<void> _fetchAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments();
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      print('data: $data');
+      setState(() {
+        appointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasRequestedAppointment = appointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasRequestedAppointment = false;
+      });
+    }
+  }
 
   void _showPopupMenu(
     BuildContext context,
@@ -102,24 +137,6 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    List<Map<String, dynamic>> appointments = [
-      {
-        'appointmentNo': '#12345',
-        'sitterName': 'Sitter A',
-        'address': '123 Green Street',
-        'date': '02/06/2025',
-        'time': '12:00 am - 11:00 pm',
-        'status': 'pending',
-      },
-      {
-        'appointmentNo': '#67890',
-        'sitterName': 'Sitter B',
-        'address': '456 Leaf Avenue',
-        'date': '05/06/2025',
-        'time': '10:00 am - 5:00 pm',
-        'status': 'accepted',
-      },
-    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -141,7 +158,16 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
         ),
       ),
       body:
-          hasRequestedAppointment
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasRequestedAppointment
               ? ListView.builder(
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.03,
@@ -150,7 +176,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                 itemCount: appointments.length,
                 itemBuilder: (context, index) {
                   var appointment = appointments[index];
-                  final status = appointment['status'];
+                  final status = appointment['status'] ?? 'pending';
                   return InkWell(
                     onTap: () {
                       Navigator.of(context).push(
@@ -191,7 +217,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Appointment No. ${appointment['appointmentNo']}',
+                                          'Appointment No. ${appointment['appointmentNo'] ?? appointment['_id'].substring(0, 6) ?? ''}',
                                           style: TextStyle(
                                             fontSize: 14,
                                             fontFamily: 'Outfit',
@@ -199,7 +225,9 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                           ),
                                         ),
                                         Text(
-                                          appointment['sitterName'],
+                                          appointment['plant_sitter'] != null
+                                              ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                              : '',
                                           style: TextStyle(
                                             fontSize: 18,
                                             fontFamily: 'Outfit-Bold',
@@ -273,7 +301,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                 SizedBox(width: screenWidth * 0.02),
                                 Expanded(
                                   child: Text(
-                                    appointment['address'],
+                                    appointment['location'] ?? 'No address',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontFamily: 'Outfit',
@@ -292,7 +320,16 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                 ),
                                 SizedBox(width: screenWidth * 0.02),
                                 Text(
-                                  appointment['date'],
+                                  appointment['appointment_start_date'] !=
+                                              null &&
+                                          appointment['appointment_start_date'] !=
+                                              '' &&
+                                          appointment['appointment_end_date'] !=
+                                              null &&
+                                          appointment['appointment_end_date'] !=
+                                              ''
+                                      ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                      : '',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontFamily: 'Outfit',
@@ -303,7 +340,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                 Icon(Icons.access_time, color: Colors.grey),
                                 SizedBox(width: screenWidth * 0.02),
                                 Text(
-                                  appointment['time'],
+                                  appointment['time'] ?? '08:00 AM - 05:00 PM',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.black87,

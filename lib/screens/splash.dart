@@ -1,20 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_event.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/screens/sign-in.dart';
-import 'package:leaf_em/services/auth_service.dart';
-import 'package:leaf_em/services/auth_storage.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
-import 'package:leaf_em/sitter-pages/quiz-screens/quiz-timeout-screen.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';
 
 class SplashScreen extends StatefulWidget {

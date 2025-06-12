@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -15,19 +16,16 @@ class AppointmentDateTime extends StatefulWidget {
 }
 
 class _AppointmentDateTimeState extends State<AppointmentDateTime> {
-  DateTimeRange _selectedDateRange = DateTimeRange(
-    start: DateTime.now(),
-    end: DateTime.now(),
-  );
+  DateTimeRange _selectedDateRange = ServiceSelectionState().selectedDateRange;
   String _dateRangeText = '';
-  TimeOfDay _startTime = const TimeOfDay(hour: 12, minute: 0);
-  TimeOfDay _endTime = const TimeOfDay(hour: 13, minute: 0);
-  bool _isRecurring = false;
+  TimeOfDay _startTime = ServiceSelectionState().startTime;
+  TimeOfDay _endTime = ServiceSelectionState().endTime;
+  bool _isRecurring = ServiceSelectionState().isRecurring;
   bool _hasSelectedDate = false;
-  String _recurrencePattern = '';
-  String _endCondition = '';
-  DateTime? _selectedEndDate;
-  int? _occurrenceCount;
+  String _recurrencePattern = ServiceSelectionState().recurrencePattern;
+  String _endCondition = ServiceSelectionState().endCondition;
+  DateTime? _selectedEndDate = ServiceSelectionState().selectedEndDate;
+  int? _occurrenceCount = ServiceSelectionState().occurrenceCount;
 
   @override
   void initState() {
@@ -71,6 +69,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
             ),
             dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
           ),
+
           child: child!,
         );
       },
@@ -89,6 +88,21 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _startTime,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.mediumGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.lightGreen,
+            ),
+            // typography:
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null) {
       setState(() {
@@ -102,6 +116,21 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _endTime,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.mediumGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.lightGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null &&
         picked.hour >= _startTime.hour &&
@@ -121,6 +150,34 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     return time.format(context);
   }
 
+  String? _validateAppointment() {
+    if (!_hasSelectedDate) {
+      return 'Please select an appointment date.';
+    }
+    // Time validation is already handled in pickers, but double-check
+    if (_endTime.hour < _startTime.hour ||
+        (_endTime.hour == _startTime.hour &&
+            _endTime.minute <= _startTime.minute)) {
+      return 'End time must be after start time.';
+    }
+    if (_isRecurring) {
+      if (_recurrencePattern.isEmpty) {
+        return 'Please select a recurrence pattern.';
+      }
+      if (_endCondition.isEmpty) {
+        return 'Please select an end condition for recurrence.';
+      }
+      if (_endCondition == 'Date' && _selectedEndDate == null) {
+        return 'Please select an end date for recurrence.';
+      }
+      if (_endCondition == 'Occurrences' &&
+          (_occurrenceCount == null || _occurrenceCount! <= 0)) {
+        return 'Please enter a valid number of occurrences.';
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -132,6 +189,13 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
         child: CustomButton(
           text: 'CONTINUE',
           onPressed: () {
+            final error = _validateAppointment();
+            if (error != null) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(error)));
+              return;
+            }
             Navigator.of(
               context,
             ).push(MaterialPageRoute(builder: (context) => const Summary()));
@@ -140,7 +204,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+          padding: EdgeInsets.all(screenWidth * 0.03),
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,11 +213,11 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Date And Time',
+                      'DATE AND TIME',
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 16,
                         color: AppColors.lightGreen,
-                        fontFamily: 'Unbounded-Medium',
+                        fontFamily: 'Unbounded-Bold',
                       ),
                     ),
                   ],

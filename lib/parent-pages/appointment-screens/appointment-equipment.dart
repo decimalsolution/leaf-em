@@ -3,6 +3,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/services/chemical_equipment_service.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class AppointmentEquipment extends StatefulWidget {
   const AppointmentEquipment({super.key});
@@ -12,18 +14,46 @@ class AppointmentEquipment extends StatefulWidget {
 }
 
 class _AppointmentEquipmentState extends State<AppointmentEquipment> {
-  final Map<String, bool> _equipmentSelections = {
-    'Watering Can': false,
-    'Plant Mister': false,
-    'Pruning Shears': false,
-    'Garden Gloves': false,
-    'Trowel': false,
-    'Plant Stakes': false,
-    'Fertilizer': false,
-    'Pesticides': false,
-    'Fungicides': false,
-    'Potting Soil': false,
-  };
+  Map<String, dynamic> _equipmentSelections = {};
+  bool _isLoading = true;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchChemicalEquipments();
+  }
+
+  Future<void> _fetchChemicalEquipments() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final service = ChemicalEquipmentService();
+    final result = await service.fetchChemicalEquipments();
+    if (result['success'] == true && result['data'] is List) {
+      final List<dynamic> items = result['data'];
+      print('items: $items');
+      setState(() {
+        _equipmentSelections = {
+          for (var item in items)
+            (item is String ? item : (item['_id'] ?? '').toString()): {
+              ...item,
+              'selected': ServiceSelectionState().selectedChemicalEquipment
+                  .contains(
+                    (item is String ? item : (item['_id'] ?? '').toString()),
+                  ),
+            },
+        };
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _errorMessage = result['message'] ?? 'Failed to load equipment.';
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +81,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
       // ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+          padding: EdgeInsets.all(screenWidth * 0.03),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
@@ -60,11 +90,11 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Equipment/Chemicals',
+                    'EQUIPMENT/CHEMICALS',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 16,
                       color: AppColors.lightGreen,
-                      fontFamily: 'Unbounded-Medium',
+                      fontFamily: 'Unbounded-Bold',
                     ),
                   ),
                 ],
@@ -82,39 +112,65 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
               ),
               SizedBox(height: screenHeight * 0.015),
               Expanded(
-                child: ListView(
-                  children:
-                      _equipmentSelections.keys.map((equipment) {
-                        return CheckboxListTile(
-                          title: Text(
-                            equipment,
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 18,
-                              fontFamily: 'Outfit-Regular',
-                            ),
+                child:
+                    _isLoading
+                        ? Center(child: CircularProgressIndicator())
+                        : _errorMessage != null
+                        ? Center(
+                          child: Text(
+                            _errorMessage!,
+                            style: TextStyle(color: Colors.red),
                           ),
-                          value: _equipmentSelections[equipment],
-                          onChanged: (bool? value) {
-                            setState(() {
-                              _equipmentSelections[equipment] = value ?? false;
-                            });
-                          },
-                          activeColor: AppColors.mediumGreen,
-                          checkColor: Colors.white,
-                          controlAffinity: ListTileControlAffinity.leading,
-                        );
-                      }).toList(),
-                ),
+                        )
+                        : ListView(
+                          children:
+                              _equipmentSelections.keys.map((equipment) {
+                                return ListTileTheme(
+                                  horizontalTitleGap: 0,
+                                  contentPadding: EdgeInsets.zero,
+                                  child: CheckboxListTile(
+                                    dense: true,
+                                    checkboxScaleFactor: 0.8,
+                                    title: Text(
+                                      _equipmentSelections[equipment]['name'] ??
+                                          '',
+                                      style: TextStyle(
+                                        color: Colors.black,
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Regular',
+                                      ),
+                                    ),
+                                    value:
+                                        _equipmentSelections[equipment]['selected'] ??
+                                        false,
+                                    onChanged: (bool? value) {
+                                      setState(() {
+                                        _equipmentSelections[equipment] = {
+                                          ..._equipmentSelections[equipment],
+                                          'selected': value ?? false,
+                                        };
+                                      });
+                                    },
+                                    activeColor: AppColors.mediumGreen,
+                                    checkColor: Colors.white,
+                                    controlAffinity:
+                                        ListTileControlAffinity.leading,
+                                  ),
+                                );
+                              }).toList(),
+                        ),
               ),
               CustomButton(
                 text: 'CONTINUE',
                 onPressed: () {
-                  // List<String> selectedEquipment =
-                  //       _equipmentSelections.entries
-                  //           .where((entry) => entry.value)
-                  //           .map((entry) => entry.key)
-                  //           .toList();
+                  // Store selected equipment objects
+                  final selectedEquipment =
+                      _equipmentSelections.entries
+                          .where((entry) => entry.value['selected'] == true)
+                          .map((entry) => entry.value)
+                          .toList();
+                  ServiceSelectionState().selectedChemicalEquipment =
+                      selectedEquipment;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => AppointmentDateTime(),

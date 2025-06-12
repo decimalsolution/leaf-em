@@ -5,6 +5,7 @@ import 'package:leaf_em/dialogue-boxes/indoor-potted-dialog.dart';
 import 'package:leaf_em/dialogue-boxes/outdoor-potted-dialog.dart';
 // import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-plants.dart';
+import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 
@@ -26,25 +27,15 @@ class PottedPlants extends StatefulWidget {
 }
 
 class _PottedPlantsState extends State<PottedPlants> {
-  String? _selectedOption;
+  dynamic _selectedOption;
   double _wateringCost = 0.0;
   double _additionalServicesCost = 0.0;
   double _totalCost = 0.0;
   List<dynamic> indoorPottedServices = [];
   List<dynamic> outdoorPottedServices = [];
 
-  late Map<String, double> _pricing;
+  late Map<String, dynamic> _pricing;
 
-  final Map<String, double> _additionalServicesPricing = {
-    'Trim/Prune': 2.00,
-    'Mist': 0.50,
-    'Pest Control': 3.00,
-    'Repotting': 5.00,
-    'Consultation': 10.00,
-    'Fertilize': 2.50,
-    'Dust Leaves': 1.50,
-    'Propagation': 4.00,
-  };
   List<dynamic> _selectedAdditionalServices = [];
   int _numberOfPlantsForAdditionalServices = 0;
 
@@ -53,15 +44,17 @@ class _PottedPlantsState extends State<PottedPlants> {
     super.initState();
     _pricing = {
       for (var service in widget.services)
-        service['service']['name'] as String:
-            (service['rate'] as num?)?.toDouble() ?? 0.0,
+        service['service']['_id'] as String: service,
     };
     _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
     _selectedAdditionalServices =
         ServiceSelectionState().selectedAdditionalServices;
     _numberOfPlantsForAdditionalServices =
         ServiceSelectionState().numberOfPlantsForAdditionalServices;
-    _wateringCost = _selectedOption != null ? _pricing[_selectedOption]! : 0.0;
+    _wateringCost =
+        _selectedOption != null
+            ? (_pricing[_selectedOption]!['rate'] as num?)?.toDouble() ?? 0.0
+            : 0.0;
     _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
     _updateTotalCost();
 
@@ -85,16 +78,21 @@ class _PottedPlantsState extends State<PottedPlants> {
 
   void _updateWateringCost(String? option) {
     setState(() {
-      _selectedOption = option;
-      _wateringCost = option != null ? _pricing[option]! : 0.0;
+      _selectedOption = _pricing[option];
+      _wateringCost =
+          option != null
+              ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
+              : 0.0;
       _updateTotalCost();
-      ServiceSelectionState().selectedPottedPlantOption = option;
+      ServiceSelectionState().selectedPottedPlantOption = _pricing[option];
       ServiceSelectionState().wateringCost = _wateringCost;
     });
   }
 
   void _updateTotalCost() {
     setState(() {
+      print('additional services cost: $_additionalServicesCost');
+      print('watering cost: $_wateringCost');
       _totalCost = _wateringCost + _additionalServicesCost;
       ServiceSelectionState().totalPottedCost = _totalCost;
     });
@@ -105,7 +103,6 @@ class _PottedPlantsState extends State<PottedPlants> {
       context: context,
       selectedServices: _selectedAdditionalServices,
       allServices: indoorPottedServices,
-      pricing: _additionalServicesPricing,
       initialPlantCount: _numberOfPlantsForAdditionalServices,
       onConfirm: (selected, count, cost) {
         setState(() {
@@ -127,7 +124,6 @@ class _PottedPlantsState extends State<PottedPlants> {
       context: context,
       selectedServices: _selectedAdditionalServices,
       allServices: outdoorPottedServices,
-      servicePricing: _additionalServicesPricing,
       initialPlantCount: _numberOfPlantsForAdditionalServices,
       onConfirm: (selected, count, cost) {
         setState(() {
@@ -220,32 +216,47 @@ class _PottedPlantsState extends State<PottedPlants> {
               ),
             ),
             SizedBox(height: screenHeight * 0.01),
-            ..._pricing.keys.map((option) {
-              return RadioListTile<String>(
-                title: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      option,
-                      style: TextStyle(
-                        fontFamily: 'Outfit-Light',
-                        fontSize: 14,
-                      ),
-                    ),
-                    Text(
-                      '\$${(_pricing[option]!).toStringAsFixed(2)}',
-                      style: const TextStyle(
-                        fontFamily: 'Outfit-Light',
-                        fontSize: 16,
-                      ),
-                    ),
-                  ],
+            ..._pricing.entries.map((entry) {
+              return Theme(
+                data: ThemeData.light().copyWith(
+                  listTileTheme: ListTileThemeData(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    horizontalTitleGap: 0,
+                  ),
                 ),
-                value: option,
-                groupValue: _selectedOption,
-                onChanged: (value) => _updateWateringCost(value),
-                activeColor: AppColors.primaryButton,
+                child: RadioListTile<String>(
+                  dense: true,
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        StringUtils.capitalizeWords(
+                          entry.value['service']['name'],
+                        ),
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Light',
+                          fontSize: 14,
+                        ),
+                      ),
+                      Text(
+                        '\$${(entry.value['rate'] as num?)?.toDouble() ?? 0.0}',
+                        style: const TextStyle(
+                          fontFamily: 'Outfit-Light',
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                  value: entry.key,
+                  groupValue:
+                      _selectedOption != null
+                          ? _selectedOption['service']['_id']
+                          : null,
+                  onChanged: (value) => _updateWateringCost(value),
+                  activeColor: AppColors.primaryButton,
+                ),
               );
             }),
             SizedBox(height: screenHeight * 0.02),
@@ -301,14 +312,16 @@ class _PottedPlantsState extends State<PottedPlants> {
                     SizedBox(height: 8),
                     ..._selectedAdditionalServices.map<Widget>((service) {
                       final name = service['service']['name'];
-                      final price = _additionalServicesPricing[name] ?? 0.0;
+                      final price = service['rate'] ?? 0.0;
+                      final totalPrice =
+                          price * _numberOfPlantsForAdditionalServices;
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 2.0),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              name,
+                              StringUtils.capitalizeWords(name),
                               style: TextStyle(
                                 fontSize: 15,
                                 fontFamily: 'Outfit',
@@ -316,7 +329,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                               ),
                             ),
                             Text(
-                              '\$${price.toStringAsFixed(2)}',
+                              '\$${totalPrice.toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontFamily: 'Outfit-Bold',
@@ -334,6 +347,12 @@ class _PottedPlantsState extends State<PottedPlants> {
             Center(
               child: TextButton.icon(
                 onPressed: () {
+                  if (_selectedOption == null) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Please select an option first')),
+                    );
+                    return;
+                  }
                   showAdditionalServicesDialog(
                     context,
                     type: 'potted',
@@ -345,13 +364,19 @@ class _PottedPlantsState extends State<PottedPlants> {
                 },
                 icon: Icon(
                   Icons.add,
-                  color: AppColors.darkGreen,
+                  color:
+                      _selectedOption == null
+                          ? AppColors.gray.withOpacity(0.5)
+                          : AppColors.darkGreen,
                   size: screenWidth * 0.05,
                 ),
                 label: Text(
                   "ADD ADDITIONAL SERVICES",
                   style: TextStyle(
-                    color: AppColors.darkGreen,
+                    color:
+                        _selectedOption == null
+                            ? AppColors.gray.withOpacity(0.5)
+                            : AppColors.darkGreen,
                     fontFamily: 'Outfit-Bold',
                     fontSize: 16,
                   ),

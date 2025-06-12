@@ -91,26 +91,6 @@ class _RequestServicesState extends State<RequestServices> {
       canPop: true,
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        // appBar: AppBar(
-        //   backgroundColor: Colors.transparent,
-        //   elevation: 0,
-        //   automaticallyImplyLeading: false,
-        //   titleSpacing: screenWidth * -0.03,
-        //   leading: IconButton(
-        //     icon: Icon(Icons.arrow_back_ios, color: AppColors.mediumGreen),
-        //     onPressed: () {
-        //       Navigator.pop(context);
-        //     },
-        //   ),
-        //   title: Text(
-        //     "Request Services",
-        //     style: TextStyle(
-        //       color: AppColors.mediumGreen,
-        //       fontSize: 24,
-        //       fontFamily: 'Unbounded-Bold',
-        //     ),
-        //   ),
-        // ),
         body: SafeArea(
           child: Padding(
             padding: EdgeInsets.all(screenWidth * 0.03),
@@ -118,11 +98,11 @@ class _RequestServicesState extends State<RequestServices> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Text(
-                  'Request Services',
+                  'REQUEST SERVICES',
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 16,
                     color: AppColors.lightGreen,
-                    fontFamily: 'Unbounded-Medium',
+                    fontFamily: 'Unbounded-Bold',
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.01),
@@ -130,7 +110,7 @@ class _RequestServicesState extends State<RequestServices> {
                 SizedBox(height: screenHeight * 0.02),
                 Center(
                   child: Container(
-                    width: screenWidth * 0.7,
+                    width: screenWidth * 0.8,
                     height: screenHeight * 0.075,
                     margin: EdgeInsets.symmetric(
                       horizontal: screenWidth * 0.07,
@@ -162,33 +142,30 @@ class _RequestServicesState extends State<RequestServices> {
                   )
                 else
                   Flexible(
-                    child: SingleChildScrollView(
-                      child: SizedBox(
-                        height:
-                            screenHeight *
-                            0.7, // Ensures enough space for scrolling
-                        child:
-                            isPotted
-                                ? PottedPlants(
-                                  services: sitterServicesPotted,
-                                  allServices: sitterServices,
-                                  selectedItems:
-                                      ServiceSelectionState().selectedPotted,
-                                  onSelectionChanged: (items) {
-                                    ServiceSelectionState().selectedPotted =
-                                        items;
-                                  },
-                                )
-                                : BedGarden(
-                                  services: sitterServicesBedGarden,
-                                  allServices: sitterServices,
-                                  selectedItems:
-                                      ServiceSelectionState().selectedBedGarden,
-                                  onSelectionChanged: (items) {
-                                    ServiceSelectionState().selectedBedGarden =
-                                        items;
-                                  },
-                                ),
+                    child: SizedBox(
+                      height: screenHeight * 0.7,
+                      child: IndexedStack(
+                        index: isPotted ? 0 : 1,
+                        children: [
+                          PottedPlants(
+                            services: sitterServicesPotted,
+                            allServices: sitterServices,
+                            selectedItems:
+                                ServiceSelectionState().selectedPotted,
+                            onSelectionChanged: (items) {
+                              ServiceSelectionState().selectedPotted = items;
+                            },
+                          ),
+                          BedGarden(
+                            services: sitterServicesBedGarden,
+                            allServices: sitterServices,
+                            selectedItems:
+                                ServiceSelectionState().selectedBedGarden,
+                            onSelectionChanged: (items) {
+                              ServiceSelectionState().selectedBedGarden = items;
+                            },
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -224,7 +201,7 @@ class _RequestServicesState extends State<RequestServices> {
             text,
             style: TextStyle(
               color: isSelected ? Colors.white : Colors.black,
-              fontFamily: 'Outfit-Thin',
+              fontFamily: isSelected ? 'Outfit-Medium' : 'Outfit-Thin',
               fontWeight: FontWeight.w900,
               fontSize: 16,
             ),

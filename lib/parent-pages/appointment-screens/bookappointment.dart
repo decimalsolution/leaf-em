@@ -261,9 +261,9 @@ class _BookappointmentState extends State<Bookappointment> {
               Text(
                 'BOOK AN APPOINTMENT',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 16,
                   color: AppColors.lightGreen,
-                  fontFamily: 'Unbounded-Medium',
+                  fontFamily: 'Unbounded-Bold',
                 ),
               ),
               SizedBox(height: screenHeight * 0.01),
@@ -278,6 +278,7 @@ class _BookappointmentState extends State<Bookappointment> {
                 onLocationChanged: (value) {
                   setState(() {
                     selectedLocation = value ?? "Location";
+                    ServiceSelectionState().selectedLocation = value;
                     if (value != null && value != "Location") {
                       _getCurrentLocation();
                     } else {
@@ -343,6 +344,7 @@ class _BookappointmentState extends State<Bookappointment> {
                     );
                   },
                   onSendRequest: (sitter) {
+                    ServiceSelectionState().sitterId = sitter.id;
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder:

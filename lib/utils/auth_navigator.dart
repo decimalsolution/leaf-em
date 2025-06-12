@@ -28,10 +28,12 @@ Future<void> checkAuthAndNavigate(
     final authService = AuthService();
     final result = await authService.getMe();
     if (result['success'] == true) {
+      print('result: ${result['data']}');
       final userJson = result['data'];
       currentUser = User.fromJson(userJson);
     }
   }
+
   if (currentUser != null) {
     context.read<UserBloc>().add(SetUser(currentUser));
     final String userType =
@@ -75,6 +77,17 @@ Future<void> checkAuthAndNavigate(
             MaterialPageRoute(builder: (context) => CheckrPendingScreen()),
           );
         } else {
+          if (currentUser.isOnboarded) {
+            print('isOnboarded');
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        MainScreen(userType: userType, initialIndex: 0),
+              ),
+            );
+            return;
+          }
           if (currentUser.recentAttempts >= 30) {
             final unlockTime =
                 currentUser.lastAttemptTime != null

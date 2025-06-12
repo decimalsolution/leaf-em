@@ -415,6 +415,7 @@ class ConfirmedAppointments extends StatelessWidget {
                                       builder:
                                           (context) => AppointmentOverview(
                                             showButtonsAndText: false,
+                                            appointmentId: "",
                                           ),
                                     ),
                                   );

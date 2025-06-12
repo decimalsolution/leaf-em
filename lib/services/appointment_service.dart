@@ -75,4 +75,72 @@ class AppointmentService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Cancels an appointment by sending a PATCH request to /appointments/:id/cancel
+  Future<Map<String, dynamic>> cancelAppointment(String appointmentId) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/cancel',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Appointment cancelled',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to cancel appointment',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Fetches a specific appointment by ID from the /appointments/:id endpoint
+  Future<Map<String, dynamic>> fetchAppointmentById(
+    String appointmentId,
+  ) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/appointments/$appointmentId',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Fetched successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch appointment',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

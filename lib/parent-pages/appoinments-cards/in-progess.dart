@@ -236,6 +236,7 @@ class _InProgressState extends State<InProgress> {
                                       builder:
                                           (context) => AppointmentOverview(
                                             showButtonsAndText: false,
+                                            appointmentId: "",
                                           ),
                                     ),
                                   );

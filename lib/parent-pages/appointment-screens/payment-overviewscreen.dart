@@ -58,7 +58,7 @@ class PaymentOverviewScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
-                        return const AppointmentOverview();
+                        return const AppointmentOverview(appointmentId: "");
                       },
                     ),
                   );

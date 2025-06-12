@@ -247,6 +247,7 @@ class SitterConfirmedAppointment extends StatelessWidget {
                                       builder:
                                           (context) => AppointmentOverview(
                                             showButtonsAndText: false,
+                                            appointmentId: "",
                                           ),
                                     ),
                                   );

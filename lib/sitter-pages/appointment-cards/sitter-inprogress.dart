@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class SitterInProgress extends StatefulWidget {
   const SitterInProgress({super.key});
@@ -218,7 +219,17 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                   ),
                                 ),
                                 child: IconButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
                                   icon: SvgPicture.asset(
                                     'assets/icons/chat.svg',
                                     color: AppColors.darkGreen,

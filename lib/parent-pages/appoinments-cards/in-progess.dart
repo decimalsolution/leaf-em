@@ -5,6 +5,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.da
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -277,7 +278,17 @@ class _InProgressState extends State<InProgress> {
                                   ),
                                 ),
                                 child: IconButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
                                   icon: SvgPicture.asset(
                                     'assets/icons/chat.svg',
                                     color: AppColors.darkGreen,

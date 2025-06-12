@@ -419,7 +419,17 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                     ),
                                   ),
                                   child: IconButton(
-                                    onPressed: () {},
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => MainScreen(
+                                                userType: '',
+                                                initialIndex: 3,
+                                              ),
+                                        ),
+                                      );
+                                    },
                                     icon: SvgPicture.asset(
                                       'assets/icons/chat.svg',
                                       color: AppColors.darkGreen,

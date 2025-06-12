@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class PendingAppointments extends StatefulWidget {
   const PendingAppointments({super.key});
@@ -307,7 +308,17 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                   ),
                                 ),
                                 child: IconButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
                                   icon: SvgPicture.asset(
                                     'assets/icons/chat.svg',
                                     color: AppColors.darkGreen,

@@ -4,7 +4,6 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/utils/validators.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});

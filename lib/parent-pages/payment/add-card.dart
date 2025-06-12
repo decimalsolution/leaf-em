@@ -228,7 +228,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   CustomTextInput(
-                    placeholder: '**** **** **** 1234',
+                    placeholder: '4242 4242 4242 4242',
                     maxLines: 1,
                     keyboardType: TextInputType.number,
                     controller: _cardNumberController,

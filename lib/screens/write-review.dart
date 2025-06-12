@@ -102,7 +102,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                 MediaQuery.of(context).size.height -
                 MediaQuery.of(context).padding.top -
                 kToolbarHeight -
-                (screenWidth * 0.06), // Account for padding
+                (screenWidth * 0.06),
           ),
           child: IntrinsicHeight(
             child: Column(

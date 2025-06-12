@@ -127,10 +127,15 @@ class _AvailabilityState extends State<Availability> {
                   borderRadius: BorderRadius.circular(screenWidth * 0.03),
                 ),
                 child: TableCalendar(
-                  firstDay: DateTime.utc(2020, 1, 1),
+                  firstDay: DateTime.now(),
                   lastDay: DateTime.utc(2030, 12, 31),
                   availableCalendarFormats: const {
                     CalendarFormat.month: 'Month',
+                  },
+                  enabledDayPredicate: (day) {
+                    return day.isAfter(
+                      DateTime.now().subtract(const Duration(days: 1)),
+                    );
                   },
                   headerStyle: HeaderStyle(
                     titleCentered: true,

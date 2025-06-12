@@ -288,7 +288,9 @@ class _TipScreenState extends State<TipScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.neutralBeige,
                       foregroundColor: Colors.black,

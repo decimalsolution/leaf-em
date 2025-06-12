@@ -23,12 +23,36 @@ class BirthdayScreen extends StatefulWidget {
 class _BirthdayScreenState extends State<BirthdayScreen> {
   DateTime? selectedDate;
   File? _image;
+  String? dobError;
+
+  void _validateDOB() {
+    setState(() {
+      if (selectedDate == null) {
+        dobError = 'Please select a date of birth';
+      } else {
+        final today = DateTime.now();
+        final age =
+            today.year -
+            selectedDate!.year -
+            (today.month < selectedDate!.month ||
+                    (today.month == selectedDate!.month &&
+                        today.day < selectedDate!.day)
+                ? 1
+                : 0);
+
+        if (age < 18) {
+          dobError = 'You must be at least 18 years old';
+        } else {
+          dobError = null;
+        }
+      }
+    });
+  }
 
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       keyboardType: TextInputType.datetime,
-
       initialDate:
           selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1925),
@@ -39,6 +63,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       setState(() {
         selectedDate = picked;
       });
+      _validateDOB();
     }
   }
 
@@ -673,48 +698,70 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: AppColors.darkGreen,
+                                    color:
+                                        dobError != null
+                                            ? Colors.red
+                                            : AppColors.darkGreen,
                                   ),
                                   borderRadius: BorderRadius.circular(
                                     size.width * 0.03,
                                   ),
                                 ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Text(
-                                          selectedDate == null
-                                              ? "Select Birth Date"
-                                              : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            color: Colors.black,
-                                            fontFamily: 'Outfit-Thin',
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                        if (selectedDate == null)
-                                          Text(
-                                            ' *',
-                                            style: TextStyle(
-                                              color: AppColors.coral,
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w900,
+                                        Row(
+                                          children: [
+                                            Text(
+                                              selectedDate == null
+                                                  ? "Select Birth Date"
+                                                  : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                color: Colors.black,
+                                                fontFamily: 'Outfit-Thin',
+                                                fontWeight: FontWeight.w900,
+                                              ),
                                             ),
-                                          ),
+                                            if (selectedDate == null)
+                                              Text(
+                                                ' *',
+                                                style: TextStyle(
+                                                  color: AppColors.coral,
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                        Icon(
+                                          Icons.calendar_today_outlined,
+                                          color: Colors.black54,
+                                        ),
                                       ],
-                                    ),
-                                    Icon(
-                                      Icons.calendar_today_outlined,
-                                      color: Colors.black54,
                                     ),
                                   ],
                                 ),
                               ),
                             ),
+                            if (dobError != null)
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: size.height * 0.005,
+                                ),
+                                child: Text(
+                                  dobError!,
+                                  style: TextStyle(
+                                    color: Colors.red,
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit',
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),

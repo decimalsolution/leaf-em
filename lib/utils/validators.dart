@@ -387,6 +387,16 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Bio is required';
     }
+    if (value.startsWith(' ') || value.endsWith(' ')) {
+      return 'Bio should not start or end with a space';
+    }
+    // Check if bio contains only letters, numbers and spaces
+    if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value.trim())) {
+      return 'Bio should not contain any special characters';
+    }
+    if (value.contains(RegExp(r'[0-9]'))) {
+      return 'Bio should not contain any numbers';
+    }
 
     if (value.trim().length < 50) {
       return 'Bio must be at least 50 characters';

@@ -29,6 +29,7 @@ class SubmitReview extends StatelessWidget {
           SizedBox(height: screenHeight * 0.02),
           ElevatedButton(
             onPressed: () {
+              Navigator.of(context).pop();
               Navigator.of(
                 context,
               ).push(MaterialPageRoute(builder: (context) => TipScreen()));

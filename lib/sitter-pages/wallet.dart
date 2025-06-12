@@ -14,11 +14,11 @@ class _WalletState extends State<Wallet> {
   TextEditingController dateController = TextEditingController();
   List<Map<String, dynamic>> filteredEarnings = [];
   final List<Map<String, dynamic>> earnings = [
-    {'appointmentNo': 72, 'date': '07-21-2025', 'amount': 8.80},
-    {'appointmentNo': 62, 'date': '06-14-2025', 'amount': 8.00},
-    {'appointmentNo': 55, 'date': '06-09-2025', 'amount': 5.00},
-    {'appointmentNo': 44, 'date': '05-29-2025', 'amount': 0.50},
-    {'appointmentNo': 33, 'date': '05-16-2025', 'amount': 0.75},
+    {'appointmentNo': 72, 'date': '06-12-2025', 'amount': 8.80},
+    {'appointmentNo': 62, 'date': '06-11-2025', 'amount': 8.00},
+    {'appointmentNo': 55, 'date': '06-10-2025', 'amount': 5.00},
+    {'appointmentNo': 44, 'date': '06-09-2025', 'amount': 0.50},
+    {'appointmentNo': 33, 'date': '06-08-2025', 'amount': 0.75},
   ];
 
   @override
@@ -32,7 +32,7 @@ class _WalletState extends State<Wallet> {
       context: context,
       initialDate: DateTime.now(),
       firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      lastDate: DateTime.now(),
     );
 
     if (pickedDate != null) {

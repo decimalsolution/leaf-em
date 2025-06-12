@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -136,6 +137,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
               keyboardType: TextInputType.text,
               hasError: _subjectError != null,
               errorText: _subjectError,
+              inputFormatters: [LengthLimitingTextInputFormatter(30)],
               onChanged: (value) {
                 if (_subjectError != null) {
                   setState(() {

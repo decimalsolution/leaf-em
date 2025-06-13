@@ -9,6 +9,8 @@ import 'package:leaf_em/sitter-pages/appointment-sitter.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/sitter-pages/wallet.dart';
 import 'package:leaf_em/widgets/bottom-navigation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 
 class MainScreen extends StatefulWidget {
   final String userType;
@@ -20,21 +22,30 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  bool isPlantSitter = false;
   late int _selectedIndex;
-
   late final List<Widget> _parentPages;
   late final List<Widget> _sitterPages;
+  bool _initializing = true;
 
   @override
   void initState() {
     super.initState();
+    print("widget.initialIndex: ${widget.initialIndex}");
+    print("widget.userType: ${widget.userType}");
     _selectedIndex = widget.initialIndex ?? 0;
+    final isSitter = widget.userType == "sitter";
+    // Set initial user type in BLoC
+    context.read<UserTypeBloc>().add(SetUserType(isSitter));
     _initializePages();
+    // Wait for the next frame to ensure BLoC state is updated
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      setState(() {
+        _initializing = false;
+      });
+    });
   }
 
   void _initializePages() {
-    bool isSitter = widget.userType == "sitter";
     _parentPages = [
       Homescreen(
         onUserTypeChanged: _updateUserType,
@@ -67,40 +78,46 @@ class _MainScreenState extends State<MainScreen> {
       const Chats(),
       SitterProfile(userType: widget.userType),
     ];
-    isPlantSitter = isSitter;
   }
 
   void _updateUserType(bool isSitter) {
     setState(() {
-      isPlantSitter = isSitter;
       _selectedIndex = 0;
     });
+    context.read<UserTypeBloc>().add(SetUserType(isSitter));
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final currentPages = isPlantSitter ? _sitterPages : _parentPages;
-
-    return Scaffold(
-      body: IndexedStack(index: _selectedIndex, children: currentPages),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.only(
-          left: size.width * 0.02,
-          right: size.width * 0.02,
-          bottom: size.height * 0.04,
-          top: size.height * 0.02,
-        ),
-        child: BottomNavBar(
-          isPlantSitter: isPlantSitter,
-          selectedIndex: _selectedIndex,
-          onPageChanged: (index) {
-            setState(() {
-              _selectedIndex = index;
-            });
-          },
-        ),
-      ),
+    if (_initializing) {
+      return Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return BlocBuilder<UserTypeBloc, UserTypeState>(
+      builder: (context, state) {
+        print("state.isPlantSitter: ${state.isPlantSitter}");
+        final currentPages = state.isPlantSitter ? _sitterPages : _parentPages;
+        return Scaffold(
+          body: IndexedStack(index: _selectedIndex, children: currentPages),
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.only(
+              left: size.width * 0.02,
+              right: size.width * 0.02,
+              bottom: size.height * 0.04,
+              top: size.height * 0.02,
+            ),
+            child: BottomNavBar(
+              isPlantSitter: state.isPlantSitter,
+              selectedIndex: _selectedIndex,
+              onPageChanged: (index) {
+                setState(() {
+                  _selectedIndex = index;
+                });
+              },
+            ),
+          ),
+        );
+      },
     );
   }
 }

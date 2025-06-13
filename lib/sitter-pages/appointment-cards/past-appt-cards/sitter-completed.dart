@@ -4,6 +4,7 @@ import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-parent-review.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class SitterCompletedAppointment extends StatefulWidget {
   const SitterCompletedAppointment({super.key});
@@ -15,17 +16,42 @@ class SitterCompletedAppointment extends StatefulWidget {
 
 class _SitterCompletedAppointmentState
     extends State<SitterCompletedAppointment> {
+  bool isLoading = true;
+  String? errorMessage;
   bool isCompleted = true;
-  List<Map<String, dynamic>> completedAppointments = [
-    {
-      'appointmentNo': '#12345',
-      'parentName': 'John Doe',
-      'address': '123 Leaf Street, Green City',
-      'date': '02/06/2025',
-      'time': '12:00 am - 11:00 pm',
-      'status': 'completed',
-    },
-  ];
+  List<Map<String, dynamic>> completedAppointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCompletedAppointments();
+  }
+
+  Future<void> _fetchCompletedAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_sitter',
+      appointmentSlotStatus: 'completed',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        completedAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        isCompleted = completedAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        isCompleted = false;
+      });
+    }
+  }
 
   void _showPopupMenu(BuildContext context, Offset offset) async {
     final RenderBox overlay =
@@ -109,13 +135,22 @@ class _SitterCompletedAppointmentState
         ),
       ),
       body:
-          isCompleted
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : isCompleted
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: completedAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = completedAppointments[index];
-                  final status = appointment['status'];
+                  final status = appointment['status'] ?? 'completed';
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),
                     shape: RoundedRectangleBorder(
@@ -145,7 +180,7 @@ class _SitterCompletedAppointmentState
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -153,7 +188,10 @@ class _SitterCompletedAppointmentState
                                     ),
                                   ),
                                   Text(
-                                    appointment['parentName'],
+                                    appointment['parentName'] ??
+                                        (appointment['plant_parent'] != null
+                                            ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
+                                            : ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -209,7 +247,9 @@ class _SitterCompletedAppointmentState
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['address'] ??
+                                      appointment['location'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -228,7 +268,9 @@ class _SitterCompletedAppointmentState
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['date'] ??
+                                    appointment['appointment_start_date'] ??
+                                    '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -239,7 +281,7 @@ class _SitterCompletedAppointmentState
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

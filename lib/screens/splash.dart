@@ -13,7 +13,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    checkAuthAndNavigate(context);
+    checkAuthAndNavigate(context, loadFromStorage: true);
   }
 
   @override

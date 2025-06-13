@@ -39,14 +39,21 @@ class UsersService {
     }
   }
 
-  Future<Map<String, dynamic>> fetchAllSitters() async {
+  Future<Map<String, dynamic>> fetchAllSitters({
+    List<String>? constantDetailsIds,
+  }) async {
     try {
       final accessToken = _storage.accessToken;
       if (accessToken == null) {
         return {'success': false, 'message': 'No access token'};
       }
+      String url = '$apiBaseUrl/users/plant-sitters';
+      if (constantDetailsIds != null && constantDetailsIds.isNotEmpty) {
+        final ids = constantDetailsIds.join(',');
+        url += '?constantDetailsIds=$ids';
+      }
       final response = await _dio.get(
-        '$apiBaseUrl/users/plant-sitters',
+        url,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {

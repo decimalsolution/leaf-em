@@ -3,34 +3,54 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
-class UpcomingAppointment extends StatelessWidget {
+class UpcomingAppointment extends StatefulWidget {
   const UpcomingAppointment({super.key});
+
+  @override
+  State<UpcomingAppointment> createState() => _UpcomingAppointmentState();
+}
+
+class _UpcomingAppointmentState extends State<UpcomingAppointment> {
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> upcomingAppointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchUpcomingAppointments();
+  }
+
+  Future<void> _fetchUpcomingAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_sitter',
+      appointmentSlotStatus: 'upcoming',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        upcomingAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-
-    // Sample data for upcoming appointments
-    List<Map<String, dynamic>> upcomingAppointments = [
-      {
-        'appointmentNo': '#98765',
-        'sitterName': 'Sitter A',
-        'address': '123 Green Street',
-        'date': '10/06/2025',
-        'time': '10:00 am - 11:00 am',
-        'status': 'upcoming',
-      },
-      {
-        'appointmentNo': '#54321',
-        'sitterName': 'Sitter B',
-        'address': '456 Leaf Avenue',
-        'date': '12/06/2025',
-        'time': '2:00 pm - 3:00 pm',
-        'status': 'upcoming',
-      },
-    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +77,16 @@ class UpcomingAppointment extends StatelessWidget {
         ),
       ),
       body:
-          upcomingAppointments.isNotEmpty
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : upcomingAppointments.isNotEmpty
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: upcomingAppointments.length,
@@ -95,7 +124,7 @@ class UpcomingAppointment extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Appointment No. ${appointment['appointmentNo']}',
+                                        'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontFamily: 'Outfit',
@@ -103,7 +132,10 @@ class UpcomingAppointment extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        appointment['sitterName'],
+                                        appointment['sitterName'] ??
+                                            (appointment['plant_sitter'] != null
+                                                ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                                : ''),
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontFamily: 'Outfit-Bold',
@@ -129,7 +161,8 @@ class UpcomingAppointment extends StatelessWidget {
                                       ),
                                     ),
                                     child: Text(
-                                      appointment['status'].toUpperCase(),
+                                      (appointment['status'] ?? 'upcoming')
+                                          .toUpperCase(),
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontFamily: 'Outfit-Bold',
@@ -151,7 +184,9 @@ class UpcomingAppointment extends StatelessWidget {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['address'] ??
+                                      appointment['location'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -170,7 +205,9 @@ class UpcomingAppointment extends StatelessWidget {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['date'] ??
+                                    appointment['appointment_start_date'] ??
+                                    '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -181,7 +218,7 @@ class UpcomingAppointment extends StatelessWidget {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

@@ -88,6 +88,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       // TODO: Replace 'your-appointment-id' with actual ID as needed
       final result = await AppointmentService().fetchAppointmentById(
         widget.appointmentId,
+        userType: 'parent',
       );
       if (result['success'] == true) {
         print('result: ${result['data']}');
@@ -353,67 +354,92 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                     ),
                                   ),
                                   SizedBox(width: screenWidth * 0.02),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                  Flexible(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Appointment No: ${_appointmentData?['_id'].substring(0, 6)}',
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.035,
+                                            fontFamily: 'Outfit',
+                                            color: Colors.grey,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        Text(
+                                          '${_appointmentData?['plant_sitter']['first_name']} ${_appointmentData?['plant_sitter']['last_name']}',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit-Bold',
+                                            fontSize: screenWidth * 0.04,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
                                     children: [
-                                      Text(
-                                        'Appointment No: ${_appointmentData?['_id'].substring(0, 6)}',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontFamily: 'Outfit',
-                                          color: Colors.grey,
+                                      Icon(
+                                        Icons.calendar_today,
+                                        color: Colors.grey,
+                                      ),
+                                      SizedBox(width: screenWidth * 0.02),
+                                      Flexible(
+                                        child: Text(
+                                          _appointmentData?['appointment_start_date'] !=
+                                                      null &&
+                                                  _appointmentData?['appointment_start_date'] !=
+                                                      '' &&
+                                                  _appointmentData?['appointment_end_date'] !=
+                                                      null &&
+                                                  _appointmentData?['appointment_end_date'] !=
+                                                      ''
+                                              ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
+                                              : '',
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.04,
+                                            fontFamily: 'Outfit',
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      Text(
-                                        '${_appointmentData?['plant_sitter']['first_name']} ${_appointmentData?['plant_sitter']['last_name']}',
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Bold',
-                                          fontSize: 16,
+                                    ],
+                                  ),
+                                  SizedBox(height: screenHeight * 0.02),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.access_time,
+                                        color: Colors.grey,
+                                      ),
+                                      SizedBox(width: screenWidth * 0.02),
+                                      Flexible(
+                                        child: Text(
+                                          '12:00 AM - 11:00 PM',
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.04,
+                                            fontFamily: 'Outfit',
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.calendar_today,
-                                    color: Colors.grey,
-                                  ),
-                                  SizedBox(width: screenWidth * 0.02),
-                                  Text(
-                                    // '02/07/2025',
-                                    _appointmentData?['appointment_start_date'] !=
-                                                null &&
-                                            _appointmentData?['appointment_start_date'] !=
-                                                '' &&
-                                            _appointmentData?['appointment_end_date'] !=
-                                                null &&
-                                            _appointmentData?['appointment_end_date'] !=
-                                                ''
-                                        ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
-                                        : '',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit',
-                                    ),
-                                  ),
-                                  SizedBox(width: screenWidth * 0.02),
-                                  Icon(Icons.access_time, color: Colors.grey),
-                                  SizedBox(width: screenWidth * 0.02),
-                                  Text(
-                                    '12:00 AM - 11:00 PM',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
+                              SizedBox(height: screenHeight * 0.02),
                               const Text(
                                 'Services',
                                 style: TextStyle(
@@ -422,19 +448,45 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                 ),
                               ),
                               SizedBox(height: screenHeight * 0.01),
-                              ..._appointmentData?['appointment_slot_service_summaries']
-                                  .where(
-                                    (service) => service['type'] == 'services',
-                                  )
-                                  .map(
-                                    (service) => Text(
-                                      service['label'] ?? '',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: 'Outfit',
-                                      ),
-                                    ),
-                                  ),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount:
+                                    _appointmentData?['appointment_slot_service_summaries']
+                                        ?.where(
+                                          (service) =>
+                                              service['type'] == 'services',
+                                        )
+                                        .length ??
+                                    0,
+                                itemBuilder: (context, index) {
+                                  final services =
+                                      _appointmentData?['appointment_slot_service_summaries']
+                                          ?.where(
+                                            (service) =>
+                                                service['type'] == 'services',
+                                          )
+                                          .toList();
+                                  final service =
+                                      services != null ? services[index] : null;
+                                  return service == null
+                                      ? SizedBox.shrink()
+                                      : Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: screenHeight * 0.003,
+                                        ),
+                                        child: Text(
+                                          service['label'] ?? '',
+                                          style: TextStyle(
+                                            fontSize: screenWidth * 0.037,
+                                            fontFamily: 'Outfit',
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      );
+                                },
+                              ),
                             ],
                           ),
                         ),
@@ -465,18 +517,37 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                           padding: EdgeInsets.all(screenWidth * 0.03),
                           child: Column(
                             children: [
-                              ..._appointmentData?['appointment_slot_service_summaries']
-                                  .where(
-                                    (service) => service['type'] == 'services',
-                                  )
-                                  .map(
-                                    (service) => _buildPaymentItem(
-                                      StringUtils.capitalizeWords(
-                                        service['label'] ?? '',
-                                      ),
-                                      '${service['value'] * service['quantity']}',
-                                    ),
-                                  ),
+                              ListView.builder(
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount:
+                                    _appointmentData?['appointment_slot_service_summaries']
+                                        ?.where(
+                                          (service) =>
+                                              service['type'] == 'services',
+                                        )
+                                        .length ??
+                                    0,
+                                itemBuilder: (context, index) {
+                                  final services =
+                                      _appointmentData?['appointment_slot_service_summaries']
+                                          ?.where(
+                                            (service) =>
+                                                service['type'] == 'services',
+                                          )
+                                          .toList();
+                                  final service =
+                                      services != null ? services[index] : null;
+                                  return service == null
+                                      ? SizedBox.shrink()
+                                      : _buildPaymentItem(
+                                        StringUtils.capitalizeWords(
+                                          service['label'] ?? '',
+                                        ),
+                                        '${service['value'] * service['quantity']}',
+                                      );
+                                },
+                              ),
                               const Divider(),
                               _buildPaymentItem(
                                 'SUB TOTAL',
@@ -550,24 +621,29 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
 
   Widget _buildPaymentItem(String title, String price, {bool isBold = false}) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontFamily: 'Outfit',
+          Flexible(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: screenWidth * 0.045,
+                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                fontFamily: 'Outfit',
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           Text(
             // Modularize the price to always show up to 2 decimal places
             "\$${double.parse(price).toStringAsFixed(2)}",
             style: TextStyle(
-              fontSize: 18,
+              fontSize: screenWidth * 0.045,
               fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
               fontFamily: 'Outfit',
             ),

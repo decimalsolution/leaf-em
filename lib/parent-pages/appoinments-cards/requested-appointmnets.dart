@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/extras/book-appointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -33,7 +34,10 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
       isLoading = true;
       errorMessage = null;
     });
-    final result = await AppointmentService().fetchAppointments();
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_parent',
+      appointmentSlotStatus: 'requested',
+    );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
       print('data: $data');
@@ -122,6 +126,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                 );
                 final result = await AppointmentService().cancelAppointment(
                   appointmentId,
+                  userType: 'parent',
                 );
                 Navigator.of(context).pop(); // Remove loading
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -551,7 +556,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               context,
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return BookAppointmnet();
+                                  return Bookappointment();
                                 },
                               ),
                             );

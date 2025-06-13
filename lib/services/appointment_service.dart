@@ -44,14 +44,17 @@ class AppointmentService {
   }
 
   /// Fetches all appointments from the /appointments endpoint
-  Future<Map<String, dynamic>> fetchAppointments() async {
+  Future<Map<String, dynamic>> fetchAppointments({
+    required String userType,
+    required String appointmentSlotStatus,
+  }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
       final response = await _dio.get(
-        '$apiBaseUrl/appointments',
+        '$apiBaseUrl/appointments?userType=$userType&appointmentSlotStatus=$appointmentSlotStatus',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -77,14 +80,17 @@ class AppointmentService {
   }
 
   /// Cancels an appointment by sending a PATCH request to /appointments/:id/cancel
-  Future<Map<String, dynamic>> cancelAppointment(String appointmentId) async {
+  Future<Map<String, dynamic>> cancelAppointment(
+    String appointmentId, {
+    required String userType,
+  }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/cancel',
+        '$apiBaseUrl/appointments/$appointmentId/cancel?userType=$userType',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -111,15 +117,16 @@ class AppointmentService {
 
   /// Fetches a specific appointment by ID from the /appointments/:id endpoint
   Future<Map<String, dynamic>> fetchAppointmentById(
-    String appointmentId,
-  ) async {
+    String appointmentId, {
+    required String userType,
+  }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
       final response = await _dio.get(
-        '$apiBaseUrl/appointments/$appointmentId',
+        '$apiBaseUrl/appointments/$appointmentId?userType=$userType',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {

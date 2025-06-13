@@ -3,31 +3,57 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 // ignore: must_be_immutable
-class ConfirmedAppointments extends StatelessWidget {
+class ConfirmedAppointments extends StatefulWidget {
+  const ConfirmedAppointments({super.key});
+
+  @override
+  State<ConfirmedAppointments> createState() => _ConfirmedAppointmentsState();
+}
+
+class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
   bool hasAppointments = true;
-  List<Map<String, dynamic>> appointments = [
-    {
-      'appointmentNo': '#12345',
-      'sitterName': 'Sitter A',
-      'address': '123 Green Street',
-      'date': '02/06/2025',
-      'time': '12:00 am - 11:00 pm',
-      'status': 'paid',
-    },
-    {
-      'appointmentNo': '#67890',
-      'sitterName': 'Sitter B',
-      'address': '456 Leaf Avenue',
-      'date': '05/06/2025',
-      'time': '10:00 am - 5:00 pm',
-      'status': 'paid',
-    },
-  ];
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> appointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchConfirmedAppointments();
+  }
+
+  Future<void> _fetchConfirmedAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_parent',
+      appointmentSlotStatus: 'confirmed',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        appointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasAppointments = appointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasAppointments = false;
+      });
+    }
+  }
 
   // Adding the popup menu for More Options
   void _showPopupMenu(BuildContext context, Offset position) async {
@@ -197,8 +223,6 @@ class ConfirmedAppointments extends StatelessWidget {
     );
   }
 
-  ConfirmedAppointments({super.key});
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -224,7 +248,16 @@ class ConfirmedAppointments extends StatelessWidget {
         ),
       ),
       body:
-          hasAppointments
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasAppointments
               ? ListView.builder(
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.03,
@@ -233,7 +266,7 @@ class ConfirmedAppointments extends StatelessWidget {
                 itemCount: appointments.length,
                 itemBuilder: (context, index) {
                   var appointment = appointments[index];
-                  final status = appointment['status'];
+                  final status = appointment['status'] ?? 'confirmed';
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),
                     shape: RoundedRectangleBorder(
@@ -266,7 +299,7 @@ class ConfirmedAppointments extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Appointment No. ${appointment['appointmentNo']}',
+                                        'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontFamily: 'Outfit',
@@ -274,7 +307,9 @@ class ConfirmedAppointments extends StatelessWidget {
                                         ),
                                       ),
                                       Text(
-                                        appointment['sitterName'],
+                                        appointment['plant_sitter'] != null
+                                            ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                            : (appointment['sitterName'] ?? ''),
                                         style: TextStyle(
                                           fontSize: 18,
                                           fontFamily: 'Outfit-Bold',
@@ -295,7 +330,8 @@ class ConfirmedAppointments extends StatelessWidget {
                                     ),
                                     decoration: BoxDecoration(
                                       color:
-                                          status == 'paid'
+                                          status == 'confirmed' ||
+                                                  status == 'paid'
                                               ? Colors.green[200]
                                               : Colors.transparent,
                                       borderRadius: BorderRadius.circular(
@@ -303,7 +339,9 @@ class ConfirmedAppointments extends StatelessWidget {
                                       ),
                                     ),
                                     child: Text(
-                                      status == 'paid' ? 'PAID' : '',
+                                      status == 'confirmed' || status == 'paid'
+                                          ? 'CONFIRMED'
+                                          : '',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontFamily: 'Outfit-Bold',
@@ -336,7 +374,9 @@ class ConfirmedAppointments extends StatelessWidget {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['location'] ??
+                                      appointment['address'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -355,7 +395,9 @@ class ConfirmedAppointments extends StatelessWidget {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['appointment_start_date'] != null
+                                    ? appointment['appointment_start_date']
+                                    : (appointment['date'] ?? ''),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -366,7 +408,7 @@ class ConfirmedAppointments extends StatelessWidget {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -415,7 +457,8 @@ class ConfirmedAppointments extends StatelessWidget {
                                       builder:
                                           (context) => AppointmentOverview(
                                             showButtonsAndText: false,
-                                            appointmentId: "",
+                                            appointmentId:
+                                                appointment['_id'] ?? '',
                                           ),
                                     ),
                                   );
@@ -500,7 +543,7 @@ class ConfirmedAppointments extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return BookAppointmnet();
+                              return Bookappointment();
                             },
                           ),
                         );

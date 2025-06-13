@@ -613,4 +613,46 @@ class Validators {
 
     return null;
   }
+
+  // Validate Dispute Title
+  static String? validateDisputeTitle(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Title is required';
+    }
+
+    if (value.trim().length < 3) {
+      return 'Title must be at least 3 characters long';
+    }
+
+    if (value.trim().length > 100) {
+      return 'Title cannot exceed 100 characters';
+    }
+
+    return null;
+  }
+
+  // Validate Dispute Reason
+  static String? validateDisputeReason(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Reason is required';
+    }
+
+    if (value.trim().length < 10) {
+      return 'Reason must be at least 10 characters long';
+    }
+
+    if (value.trim().length > 1000) {
+      return 'Reason cannot exceed 1000 characters';
+    }
+
+    return null;
+  }
+
+  // Validate Dispute Images
+  static String? validateDisputeImages(List<dynamic>? images) {
+    if (images == null || images.isEmpty) {
+      return 'At least one image is required';
+    }
+    return null;
+  }
 }

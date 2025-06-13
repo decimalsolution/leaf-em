@@ -6,6 +6,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class DisputeScreen extends StatefulWidget {
   const DisputeScreen({super.key});
@@ -19,11 +20,67 @@ class _DisputeScreenState extends State<DisputeScreen> {
   List<XFile> _images = [];
   final int _maxFiles = 5;
   final List<String> _allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+  final TextEditingController _titleController = TextEditingController();
+  final TextEditingController _reasonController = TextEditingController();
   // List<String> _selectedDisputeTypes = [];
+
+  String? _titleError;
+  String? _reasonError;
+  String? _imagesError;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController.addListener(_validateTitle);
+    _reasonController.addListener(_validateReason);
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  void _validateTitle() {
+    setState(() {
+      _titleError = Validators.validateDisputeTitle(_titleController.text);
+    });
+  }
+
+  void _validateReason() {
+    setState(() {
+      _reasonError = Validators.validateDisputeReason(_reasonController.text);
+    });
+  }
+
+  void _validateImages() {
+    setState(() {
+      if (_images.isNotEmpty) {
+        _imagesError = null;
+      } else {
+        _imagesError = 'At least one image is required';
+      }
+    });
+  }
+
+  bool _validateAllFields() {
+    _validateTitle();
+    _validateReason();
+    _validateImages();
+    return _titleError == null && _reasonError == null && _imagesError == null;
+  }
 
   bool _isValidFileType(String path) {
     final extension = path.split('.').last.toLowerCase();
     return _allowedExtensions.contains(extension);
+  }
+
+  bool _isValidFileSize(String path) {
+    final file = File(path);
+    final sizeInBytes = file.lengthSync();
+    final sizeInMB = sizeInBytes / (1024 * 1024);
+    return sizeInMB <= 10;
   }
 
   Future<void> _pickImage(ImageSource source) async {
@@ -42,17 +99,40 @@ class _DisputeScreenState extends State<DisputeScreen> {
       if (pickedImages.isNotEmpty) {
         final validImages =
             pickedImages
-                .where((image) => _isValidFileType(image.path))
+                .where(
+                  (image) =>
+                      _isValidFileType(image.path) &&
+                      _isValidFileSize(image.path),
+                )
                 .toList();
-        final invalidImages =
+
+        final invalidTypeImages =
             pickedImages
                 .where((image) => !_isValidFileType(image.path))
                 .toList();
 
-        if (invalidImages.isNotEmpty) {
+        final invalidSizeImages =
+            pickedImages
+                .where(
+                  (image) =>
+                      _isValidFileType(image.path) &&
+                      !_isValidFileSize(image.path),
+                )
+                .toList();
+
+        if (invalidTypeImages.isNotEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Only JPG, JPEG, PNG and PDF files are allowed'),
+              backgroundColor: AppColors.coral,
+            ),
+          );
+        }
+
+        if (invalidSizeImages.isNotEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Files should not exceed 10MB'),
               backgroundColor: AppColors.coral,
             ),
           );
@@ -64,6 +144,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
 
           setState(() {
             _images.addAll(imagesToAdd);
+            _validateImages();
           });
 
           if (validImages.length > remainingSlots) {
@@ -87,10 +168,49 @@ class _DisputeScreenState extends State<DisputeScreen> {
     }
   }
 
+  String _getFileName(String path) {
+    return path.split('/').last;
+  }
+
+  String _getTimeTaken(XFile file) {
+    final now = DateTime.now();
+    return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
+  }
+
   void _removeImage(int index) {
-    setState(() {
-      _images.removeAt(index);
-    });
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            'Delete Image',
+            style: TextStyle(color: AppColors.darkGreen, fontSize: 20),
+          ),
+          content: Text(
+            'Are you sure you want to delete this image?',
+            style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+              },
+              child: Text('Cancel', style: TextStyle(color: AppColors.gray)),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(); // Close dialog
+                setState(() {
+                  _images.removeAt(index);
+                  _validateImages();
+                });
+              },
+              child: Text('Delete', style: TextStyle(color: AppColors.coral)),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -151,17 +271,10 @@ class _DisputeScreenState extends State<DisputeScreen> {
                         placeholder: 'Plant Care',
                         keyboardType: TextInputType.text,
                         maxLines: 1,
+                        controller: _titleController,
+                        hasError: _titleError != null,
+                        errorText: _titleError,
                       ),
-                      // SizedBox(height: screenHeight * 0.02),
-                      // Text(
-                      //   'Type of Dispute',
-                      //   style: TextStyle(
-                      //     fontSize: 12,
-                      //     color: AppColors.gray,
-                      //     fontFamily: 'Outfit-Medium',
-                      //   ),
-                      // ),
-                      // SizedBox(height: screenHeight * 0.01),
                       SizedBox(height: screenHeight * 0.02),
                       Text(
                         'REASON',
@@ -175,6 +288,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
                       Padding(
                         padding: EdgeInsets.only(right: screenWidth * 0.05),
                         child: TextField(
+                          controller: _reasonController,
                           maxLines: 3,
                           style: TextStyle(
                             color: Colors.black,
@@ -192,12 +306,39 @@ class _DisputeScreenState extends State<DisputeScreen> {
                               fontSize: 16,
                               fontFamily: 'Outfit-Thin',
                             ),
+                            errorText: _reasonError,
+                            errorStyle: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                            ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(
                                 screenWidth * 0.035,
                               ),
                               borderSide: BorderSide(
-                                color: AppColors.darkGreen,
+                                color:
+                                    _reasonError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            focusedErrorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.coral,
+                                width: screenWidth * 0.003,
+                              ),
+                            ),
+                            errorBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.035,
+                              ),
+                              borderSide: BorderSide(
+                                color: AppColors.coral,
                                 width: screenWidth * 0.003,
                               ),
                             ),
@@ -206,7 +347,10 @@ class _DisputeScreenState extends State<DisputeScreen> {
                                 screenWidth * 0.035,
                               ),
                               borderSide: BorderSide(
-                                color: AppColors.darkGreen,
+                                color:
+                                    _reasonError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
                                 width: screenWidth * 0.003,
                               ),
                             ),
@@ -215,7 +359,10 @@ class _DisputeScreenState extends State<DisputeScreen> {
                                 screenWidth * 0.035,
                               ),
                               borderSide: BorderSide(
-                                color: AppColors.darkGreen,
+                                color:
+                                    _reasonError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
                                 width: screenWidth * 0.003,
                               ),
                             ),
@@ -240,7 +387,10 @@ class _DisputeScreenState extends State<DisputeScreen> {
                           borderType: BorderType.RRect,
                           radius: const Radius.circular(12),
                           dashPattern: const [8, 4],
-                          color: Colors.grey,
+                          color:
+                              _imagesError != null
+                                  ? AppColors.coral
+                                  : Colors.grey,
                           strokeWidth: 2,
                           child: Container(
                             width: double.infinity,
@@ -289,36 +439,133 @@ class _DisputeScreenState extends State<DisputeScreen> {
                           ),
                         ),
                       ),
+                      SizedBox(height: screenHeight * 0.01),
+                      if (_imagesError != null)
+                        Center(
+                          child: Text(
+                            _imagesError!,
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ),
                       if (_images.isNotEmpty) ...[
                         SizedBox(height: screenHeight * 0.02),
-                        GridView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          gridDelegate:
-                              SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 3,
-                                crossAxisSpacing: 10,
-                                mainAxisSpacing: 10,
-                              ),
-                          itemCount: _images.length,
-                          itemBuilder: (context, index) {
-                            return Stack(
+                        Card(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.03,
+                            ),
+                          ),
+                          color: Colors.white,
+                          elevation: 2,
+                          child: Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.03),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.file(
-                                  File(_images[index].path),
-                                  fit: BoxFit.cover,
-                                ),
-                                Positioned(
-                                  right: 0,
-                                  top: 0,
-                                  child: IconButton(
-                                    icon: Icon(Icons.close, color: Colors.red),
-                                    onPressed: () => _removeImage(index),
+                                Text(
+                                  'Uploaded Images',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
+                                SizedBox(height: screenHeight * 0.015),
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: NeverScrollableScrollPhysics(),
+                                  itemCount: _images.length,
+                                  itemBuilder: (context, index) {
+                                    final image = _images[index];
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: screenHeight * 0.02,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: EdgeInsets.all(
+                                              screenWidth * 0.03,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Colors.grey.shade100,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    screenWidth * 0.03,
+                                                  ),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                CircleAvatar(
+                                                  backgroundImage: FileImage(
+                                                    File(image.path),
+                                                  ),
+                                                  radius: screenWidth * 0.07,
+                                                ),
+                                                SizedBox(
+                                                  width: screenWidth * 0.03,
+                                                ),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        _getFileName(
+                                                          image.path,
+                                                        ),
+                                                        style: TextStyle(
+                                                          fontSize: 14,
+                                                          fontFamily:
+                                                              'Outfit-Medium',
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                      SizedBox(
+                                                        height:
+                                                            screenHeight *
+                                                            0.005,
+                                                      ),
+                                                      Text(
+                                                        'Taken at ${_getTimeTaken(image)}',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          color: Colors.grey,
+                                                          fontFamily:
+                                                              'Outfit-Medium',
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                IconButton(
+                                                  onPressed:
+                                                      () => _removeImage(index),
+                                                  icon: Icon(
+                                                    Icons.delete_outline,
+                                                    color:
+                                                        AppColors.primaryButton,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                ),
                               ],
-                            );
-                          },
+                            ),
+                          ),
                         ),
                       ],
                     ],
@@ -328,6 +575,10 @@ class _DisputeScreenState extends State<DisputeScreen> {
               CustomButton(
                 text: 'SUBMIT',
                 onPressed: () {
+                  if (!_validateAllFields()) {
+                    return;
+                  }
+
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {

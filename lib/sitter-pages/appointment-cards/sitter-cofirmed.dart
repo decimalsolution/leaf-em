@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
 
 class SitterConfirmedAppointment extends StatelessWidget {
   const SitterConfirmedAppointment({super.key});
@@ -399,7 +400,18 @@ class SitterConfirmedAppointment extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder:
+                        (context) => SitterRescheduling(
+                          appointmentDate: appointmentDateTime.toString(),
+                          appointmentTime: appointmentDateTime.toString(),
+                        ),
+                  ),
+                );
+              },
               child: Text(
                 'Proceed',
                 style: TextStyle(

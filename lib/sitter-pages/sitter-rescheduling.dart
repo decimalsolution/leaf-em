@@ -22,6 +22,14 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
   TimeOfDay? _endTime;
   bool _isLoading = false;
   String? _errorMessage;
+  bool _hasSelectedDate = false;
+  String _dateText = '';
+  String? _dateError;
+  String? _startTimeError;
+  String? _endTimeError;
+  DateTime? _originalDate;
+  TimeOfDay? _originalStartTime;
+  TimeOfDay? _originalEndTime;
 
   @override
   void initState() {
@@ -33,14 +41,19 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
     try {
       // Parse the initial appointment date
       _selectedDate = _parseDateString(widget.appointmentDate);
+      _originalDate = _selectedDate;
+      _hasSelectedDate = true;
+      _updateDateText();
 
-      // Parse the time range (e.g., "12:00 PM - 11:00 PM")
+      // Parse the time range (e.g., "12:00 am - 11:00 pm")
       final timeRange = widget.appointmentTime;
       final times = timeRange.split(' - ');
 
       if (times.length == 2) {
         _startTime = _parseTimeString(times[0].trim());
         _endTime = _parseTimeString(times[1].trim());
+        _originalStartTime = _startTime;
+        _originalEndTime = _endTime;
       } else {
         throw FormatException('Invalid time format: $timeRange');
       }
@@ -56,6 +69,20 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
         minute: TimeOfDay.now().minute,
       );
     }
+  }
+
+  void _updateDateText() {
+    if (!_hasSelectedDate) {
+      setState(() {
+        _dateText = 'Select a date';
+      });
+      return;
+    }
+
+    final DateFormat formatter = DateFormat('MMM d, yyyy');
+    setState(() {
+      _dateText = formatter.format(_selectedDate ?? DateTime.now());
+    });
   }
 
   DateTime _parseDateString(String dateString) {
@@ -80,11 +107,11 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
 
   TimeOfDay _parseTimeString(String timeString) {
     try {
-      // Handle 12-hour format (e.g., "2:30 PM")
-      if (timeString.toUpperCase().contains('AM') ||
-          timeString.toUpperCase().contains('PM')) {
+      // Handle 12-hour format with am/pm (e.g., "12:00 am" or "11:00 pm")
+      if (timeString.toLowerCase().contains('am') ||
+          timeString.toLowerCase().contains('pm')) {
         final format = DateFormat('h:mm a');
-        final dateTime = format.parse(timeString.toUpperCase());
+        final dateTime = format.parse(timeString.toLowerCase());
         return TimeOfDay(hour: dateTime.hour, minute: dateTime.minute);
       }
 
@@ -102,19 +129,119 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
     }
   }
 
+  void _validateDate() {
+    if (_selectedDate == null) {
+      setState(() {
+        _dateError = 'Please select a date';
+      });
+      return;
+    }
+
+    if (_originalDate != null &&
+        _selectedDate!.year == _originalDate!.year &&
+        _selectedDate!.month == _originalDate!.month &&
+        _selectedDate!.day == _originalDate!.day) {
+      setState(() {
+        _dateError = 'Cannot reschedule to the same date';
+      });
+      return;
+    }
+
+    setState(() {
+      _dateError = null;
+    });
+  }
+
+  void _validateStartTime() {
+    if (_startTime == null) {
+      setState(() {
+        _startTimeError = 'Please select a start time';
+      });
+      return;
+    }
+
+    if (_originalStartTime != null &&
+        _startTime!.hour == _originalStartTime!.hour &&
+        _startTime!.minute == _originalStartTime!.minute) {
+      setState(() {
+        _startTimeError = 'Cannot reschedule to the same start time';
+      });
+      return;
+    }
+
+    setState(() {
+      _startTimeError = null;
+    });
+  }
+
+  void _validateEndTime() {
+    if (_endTime == null) {
+      setState(() {
+        _endTimeError = 'Please select an end time';
+      });
+      return;
+    }
+
+    if (_originalEndTime != null &&
+        _endTime!.hour == _originalEndTime!.hour &&
+        _endTime!.minute == _originalEndTime!.minute) {
+      setState(() {
+        _endTimeError = 'Cannot reschedule to the same end time';
+      });
+      return;
+    }
+
+    if (_startTime != null && !_isEndTimeValid(_endTime!)) {
+      setState(() {
+        _endTimeError = 'End time must be after the start time';
+      });
+      return;
+    }
+
+    setState(() {
+      _endTimeError = null;
+    });
+  }
+
+  bool _validateAllFields() {
+    _validateDate();
+    _validateStartTime();
+    _validateEndTime();
+
+    return _dateError == null &&
+        _startTimeError == null &&
+        _endTimeError == null;
+  }
+
   Future<void> _selectDate(BuildContext context) async {
     final picked = await showDatePicker(
       context: context,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 365)),
       initialDate: _selectedDate ?? DateTime.now(),
-      helpText: 'Select new appointment date',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.mediumGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.lightGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
       setState(() {
         _selectedDate = picked;
-        _errorMessage = null;
+        _hasSelectedDate = true;
+        _updateDateText();
+        _validateDate();
       });
     }
   }
@@ -123,17 +250,33 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
     final picked = await showTimePicker(
       context: context,
       initialTime: _startTime ?? TimeOfDay.now(),
-      helpText: 'Select start time',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.mediumGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.lightGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
       setState(() {
         _startTime = picked;
-        _errorMessage = null;
+        _validateStartTime();
+        _validateEndTime(); // Revalidate end time when start time changes
 
         // Auto-adjust end time if it's now before start time
         if (_endTime != null && !_isEndTimeValid(_endTime!)) {
           _endTime = TimeOfDay(hour: picked.hour + 1, minute: picked.minute);
+          _validateEndTime();
         }
       });
     }
@@ -148,18 +291,28 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
             hour: (_startTime?.hour ?? 0) + 1,
             minute: _startTime?.minute ?? 0,
           ),
-      helpText: 'Select end time',
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.mediumGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.lightGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null) {
-      if (_isEndTimeValid(picked)) {
-        setState(() {
-          _endTime = picked;
-          _errorMessage = null;
-        });
-      } else {
-        _showSnackBar("End time must be after the start time.");
-      }
+      setState(() {
+        _endTime = picked;
+        _validateEndTime();
+      });
     }
   }
 
@@ -173,51 +326,11 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
   }
 
   String _formatTime(TimeOfDay time) {
-    final now = DateTime.now();
-    final dateTime = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
-    return DateFormat('h:mm a').format(dateTime);
-  }
-
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red[600],
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    return time.format(context);
   }
 
   Future<void> _handleReschedule() async {
-    // Validation
-    if (_selectedDate == null || _startTime == null || _endTime == null) {
-      _showSnackBar("Please select all fields");
-      return;
-    }
-
-    if (!_isEndTimeValid(_endTime!)) {
-      _showSnackBar("End time must be after the start time");
-      return;
-    }
-
-    // Check if the new date/time is in the future
-    final now = DateTime.now();
-    final appointmentDateTime = DateTime(
-      _selectedDate!.year,
-      _selectedDate!.month,
-      _selectedDate!.day,
-      _startTime!.hour,
-      _startTime!.minute,
-    );
-
-    if (appointmentDateTime.isBefore(now)) {
-      _showSnackBar("Appointment time must be in the future");
+    if (!_validateAllFields()) {
       return;
     }
 
@@ -261,165 +374,314 @@ class _SitterReschedulingState extends State<SitterRescheduling> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Reschedule Appointment'),
-        centerTitle: true,
         backgroundColor: AppColors.darkGreen,
-        foregroundColor: AppColors.cream,
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: screenHeight * 0.02),
-
-              Text(
-                'Reschedule Appointment',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
-                ),
-              ),
-
-              SizedBox(height: screenHeight * 0.02),
-
-              // Error message display
-              if (_errorMessage != null)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(12),
-                  margin: EdgeInsets.only(bottom: screenHeight * 0.02),
-                  decoration: BoxDecoration(
-                    color: Colors.red[50],
-                    border: Border.all(color: Colors.red[300]!),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.error_outline, color: Colors.red[600]),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _errorMessage!,
-                          style: TextStyle(color: Colors.red[600]),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-              // Date selection
-              _buildSelectionRow(
-                'Date:',
-                _selectedDate != null
-                    ? DateFormat('MMM d, yyyy').format(_selectedDate!)
-                    : 'Select Date',
-                Icons.calendar_today,
-                () => _selectDate(context),
-              ),
-
-              SizedBox(height: screenHeight * 0.015),
-
-              // Start time selection
-              _buildSelectionRow(
-                'Start Time:',
-                _startTime != null ? _formatTime(_startTime!) : 'Select Time',
-                Icons.access_time,
-                () => _selectStartTime(context),
-              ),
-
-              SizedBox(height: screenHeight * 0.015),
-
-              // End time selection
-              _buildSelectionRow(
-                'End Time:',
-                _endTime != null ? _formatTime(_endTime!) : 'Select Time',
-                Icons.access_time,
-                () => _selectEndTime(context),
-              ),
-
-              SizedBox(height: screenHeight * 0.04),
-
-              // Reschedule button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _handleReschedule,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryButton,
-                    padding: EdgeInsets.symmetric(
-                      vertical: screenHeight * 0.02,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child:
-                      _isLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(
-                            'Reschedule Appointment',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Bold',
-                              color: Colors.white,
-                            ),
-                          ),
-                ),
-              ),
-            ],
+        title: Text(
+          'Reschedule Appointment',
+          style: TextStyle(
+            fontSize: 24,
+            fontFamily: 'Unbounded-Bold',
+            color: AppColors.cream,
           ),
         ),
+        centerTitle: true,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
-    );
-  }
-
-  Widget _buildSelectionRow(
-    String label,
-    String value,
-    IconData icon,
-    VoidCallback onTap,
-  ) {
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        children: [
-          Expanded(
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+          child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SizedBox(height: screenHeight * 0.02),
                 Text(
-                  label,
+                  "When do you need a sitter?",
                   style: TextStyle(
+                    color: AppColors.darkGray,
                     fontSize: 14,
-                    color: Colors.grey[600],
-                    fontWeight: FontWeight.w500,
+                    fontFamily: 'Unbounded-Medium',
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: screenHeight * 0.015),
                 Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
+                  "Select Appointment Date",
+                  style: TextStyle(
+                    color: AppColors.darkGray,
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                InkWell(
+                  onTap: () => _selectDate(context),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(screenWidth * 0.025),
+                      border: Border.all(
+                        color:
+                            _dateError != null
+                                ? AppColors.coral
+                                : AppColors.darkGreen,
+                        width: screenWidth * 0.003,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.03,
+                        vertical: screenHeight * 0.012,
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            _dateText,
+                            style: TextStyle(
+                              fontSize: 18,
+                              color:
+                                  _hasSelectedDate
+                                      ? Colors.black
+                                      : AppColors.gray,
+                              fontFamily: 'Outfit',
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          const Spacer(),
+                          Icon(
+                            Icons.calendar_today_outlined,
+                            size: screenWidth * 0.06,
+                            color:
+                                _dateError != null
+                                    ? AppColors.coral
+                                    : AppColors.darkGreen,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                if (_dateError != null)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: screenWidth * 0.03,
+                      top: screenHeight * 0.005,
+                    ),
+                    child: Text(
+                      _dateError!,
+                      style: TextStyle(
+                        color: AppColors.coral,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  "Do you have a preferred window when you'd like your sitter to arrive? If you don't have a preference, just select the entire day.",
+                  style: TextStyle(
+                    color: AppColors.darkGray,
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Start Time",
+                            style: TextStyle(
+                              color: AppColors.darkGray,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          GestureDetector(
+                            onTap: () => _selectStartTime(context),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.05,
+                                vertical: screenHeight * 0.012,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color:
+                                      _startTimeError != null
+                                          ? AppColors.coral
+                                          : AppColors.darkGreen,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.025,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    _startTime != null
+                                        ? _formatTime(_startTime!)
+                                        : 'Select Time',
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.keyboard_arrow_down_sharp,
+                                    color:
+                                        _startTimeError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGray,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_startTimeError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.03,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Text(
+                                _startTimeError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.05),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "End Time",
+                            style: TextStyle(
+                              color: AppColors.darkGray,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          GestureDetector(
+                            onTap: () => _selectEndTime(context),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.05,
+                                vertical: screenHeight * 0.012,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color:
+                                      _endTimeError != null
+                                          ? AppColors.coral
+                                          : AppColors.darkGreen,
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.025,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    _endTime != null
+                                        ? _formatTime(_endTime!)
+                                        : 'Select Time',
+                                    style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.keyboard_arrow_down_sharp,
+                                    color:
+                                        _endTimeError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGray,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (_endTimeError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.03,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Text(
+                                _endTimeError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  "Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.",
+                  style: TextStyle(
+                    color: AppColors.darkGray,
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.04),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: _isLoading ? null : _handleReschedule,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      padding: EdgeInsets.symmetric(
+                        vertical: screenHeight * 0.02,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child:
+                        _isLoading
+                            ? const CircularProgressIndicator(
+                              color: Colors.white,
+                            )
+                            : Text(
+                              'Reschedule Appointment',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Bold',
+                                color: Colors.white,
+                              ),
+                            ),
                   ),
                 ),
               ],
             ),
           ),
-          IconButton(
-            icon: Icon(icon, color: AppColors.primaryButton),
-            onPressed: onTap,
-          ),
-        ],
+        ),
       ),
     );
   }

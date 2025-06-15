@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/dispute-status.dart';
+import 'package:leaf_em/screens/view-reviews.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/stripe-account.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
@@ -52,6 +53,11 @@ class _SitterProfileState extends State<SitterProfile> {
             _buildListTile(context, 'Service Area', ServiceArea()),
             _buildListTile(context, 'Set My Rate', SetMyRate()),
             _buildListTile(context, 'Availability', Availability()),
+            _buildListTile(
+              context,
+              'View Reviews',
+              ViewEditReviews(isParent: false),
+            ),
             _buildListTile(context, 'View Coupon Code', CouponCode()),
             _buildListTile(context, 'Connect Stripe', StripeAccount()),
             _buildListTile(context, 'Background Checkr', Backgroundcheck()),

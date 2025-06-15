@@ -100,6 +100,10 @@ class _SignInState extends State<SignIn> {
       // Save tokens
       final accessToken = result['data']['accessToken'];
       final refreshToken = result['data']['refreshToken'];
+
+      print("accessToken: $accessToken");
+      print("refreshToken: $refreshToken");
+
       await AuthStorage().saveTokens(
         accessToken,
         refreshToken,
@@ -109,6 +113,7 @@ class _SignInState extends State<SignIn> {
         context,
         user: user,
         signInDelay: Duration.zero,
+        loadFromStorage: false,
       );
       _showSuccessDialog();
     } else {

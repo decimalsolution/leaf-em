@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
 import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -15,25 +17,42 @@ class CompletedAppointmnet extends StatefulWidget {
 }
 
 class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
+  bool isLoading = true;
+  String? errorMessage;
   bool isCompleted = true;
-  List<Map<String, dynamic>> completedAppointments = [
-    {
-      'appointmentNo': '#123',
-      'sitterName': 'Jane Smith',
-      'address': '123 Green Street, LA',
-      'date': '05/06/2025',
-      'time': '8:00 am - 5:00 pm',
-      'status': 'completed',
-    },
-    {
-      'appointmentNo': '#124',
-      'sitterName': 'Mike Johnson',
-      'address': '789 Flower Road, NY',
-      'date': '07/06/2025',
-      'time': '10:00 am - 6:00 pm',
-      'status': 'completed',
-    },
-  ];
+  List<Map<String, dynamic>> completedAppointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCompletedAppointments();
+  }
+
+  Future<void> _fetchCompletedAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_parent',
+      appointmentSlotStatus: 'completed',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        completedAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        isCompleted = completedAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        isCompleted = false;
+      });
+    }
+  }
 
   void _showPopupMenu(BuildContext context, Offset offset) async {
     final RenderBox overlay =
@@ -102,13 +121,22 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
         ),
       ),
       body:
-          isCompleted
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : isCompleted
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: completedAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = completedAppointments[index];
-                  final status = appointment['status'];
+                  final status = appointment['status'] ?? 'completed';
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),
                     shape: RoundedRectangleBorder(
@@ -137,7 +165,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -145,7 +173,10 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['sitterName'],
+                                    appointment['sitterName'] ??
+                                        (appointment['plant_sitter'] != null
+                                            ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                            : ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -201,7 +232,9 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['address'] ??
+                                      appointment['location'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -220,7 +253,9 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['date'] ??
+                                    appointment['appointment_start_date'] ??
+                                    '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -231,7 +266,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -330,7 +365,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => BookAppointmnet(),
+                              builder: (_) => Bookappointment(),
                             ),
                           );
                         },

@@ -29,6 +29,10 @@ class AuthStorage {
       await _secureStorage.write(key: 'accessToken', value: accessToken);
       await _secureStorage.write(key: 'refreshToken', value: refreshToken);
     }
+
+    print("accessToken: $accessToken");
+    print("refreshToken: $refreshToken");
+    print("rememberMe: $rememberMe");
   }
 
   Future<void> clear() async {

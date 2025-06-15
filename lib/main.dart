@@ -6,6 +6,7 @@ import 'package:leaf_em/screens/splash.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,47 +21,54 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
       create: (_) => PaymentCardProvider(),
-      child: BlocProvider(
-        create: (context) => UserBloc(),
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            datePickerTheme: DatePickerThemeData(
-              cancelButtonStyle: ButtonStyle(
-                foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+      child: BlocProvider<UserTypeBloc>(
+        create: (_) => UserTypeBloc(),
+        child: BlocProvider(
+          create: (context) => UserBloc(),
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              datePickerTheme: DatePickerThemeData(
+                cancelButtonStyle: ButtonStyle(
+                  foregroundColor: MaterialStateProperty.all(
+                    AppColors.darkGreen,
+                  ),
+                ),
+                confirmButtonStyle: ButtonStyle(
+                  foregroundColor: MaterialStateProperty.all(
+                    AppColors.darkGreen,
+                  ),
+                ),
+                backgroundColor: AppColors.cream,
+                yearStyle: TextStyle(color: AppColors.darkGreen),
+                dayStyle: TextStyle(color: AppColors.darkGreen),
+                inputDecorationTheme: InputDecorationTheme(
+                  labelStyle: TextStyle(color: AppColors.darkGreen),
+                  hintStyle: TextStyle(color: AppColors.darkGreen),
+                ),
               ),
-              confirmButtonStyle: ButtonStyle(
-                foregroundColor: MaterialStateProperty.all(AppColors.darkGreen),
+              snackBarTheme: SnackBarThemeData(
+                // backgroundColor: AppColors.coral,
+                behavior: SnackBarBehavior.floating,
+                contentTextStyle: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontFamily: 'Outfit',
+                ),
+                actionTextColor: AppColors.cream,
               ),
-              backgroundColor: AppColors.cream,
-              yearStyle: TextStyle(color: AppColors.darkGreen),
-              dayStyle: TextStyle(color: AppColors.darkGreen),
-              inputDecorationTheme: InputDecorationTheme(
-                labelStyle: TextStyle(color: AppColors.darkGreen),
-                hintStyle: TextStyle(color: AppColors.darkGreen),
+              visualDensity: VisualDensity.adaptivePlatformDensity,
+              primarySwatch: Colors.grey,
+              scaffoldBackgroundColor: AppColors.cream,
+              fontFamily: 'Unbounded',
+              textSelectionTheme: TextSelectionThemeData(
+                cursorColor: AppColors.mediumGreen,
+                selectionColor: AppColors.mediumGreen,
+                selectionHandleColor: AppColors.mediumGreen,
               ),
             ),
-            snackBarTheme: SnackBarThemeData(
-              // backgroundColor: AppColors.coral,
-              behavior: SnackBarBehavior.floating,
-              contentTextStyle: TextStyle(
-                color: Colors.white,
-                fontSize: 14,
-                fontFamily: 'Outfit',
-              ),
-              actionTextColor: AppColors.cream,
-            ),
-            visualDensity: VisualDensity.adaptivePlatformDensity,
-            primarySwatch: Colors.grey,
-            scaffoldBackgroundColor: AppColors.cream,
-            fontFamily: 'Unbounded',
-            textSelectionTheme: TextSelectionThemeData(
-              cursorColor: AppColors.mediumGreen,
-              selectionColor: AppColors.mediumGreen,
-              selectionHandleColor: AppColors.mediumGreen,
-            ),
+            home: SplashScreen(),
           ),
-          home: SplashScreen(),
         ),
       ),
     );

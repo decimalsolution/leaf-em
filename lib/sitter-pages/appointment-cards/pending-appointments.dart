@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class PendingAppointments extends StatefulWidget {
   const PendingAppointments({super.key});
@@ -11,23 +12,41 @@ class PendingAppointments extends StatefulWidget {
 
 class _PendingAppointmentsState extends State<PendingAppointments> {
   bool hasPendingAppointments = true;
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> pendingAppointments = [];
 
-  List<Map<String, dynamic>> pendingAppointments = [
-    {
-      'appointmentNo': '#54321',
-      'parentName': 'Parent Name 1',
-      'address': '789 Pending Street',
-      'date': '08/06/2025',
-      'time': '9:00 am - 6:00 pm',
-    },
-    {
-      'appointmentNo': '#98765',
-      'parentName': 'Parent Name 2',
-      'address': '321 Wait Avenue',
-      'date': '10/06/2025',
-      'time': '11:00 am - 4:00 pm',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchPendingAppointments();
+  }
+
+  Future<void> _fetchPendingAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_sitter',
+      appointmentSlotStatus: 'requested',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        pendingAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasPendingAppointments = pendingAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasPendingAppointments = false;
+      });
+    }
+  }
 
   void _showCancelConfirmationDialog() {
     showDialog(
@@ -105,7 +124,16 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
         ),
       ),
       body:
-          hasPendingAppointments
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasPendingAppointments
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: pendingAppointments.length,
@@ -139,7 +167,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -147,7 +175,9 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['parentName'],
+                                    appointment['plant_parent'] != null
+                                        ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
+                                        : (appointment['parentName'] ?? ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -189,7 +219,9 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['location'] ??
+                                      appointment['address'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -208,7 +240,9 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['appointment_start_date'] != null
+                                    ? appointment['appointment_start_date']
+                                    : (appointment['date'] ?? ''),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -219,7 +253,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

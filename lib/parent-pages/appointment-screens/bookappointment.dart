@@ -4,6 +4,7 @@ import 'package:leaf_em/dialogue-boxes/filter-alert.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:geolocator/geolocator.dart';
@@ -17,6 +18,7 @@ import 'package:leaf_em/models/address.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/services/service_location_service.dart';
 
 class Bookappointment extends StatefulWidget {
   const Bookappointment({super.key});
@@ -34,7 +36,7 @@ class _BookappointmentState extends State<Bookappointment> {
   bool isLoadingLocation = false;
   bool shouldShowLocation = false; // Flag to control when to show location
 
-  List<Service> availableServices = [];
+  List<dynamic> availableServices = [];
   bool isServicesLoading = true;
   String? servicesError;
 
@@ -150,13 +152,15 @@ class _BookappointmentState extends State<Bookappointment> {
     }
   }
 
-  Future<void> _fetchSitters() async {
+  Future<void> _fetchSitters({List<String>? constantDetailsIds}) async {
     setState(() {
       isSittersLoading = true;
       sittersError = null;
     });
     try {
-      final result = await UsersService().fetchAllSitters();
+      final result = await UsersService().fetchAllSitters(
+        constantDetailsIds: constantDetailsIds,
+      );
       if (result['success'] == true && result['data'] != null) {
         final List<dynamic> data = result['data'];
         sitters = data.map((json) => User.fromJson(json)).toList();
@@ -183,12 +187,20 @@ class _BookappointmentState extends State<Bookappointment> {
       servicesError = null;
     });
     try {
-      final result = await LeafemServicesService().fetchAllServices();
+      final result = await ServiceLocationService().fetchServiceFilters();
       if (result['success'] == true && result['data'] != null) {
-        setState(() {
-          availableServices = List<Service>.from(result['data']);
-          isServicesLoading = false;
-        });
+        // If the API returns a list of service names directly
+        if (result['data'] is List) {
+          setState(() {
+            availableServices = result['data'];
+            isServicesLoading = false;
+          });
+        } else {
+          setState(() {
+            servicesError = 'Unexpected data format';
+            isServicesLoading = false;
+          });
+        }
       } else {
         setState(() {
           servicesError = result['message'] ?? 'Failed to fetch services';
@@ -300,6 +312,7 @@ class _BookappointmentState extends State<Bookappointment> {
                   setState(() {
                     selectedServices = updatedServices;
                   });
+                  _fetchSitters(constantDetailsIds: updatedServices);
                 },
                 onSearchChanged: (value) {
                   setState(() {
@@ -372,7 +385,7 @@ class LocationSelector extends StatelessWidget {
   final ValueChanged<String?> onLocationChanged;
   final String selectedRatingFilter;
   final ValueChanged<String?> onRatingFilterChanged;
-  final List<Service> availableServices;
+  final List<dynamic> availableServices;
   final List<String> selectedServices;
   final bool isServicesLoading;
   final ValueChanged<List<String>> onServicesChanged;
@@ -879,7 +892,7 @@ class FilterBadgeRow extends StatelessWidget {
   final ValueChanged<String?> onLocationChanged;
   final String selectedRatingFilter;
   final ValueChanged<String?> onRatingFilterChanged;
-  final List<Service> availableServices;
+  final List<dynamic> availableServices;
   final List<String> selectedServices;
   final ValueChanged<List<String>> onServicesChanged;
   final bool isServicesLoading;
@@ -942,11 +955,7 @@ class FilterBadgeRow extends StatelessWidget {
                 isScrollControlled: true,
                 builder:
                     (context) => _ServicesBottomSheet(
-                      availableServices:
-                          availableServices
-                              .map((s) => s.name ?? '')
-                              .where((name) => name.isNotEmpty)
-                              .toList(),
+                      availableServices: availableServices,
                       selectedServices: selectedServices,
                     ),
               );
@@ -1252,7 +1261,7 @@ class _RatingDropdownSheet extends StatelessWidget {
 
 // Add this new bottom sheet for services selection
 class _ServicesBottomSheet extends StatefulWidget {
-  final List<String> availableServices;
+  final List<dynamic> availableServices;
   final List<String> selectedServices;
   const _ServicesBottomSheet({
     super.key,
@@ -1330,31 +1339,36 @@ class _ServicesBottomSheetState extends State<_ServicesBottomSheet> {
                         scrollDirection: Axis.horizontal,
                         child: Row(
                           children:
-                              _selected
-                                  .map(
-                                    (service) => Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: 8.0,
-                                      ),
-                                      child: Chip(
-                                        label: Text(service),
-                                        backgroundColor: AppColors.lightGreen
-                                            .withOpacity(0.2),
-                                        labelStyle: TextStyle(
-                                          color: AppColors.darkGreen,
-                                          fontSize: 12,
-                                          fontFamily: 'Outfit-Medium',
-                                        ),
-                                        deleteIcon: Icon(Icons.close, size: 18),
-                                        onDeleted: () {
-                                          setState(() {
-                                            _selected.remove(service);
-                                          });
-                                        },
+                              _selected.map((service) {
+                                final serviceName =
+                                    widget.availableServices.firstWhere(
+                                      (s) => s["_id"] == service,
+                                      orElse: () => {"name": "Unknown"},
+                                    )["name"];
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: Chip(
+                                    label: Text(
+                                      StringUtils.capitalizeWords(
+                                        serviceName ?? '',
                                       ),
                                     ),
-                                  )
-                                  .toList(),
+                                    backgroundColor: AppColors.lightGreen
+                                        .withOpacity(0.2),
+                                    labelStyle: TextStyle(
+                                      color: AppColors.darkGreen,
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                    deleteIcon: Icon(Icons.close, size: 18),
+                                    onDeleted: () {
+                                      setState(() {
+                                        _selected.remove(service);
+                                      });
+                                    },
+                                  ),
+                                );
+                              }).toList(),
                         ),
                       ),
                       SizedBox(height: 8),
@@ -1377,18 +1391,20 @@ class _ServicesBottomSheetState extends State<_ServicesBottomSheet> {
                             Container(
                               decoration: BoxDecoration(
                                 color:
-                                    _selected.contains(service)
+                                    _selected.contains(service["_id"])
                                         ? AppColors.lightGreen.withOpacity(0.15)
                                         : Colors.transparent,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: CheckboxListTile(
-                                value: _selected.contains(service),
+                                value: _selected.contains(service["_id"]),
                                 title: Text(
-                                  service,
+                                  StringUtils.capitalizeWords(
+                                    service['name'] ?? '',
+                                  ),
                                   style: TextStyle(
                                     fontWeight:
-                                        _selected.contains(service)
+                                        _selected.contains(service["_id"])
                                             ? FontWeight.bold
                                             : FontWeight.normal,
                                     color: AppColors.darkGreen,
@@ -1400,9 +1416,9 @@ class _ServicesBottomSheetState extends State<_ServicesBottomSheet> {
                                 onChanged: (checked) {
                                   setState(() {
                                     if (checked == true) {
-                                      _selected.add(service);
+                                      _selected.add(service["_id"]);
                                     } else {
-                                      _selected.remove(service);
+                                      _selected.remove(service["_id"]);
                                     }
                                   });
                                 },

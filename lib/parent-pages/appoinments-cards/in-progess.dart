@@ -3,8 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -15,28 +17,42 @@ class InProgress extends StatefulWidget {
 
 class _InProgressState extends State<InProgress> {
   bool hasInProgressAppointments = true;
-  List<Map<String, String>> inProgressAppointments = [
-    {
-      'appointmentNo': '34567',
-      'sitterName': 'Emma Smith',
-      'address': '456 Maple Avenue, City',
-      'date': '15 May 2025',
-      'time': '2:00 PM',
-      'status': 'In Progress',
-      'latitude': '37.7749',
-      'longitude': '-122.4194',
-    },
-    {
-      'appointmentNo': '34568',
-      'sitterName': 'John Doe',
-      'address': '789 Pine Street, City',
-      'date': '16 May 2025',
-      'time': '3:00 PM',
-      'status': 'In Progress',
-      'latitude': '34.0522',
-      'longitude': '-118.2437',
-    },
-  ];
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> inProgressAppointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchInProgressAppointments();
+  }
+
+  Future<void> _fetchInProgressAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_parent',
+      appointmentSlotStatus: 'current',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        inProgressAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasInProgressAppointments = inProgressAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasInProgressAppointments = false;
+      });
+    }
+  }
+
   Future<void> _openGoogleMaps(String latitude, String longitude) async {
     final url = 'https://www.google.com/maps?q=$latitude,$longitude';
     if (await canLaunch(url)) {
@@ -71,7 +87,16 @@ class _InProgressState extends State<InProgress> {
         ),
       ),
       body:
-          hasInProgressAppointments
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasInProgressAppointments
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: inProgressAppointments.length,
@@ -106,7 +131,7 @@ class _InProgressState extends State<InProgress> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -114,7 +139,9 @@ class _InProgressState extends State<InProgress> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['sitterName']!,
+                                    appointment['plant_sitter'] != null
+                                        ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                        : (appointment['sitterName'] ?? ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -131,7 +158,8 @@ class _InProgressState extends State<InProgress> {
                                 ),
                                 decoration: BoxDecoration(
                                   color:
-                                      status == 'In Progress'
+                                      status == 'in_progress' ||
+                                              status == 'In Progress'
                                           ? Colors.green[200]
                                           : Colors.transparent,
                                   borderRadius: BorderRadius.circular(
@@ -139,7 +167,10 @@ class _InProgressState extends State<InProgress> {
                                   ),
                                 ),
                                 child: Text(
-                                  status == 'In Progress' ? 'IN PROGRESS' : '',
+                                  (status == 'in_progress' ||
+                                          status == 'In Progress')
+                                      ? 'IN PROGRESS'
+                                      : '',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontFamily: 'Outfit-Bold',
@@ -159,7 +190,9 @@ class _InProgressState extends State<InProgress> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address']!,
+                                  appointment['location'] ??
+                                      appointment['address'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -178,7 +211,9 @@ class _InProgressState extends State<InProgress> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date']!,
+                                appointment['appointment_start_date'] != null
+                                    ? appointment['appointment_start_date']
+                                    : (appointment['date'] ?? ''),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -189,7 +224,7 @@ class _InProgressState extends State<InProgress> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time']!,
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -206,7 +241,19 @@ class _InProgressState extends State<InProgress> {
                             children: [
                               ElevatedButton(
                                 onPressed: () {
-                                  _openGoogleMaps('37.7749', '-122.4194');
+                                  final lat =
+                                      appointment['latitude'] ??
+                                      (appointment['location_latitude']
+                                              ?.toString() ??
+                                          '');
+                                  final lng =
+                                      appointment['longitude'] ??
+                                      (appointment['location_longitude']
+                                              ?.toString() ??
+                                          '');
+                                  if (lat.isNotEmpty && lng.isNotEmpty) {
+                                    _openGoogleMaps(lat, lng);
+                                  }
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,
@@ -236,6 +283,8 @@ class _InProgressState extends State<InProgress> {
                                       builder:
                                           (context) => AppointmentOverview(
                                             showButtonsAndText: false,
+                                            appointmentId:
+                                                appointment['_id'] ?? '',
                                           ),
                                     ),
                                   );
@@ -319,7 +368,7 @@ class _InProgressState extends State<InProgress> {
                           context,
                           MaterialPageRoute(
                             builder: (context) {
-                              return BookAppointmnet();
+                              return Bookappointment();
                             },
                           ),
                         );

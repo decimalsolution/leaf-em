@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class SitterInProgress extends StatefulWidget {
   const SitterInProgress({super.key});
@@ -13,25 +14,41 @@ class SitterInProgress extends StatefulWidget {
 
 class _SitterInProgressState extends State<SitterInProgress> {
   bool hasInProgressAppointments = true;
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> inProgressAppointments = [];
 
-  List<Map<String, dynamic>> inProgressAppointments = [
-    {
-      'appointmentNo': '#12345',
-      'parentName': 'Parent Name 1',
-      'address': '123 Green Street, City',
-      'date': '02/06/2025',
-      'time': '12:00 am - 11:00 pm',
-      'status': 'In Progress',
-    },
-    {
-      'appointmentNo': '#67890',
-      'parentName': 'Parent Name 2',
-      'address': '456 Leaf Avenue, City',
-      'date': '05/06/2025',
-      'time': '10:00 am - 5:00 pm',
-      'status': 'In Progress',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchInProgressAppointments();
+  }
+
+  Future<void> _fetchInProgressAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_sitter',
+      appointmentSlotStatus: 'current',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        inProgressAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasInProgressAppointments = inProgressAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasInProgressAppointments = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +75,16 @@ class _SitterInProgressState extends State<SitterInProgress> {
         ),
       ),
       body:
-          hasInProgressAppointments
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasInProgressAppointments
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: inProgressAppointments.length,
@@ -93,7 +119,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -101,7 +127,9 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['parentName'],
+                                    appointment['plant_parent'] != null
+                                        ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
+                                        : (appointment['parentName'] ?? ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -118,7 +146,8 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                 ),
                                 decoration: BoxDecoration(
                                   color:
-                                      status == 'In Progress'
+                                      status == 'in_progress' ||
+                                              status == 'In Progress'
                                           ? Colors.green[200]
                                           : Colors.transparent,
                                   borderRadius: BorderRadius.circular(
@@ -126,7 +155,10 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                   ),
                                 ),
                                 child: Text(
-                                  status == 'In Progress' ? 'IN PROGRESS' : '',
+                                  (status == 'in_progress' ||
+                                          status == 'In Progress')
+                                      ? 'IN PROGRESS'
+                                      : '',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontFamily: 'Outfit-Bold',
@@ -146,7 +178,9 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['location'] ??
+                                      appointment['address'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -165,7 +199,9 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['appointment_start_date'] != null
+                                    ? appointment['appointment_start_date']
+                                    : (appointment['date'] ?? ''),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -176,7 +212,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

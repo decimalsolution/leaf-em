@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:intl/intl.dart';
 
 class SitterRequestedAppointment extends StatefulWidget {
   const SitterRequestedAppointment({super.key});
@@ -14,23 +16,43 @@ class SitterRequestedAppointment extends StatefulWidget {
 class _SitterRequestedAppointmentState
     extends State<SitterRequestedAppointment> {
   bool hasRequestedAppointment = true;
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> requestedAppointments = [];
 
-  List<Map<String, dynamic>> requestedAppointments = [
-    {
-      'appointmentNo': '#12345',
-      'parentName': 'Parent Name 1',
-      'address': '123 Green Street',
-      'date': '02/06/2025',
-      'time': '12:00 am - 11:00 pm',
-    },
-    {
-      'appointmentNo': '#67890',
-      'parentName': 'Parent Name 2',
-      'address': '456 Leaf Avenue',
-      'date': '05/06/2025',
-      'time': '10:00 am - 5:00 pm',
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _fetchAppointments();
+  }
+
+  Future<void> _fetchAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_sitter',
+      appointmentSlotStatus: 'requested',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      print("result: ${result['data']}");
+      setState(() {
+        requestedAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasRequestedAppointment = requestedAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasRequestedAppointment = false;
+      });
+    }
+  }
+
   void _showRejectConfirmationDialog() {
     showDialog(
       context: context,
@@ -94,7 +116,7 @@ class _SitterRequestedAppointmentState
         title: Text(
           'Requested Appointment',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 18,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
@@ -107,12 +129,45 @@ class _SitterRequestedAppointmentState
         ),
       ),
       body:
-          hasRequestedAppointment
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasRequestedAppointment
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: requestedAppointments.length,
                 itemBuilder: (context, index) {
                   var appointment = requestedAppointments[index];
+                  // Extract parent name if available
+                  String parentName = '';
+                  if (appointment['plant_parent'] != null) {
+                    parentName =
+                        '${appointment['plant_parent']['first_name'] ?? ''} ${appointment['plant_parent']['last_name'] ?? ''}'
+                            .trim();
+                  }
+                  // Extract address
+                  String address = appointment['location'] ?? 'No address';
+                  // Extract date and time
+                  String date = '';
+                  String time = '';
+                  if (appointment['appointment_start_date'] != null &&
+                      appointment['appointment_start_date'] != '' &&
+                      appointment['appointment_end_date'] != null &&
+                      appointment['appointment_end_date'] != '') {
+                    date =
+                        "${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_end_date']))}";
+                  }
+                  if (appointment['time'] != null) {
+                    time = appointment['time'];
+                  } else {
+                    time = '08:00 AM - 05:00 PM';
+                  }
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.015),
                     shape: RoundedRectangleBorder(
@@ -123,12 +178,14 @@ class _SitterRequestedAppointmentState
                       ),
                     ),
                     color: Colors.white,
+                    elevation: 2,
                     child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
+                      padding: EdgeInsets.all(screenWidth * 0.04),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               CircleAvatar(
                                 radius: screenWidth * 0.065,
@@ -137,81 +194,126 @@ class _SitterRequestedAppointmentState
                                 ),
                               ),
                               SizedBox(width: screenWidth * 0.03),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].substring(0, 6) : '')}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit',
+                                        color: Colors.grey[600],
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      maxLines: 1,
                                     ),
-                                  ),
-                                  Text(
-                                    appointment['parentName'],
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
+                                    SizedBox(height: 2),
+                                    Text(
+                                      parentName,
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        fontFamily: 'Outfit-Bold',
+                                        color: Colors.black,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      maxLines: 1,
                                     ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              // Status badge (always pending for sitter requested)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: screenWidth * 0.03,
+                                  vertical: screenHeight * 0.005,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange[100],
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
                                   ),
-                                ],
+                                ),
+                                child: Text(
+                                  'PENDING',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.coral,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          SizedBox(height: screenHeight * 0.015),
+                          SizedBox(height: screenHeight * 0.018),
                           Row(
                             children: [
                               Icon(
                                 Icons.location_on_outlined,
                                 color: Colors.grey,
+                                size: 20,
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  address,
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
                                     color: Colors.black87,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  maxLines: 1,
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: screenHeight * 0.007),
+                          SizedBox(height: screenHeight * 0.01),
                           Row(
                             children: [
                               Icon(
                                 Icons.calendar_today_outlined,
                                 color: Colors.grey,
+                                size: 18,
                               ),
                               SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['date'],
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
+                              Flexible(
+                                child: Text(
+                                  date,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit',
+                                    color: Colors.black87,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  maxLines: 1,
                                 ),
                               ),
                               SizedBox(width: screenWidth * 0.03),
-                              Icon(Icons.access_time, color: Colors.grey),
+                              Icon(
+                                Icons.access_time,
+                                color: Colors.grey,
+                                size: 18,
+                              ),
                               SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['time'],
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black87,
-                                  fontFamily: 'Outfit',
+                              Flexible(
+                                child: Text(
+                                  time,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                    fontFamily: 'Outfit',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  maxLines: 1,
                                 ),
                               ),
                             ],
                           ),
-                          SizedBox(height: screenHeight * 0.015),
+                          SizedBox(height: screenHeight * 0.018),
                           Divider(),
-                          SizedBox(height: screenHeight * 0.015),
+                          SizedBox(height: screenHeight * 0.012),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [

@@ -19,9 +19,12 @@ Future<void> checkAuthAndNavigate(
   BuildContext context, {
   User? user,
   Duration signInDelay = const Duration(seconds: 5),
+  bool loadFromStorage = true,
 }) async {
   final authStorage = AuthStorage();
-  await authStorage.loadFromStorage();
+  if (loadFromStorage) {
+    await authStorage.loadFromStorage();
+  }
   final accessToken = authStorage.accessToken;
   User? currentUser = user;
   if (accessToken != null && currentUser == null) {

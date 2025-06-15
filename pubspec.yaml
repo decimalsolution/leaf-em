@@ -38,7 +38,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.3
   syncfusion_flutter_datepicker: ^28.2.12
   flutter_map: ^8.1.1
-  shared_preferences: ^2.5.2
+  shared_preferences: ^2.5.3
   location: ^8.0.0
   geolocator: ^13.0.4
   provider: ^6.1.5

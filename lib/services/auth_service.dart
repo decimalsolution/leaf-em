@@ -255,6 +255,7 @@ class AuthService {
   ) async {
     try {
       final accessToken = _storage.accessToken;
+      print("accessToken inside updateProfile: $accessToken");
       final response = await _dio.patch(
         '$apiBaseUrl/auth/update-profile',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),

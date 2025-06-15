@@ -1,3 +1,6 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+
 class Validators {
   // First Name Validation
   static String? validateFristname(String? value) {
@@ -347,6 +350,27 @@ class Validators {
     // Maximum length check
     if (value.trim().length > 4) {
       return 'Apartment number should not exceed 4 digits';
+    }
+
+    return null;
+  }
+
+  // Validate skill rates
+  static String? validateSkillRates(
+    Map<String, Map<String, ServiceOption>> selectedOptions,
+  ) {
+    bool hasSelectedSkills = false;
+
+    selectedOptions.forEach((category, options) {
+      options.forEach((option, data) {
+        if (data?.checked == true) {
+          hasSelectedSkills = true;
+        }
+      });
+    });
+
+    if (!hasSelectedSkills) {
+      return 'Please select at least one skill';
     }
 
     return null;

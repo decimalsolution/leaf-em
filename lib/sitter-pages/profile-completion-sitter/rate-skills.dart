@@ -7,6 +7,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class RateSkills extends StatefulWidget {
   final String userType;
@@ -22,6 +23,7 @@ class _RateSkillsState extends State<RateSkills> {
   final Map<String, Map<String, ServiceOption>> _selectedOptions = {};
   final Map<String, Map<String, TextEditingController>> _rateControllers = {};
   final Map<String, Map<String, String?>> _rateErrors = {};
+  String? _skillSelectionError;
 
   List<ServiceCategory> _services = [];
   bool _isLoading = false;
@@ -207,6 +209,11 @@ class _RateSkillsState extends State<RateSkills> {
         _rateControllers[category]![option]!.text = rateText;
         serviceOption.rate = rateText;
       }
+
+      // Clear validation error if at least one skill is selected
+      if (value == true) {
+        _skillSelectionError = Validators.validateSkillRates(_selectedOptions);
+      }
     });
   }
 
@@ -228,10 +235,27 @@ class _RateSkillsState extends State<RateSkills> {
       } else {
         _rateErrors[category]![option] = null;
       }
+
+      // Clear validation error if rate is valid
+      if (rate != null && rate >= minRate) {
+        _skillSelectionError = Validators.validateSkillRates(_selectedOptions);
+      }
     });
   }
 
   Future<void> _handleNextPressed() async {
+    // Validate skill selection
+    setState(() {
+      _skillSelectionError = Validators.validateSkillRates(_selectedOptions);
+    });
+
+    if (_skillSelectionError != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_skillSelectionError!)));
+      return;
+    }
+
     if (!_validateRates()) return;
 
     setState(() => _isSubmitting = true);
@@ -404,6 +428,18 @@ class _RateSkillsState extends State<RateSkills> {
               fontFamily: 'Outfit-Medium',
             ),
           ),
+          if (_skillSelectionError != null)
+            Padding(
+              padding: EdgeInsets.only(top: screenHeight * 0.01),
+              child: Text(
+                _skillSelectionError!,
+                style: TextStyle(
+                  color: AppColors.coral,
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -420,17 +456,34 @@ class _RateSkillsState extends State<RateSkills> {
   }
 
   Widget _buildServiceCard(ServiceCategory service, Size size) {
+    // Check if any skill in this category is selected
+    bool hasSelectedSkill = false;
+    _selectedOptions[service.title]?.forEach((option, data) {
+      if (data.checked) {
+        hasSelectedSkill = true;
+      }
+    });
+
     return Card(
       margin: EdgeInsets.symmetric(vertical: size.height * 0.005),
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.darkGreen, width: size.width * 0.002),
+        side: BorderSide(
+          color:
+              _skillSelectionError != null && !hasSelectedSkill
+                  ? AppColors.coral
+                  : AppColors.darkGreen,
+          width: size.width * 0.002,
+        ),
         borderRadius: BorderRadius.circular(size.width * 0.03),
       ),
       child: ExpansionTile(
         title: Text(
           service.title,
           style: TextStyle(
-            color: AppColors.lightGreen,
+            color:
+                _skillSelectionError != null && !hasSelectedSkill
+                    ? AppColors.coral
+                    : AppColors.lightGreen,
             fontWeight: FontWeight.bold,
           ),
         ),

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -117,6 +117,7 @@ class _InProgressState extends State<InProgress> {
                       padding: EdgeInsets.all(screenWidth * 0.03),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Row(
                             children: [
@@ -291,7 +292,7 @@ class _InProgressState extends State<InProgress> {
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
+                                    horizontal: screenWidth * 0.03,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
@@ -301,35 +302,44 @@ class _InProgressState extends State<InProgress> {
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'VIEW DETAILS',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: AppColors.darkGreen,
-                                  ),
+
+                                child: SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.03,
+                                  height: screenHeight * 0.03,
                                 ),
                               ),
-                              Container(
-                                height: screenHeight * 0.04,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  onPressed: () {},
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
+                              // Container(
+                              //   height: screenHeight * 0.04,
+                              //   decoration: BoxDecoration(
+                              //     color: Colors.transparent,
+                              //     borderRadius: BorderRadius.circular(
+                              //       screenWidth * 0.02,
+                              //     ),
+                              //     border: Border.all(
+                              //       color: AppColors.darkGreen,
+                              //       width: screenWidth * 0.002,
+                              //     ),
+                              //   ),
+                              //   child: IconButton(
+                              //     onPressed: () {
+                              //       Navigator.of(context).push(
+                              //         MaterialPageRoute(
+                              //           builder:
+                              //               (context) => MainScreen(
+                              //                 userType: '',
+                              //                 initialIndex: 3,
+                              //               ),
+                              //         ),
+                              //       );
+                              //     },
+                              //     icon: SvgPicture.asset(
+                              //       'assets/icons/chat.svg',
+                              //       color: AppColors.darkGreen,
+                              //     ),
+                              //   ),
+                              // ),
                             ],
                           ),
                         ],

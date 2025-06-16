@@ -23,28 +23,6 @@ class Summary extends StatelessWidget {
     final double total = subtotal + platformFee;
 
     return Scaffold(
-      // appBar: AppBar(
-      //   backgroundColor: Colors.transparent,
-      //   titleSpacing: -screenWidth * 0.02,
-      //   title: Text(
-      //     'Summary',
-      //     style: TextStyle(
-      //       color: AppColors.lightGreen,
-      //       fontSize: 24,
-      //       fontFamily: 'Unbounded-Bold',
-      //     ),
-      //   ),
-      //   leading: IconButton(
-      //     icon: Icon(
-      //       Icons.arrow_back_ios,
-      //       color: AppColors.mediumGreen,
-      //       size: screenWidth * 0.04,
-      //     ),
-      //     onPressed: () {
-      //       Navigator.pop(context);
-      //     },
-      //   ),
-      // ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(screenWidth * 0.03),

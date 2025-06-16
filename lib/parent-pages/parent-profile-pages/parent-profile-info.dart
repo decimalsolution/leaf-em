@@ -12,6 +12,7 @@ import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ParentProfileInfo extends StatefulWidget {
   const ParentProfileInfo({super.key});
@@ -38,6 +39,32 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
       user = state.user;
       print(user.profileImageId);
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedImages();
+  }
+
+  Future<void> _loadSavedImages() async {
+    final prefs = await SharedPreferences.getInstance();
+    final coverImagePath = prefs.getString('parent_cover_image');
+    final profileImagePath = prefs.getString('parent_profile_image');
+
+    setState(() {
+      if (coverImagePath != null) {
+        _coverImage = File(coverImagePath);
+      }
+      if (profileImagePath != null) {
+        _profileImage = File(profileImagePath);
+      }
+    });
+  }
+
+  Future<void> _saveImagePath(String path, String type) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('parent_${type}_image', path);
   }
 
   void _showImageSourceActionSheet(String target) {
@@ -124,8 +151,10 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
       setState(() {
         if (_currentEditingTarget == 'cover') {
           _coverImage = File(image.path);
+          _saveImagePath(image.path, 'cover');
         } else if (_currentEditingTarget == 'profile') {
           _profileImage = File(image.path);
+          _saveImagePath(image.path, 'profile');
         }
       });
       if (_currentEditingTarget == 'profile') {
@@ -242,12 +271,33 @@ class _ParentProfileInfoState extends State<ParentProfileInfo> {
                         fit: BoxFit.cover,
                       ),
                     ),
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.03),
-                        child: GestureDetector(
-                          onTap: () => _showImageSourceActionSheet('cover'),
+                  ),
+                ),
+                Positioned(
+                  left: 15,
+                  bottom: -35,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      GestureDetector(
+                        onTap: () => _showImageSourceActionSheet('profile'),
+                        child: CircleAvatar(
+                          radius: screenWidth * 0.09,
+                          backgroundColor: Colors.white,
+                          backgroundImage:
+                              _profileImage != null
+                                  ? FileImage(_profileImage!)
+                                  : const AssetImage(
+                                        'assets/images/profile.png',
+                                      )
+                                      as ImageProvider,
+                        ),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: InkWell(
+                          onTap: () => _showImageSourceActionSheet('profile'),
                           child: Container(
                             decoration: BoxDecoration(
                               color: AppColors.gray,

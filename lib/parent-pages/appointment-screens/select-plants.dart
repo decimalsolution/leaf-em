@@ -56,7 +56,6 @@ class _SelectPlantsState extends State<SelectPlants> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header section with fixed height
             Container(
               padding: EdgeInsets.all(size.width * 0.03),
               child: Column(

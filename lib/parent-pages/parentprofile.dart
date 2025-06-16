@@ -3,10 +3,10 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/coupon-code.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/dispute-status.dart';
+import 'package:leaf_em/screens/coupon-code.dart';
+import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/view-reviews.dart';
+import 'package:leaf_em/screens/view-reviews.dart';
 import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/sign-in.dart';
@@ -26,8 +26,6 @@ class Parentprofile extends StatefulWidget {
 }
 
 class _ParentprofileState extends State<Parentprofile> {
-  // bool _isOnline = true;
-
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
@@ -76,8 +74,16 @@ class _ParentprofileState extends State<Parentprofile> {
               _buildListTile(context, 'View Coupon Code', const CouponCode()),
               _buildListTile(context, 'Payment Methods', PaymentMethods()),
               _buildListTile(context, 'View Payments', ViewPayments()),
-              _buildListTile(context, 'Dispute Status', const DisputeStatus()),
-              _buildListTile(context, 'Reviews & Raitng', ViewEditReviews()),
+              _buildListTile(
+                context,
+                'Dispute Status',
+                DisputeStatus(userType: 'Plant Parent'),
+              ),
+              _buildListTile(
+                context,
+                'Reviews & Raitng',
+                ViewEditReviews(isParent: true),
+              ),
               _buildListTile(context, 'Contact Support', ContactSupport()),
               _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
             ],

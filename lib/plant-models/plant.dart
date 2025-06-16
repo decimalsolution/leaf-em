@@ -5,6 +5,7 @@ class Plant {
   String? address;
   String? location;
   String? careInstructions;
+  String? category;
 
   Plant({
     required this.name,
@@ -13,5 +14,6 @@ class Plant {
     this.address,
     this.location,
     this.careInstructions,
+    this.category,
   });
 }

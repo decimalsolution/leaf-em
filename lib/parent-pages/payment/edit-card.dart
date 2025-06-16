@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/card-validators.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
@@ -22,6 +23,10 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
   late bool isCheckedDefault;
   bool isLoading = false;
   final _formKey = GlobalKey<FormState>();
+  String? _cardHolderError;
+  String? _cardNumberError;
+  String? _expiryDateError;
+  String? _cvvError;
 
   @override
   void initState() {
@@ -35,6 +40,12 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
     _expiryDateController = TextEditingController(text: widget.card.expiryDate);
     _cvvController = TextEditingController(text: widget.card.cvv);
     isCheckedDefault = widget.card.isDefault;
+
+    // Add listeners for real-time validation
+    _cardHolderController.addListener(_validateCardHolder);
+    _cardNumberController.addListener(_validateCardNumber);
+    _expiryDateController.addListener(_validateExpiryDate);
+    _cvvController.addListener(_validateCVV);
 
     // Add listener to format card number
     _cardNumberController.addListener(() {
@@ -66,8 +77,46 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
     });
   }
 
+  void _validateCardHolder() {
+    setState(() {
+      _cardHolderError = CardValidator.validateCardHolder(
+        _cardHolderController.text,
+      );
+    });
+  }
+
+  void _validateCardNumber() {
+    setState(() {
+      _cardNumberError = CardValidator.validateCardNumber(
+        _cardNumberController.text,
+        _cvvController.text,
+      );
+    });
+  }
+
+  void _validateExpiryDate() {
+    setState(() {
+      _expiryDateError = CardValidator.validateExpiryDate(
+        _expiryDateController.text,
+      );
+    });
+  }
+
+  void _validateCVV() {
+    setState(() {
+      _cvvError = CardValidator.validateCVV(
+        _cvvController.text,
+        _cardNumberController.text,
+      );
+    });
+  }
+
   @override
   void dispose() {
+    _cardHolderController.removeListener(_validateCardHolder);
+    _cardNumberController.removeListener(_validateCardNumber);
+    _expiryDateController.removeListener(_validateExpiryDate);
+    _cvvController.removeListener(_validateCVV);
     _cardHolderController.dispose();
     _cardNumberController.dispose();
     _expiryDateController.dispose();
@@ -76,7 +125,17 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
   }
 
   void _updateCard() async {
-    if (_formKey.currentState!.validate()) {
+    // Validate all fields
+    _validateCardHolder();
+    _validateCardNumber();
+    _validateExpiryDate();
+    _validateCVV();
+
+    if (_formKey.currentState!.validate() &&
+        _cardHolderError == null &&
+        _cardNumberError == null &&
+        _expiryDateError == null &&
+        _cvvError == null) {
       setState(() {
         isLoading = true;
       });
@@ -132,9 +191,9 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
           child: Padding(
             padding: EdgeInsets.only(
               bottom: MediaQuery.of(context).viewInsets.bottom,
-              left: screenWidth * 0.04,
-              right: screenWidth * 0.04,
-              // top: screenHeight * 0.04,
+              left: screenWidth * 0.03,
+              right: screenWidth * 0.03,
+              top: screenHeight * 0.04,
             ),
             child: Form(
               key: _formKey,
@@ -171,6 +230,8 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                     keyboardType: TextInputType.text,
                     controller: _cardHolderController,
                     validator: CardValidator.validateCardHolder,
+                    hasError: _cardHolderError != null,
+                    errorText: _cardHolderError,
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Text(
@@ -192,6 +253,12 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                           value,
                           _cvvController.text,
                         ),
+                    hasError: _cardNumberError != null,
+                    errorText: _cardNumberError,
+                    inputFormatters: [
+                      LengthLimitingTextInputFormatter(19),
+                      FilteringTextInputFormatter.digitsOnly,
+                    ],
                   ),
                   SizedBox(height: screenHeight * 0.02),
                   Row(
@@ -219,6 +286,13 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                                 keyboardType: TextInputType.datetime,
                                 controller: _expiryDateController,
                                 validator: CardValidator.validateExpiryDate,
+                                hasError: _expiryDateError != null,
+                                errorText: _expiryDateError,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(5),
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  _ExpiryDateFormatter(),
+                                ],
                               ),
                             ),
                           ],
@@ -252,6 +326,12 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                                       value,
                                       _cardNumberController.text,
                                     ),
+                                hasError: _cvvError != null,
+                                errorText: _cvvError,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(3),
+                                  FilteringTextInputFormatter.digitsOnly,
+                                ],
                               ),
                             ),
                           ],
@@ -296,7 +376,9 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                             backgroundColor: Colors.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.02,
+                              ),
                               side: BorderSide(
                                 color: AppColors.darkGreen,
                                 width: 1,
@@ -322,7 +404,7 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
-                                screenWidth * 0.03,
+                                screenWidth * 0.02,
                               ),
                             ),
                           ),
@@ -355,5 +437,24 @@ class _EditCardBottomSheetState extends State<EditCardBottomSheet> {
         );
       },
     );
+  }
+}
+
+class _ExpiryDateFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final text = newValue.text.replaceAll('/', '');
+    if (text.length >= 2) {
+      return TextEditingValue(
+        text: '${text.substring(0, 2)}/${text.substring(2)}',
+        selection: TextSelection.collapsed(
+          offset: newValue.selection.baseOffset + 1,
+        ),
+      );
+    }
+    return newValue;
   }
 }

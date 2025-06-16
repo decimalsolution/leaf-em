@@ -24,16 +24,23 @@ class PlantDetailScreen extends StatefulWidget {
 class _PlantDetailScreenState extends State<PlantDetailScreen> {
   File? _image;
   final ImagePicker _picker = ImagePicker();
+  late Plant _currentPlant;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentPlant = widget.plant;
+  }
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       setState(() {
         _image = File(pickedFile.path);
-        widget.plant.imagePath = pickedFile.path;
+        _currentPlant.imagePath = pickedFile.path;
       });
       if (widget.onUpdate != null) {
-        widget.onUpdate!(widget.plant);
+        widget.onUpdate!(_currentPlant);
       }
       Navigator.of(context).pop();
     }
@@ -63,10 +70,20 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         ),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => EditPlantInfo()));
+            onPressed: () async {
+              final updatedPlant = await Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => EditPlantInfo(plant: _currentPlant),
+                ),
+              );
+              if (updatedPlant != null) {
+                setState(() {
+                  _currentPlant = updatedPlant;
+                });
+                if (widget.onUpdate != null) {
+                  widget.onUpdate!(updatedPlant);
+                }
+              }
             },
             child: Text(
               'Edit',
@@ -206,7 +223,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.plant.name.toUpperCase(),
+                    _currentPlant.name.toUpperCase(),
                     style: TextStyle(
                       fontSize: 20,
                       fontFamily: 'Unbounded-Bold',
@@ -224,8 +241,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    widget.plant.description.isNotEmpty
-                        ? widget.plant.description
+                    _currentPlant.description.isNotEmpty
+                        ? _currentPlant.description
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -244,8 +261,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (widget.plant.address ?? '').isNotEmpty
-                        ? widget.plant.address!
+                    (_currentPlant.address ?? '').isNotEmpty
+                        ? _currentPlant.address!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -264,8 +281,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (widget.plant.location ?? '').isNotEmpty
-                        ? widget.plant.location!
+                    (_currentPlant.location ?? '').isNotEmpty
+                        ? _currentPlant.location!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -284,8 +301,8 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                   ),
                   SizedBox(height: size.height * 0.01),
                   Text(
-                    (widget.plant.careInstructions ?? '').isNotEmpty
-                        ? widget.plant.careInstructions!
+                    (_currentPlant.careInstructions ?? '').isNotEmpty
+                        ? _currentPlant.careInstructions!
                         : 'Not provided',
                     style: const TextStyle(
                       fontSize: 18,
@@ -303,12 +320,21 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      final updatedPlant = await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => EditPlantInfo(),
+                          builder:
+                              (context) => EditPlantInfo(plant: _currentPlant),
                         ),
                       );
+                      if (updatedPlant != null) {
+                        setState(() {
+                          _currentPlant = updatedPlant;
+                        });
+                        if (widget.onUpdate != null) {
+                          widget.onUpdate!(updatedPlant);
+                        }
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       side: BorderSide(color: AppColors.mediumGreen),
@@ -403,7 +429,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
                                       Expanded(
                                         child: TextButton(
                                           onPressed: () {
-                                            widget.onDelete(widget.plant);
+                                            widget.onDelete(_currentPlant);
                                             Navigator.of(context).pop();
                                             Navigator.of(context).pop();
                                           },
@@ -474,9 +500,10 @@ class _PlantDetailScreenState extends State<PlantDetailScreen> {
         },
       );
     }
-    if (widget.plant.imagePath != null && widget.plant.imagePath!.isNotEmpty) {
+    if (_currentPlant.imagePath != null &&
+        _currentPlant.imagePath!.isNotEmpty) {
       try {
-        final file = File(widget.plant.imagePath!);
+        final file = File(_currentPlant.imagePath!);
         if (file.existsSync()) {
           return Image.file(
             file,

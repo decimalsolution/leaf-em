@@ -195,7 +195,7 @@ class _RefundedAppointmentsState extends State<RefundedAppointments> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return BookAppointmnet();
+                                      return Bookappointment();
                                     },
                                   ),
                                 );

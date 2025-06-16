@@ -19,6 +19,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -58,7 +59,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   String? _cityError;
   String? _zipCodeError;
   String? _street1Error;
+  String? _street2Error;
   String? _apartmentError;
+  String? _entryInstructionsError;
 
   // Selected state value for dropdown
   String? selectedState;
@@ -78,9 +81,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     _validateCity(cityController.text);
     _validateZipCode(zipCodeController.text);
     _validateStreet1(street1Controller.text);
+    _validateStreet2(street2Controller.text);
 
     if (widget.userType == 'Plant Parent') {
       _validateApartmentNumber(apartmentNumberController.text);
+      _validateEntryInstructions(entryInstructionsController.text);
     }
 
     // Check if any validation errors exist
@@ -89,7 +94,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _cityError != null ||
         _zipCodeError != null ||
         _street1Error != null ||
-        (widget.userType == 'Plant Parent' && _apartmentError != null)) {
+        _street2Error != null ||
+        (widget.userType == 'Plant Parent' && _apartmentError != null) ||
+        (widget.userType == 'Plant Parent' &&
+            _entryInstructionsError != null)) {
       isValid = false;
     }
 
@@ -98,63 +106,49 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
   void _validateLocation(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _locationError = 'Location is required';
-      } else {
-        _locationError = null;
-      }
+      _locationError = Validators.validateLocationEnhanced(value);
     });
   }
 
   void _validateState(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _stateError = 'State is required';
-      } else {
-        _stateError = null;
-      }
+      _stateError = Validators.validateState(value);
     });
   }
 
   void _validateCity(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _cityError = 'City is required';
-      } else {
-        _cityError = null;
-      }
+      _cityError = Validators.validateCity(value);
     });
   }
 
   void _validateZipCode(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _zipCodeError = 'Zip Code is required';
-      } else if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
-        _zipCodeError = 'Enter a valid zip code';
-      } else {
-        _zipCodeError = null;
-      }
+      _zipCodeError = Validators.validateZipCodeEnhanced(value);
     });
   }
 
   void _validateStreet1(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _street1Error = 'Street 1 is required';
-      } else {
-        _street1Error = null;
-      }
+      _street1Error = Validators.validateStreetAddress(value);
+    });
+  }
+
+  void _validateStreet2(String value) {
+    setState(() {
+      _street2Error = Validators.validateStreet2(value);
     });
   }
 
   void _validateApartmentNumber(String value) {
     setState(() {
-      if (value.trim().isEmpty) {
-        _apartmentError = 'Apartment Number is required';
-      } else {
-        _apartmentError = null;
-      }
+      _apartmentError = Validators.validateApartmentNumber(value);
+    });
+  }
+
+  void _validateEntryInstructions(String value) {
+    setState(() {
+      _entryInstructionsError = Validators.validateEntryInstructions(value);
     });
   }
 
@@ -205,9 +199,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
 
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.coral,
           content: Text(
             'Location services are disabled.',
             style: TextStyle(
@@ -225,9 +220,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.coral,
             content: Text(
               'Location permission denied.',
               style: TextStyle(
@@ -243,9 +239,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     }
 
     if (permission == LocationPermission.deniedForever) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.coral,
           content: Text(
             'Location permission permanently denied.',
             style: TextStyle(
@@ -268,6 +265,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
           throw Exception('Location request timed out');
         },
       );
+      if (!mounted) return;
       setState(() {
         _currentPosition = LatLng(position.latitude, position.longitude);
         _selectedPosition = _currentPosition;
@@ -326,6 +324,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       if (response.statusCode == 200) {
         final data = response.data;
         final address = data['display_name'] ?? 'Unknown address';
+        if (!mounted) return;
         setState(() {
           addnewaddressController.text = address;
         });
@@ -333,7 +332,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         throw Exception('Failed to reverse geocode');
       }
     } catch (e) {
-      print("error: $e");
+      print('Error reverse geocoding: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,
@@ -373,6 +373,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             double.parse(result['lon']),
           );
 
+          if (!mounted) return;
           setState(() {
             _selectedPosition = newPosition;
             addnewaddressController.text = result['display_name'] ?? query;
@@ -385,6 +386,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             ),
           );
         } else {
+          if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               backgroundColor: Colors.red,
@@ -403,6 +405,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         throw Exception('Failed to search address');
       }
     } catch (e) {
+      print('Error searching address: $e');
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.red,

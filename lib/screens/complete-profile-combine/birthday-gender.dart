@@ -76,12 +76,40 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     super.dispose();
   }
 
+  String? dobError;
+
+  void _validateDOB() {
+    setState(() {
+      if (selectedDate == null) {
+        dobError = 'Please select a date of birth';
+      } else {
+        final today = DateTime.now();
+        final age =
+            today.year -
+            selectedDate!.year -
+            (today.month < selectedDate!.month ||
+                    (today.month == selectedDate!.month &&
+                        today.day < selectedDate!.day)
+                ? 1
+                : 0);
+
+        if (age < 18) {
+          dobError = 'You must be at least 18 years old';
+        } else {
+          dobError = null;
+        }
+      }
+    });
+  }
+
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime(2007, 12, 31),
-      firstDate: DateTime(1900, 1, 1),
-      lastDate: DateTime(2007, 12, 31),
+      keyboardType: TextInputType.datetime,
+      initialDate:
+          selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
+      firstDate: DateTime(1925),
+      lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
     );
 
     if (picked != null && picked != selectedDate) {
@@ -90,7 +118,14 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         _birthdayController.text =
             "${picked.day}/${picked.month}/${picked.year}";
       });
+      _validateDOB();
     }
+  }
+
+  void _updateGenderController() {
+    _genderController.text = selectedGenders
+        .where((g) => g != "Select All")
+        .join(', ');
   }
 
   void _updateGenderController() {
@@ -102,6 +137,31 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await ImagePicker().pickImage(source: source);
     if (pickedFile != null) {
+      final fileSize = await File(pickedFile.path).length();
+      if (fileSize > 5 * 1024 * 1024) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Image size should not exceed 5MB'),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
+      // Check file format
+      final fileExtension = pickedFile.path.split('.').last.toLowerCase();
+      if (!['jpg', 'jpeg', 'png'].contains(fileExtension)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Invalid file format. Please upload a valid image (JPG, PNG, JPEG).',
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
       final croppedFile = await ImageCropper().cropImage(
         sourcePath: pickedFile.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),

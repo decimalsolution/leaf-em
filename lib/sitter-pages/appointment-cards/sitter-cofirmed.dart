@@ -3,6 +3,9 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
 
 class SitterConfirmedAppointment extends StatefulWidget {
   const SitterConfirmedAppointment({super.key});
@@ -262,7 +265,7 @@ class _SitterConfirmedAppointmentState
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.08,
+                                    horizontal: screenWidth * 0.05,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   shape: RoundedRectangleBorder(
@@ -277,7 +280,7 @@ class _SitterConfirmedAppointmentState
                                 child: Text(
                                   'RESCHEDULE',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontFamily: 'Outfit-Medium',
                                     color: Colors.white,
                                   ),
@@ -299,7 +302,7 @@ class _SitterConfirmedAppointmentState
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.08,
+                                    horizontal: screenWidth * 0.05,
                                     vertical: screenHeight * 0.01,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
@@ -312,31 +315,41 @@ class _SitterConfirmedAppointmentState
                                 child: Text(
                                   'VIEW DETAILS',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontFamily: 'Outfit-Medium',
                                     color: AppColors.darkGreen,
                                   ),
                                 ),
                               ),
-                              Container(
-                                height: screenHeight * 0.04,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  shape: BoxShape.rectangle,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
+                              OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.05,
+                                    vertical: screenHeight * 0.01,
                                   ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
+                                  side: BorderSide(color: AppColors.darkGreen),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
                                   ),
                                 ),
-                                child: IconButton(
-                                  onPressed: () {},
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) => MainScreen(
+                                            userType: '',
+                                            initialIndex: 3,
+                                          ),
+                                    ),
+                                  );
+                                },
+                                child: SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color: AppColors.darkGreen,
+                                  width: screenWidth * 0.03,
+                                  height: screenHeight * 0.03,
                                 ),
                               ),
                             ],
@@ -438,7 +451,18 @@ class _SitterConfirmedAppointmentState
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder:
+                        (context) => SitterRescheduling(
+                          appointmentDate: appointmentDateTime.toString(),
+                          appointmentTime: appointmentDateTime.toString(),
+                        ),
+                  ),
+                );
+              },
               child: Text(
                 'Proceed',
                 style: TextStyle(
@@ -471,9 +495,10 @@ class _SitterConfirmedAppointmentState
     showDialog(
       context: context,
       builder: (context) {
+        final screenWidth = MediaQuery.of(context).size.width;
         return AlertDialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
           ),
           title: Text(
             'Confirm Cancellation',
@@ -500,7 +525,12 @@ class _SitterConfirmedAppointmentState
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => SitterCancelled()),
+                );
+              },
               child: Text(
                 'Yes, Cancel',
                 style: TextStyle(

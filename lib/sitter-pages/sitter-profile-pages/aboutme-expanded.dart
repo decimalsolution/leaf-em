@@ -8,6 +8,7 @@ import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class AboutMeExpanded extends StatefulWidget {
   const AboutMeExpanded({super.key});
@@ -26,6 +27,8 @@ class _AboutMeExpandedState extends State<AboutMeExpanded> {
   TextEditingController biographyController = TextEditingController();
   TextEditingController experienceController = TextEditingController();
   String? selectedSkill;
+  String? biographyError;
+  String? experienceError;
 
   List<String> skillOptions = [
     'Watering',

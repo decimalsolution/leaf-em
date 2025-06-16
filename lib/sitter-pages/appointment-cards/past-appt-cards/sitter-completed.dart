@@ -296,6 +296,38 @@ class _SitterCompletedAppointmentState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+                              ElevatedButton(
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) {
+                                        return WriteParentReviewScreen();
+                                      },
+                                    ),
+                                  );
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primaryButton,
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: screenWidth * 0.09,
+                                    vertical: screenHeight * 0.01,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      screenWidth * 0.02,
+                                    ),
+                                  ),
+                                ),
+                                child: Text(
+                                  'WRITE REVIEW',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Medium',
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
                               OutlinedButton(
                                 onPressed: () {
                                   Navigator.push(
@@ -309,7 +341,7 @@ class _SitterCompletedAppointmentState
                                 },
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
+                                    horizontal: screenWidth * 0.09,
                                     vertical: screenHeight * 0.014,
                                   ),
                                   side: BorderSide(color: AppColors.darkGreen),
@@ -325,27 +357,10 @@ class _SitterCompletedAppointmentState
                                 child: Text(
                                   'VIEW DETAILS',
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 14,
                                     fontFamily: 'Outfit-Medium',
                                     color: AppColors.darkGreen,
                                   ),
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              SizedBox(
-                                width: screenWidth * 0.4,
-                                child: CustomButton(
-                                  text: 'WRITE REVIEW',
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) {
-                                          return WriteParentReviewScreen();
-                                        },
-                                      ),
-                                    );
-                                  },
                                 ),
                               ),
                             ],

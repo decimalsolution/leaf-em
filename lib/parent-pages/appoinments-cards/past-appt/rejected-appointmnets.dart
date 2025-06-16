@@ -196,7 +196,7 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return BookAppointmnet();
+                                      return Bookappointment();
                                     },
                                   ),
                                 );

@@ -195,7 +195,7 @@ class _MissedAppointmentState extends State<MissedAppointment> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) {
-                                      return BookAppointmnet();
+                                      return Bookappointment();
                                     },
                                   ),
                                 );

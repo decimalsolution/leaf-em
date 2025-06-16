@@ -37,6 +37,14 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
   void cancelEditing() {
     setState(() {
       isChanging = false;
+      // Reset validation errors
+      oldPasswordError = null;
+      newPasswordError = null;
+      confirmPasswordError = null;
+      // Clear controllers
+      oldPasswordController.clear();
+      newPasswordController.clear();
+      confirmPasswordController.clear();
     });
   }
 
@@ -119,7 +127,7 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                           ),
                           onPressed: toggleExpand,
                         )
-                        : SizedBox()),
+                        : null),
           ),
           if (isExpanded)
             Padding(
@@ -139,17 +147,29 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                               color: AppColors.darkGray,
                             ),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Current Password*",
                             controller: oldPasswordController,
+                            hasError: oldPasswordError != null,
+                            errorText: oldPasswordError,
+                            onChanged: (value) => _validateOldPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "New Password*",
                             controller: newPasswordController,
+                            hasError: newPasswordError != null,
+                            errorText: newPasswordError,
+                            onChanged: (value) => _validateNewPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Confirm New Password*",
                             controller: confirmPasswordController,
+                            hasError: confirmPasswordError != null,
+                            errorText: confirmPasswordError,
+                            onChanged: (value) => _validateConfirmPassword(),
                           ),
                         ]
                         : [buildReadOnlyField("Current Password", "*********")],

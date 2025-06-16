@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/utils/validators.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -86,12 +87,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
 
   void validateInputs() {
     setState(() {
-      sitterBioError =
-          sitterBioController.text.isEmpty ? 'Please enter a bio.' : null;
-      sitterExperienceError =
-          sitterExperienceController.text.isEmpty
-              ? 'Please enter your years of experience.'
-              : null;
+      sitterBioError = Validators.validateBio(sitterBioController.text);
+      sitterExperienceError = Validators.validateExperience(
+        sitterExperienceController.text,
+      );
     });
   }
 

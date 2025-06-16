@@ -7,6 +7,8 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/utils/validators.dart';
+import 'package:flutter/services.dart';
 
 class SitterEditProfile extends StatefulWidget {
   const SitterEditProfile({super.key});
@@ -20,6 +22,8 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   bool isEditing = false;
   DateTime? selectedDate;
   bool isGenderDropdownOpen = false;
+  List<String> selectedGenders = [];
+  // bool isGenderDropdownOpen = false;
 
   TextEditingController nameController = TextEditingController();
   TextEditingController firstnameController = TextEditingController();
@@ -28,17 +32,17 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   TextEditingController contactController = TextEditingController();
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
-  List<String> selectedGenders = [];
-  final genderOptions = [
-    "Select All",
-    "Male",
-    "Female",
-    "Transgender Male",
-    "Transgender Female",
-    "Non-Binary",
-    "Gender not listed",
-    "Prefer not to share",
-  ];
+  // List<String> selectedGenders = [];
+  // final genderOptions = [
+  //   "Select All",
+  //   "Male",
+  //   "Female",
+  //   "Transgender Male",
+  //   "Transgender Female",
+  //   "Non-Binary",
+  //   "Gender not listed",
+  //   "Prefer not to share",
+  // ];
 
   @override
   void initState() {
@@ -63,16 +67,119 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
     }
   }
 
+  // Validation error states
+  String? firstNameError;
+  String? lastNameError;
+  String? contactError;
+  String? genderError;
+  String? dobError;
+
+  final genderOptions = [
+    "Select All",
+    "Male",
+    "Female",
+    "Gender Non-Conforming",
+    "Agender",
+    "Gender Queer",
+    "Non-Binary",
+    "Transgender",
+    "Two-Spirit",
+    "Not Listed",
+    "Prefer Not to Say",
+    "Unsure/Questioning",
+    "Other",
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    // Add listeners for real-time validation
+    firstnameController.addListener(_validateFirstName);
+    lastnameController.addListener(_validateLastName);
+    contactController.addListener(_validateContact);
+  }
+
+  @override
+  void dispose() {
+    firstnameController.dispose();
+    lastnameController.dispose();
+    emailController.dispose();
+    contactController.dispose();
+    genderController.dispose();
+    dobController.dispose();
+    super.dispose();
+  }
+
+  void _validateFirstName() {
+    setState(() {
+      firstNameError = Validators.validateFristname(firstnameController.text);
+    });
+  }
+
+  void _validateLastName() {
+    setState(() {
+      lastNameError = Validators.validateLastname(lastnameController.text);
+    });
+  }
+
+  void _validateContact() {
+    setState(() {
+      contactError = Validators.validatePhoneEnhanced(contactController.text);
+    });
+  }
+
+  void _validateGender() {
+    setState(() {
+      genderError =
+          selectedGenders.isEmpty ? 'Please select at least one gender' : null;
+    });
+  }
+
+  void _validateDOB() {
+    setState(() {
+      if (selectedDate == null) {
+        dobError = 'Please select a date of birth';
+      } else {
+        final today = DateTime.now();
+        final age =
+            today.year -
+            selectedDate!.year -
+            (today.month < selectedDate!.month ||
+                    (today.month == selectedDate!.month &&
+                        today.day < selectedDate!.day)
+                ? 1
+                : 0);
+
+        if (age < 18) {
+          dobError = 'You must be at least 18 years old';
+        } else {
+          dobError = null;
+        }
+      }
+    });
+  }
+
+  bool _isFormValid() {
+    return firstNameError == null &&
+        lastNameError == null &&
+        contactError == null &&
+        genderError == null &&
+        dobError == null;
+  }
+
   void _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate:
+          selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1900),
-      lastDate: DateTime.now(),
+      lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
     );
     if (picked != null && picked != selectedDate) {
       setState(() {
         selectedDate = picked;
+        dobController.text = "${picked.day}/${picked.month}/${picked.year}";
+        _validateDOB();
       });
     }
   }
@@ -95,33 +202,48 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   void cancelEditing() {
     setState(() {
       isEditing = false;
+      // Reset validation errors
+      firstNameError = null;
+      lastNameError = null;
+      contactError = null;
+      genderError = null;
+      dobError = null;
     });
   }
 
   void saveChanges() async {
-    final profileData = {
-      'first_name': firstnameController.text.trim(),
-      'last_name': lastnameController.text.trim(),
-      'phone_number': contactController.text.trim(),
-      'gender': selectedGenders.where((g) => g != "Select All").toList(),
-      'date_of_birth':
-          selectedDate != null
-              ? "${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}"
-              : null,
-    };
-    if (contactController.text.trim().isEmpty) {
-      profileData.remove('phone_number');
-    }
-    final AuthService _authService = AuthService();
-    final result = await _authService.updateProfile(profileData);
-    if (result['success'] == true && result['data'] != null) {
-      final updatedUser = User.fromJson(result['data']);
-      if (mounted) {
-        context.read<UserBloc>().add(SetUser(updatedUser));
-        setState(() {
-          isEditing = false;
-          isExpanded = false;
-        });
+    // Validate all fields before saving
+    _validateFirstName();
+    _validateLastName();
+    _validateContact();
+    _validateGender();
+    _validateDOB();
+
+    if (_isFormValid()) {
+      final profileData = {
+        'first_name': firstnameController.text.trim(),
+        'last_name': lastnameController.text.trim(),
+        'phone_number': contactController.text.trim(),
+        'gender': selectedGenders.where((g) => g != "Select All").toList(),
+        'date_of_birth':
+            selectedDate != null
+                ? "${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}"
+                : null,
+      };
+      if (contactController.text.trim().isEmpty) {
+        profileData.remove('phone_number');
+      }
+      final AuthService _authService = AuthService();
+      final result = await _authService.updateProfile(profileData);
+      if (result['success'] == true && result['data'] != null) {
+        final updatedUser = User.fromJson(result['data']);
+        if (mounted) {
+          context.read<UserBloc>().add(SetUser(updatedUser));
+          setState(() {
+            isEditing = false;
+            isExpanded = false;
+          });
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Profile updated successfully'),
@@ -198,7 +320,7 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                     isEditing
                         ? [
                           Text(
-                            'First Name',
+                            'First Name *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -210,9 +332,13 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                             maxLines: 1,
                             placeholder: 'First Name',
                             keyboardType: TextInputType.text,
+                            hasError: firstNameError != null,
+                            errorText: firstNameError,
+                            onChanged: (value) => _validateFirstName(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Last Name',
+                            'Last Name *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -224,9 +350,13 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                             maxLines: 1,
                             placeholder: 'Last Name',
                             keyboardType: TextInputType.text,
+                            hasError: lastNameError != null,
+                            errorText: lastNameError,
+                            onChanged: (value) => _validateLastName(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Email',
+                            'Email *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -239,9 +369,11 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                             keyboardType: TextInputType.emailAddress,
                             maxLines: 1,
                             enabled: false,
+                            readOnly: true,
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Contact Number',
+                            'Contact Number *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -253,9 +385,17 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                             placeholder: 'Contact Number',
                             maxLines: 1,
                             keyboardType: TextInputType.phone,
+                            hasError: contactError != null,
+                            errorText: contactError,
+                            onChanged: (value) => _validateContact(),
+                            inputFormatters: [
+                              LengthLimitingTextInputFormatter(10),
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Gender',
+                            'Gender *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -458,8 +598,9 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                                 },
                               ),
                             ),
+                          SizedBox(height: screenHeight * 0.01),
                           Text(
-                            'Date of Birth',
+                            'Date of Birth *',
                             style: TextStyle(
                               fontSize: 18,
                               fontFamily: 'Outfit-Light',
@@ -474,7 +615,12 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                                 horizontal: screenWidth * 0.03,
                               ),
                               decoration: BoxDecoration(
-                                border: Border.all(color: Colors.green[900]!),
+                                border: Border.all(
+                                  color:
+                                      dobError != null
+                                          ? AppColors.coral
+                                          : Colors.green[900]!,
+                                ),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Row(
@@ -482,24 +628,42 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    selectedDate == null
-                                        ? "Birth Date"
-                                        : "${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}",
+                                    dobController.text.isEmpty
+                                        ? 'Select Date'
+                                        : dobController.text,
                                     style: TextStyle(
                                       fontSize: 18,
-                                      color: Colors.black,
+                                      color:
+                                          dobController.text.isEmpty
+                                              ? Colors.grey
+                                              : Colors.black,
                                       fontFamily: 'Outfit-Thin',
                                       fontWeight: FontWeight.w900,
                                     ),
                                   ),
                                   Icon(
-                                    Icons.calendar_today_outlined,
-                                    color: Colors.black54,
+                                    Icons.calendar_today,
+                                    color: Colors.black,
                                   ),
                                 ],
                               ),
                             ),
                           ),
+                          if (dobError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.02,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Text(
+                                dobError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
                         ]
                         : [
                           buildReadOnlyField("Full Name", nameController.text),

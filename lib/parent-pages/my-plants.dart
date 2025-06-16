@@ -43,7 +43,7 @@ class _MyPlantsState extends State<MyPlants> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.green[900],
+        backgroundColor: AppColors.darkGreen,
         title: Text(
           'My Plants',
           style: TextStyle(
@@ -211,6 +211,9 @@ class _MyPlantsState extends State<MyPlants> {
   }
 
   Widget _buildPlantCard(Plant plant, Size size) {
+    final double screenWidth = size.width;
+    final double screenHeight = size.height;
+
     return GestureDetector(
       onTap: () {
         Navigator.of(context).push(
@@ -220,14 +223,12 @@ class _MyPlantsState extends State<MyPlants> {
                   plant: plant,
                   onDelete: (plant) {
                     setState(() {
-                      // Use the service instead of direct list manipulation
                       _plantService.removePlant(plant);
                       _refreshPlants();
                     });
                   },
                   onUpdate: (updatedPlant) {
                     setState(() {
-                      // Use the service instead of direct list manipulation
                       _plantService.updatePlant(plant, updatedPlant);
                       _refreshPlants();
                     });
@@ -239,50 +240,63 @@ class _MyPlantsState extends State<MyPlants> {
       child: Card(
         elevation: 2,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(size.width * 0.04),
+          borderRadius: BorderRadius.circular(screenWidth * 0.04),
         ),
-        color: Color(0xFFF6F2EB),
+        color: Colors.white,
         child: Padding(
-          padding: EdgeInsets.all(size.width * 0.02),
+          padding: EdgeInsets.all(screenWidth * 0.03),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 plant.name.toUpperCase(),
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.justify,
+                maxLines: 1,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 14,
                   fontFamily: 'Outfit-Bold',
                   color: Colors.black87,
                 ),
-                textAlign: TextAlign.center,
               ),
               if (plant.description.isNotEmpty)
-                Text(
-                  plant.description,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontFamily: 'Outfit',
-                    color: Colors.black54,
+                Padding(
+                  padding: EdgeInsets.only(top: screenHeight * 0.005),
+                  child: Text(
+                    plant.description,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.justify,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: 'Outfit',
+                      color: Colors.black54,
+                    ),
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.justify,
                 ),
-              SizedBox(height: size.height * 0.02),
+              SizedBox(height: screenHeight * 0.015),
               ClipOval(
                 child: Container(
-                  width: size.width * 0.25,
-                  height: size.width * 0.25,
+                  width: screenWidth * 0.2,
+                  height: screenWidth * 0.2,
                   color: Colors.grey[200],
                   child:
                       plant.imagePath != null
                           ? Image.file(
                             File(plant.imagePath!),
                             fit: BoxFit.cover,
+                            errorBuilder:
+                                (context, error, stackTrace) => Icon(
+                                  Icons.spa,
+                                  size: screenWidth * 0.1,
+                                  color: AppColors.mediumGreen,
+                                ),
                           )
                           : Icon(
                             Icons.spa,
-                            size: size.width * 0.15,
+                            size: screenWidth * 0.1,
                             color: AppColors.mediumGreen,
                           ),
                 ),
@@ -318,24 +332,32 @@ class _MyPlantsState extends State<MyPlants> {
                     },
                     icon: Icon(
                       Icons.remove_red_eye_outlined,
-                      size: size.width * 0.05,
+                      size: screenWidth * 0.06,
                       color: AppColors.primaryButton,
                     ),
+                    padding: EdgeInsets.zero,
                   ),
-                  SizedBox(width: size.width * 0.01),
+                  SizedBox(width: screenWidth * 0.02),
                   IconButton(
-                    onPressed: () {
-                      Navigator.of(context).push(
+                    onPressed: () async {
+                      final updatedPlant = await Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (context) => EditPlantInfo(),
+                          builder: (context) => EditPlantInfo(plant: plant),
                         ),
                       );
+                      if (updatedPlant != null) {
+                        setState(() {
+                          _plantService.updatePlant(plant, updatedPlant);
+                          _refreshPlants();
+                        });
+                      }
                     },
                     icon: Icon(
                       Icons.edit_outlined,
-                      size: size.width * 0.05,
+                      size: screenWidth * 0.06,
                       color: AppColors.primaryButton,
                     ),
+                    padding: EdgeInsets.zero,
                   ),
                 ],
               ),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/aboutme-expanded.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-edit-profile.dart';
@@ -22,6 +24,7 @@ class SitterProfileInfo extends StatefulWidget {
 }
 
 class _SitterProfileInfoState extends State<SitterProfileInfo> {
+  bool isOnline = true;
   bool isProfileExpanded = false;
   bool isPasswordExpanded = false;
   File? _profileImage;

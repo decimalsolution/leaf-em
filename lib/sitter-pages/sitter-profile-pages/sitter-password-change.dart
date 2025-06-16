@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/services/auth_service.dart';
 
 class SitterChangePassword extends StatefulWidget {
@@ -21,6 +22,66 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
   AuthService _authService = AuthService();
   bool isLoading = false;
 
+  // Validation error states
+  String? oldPasswordError;
+  String? newPasswordError;
+  String? confirmPasswordError;
+
+  @override
+  void initState() {
+    super.initState();
+    // Add listeners for real-time validation
+    oldPasswordController.addListener(_validateOldPassword);
+    newPasswordController.addListener(_validateNewPassword);
+    confirmPasswordController.addListener(_validateConfirmPassword);
+  }
+
+  @override
+  void dispose() {
+    oldPasswordController.dispose();
+    newPasswordController.dispose();
+    confirmPasswordController.dispose();
+    super.dispose();
+  }
+
+  void _validateOldPassword() {
+    setState(() {
+      oldPasswordError = Validators.validatePassword(
+        oldPasswordController.text,
+      );
+    });
+  }
+
+  void _validateNewPassword() {
+    setState(() {
+      newPasswordError = Validators.validateStrongPassword(
+        newPasswordController.text,
+      );
+      // Check if new password is same as old password
+      if (newPasswordController.text == oldPasswordController.text) {
+        newPasswordError =
+            'New password must be different from the current password';
+      }
+      // Also validate confirm password when new password changes
+      _validateConfirmPassword();
+    });
+  }
+
+  void _validateConfirmPassword() {
+    setState(() {
+      confirmPasswordError = Validators.validatePasswordMatch(
+        newPasswordController.text,
+        confirmPasswordController.text,
+      );
+    });
+  }
+
+  bool _isFormValid() {
+    return oldPasswordError == null &&
+        newPasswordError == null &&
+        confirmPasswordError == null;
+  }
+
   void toggleExpand() {
     setState(() {
       if (isChanging) return;
@@ -37,6 +98,14 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
   void cancelEditing() {
     setState(() {
       isChanging = false;
+      // Reset validation errors
+      oldPasswordError = null;
+      newPasswordError = null;
+      confirmPasswordError = null;
+      // Clear controllers
+      oldPasswordController.clear();
+      newPasswordController.clear();
+      confirmPasswordController.clear();
     });
   }
 
@@ -139,17 +208,29 @@ class _SitterChangePasswordState extends State<SitterChangePassword> {
                               color: AppColors.darkGray,
                             ),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Current Password*",
                             controller: oldPasswordController,
+                            hasError: oldPasswordError != null,
+                            errorText: oldPasswordError,
+                            onChanged: (value) => _validateOldPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "New Password*",
                             controller: newPasswordController,
+                            hasError: newPasswordError != null,
+                            errorText: newPasswordError,
+                            onChanged: (value) => _validateNewPassword(),
                           ),
+                          SizedBox(height: screenHeight * 0.01),
                           PasswordField(
                             hintText: "Confirm New Password*",
                             controller: confirmPasswordController,
+                            hasError: confirmPasswordError != null,
+                            errorText: confirmPasswordError,
+                            onChanged: (value) => _validateConfirmPassword(),
                           ),
                         ]
                         : [buildReadOnlyField("Current Password", "*********")],

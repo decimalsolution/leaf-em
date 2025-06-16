@@ -4,7 +4,6 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/widgets/custom-dropdown.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -22,42 +21,336 @@ class _AddNewPlantState extends State<AddNewPlant> {
   final TextEditingController categorycontroller = TextEditingController();
   final TextEditingController addressController = TextEditingController();
 
+  String? plantNameError;
+  String? categoryError;
+  String? descriptionError;
+  String? addressError;
+  String? locationError;
+  String? careInstructionsError;
+  String? imageError;
+
+  String? selectedCategory;
   String? selectedAddress;
+  bool isCategoryDropdownOpen = false;
+  bool isAddressDropdownOpen = false;
+  OverlayEntry? _overlayEntry;
+  final LayerLink _categoryLayerLink = LayerLink();
+  final LayerLink _addressLayerLink = LayerLink();
   File? _image;
   final ImagePicker _picker = ImagePicker();
+
+  @override
+  void initState() {
+    super.initState();
+    plantNameController.addListener(_validatePlantName);
+    descriptionController.addListener(_validateDescription);
+    locationController.addListener(_validateLocation);
+    careInstructionsController.addListener(_validateCareInstructions);
+  }
+
+  void _validatePlantName() {
+    setState(() {
+      if (plantNameController.text.isEmpty) {
+        plantNameError = 'Please enter a plant name';
+      } else if (plantNameController.text.length < 3) {
+        plantNameError = 'Plant name must be at least 3 characters long';
+      } else if (!RegExp(
+        r'^[a-zA-Z0-9\s-]+$',
+      ).hasMatch(plantNameController.text)) {
+        plantNameError =
+            'Plant name should contain only letters, numbers, spaces and hyphens';
+      } else {
+        plantNameError = null;
+      }
+    });
+  }
+
+  void _validateDescription() {
+    setState(() {
+      if (descriptionController.text.isEmpty) {
+        descriptionError = 'Please enter a plant description';
+      } else if (descriptionController.text.length < 10) {
+        descriptionError = 'Description must be at least 10 characters long';
+      } else if (descriptionController.text.length > 500) {
+        descriptionError = 'Description cannot exceed 500 characters';
+      } else {
+        descriptionError = null;
+      }
+    });
+  }
+
+  void _validateLocation() {
+    setState(() {
+      if (locationController.text.isEmpty) {
+        locationError = 'Please enter the plant location';
+      } else if (locationController.text.length < 3) {
+        locationError = 'Location must be at least 3 characters long';
+      } else if (!RegExp(
+        r'^[a-zA-Z0-9\s-]+$',
+      ).hasMatch(locationController.text)) {
+        locationError =
+            'Location should contain only letters, numbers, spaces and hyphens';
+      } else {
+        locationError = null;
+      }
+    });
+  }
+
+  void _validateCareInstructions() {
+    setState(() {
+      if (careInstructionsController.text.isEmpty) {
+        careInstructionsError = 'Please enter care instructions';
+      } else if (careInstructionsController.text.length < 10) {
+        careInstructionsError =
+            'Care instructions must be at least 10 characters long';
+      } else if (careInstructionsController.text.length > 1000) {
+        careInstructionsError =
+            'Care instructions cannot exceed 1000 characters';
+      } else {
+        careInstructionsError = null;
+      }
+    });
+  }
+
+  void _validateCategory() {
+    setState(() {
+      if (selectedCategory == null) {
+        categoryError = 'Please select a plant category';
+      } else {
+        categoryError = null;
+      }
+    });
+  }
+
+  void _validateAddress() {
+    setState(() {
+      if (selectedAddress == null) {
+        addressError = 'Please select a plant address';
+      } else {
+        addressError = null;
+      }
+    });
+  }
+
+  void _validateImage() {
+    setState(() {
+      if (_image == null) {
+        imageError = 'Please add a plant photo';
+      } else {
+        imageError = null;
+      }
+    });
+  }
+
+  bool _validateForm() {
+    _validatePlantName();
+    _validateDescription();
+    _validateLocation();
+    _validateCareInstructions();
+    _validateCategory();
+    _validateAddress();
+    _validateImage();
+
+    return plantNameError == null &&
+        descriptionError == null &&
+        locationError == null &&
+        careInstructionsError == null &&
+        categoryError == null &&
+        addressError == null &&
+        imageError == null;
+  }
+
+  void _removeOverlay() {
+    _overlayEntry?.remove();
+    _overlayEntry = null;
+  }
+
+  void _showCategoryDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _categoryLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers']
+                            .map(
+                              (category) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedCategory = category;
+                                    categorycontroller.text = category;
+                                    categoryError = null;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedCategory == category
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    category,
+                                    style: TextStyle(
+                                      color:
+                                          selectedCategory == category
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  void _showAddressDropdown() {
+    _removeOverlay();
+    final RenderBox renderBox = context.findRenderObject() as RenderBox;
+    final size = renderBox.size;
+
+    _overlayEntry = OverlayEntry(
+      builder:
+          (context) => Positioned(
+            width: size.width * 0.9,
+            child: CompositedTransformFollower(
+              link: _addressLayerLink,
+              showWhenUnlinked: false,
+              offset: Offset(0, size.height * 0.06),
+              child: Material(
+                elevation: 4,
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    border: Border.all(color: AppColors.darkGreen),
+                  ),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  child: ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children:
+                        ['Home', 'Office']
+                            .map(
+                              (address) => InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    selectedAddress = address;
+                                    addressController.text = address;
+                                    addressError = null;
+                                  });
+                                  _removeOverlay();
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: size.width * 0.03,
+                                    vertical: size.height * 0.015,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        selectedAddress == address
+                                            ? AppColors.mediumGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.white,
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.2,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    address,
+                                    style: TextStyle(
+                                      color:
+                                          selectedAddress == address
+                                              ? AppColors.darkGreen
+                                              : Colors.black,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit',
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                  ),
+                ),
+              ),
+            ),
+          ),
+    );
+
+    Overlay.of(context).insert(_overlayEntry!);
+  }
+
+  @override
+  void dispose() {
+    _removeOverlay();
+    // Remove listeners
+    plantNameController.removeListener(() {});
+    descriptionController.removeListener(() {});
+    locationController.removeListener(() {});
+    careInstructionsController.removeListener(() {});
+    super.dispose();
+  }
 
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await _picker.pickImage(source: source);
     if (pickedFile != null) {
       setState(() {
         _image = File(pickedFile.path);
+        imageError = null;
       });
       Navigator.of(context).pop();
     }
-  }
-
-  bool _validateForm() {
-    if (plantNameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please enter a plant name', style: TextStyle()),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
-
-    if (_image == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please add a plant photo'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return false;
-    }
-
-    return true;
   }
 
   @override
@@ -172,7 +465,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     },
                   );
                 },
-                child:
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     _image == null
                         ? DottedBorder(
                           borderType: BorderType.RRect,
@@ -394,6 +689,20 @@ class _AddNewPlantState extends State<AddNewPlant> {
                             ),
                           ),
                         ),
+                    if (imageError != null)
+                      Padding(
+                        padding: EdgeInsets.only(top: size.height * 0.005),
+                        child: Text(
+                          imageError!,
+                          style: TextStyle(
+                            color: AppColors.coral,
+                            fontSize: 14,
+                            fontFamily: 'Outfit',
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               SizedBox(height: size.height * 0.02),
               buildTextField(
@@ -410,17 +719,82 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 ),
               ),
               SizedBox(height: size.height * 0.01),
-              CustomSearchableDropdown(
-                hintText: 'Select a Category',
-                items: ['Herbs', 'Shrubs', 'Trees', 'Climbers', 'Creepers'],
-                selectedItems: [],
-                enableSearch: false,
-                hasError: false,
-                onChanged: (value) {
-                  setState(() {
-                    categorycontroller.text = value!;
-                  });
-                },
+              CompositedTransformTarget(
+                link: _categoryLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color:
+                          categoryError != null
+                              ? AppColors.coral
+                              : AppColors.darkGreen,
+                    ),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                    color: Colors.white,
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isCategoryDropdownOpen = !isCategoryDropdownOpen;
+                        if (isCategoryDropdownOpen) {
+                          _showCategoryDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                selectedCategory ?? 'Select a Category',
+                                style: TextStyle(
+                                  color:
+                                      selectedCategory == null
+                                          ? AppColors.gray
+                                          : Colors.black,
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                              Icon(
+                                isCategoryDropdownOpen
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color:
+                                    categoryError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
+                              ),
+                            ],
+                          ),
+                          if (categoryError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: size.height * 0.005,
+                              ),
+                              child: Text(
+                                categoryError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               SizedBox(height: size.height * 0.01),
               buildTextArea(
@@ -437,17 +811,82 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 ),
               ),
               SizedBox(height: size.height * 0.01),
-              CustomSearchableDropdown(
-                hintText: 'e.g. Home',
-                items: ['Home', ' Office'],
-                selectedItems: [],
-                enableSearch: false,
-                hasError: false,
-                onChanged: (value) {
-                  setState(() {
-                    addressController.text = value!;
-                  });
-                },
+              CompositedTransformTarget(
+                link: _addressLayerLink,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(
+                      color:
+                          addressError != null
+                              ? AppColors.coral
+                              : AppColors.darkGreen,
+                    ),
+                    borderRadius: BorderRadius.circular(size.width * 0.03),
+                  ),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        isAddressDropdownOpen = !isAddressDropdownOpen;
+                        if (isAddressDropdownOpen) {
+                          _showAddressDropdown();
+                        } else {
+                          _removeOverlay();
+                        }
+                      });
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.03,
+                        vertical: size.height * 0.015,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                selectedAddress ?? 'Select an Address',
+                                style: TextStyle(
+                                  color:
+                                      selectedAddress == null
+                                          ? AppColors.gray
+                                          : Colors.black,
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                              Icon(
+                                isAddressDropdownOpen
+                                    ? Icons.keyboard_arrow_up
+                                    : Icons.keyboard_arrow_down,
+                                color:
+                                    addressError != null
+                                        ? AppColors.coral
+                                        : AppColors.darkGreen,
+                              ),
+                            ],
+                          ),
+                          if (addressError != null)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                top: size.height * 0.005,
+                              ),
+                              child: Text(
+                                addressError!,
+                                style: TextStyle(
+                                  color: AppColors.coral,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
               SizedBox(height: size.height * 0.01),
               buildTextField(
@@ -502,6 +941,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
                             address: selectedAddress ?? "Home",
                             careInstructions: careInstructionsController.text,
                             imagePath: _image?.path,
+                            category: selectedCategory,
                           );
                           Navigator.pop(context, newPlant);
                         }
@@ -540,6 +980,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Enter your Plant Name") {
+      errorText = plantNameError;
+    } else if (label == "Enter your Plant Location") {
+      errorText = locationError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -565,15 +1012,32 @@ class _AddNewPlantState extends State<AddNewPlant> {
               filled: true,
               fillColor: Colors.white,
               enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               disabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
               hintText: hint,
@@ -582,13 +1046,24 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 fontSize: 18,
                 fontFamily: 'Outfit-Light',
               ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.01),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
               ),
               contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
+                vertical: size.height * 0.02,
+                horizontal: size.width * 0.04,
               ),
             ),
+            onChanged: (value) {
+              if (label == "Enter your Plant Name") {
+                _validatePlantName();
+              } else if (label == "Enter your Plant Location") {
+                _validateLocation();
+              }
+            },
           ),
         ],
       ),
@@ -601,6 +1076,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
     TextEditingController controller,
   ) {
     final size = MediaQuery.of(context).size;
+    String? errorText;
+    if (label == "Description") {
+      errorText = descriptionError;
+    } else if (label == "Enter Care Instructions") {
+      errorText = careInstructionsError;
+    }
+
     return Padding(
       padding: EdgeInsets.only(bottom: size.height * 0.015),
       child: Column(
@@ -627,32 +1109,51 @@ class _AddNewPlantState extends State<AddNewPlant> {
               filled: true,
               fillColor: Colors.white,
               enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
                 borderRadius: BorderRadius.circular(size.width * 0.03),
               ),
-
+              focusedBorder: OutlineInputBorder(
+                borderSide: BorderSide(
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              errorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
+              focusedErrorBorder: OutlineInputBorder(
+                borderSide: BorderSide(color: AppColors.coral),
+                borderRadius: BorderRadius.circular(size.width * 0.03),
+              ),
               hintText: hint,
               hintStyle: TextStyle(
                 color: AppColors.gray,
                 fontSize: 18,
                 fontFamily: 'Outfit-Light',
               ),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: AppColors.darkGreen,
-                  width: size.width * 0.3,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.darkGreen),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
+              errorText: errorText,
+              errorStyle: TextStyle(
+                color: AppColors.coral,
+                fontSize: 14,
+                fontFamily: 'Outfit',
               ),
               contentPadding: EdgeInsets.symmetric(
                 horizontal: size.width * 0.03,
                 vertical: size.height * 0.01,
               ),
             ),
+            onChanged: (value) {
+              if (label == "Description") {
+                _validateDescription();
+              } else if (label == "Enter Care Instructions") {
+                _validateCareInstructions();
+              }
+            },
           ),
         ],
       ),

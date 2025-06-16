@@ -3,12 +3,66 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/review-tile.dart';
 
 class ViewEditReviews extends StatelessWidget {
-  const ViewEditReviews({super.key});
+  final bool isParent;
+
+  const ViewEditReviews({super.key, required this.isParent});
+
+  // Mock data - Replace with actual data from your backend
+  Map<String, dynamic> get _analytics =>
+      isParent
+          ? {
+            'averageRating': 4.2,
+            'totalReviews': 48,
+            'ratingDistribution': [0.85, 0.70, 0.35, 0.15, 0.05],
+          }
+          : {
+            'averageRating': 4.5,
+            'totalReviews': 52,
+            'ratingDistribution': [0.90, 0.75, 0.40, 0.10, 0.05],
+          };
+
+  List<Map<String, dynamic>> get _reviews =>
+      isParent
+          ? [
+            {
+              'name': 'Courtney Henry',
+              'timeAgo': '2 mins ago',
+              'stars': 5,
+              'review':
+                  'Consequat velit qui adipisicing sunt do rependerit ad laborum tempor ullamco exercitation.',
+              'imageUrl': 'https://randomuser.me/api/portraits/women/44.jpg',
+            },
+            {
+              'name': 'Cameron Williamson',
+              'timeAgo': '2 mins ago',
+              'stars': 4,
+              'review':
+                  'Consequat velit qui adipisicing sunt do rependerit ad laborum tempor ullamco.',
+              'imageUrl': 'https://randomuser.me/api/portraits/women/65.jpg',
+            },
+          ]
+          : [
+            {
+              'name': 'Jane Cooper',
+              'timeAgo': '2 mins ago',
+              'stars': 5,
+              'review': 'Excellent sitter! Very professional and caring.',
+              'imageUrl': 'https://randomuser.me/api/portraits/women/12.jpg',
+            },
+            {
+              'name': 'John Smith',
+              'timeAgo': '1 hour ago',
+              'stars': 4,
+              'review': 'Great experience with this sitter.',
+              'imageUrl': 'https://randomuser.me/api/portraits/men/32.jpg',
+            },
+          ];
 
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
       appBar: AppBar(
         titleSpacing: -screenWidth * 0.03,
@@ -22,9 +76,9 @@ class ViewEditReviews extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
         backgroundColor: AppColors.darkGreen,
-        title: const Text(
-          'View/Edit Reviews',
-          style: TextStyle(
+        title: Text(
+          'Reviews & Rating',
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 20,
             fontFamily: 'Unbounded-Bold',
@@ -49,7 +103,7 @@ class ViewEditReviews extends StatelessWidget {
                       children: List.generate(5, (index) {
                         int stars = 5 - index;
                         double barWidthFactor =
-                            [0.9, 0.75, 0.4, 0.1, 0.05][index];
+                            _analytics['ratingDistribution'][index];
                         return Padding(
                           padding: EdgeInsets.symmetric(
                             vertical: screenHeight * 0.005,
@@ -87,7 +141,7 @@ class ViewEditReviews extends StatelessWidget {
                   Column(
                     children: [
                       Text(
-                        '4.0',
+                        _analytics['averageRating'].toString(),
                         style: TextStyle(
                           fontSize: 24,
                           fontFamily: 'Outfit-Bold',
@@ -96,37 +150,19 @@ class ViewEditReviews extends StatelessWidget {
                         ),
                       ),
                       Row(
-                        children: [
-                          Icon(
-                            Icons.star,
+                        children: List.generate(5, (index) {
+                          return Icon(
+                            index < _analytics['averageRating'].floor()
+                                ? Icons.star
+                                : Icons.star_border,
                             color: Colors.amber,
                             size: screenWidth * 0.035,
-                          ),
-                          Icon(
-                            Icons.star,
-                            color: Colors.amber,
-                            size: screenWidth * 0.035,
-                          ),
-                          Icon(
-                            Icons.star,
-                            color: Colors.amber,
-                            size: screenWidth * 0.035,
-                          ),
-                          Icon(
-                            Icons.star,
-                            color: Colors.amber,
-                            size: screenWidth * 0.035,
-                          ),
-                          Icon(
-                            Icons.star_border,
-                            color: Colors.amber,
-                            size: screenWidth * 0.035,
-                          ),
-                        ],
+                          );
+                        }),
                       ),
                       SizedBox(height: screenHeight * 0.005),
                       Text(
-                        '52 Reviews',
+                        '${_analytics['totalReviews']} Reviews',
                         style: TextStyle(
                           fontSize: 14,
                           fontFamily: 'Outfit-Medium',
@@ -141,32 +177,22 @@ class ViewEditReviews extends StatelessWidget {
             SizedBox(height: screenHeight * 0.02),
             // Review List
             const Divider(),
-            const ReviewTile(
-              name: 'Courtney Henry',
-              timeAgo: '2 mins ago',
-              stars: 5,
-              review:
-                  'Consequat velit qui adipisicing sunt do rependerit ad laborum tempor ullamco exercitation. Ullamco tempor adipisicing et voluptate duis sit esse aliqua',
-              imageUrl: 'https://randomuser.me/api/portraits/women/44.jpg',
-            ),
-            const Divider(),
-            const ReviewTile(
-              name: 'Cameron Williamson',
-              timeAgo: '2 mins ago',
-              stars: 4,
-              review:
-                  'Consequat velit qui adipisicing sunt do rependerit ad laborum tempor ullamco.',
-              imageUrl: 'https://randomuser.me/api/portraits/women/65.jpg',
-            ),
-            const Divider(),
-            const ReviewTile(
-              name: 'Jane Cooper',
-              timeAgo: '2 mins ago',
-              stars: 3,
-              review:
-                  'Ullamco tempor adipisicing et voluptate duis sit esse aliqua esse ex.',
-              imageUrl: 'https://randomuser.me/api/portraits/women/12.jpg',
-            ),
+            ..._reviews
+                .map(
+                  (review) => Column(
+                    children: [
+                      ReviewTile(
+                        name: review['name'],
+                        timeAgo: review['timeAgo'],
+                        stars: review['stars'],
+                        review: review['review'],
+                        imageUrl: review['imageUrl'],
+                      ),
+                      const Divider(),
+                    ],
+                  ),
+                )
+                .toList(),
           ],
         ),
       ),

@@ -8,14 +8,19 @@ class Validators {
       return 'First name is required';
     }
 
+    // Check if name contains only spaces
+    if (value.trim().isEmpty) {
+      return 'First name cannot be empty';
+    }
+
     // Check if name contains only letters and spaces
     if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
       return 'First name should contain only letters';
     }
 
     // Optional: Minimum and maximum name length
-    if (value.trim().length < 2) {
-      return 'First name must be at least 2 characters long';
+    if (value.trim().length < 3) {
+      return 'First name must be at least 3 characters long';
     }
 
     if (value.trim().length > 50) {
@@ -31,14 +36,19 @@ class Validators {
       return 'Last name is required';
     }
 
+    // Check if name contains only spaces
+    if (value.trim().isEmpty) {
+      return 'Last name cannot be empty';
+    }
+
     // Check if name contains only letters and spaces
     if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
       return 'Last name should contain only letters';
     }
 
     // Optional: Minimum and maximum name length
-    if (value.trim().length < 2) {
-      return 'Last name must be at least 2 characters long';
+    if (value.trim().length < 3) {
+      return 'Last name must be at least 3 characters long';
     }
 
     if (value.trim().length > 50) {
@@ -189,8 +199,8 @@ class Validators {
     }
 
     // Minimum length check
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters long';
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters long';
     }
 
     return null;
@@ -337,19 +347,305 @@ class Validators {
 
   // Apartment number validation
   static String? validateApartmentNumber(String? value) {
-    // Optional field, so null or empty is fine
+    if (value == null || value.trim().isEmpty) {
+      return 'Apartment number is required';
+    }
+    if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(value)) {
+      return 'Apartment number should contain only letters and numbers';
+    }
+    // Check if it contains only digits and no spaces
+
+    // Maximum length check
+    if (value.length > 15) {
+      return 'Apartment number should not exceed 15 digits';
+    }
+
+    return null;
+  }
+
+  // Street address validation
+  static String? validateStreetAddress(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Street address is required';
+    }
+
+    if (value.trim().length < 3) {
+      return 'Street address must be at least 3 characters';
+    }
+
+    if (value.trim().length > 50) {
+      return 'Street address cannot exceed 50 characters';
+    }
+
+    // Allow letters, numbers, spaces, and common address characters
+    if (!RegExp(r'^[a-zA-Z0-9\s\-\.,#]+$').hasMatch(value.trim())) {
+      return 'Street address contains invalid characters';
+    }
+
+    return null;
+  }
+
+  // Bio validation
+  static String? validateBio(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Bio is required';
+    }
+    if (value.startsWith(' ') || value.endsWith(' ')) {
+      return 'Bio should not start or end with a space';
+    }
+    // Check if bio contains only letters, numbers and spaces
+    if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value.trim())) {
+      return 'Bio should not contain any special characters';
+    }
+    if (value.contains(RegExp(r'[0-9]'))) {
+      return 'Bio should not contain any numbers';
+    }
+
+    if (value.trim().length < 50) {
+      return 'Bio must be at least 50 characters';
+    }
+
+    if (value.trim().length > 500) {
+      return 'Bio cannot exceed 500 characters';
+    }
+
+    // Check for potentially harmful content
+    if (value.contains(RegExp(r'<[^>]*>|javascript:|data:'))) {
+      return 'Bio contains invalid content';
+    }
+
+    return null;
+  }
+
+  // Experience validation
+  static String? validateExperience(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Experience is required';
+    }
+
+    // Try to parse the experience as a number
+    final experience = double.tryParse(value);
+    if (experience == null) {
+      return 'Experience must be a valid number';
+    }
+
+    if (experience < 0) {
+      return 'Experience cannot be negative';
+    }
+
+    if (experience > 100) {
+      return 'Experience seems unusually high';
+    }
+
+    return null;
+  }
+
+  // User type validation
+  static String? validateUserType(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Please select a user type';
+    }
+
+    final validTypes = ['Plant Parent', 'Plant Sitter'];
+    if (!validTypes.contains(value)) {
+      return 'Please select a valid user type';
+    }
+
+    return null;
+  }
+
+  // Terms and conditions validation
+  static String? validateTermsAndConditions(bool? value) {
+    if (value == null || !value) {
+      return 'You must accept the terms and conditions';
+    }
+    return null;
+  }
+
+  // Enhanced location validation
+  static String? validateLocationEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Location is required';
+    }
+    if (value.trim().length < 3) {
+      return 'Location must be at least 3 characters';
+    }
+    if (value.trim().length > 50) {
+      return 'Location cannot exceed 50 characters';
+    }
+    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
+      return 'Location should contain only letters and spaces';
+    }
+    return null;
+  }
+
+  // Enhanced street2 validation (optional field)
+  static String? validateStreet2(String? value) {
+    // If empty, it's valid since it's optional
     if (value == null || value.trim().isEmpty) {
       return null;
     }
 
-    // Check if it contains only digits
-    if (!RegExp(r'^\d+$').hasMatch(value.trim())) {
-      return 'Apartment number should contain only digits';
+    if (value.trim().length < 3) {
+      return 'Street address 2 must be at least 3 characters';
     }
 
-    // Maximum length check
-    if (value.trim().length > 4) {
-      return 'Apartment number should not exceed 4 digits';
+    if (value.trim().length > 50) {
+      return 'Street address 2 cannot exceed 50 characters';
+    }
+
+    // Allow letters, numbers, spaces, and common address characters
+    if (!RegExp(r'^[a-zA-Z0-9\s\-\.,#]+$').hasMatch(value.trim())) {
+      return 'Street address 2 contains invalid characters';
+    }
+
+    return null;
+  }
+
+  // Enhanced phone number validation
+  static String? validatePhoneEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Phone number is required';
+    }
+
+    // Remove all non-digit characters
+    final cleanedNumber = value.replaceAll(RegExp(r'\D'), '');
+
+    // Validate US phone number format (10 digits)
+    if (cleanedNumber.length != 10) {
+      return 'Please enter a valid 10-digit phone number';
+    }
+
+    // Additional checks for area codes
+    final areaCode = cleanedNumber.substring(0, 3);
+    final invalidAreaCodes = ['000', '911', '555'];
+    final validAreaCodes = RegExp(r'^[2-9][0-9]{2}$');
+
+    if (invalidAreaCodes.contains(areaCode)) {
+      return 'Invalid area code';
+    }
+
+    if (!validAreaCodes.hasMatch(areaCode)) {
+      return 'Invalid area code format';
+    }
+
+    return null;
+  }
+
+  // Enhanced zip code validation
+  static String? validateZipCodeEnhanced(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Zip code is required';
+    }
+
+    // US zip code pattern: either 5 digits or 5+4 format
+    if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
+      return 'Enter a valid zip code (e.g., 12345 or 12345-6789)';
+    }
+
+    // Additional validation for first digit (cannot be 0)
+    if (value.trim().startsWith('0')) {
+      return 'Invalid zip code format';
+    }
+
+    return null;
+  }
+
+  // Entry instructions validation
+  static String? validateEntryInstructions(String? value) {
+    // If empty, it's valid since it's optional
+    if (value == null || value.trim().isEmpty) {
+      return null;
+    }
+
+    if (value.trim().length < 5) {
+      return 'Entry instructions must be at least 5 characters long';
+    }
+    if (value.trim().length > 250) {
+      return 'Entry instructions cannot exceed 250 characters';
+    }
+
+    // Count special characters
+    int specialCharCount = 0;
+    for (int i = 0; i < value.length; i++) {
+      if (value[i] == '@' || value[i] == '#') {
+        specialCharCount++;
+      }
+    }
+
+    if (specialCharCount > 2) {
+      return 'Only @ and # are allowed as special characters (max 2)';
+    }
+
+    // Check for other special characters
+    final RegExp specialCharRegex = RegExp(r'[^a-zA-Z0-9\s@#]');
+    if (specialCharRegex.hasMatch(value)) {
+      return 'Only @ and # are allowed as special characters';
+    }
+
+    return null;
+  }
+
+  // Validate Feedback Subject
+  static String? validateFeedbackSubject(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Subject is required';
+    }
+
+    // // Check if subject contains only letters, numbers and spaces
+    // if (!RegExp(r'^[a-zA-Z0-9\s]+$').hasMatch(value.trim())) {
+    //   return 'Subject should not contain special characters';
+    // }
+    return null;
+  }
+
+  // Validate Feedback Message
+  static String? validateFeedbackMessage(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Message is required';
+    }
+
+    // Optional: Minimum and maximum message length
+    if (value.trim().length < 10) {
+      return 'Message must be at least 10 characters long';
+    }
+
+    if (value.trim().length > 1000) {
+      return 'Message cannot exceed 1000 characters';
+    }
+
+    return null;
+  }
+
+  // Validate Dispute Title
+  static String? validateDisputeTitle(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Title is required';
+    }
+
+    if (value.trim().length < 3) {
+      return 'Title must be at least 3 characters long';
+    }
+
+    if (value.trim().length > 100) {
+      return 'Title cannot exceed 100 characters';
+    }
+
+    return null;
+  }
+
+  // Validate Dispute Reason
+  static String? validateDisputeReason(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Reason is required';
+    }
+
+    if (value.trim().length < 10) {
+      return 'Reason must be at least 10 characters long';
+    }
+
+    if (value.trim().length > 1000) {
+      return 'Reason cannot exceed 1000 characters';
     }
 
     return null;
@@ -373,6 +669,14 @@ class Validators {
       return 'Please select at least one skill';
     }
 
+    return null;
+  }
+
+  // Validate Dispute Images
+  static String? validateDisputeImages(List<dynamic>? images) {
+    if (images == null || images.isEmpty) {
+      return 'At least one image is required';
+    }
     return null;
   }
 }

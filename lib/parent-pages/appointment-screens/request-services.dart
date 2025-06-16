@@ -178,7 +178,7 @@ class _RequestServicesState extends State<RequestServices> {
   }
 
   Widget _buildTabButton(String text, bool isSelected) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
       child: GestureDetector(
         onTap: () {
@@ -187,14 +187,14 @@ class _RequestServicesState extends State<RequestServices> {
           });
         },
         child: Container(
-          margin: EdgeInsets.all(size.width * 0.02),
+          margin: EdgeInsets.all(screenWidth * 0.02),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: isSelected ? AppColors.darkGreen : Colors.white,
-            borderRadius: BorderRadius.circular(size.width * 0.03),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
             border: Border.all(
               color: isSelected ? Colors.white : AppColors.primaryButton,
-              width: isSelected ? size.width * 0.005 : size.width * 0.002,
+              width: isSelected ? screenWidth * 0.005 : screenWidth * 0.002,
             ),
           ),
           child: Text(

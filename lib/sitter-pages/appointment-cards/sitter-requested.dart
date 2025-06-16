@@ -34,6 +34,7 @@ class _SitterRequestedAppointmentState
     final result = await AppointmentService().fetchAppointments(
       userType: 'plant_sitter',
       appointmentSlotStatus: 'requested',
+      appointmentApprovalStatus: 'pending',
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
@@ -323,7 +324,10 @@ class _SitterRequestedAppointmentState
                                     MaterialPageRoute(
                                       builder:
                                           (context) =>
-                                              SitterAppointmentOverview(),
+                                              SitterAppointmentOverview(
+                                                appointmentId:
+                                                    appointment['_id'],
+                                              ),
                                     ),
                                   );
                                 },

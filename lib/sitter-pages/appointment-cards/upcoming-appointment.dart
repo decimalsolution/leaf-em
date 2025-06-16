@@ -271,6 +271,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                           (context) =>
                                               SitterAppointmentOverview(
                                                 showAcceptRejectButtons: false,
+                                                appointmentId: "",
                                               ),
                                     ),
                                   );

@@ -47,14 +47,22 @@ class AppointmentService {
   Future<Map<String, dynamic>> fetchAppointments({
     required String userType,
     required String appointmentSlotStatus,
+    String? appointmentApprovalStatus,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
+
+    String queryParams =
+        'userType=$userType&appointmentSlotStatus=$appointmentSlotStatus';
+    if (appointmentApprovalStatus != null && appointmentApprovalStatus != '') {
+      queryParams += '&appointmentApprovalStatus=$appointmentApprovalStatus';
+    }
+
     try {
       final response = await _dio.get(
-        '$apiBaseUrl/appointments?userType=$userType&appointmentSlotStatus=$appointmentSlotStatus',
+        '$apiBaseUrl/appointments?$queryParams',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -139,6 +147,83 @@ class AppointmentService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to fetch appointment',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Changes the status of an appointment by sending a PATCH request to /appointments/:id/change-status
+  Future<Map<String, dynamic>> changeAppointmentStatus(
+    String appointmentId, {
+    required String newStatus,
+    required String userType,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/change-status?userType=$userType',
+        data: {'status': newStatus},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Status updated',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to update status',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Changes the status of an appointment by sending a PATCH request to /appointments/:id/change-status
+  Future<Map<String, dynamic>> changeAppointmentApprovalStatus(
+    String appointmentId, {
+    required String newApprovalStatus,
+    required String userType,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/change-approval-status?userType=$userType',
+        data: {'approval_status': newApprovalStatus},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Approval status updated',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to update approval status',
         };
       }
     } on DioException catch (e) {

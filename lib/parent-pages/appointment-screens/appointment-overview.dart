@@ -244,10 +244,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                           borderRadius: BorderRadius.circular(
                             screenWidth * 0.03,
                           ),
-                          side: BorderSide(
-                            color: AppColors.darkGreen,
-                            width: screenWidth * 0.002,
-                          ),
                         ),
                         child: Padding(
                           padding: EdgeInsets.all(screenWidth * 0.03),
@@ -360,7 +356,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          'Appointment No: ${_appointmentData?['_id'].substring(0, 6)}',
+                                          'Appointment No: ${_appointmentData?['_id'].substring(0, 6)}',
                                           style: TextStyle(
                                             fontSize: screenWidth * 0.035,
                                             fontFamily: 'Outfit',
@@ -476,7 +472,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                           vertical: screenHeight * 0.003,
                                         ),
                                         child: Text(
-                                          service['label'] ?? '',
+                                          StringUtils.capitalizeWords(
+                                            service['label'] ?? '',
+                                          ),
                                           style: TextStyle(
                                             fontSize: screenWidth * 0.037,
                                             fontFamily: 'Outfit',

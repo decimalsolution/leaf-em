@@ -198,7 +198,13 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                 itemCount: appointments.length,
                 itemBuilder: (context, index) {
                   var appointment = appointments[index];
-                  final status = appointment['status'] ?? 'pending';
+                  final status =
+                      appointment['appointment_slots']['status'] ?? 'pending';
+                  final approvalStatus =
+                      appointment['appointment_slots']['approval_status'] ??
+                      'pending';
+                  print("status: $status");
+                  print('approvalStatus: $approvalStatus');
                   return Card(
                     margin: EdgeInsets.only(bottom: screenHeight * 0.02),
                     shape: RoundedRectangleBorder(
@@ -230,7 +236,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].substring(0, 6) : '')}',
+                                      'Appt. # ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].substring(0, 6) : '')}',
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontFamily: 'Outfit',
@@ -266,9 +272,9 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                     ),
                                     decoration: BoxDecoration(
                                       color:
-                                          status == 'pending'
+                                          approvalStatus == 'pending'
                                               ? Colors.orange[100]
-                                              : status == 'accepted'
+                                              : approvalStatus == 'accepted'
                                               ? AppColors.green.withOpacity(
                                                 0.15,
                                               )
@@ -278,18 +284,18 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                       ),
                                     ),
                                     child: Text(
-                                      status == 'pending'
+                                      approvalStatus == 'pending'
                                           ? 'PENDING'
-                                          : status == 'accepted'
+                                          : approvalStatus == 'accepted'
                                           ? 'ACCEPTED NOT PAID'
                                           : '',
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontFamily: 'Outfit-Bold',
                                         color:
-                                            status == 'pending'
+                                            approvalStatus == 'pending'
                                                 ? AppColors.coral
-                                                : status == 'accepted'
+                                                : approvalStatus == 'accepted'
                                                 ? AppColors.coral
                                                 : Colors.transparent,
                                       ),
@@ -300,7 +306,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                         (details) => _showPopupMenu(
                                           context,
                                           details.globalPosition,
-                                          status,
+                                          approvalStatus,
                                           appointment['_id'],
                                         ),
                                     child: Padding(
@@ -398,7 +404,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                 child: ElevatedButton(
                                   style: ButtonStyle(
                                     backgroundColor: MaterialStateProperty.all(
-                                      status == 'pending'
+                                      approvalStatus == 'pending'
                                           ? Colors.grey[300]
                                           : AppColors.primaryButton,
                                     ),
@@ -416,7 +422,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                     ),
                                   ),
                                   onPressed: () {
-                                    if (status == 'pending') {
+                                    if (approvalStatus == 'pending') {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
@@ -432,7 +438,10 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                         MaterialPageRoute(
                                           builder:
                                               (context) =>
-                                                  PaymentOverviewScreen(),
+                                                  PaymentOverviewScreen(
+                                                    appointmentId:
+                                                        appointment['_id'],
+                                                  ),
                                         ),
                                       );
                                     }
@@ -443,7 +452,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                                       fontSize: 16,
                                       fontFamily: 'Outfit-Medium',
                                       color:
-                                          status == 'pending'
+                                          approvalStatus == 'pending'
                                               ? Colors.grey[600]
                                               : Colors.white,
                                     ),

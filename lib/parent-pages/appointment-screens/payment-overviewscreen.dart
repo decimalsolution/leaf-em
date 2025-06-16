@@ -4,9 +4,57 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.da
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/utils/string_utils.dart';
 
-class PaymentOverviewScreen extends StatelessWidget {
-  const PaymentOverviewScreen({super.key});
+class PaymentOverviewScreen extends StatefulWidget {
+  final String appointmentId;
+  const PaymentOverviewScreen({super.key, required this.appointmentId});
+
+  @override
+  State<PaymentOverviewScreen> createState() => _PaymentOverviewScreenState();
+}
+
+class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
+  Map<String, dynamic>? _appointmentData;
+  bool _isLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchAppointment();
+  }
+
+  Future<void> _fetchAppointment() async {
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    try {
+      final result = await AppointmentService().fetchAppointmentById(
+        widget.appointmentId,
+        userType: 'parent',
+      );
+      if (result['success'] == true) {
+        print("result: ${result['data']}");
+        setState(() {
+          _appointmentData = result['data'];
+          _isLoading = false;
+        });
+      } else {
+        setState(() {
+          _error = result['message'] ?? 'Unknown error';
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,34 +83,47 @@ class PaymentOverviewScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(screenWidth * 0.03),
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            verticalDirection: VerticalDirection.down,
-            children: [
-              _buildSummaryCard(context),
-              SizedBox(height: screenHeight * 0.02),
-              _buildChemicalEquipmentCard(context),
-            ],
-          ),
+          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+          child:
+              _isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(child: Text(_error!))
+                  : Column(
+                    mainAxisSize: MainAxisSize.max,
+                    verticalDirection: VerticalDirection.down,
+                    children: [
+                      _buildSummaryCard(context),
+                      SizedBox(height: screenHeight * 0.02),
+                      _buildChemicalEquipmentCard(context),
+                    ],
+                  ),
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: EdgeInsets.all(screenWidth * 0.04),
+        padding: EdgeInsets.symmetric(
+          horizontal: screenWidth * 0.04,
+          vertical: screenHeight * 0.04,
+        ),
         child: Row(
           children: [
             Expanded(
               child: CustomButton(
                 text: 'PROCEED TO PAY',
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return const AppointmentOverview(appointmentId: "");
-                      },
-                    ),
-                  );
-                },
+                onPressed:
+                    _appointmentData == null
+                        ? null
+                        : () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) {
+                                return AppointmentOverview(
+                                  appointmentId: widget.appointmentId,
+                                );
+                              },
+                            ),
+                          );
+                        },
               ),
             ),
             SizedBox(width: screenWidth * 0.02),
@@ -101,6 +162,25 @@ class PaymentOverviewScreen extends StatelessWidget {
   Widget _buildSummaryCard(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    if (_appointmentData == null) {
+      return const SizedBox.shrink();
+    }
+    final List<dynamic> summaries =
+        _appointmentData?['appointment_slot_service_summaries'] ?? [];
+    final List<dynamic> serviceItems =
+        summaries.where((s) => s['type'] == 'services').toList();
+    final subTotal = summaries.firstWhere(
+      (s) => s['type'] == 'sub_total',
+      orElse: () => null,
+    );
+    final platformFee = summaries.firstWhere(
+      (s) => s['type'] == 'platform_fee',
+      orElse: () => null,
+    );
+    final total = summaries.firstWhere(
+      (s) => s['type'] == 'total',
+      orElse: () => null,
+    );
     return Container(
       padding: EdgeInsets.all(screenWidth * 0.03),
       decoration: BoxDecoration(
@@ -112,23 +192,33 @@ class PaymentOverviewScreen extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildRowItem('6-10 Plants', '\$15.00'),
-          _buildRowItem('Indoor Potted', '\$5.00'),
-          Padding(
-            padding: EdgeInsets.only(left: screenWidth * 0.03),
-            child: _buildSubItem('Dust Leaves (5 Plants)', '\$5.00'),
-          ),
-          _buildRowItem('1-100 Sq.ft.', '\$10.00'),
-          _buildRowItem('Outdoor Garden', '\$5.00'),
-          Padding(
-            padding: EdgeInsets.only(left: screenWidth * 0.03),
-            child: _buildSubItem('Harvesting (100 Sq/Ft)', '\$5.00'),
+          ...serviceItems.map(
+            (service) => _buildRowItem(
+              StringUtils.capitalizeWords(service['label'] ?? ''),
+              "\$${(service['value'] * service['quantity']).toStringAsFixed(2)}",
+            ),
           ),
           Divider(height: screenHeight * 0.03, thickness: screenWidth * 0.002),
-          _buildRowItem('Sub Total', '\$35.00', bold: true),
-          _buildRowItem('Platform Fees', '\$3.50', bold: true),
+          if (subTotal != null)
+            _buildRowItem(
+              'Sub Total',
+              "\$${double.parse(subTotal['value'].toString()).toStringAsFixed(2)}",
+              bold: true,
+            ),
+          if (platformFee != null)
+            _buildRowItem(
+              'Platform Fees',
+              "\$${double.parse(platformFee['value'].toString()).toStringAsFixed(2)}",
+              bold: true,
+            ),
           const SizedBox(height: 10),
-          _buildRowItem('Total', '\$38.50', bold: true, larger: true),
+          if (total != null)
+            _buildRowItem(
+              'Total',
+              "\$${double.parse(total['value'].toString()).toStringAsFixed(2)}",
+              bold: true,
+              larger: true,
+            ),
         ],
       ),
     );
@@ -136,6 +226,9 @@ class PaymentOverviewScreen extends StatelessWidget {
 
   Widget _buildChemicalEquipmentCard(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
+    final List<dynamic> chemicalEquipment =
+        _appointmentData?['equipments'] ?? [];
+    print("chemicalEquipment: $chemicalEquipment");
     return Container(
       padding: EdgeInsets.all(screenWidth * 0.03),
       width: double.infinity,
@@ -148,15 +241,22 @@ class PaymentOverviewScreen extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Text(
             'Chemical/Equipment',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           SizedBox(height: 8),
-          Text(
-            'Watering Can',
-            style: TextStyle(fontSize: 14, color: Colors.black54),
+          ...chemicalEquipment.map(
+            (equipment) => Column(
+              children: [
+                Text(
+                  StringUtils.capitalizeWords(equipment['label'] ?? ''),
+                  style: TextStyle(fontSize: 14, color: Colors.black54),
+                ),
+                SizedBox(height: 8),
+              ],
+            ),
           ),
         ],
       ),

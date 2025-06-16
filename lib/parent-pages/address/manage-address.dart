@@ -96,10 +96,87 @@ class _ManageAddressState extends State<ManageAddress> {
     }
   }
 
-  void _deleteAddress(int index) {
-    setState(() {
-      addresses.removeAt(index);
-    });
+  void _deleteAddress(int index) async {
+    final screenHeight = MediaQuery.of(context).size.height;
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/images/plants.png',
+                height: screenHeight * 0.18,
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Text(
+                'Delete Address',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.lightGreen,
+                  fontFamily: 'Unbounded-Bold',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Text(
+                'Are you sure you want to delete this address?',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.darkGray,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.03),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: Text(
+                      'No',
+                      style: TextStyle(
+                        color: AppColors.darkGray,
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                  ),
+                  ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.coral,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: Text(
+                      'Yes',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (confirm == true) {
+      setState(() {
+        addresses.removeAt(index);
+      });
+    }
   }
 
   @override

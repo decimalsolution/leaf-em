@@ -7,6 +7,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:leaf_em/services/service_area_service.dart';
+import 'package:flutter/services.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddServiceArea extends StatefulWidget {
   final String? serviceAreaId; // Accept only the id
@@ -25,6 +27,91 @@ class _AddServiceAreaState extends State<AddServiceArea> {
   TextEditingController street1Controller = TextEditingController();
   TextEditingController street2Controller = TextEditingController();
   TextEditingController addnewaddressController = TextEditingController();
+
+  // Validation state variables
+  String? _addressNameError;
+  String? _stateError;
+  String? _cityError;
+  String? _zipCodeError;
+  String? _street1Error;
+  String? _street2Error;
+
+  // Validation functions
+  void _validateAddressName(String value) {
+    setState(() {
+      if (value.trim().isEmpty) {
+        _addressNameError = 'Service area name is required';
+      } else {
+        _addressNameError = null;
+      }
+    });
+  }
+
+  void _validateState(String value) {
+    setState(() {
+      if (value.trim().isEmpty) {
+        _stateError = 'State is required';
+      } else {
+        _stateError = null;
+      }
+    });
+  }
+
+  void _validateCity(String value) {
+    setState(() {
+      if (value.trim().isEmpty) {
+        _cityError = 'City is required';
+      } else if (!RegExp(r'^[a-zA-Z\s-]+$').hasMatch(value.trim())) {
+        _cityError = 'City should contain only letters, spaces, and hyphens';
+      } else {
+        _cityError = null;
+      }
+    });
+  }
+
+  void _validateZipCode(String value) {
+    setState(() {
+      if (value.trim().isEmpty) {
+        _zipCodeError = 'Zip code is required';
+      } else if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
+        _zipCodeError = 'Enter a valid zip code (e.g., 12345 or 12345-6789)';
+      } else {
+        _zipCodeError = null;
+      }
+    });
+  }
+
+  void _validateStreet1(String value) {
+    setState(() {
+      if (value.trim().isEmpty) {
+        _street1Error = 'Street 1 is required';
+      } else if (value.trim().length < 5) {
+        _street1Error = 'Street 1 must be at least 5 characters';
+      } else {
+        _street1Error = null;
+      }
+    });
+  }
+
+  bool _validateAllFields() {
+    bool isValid = true;
+
+    _validateAddressName(addressnameController.text);
+    _validateState(stateController.text);
+    _validateCity(cityController.text);
+    _validateZipCode(zipCodeController.text);
+    _validateStreet1(street1Controller.text);
+
+    if (_addressNameError != null ||
+        _stateError != null ||
+        _cityError != null ||
+        _zipCodeError != null ||
+        _street1Error != null) {
+      isValid = false;
+    }
+
+    return isValid;
+  }
 
   double metersToMiles(double meters) {
     return meters / 1609.34;
@@ -483,157 +570,88 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                                 ),
                               ),
                               SizedBox(height: screenHeight * 0.02),
-                              TextField(
+                              CustomTextInput(
                                 controller: addressnameController,
-                                decoration: InputDecoration(
-                                  hintText:
-                                      'Service Area Name (e.g. Home, Office)',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: stateController,
-                                decoration: InputDecoration(
-                                  hintText: 'State',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: cityController,
-                                decoration: InputDecoration(
-                                  hintText: 'City',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: zipCodeController,
-                                decoration: InputDecoration(
-                                  hintText: 'Zip Code',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: street1Controller,
-                                decoration: InputDecoration(
-                                  hintText: 'Street 1',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: street2Controller,
-                                decoration: InputDecoration(
-                                  hintText: 'Street 2',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              TextField(
-                                controller: addnewaddressController,
-                                keyboardType: TextInputType.streetAddress,
+                                placeholder:
+                                    'Service Area Name (e.g. Home, Office)*',
                                 maxLines: 1,
-                                style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Thin',
-                                  fontWeight: FontWeight.w900,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: 'Search service area address',
-                                  hintStyle: TextStyle(
-                                    color: Colors.grey,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Thin',
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.03,
-                                    ),
-                                  ),
-                                  contentPadding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                  suffixIcon: Icon(Icons.search),
-                                ),
-                                onSubmitted: (value) {
+                                keyboardType: TextInputType.text,
+                                hasError: _addressNameError != null,
+                                errorText: _addressNameError,
+                                onChanged: (value) {
+                                  _validateAddressName(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: stateController,
+                                placeholder: 'State*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                hasError: _stateError != null,
+                                errorText: _stateError,
+                                onChanged: (value) {
+                                  _validateState(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: cityController,
+                                placeholder: 'City*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                hasError: _cityError != null,
+                                errorText: _cityError,
+                                onChanged: (value) {
+                                  _validateCity(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: zipCodeController,
+                                placeholder: 'Zip Code*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.number,
+                                inputFormatters: [
+                                  LengthLimitingTextInputFormatter(5),
+                                ],
+                                hasError: _zipCodeError != null,
+                                errorText: _zipCodeError,
+                                onChanged: (value) {
+                                  _validateZipCode(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: street1Controller,
+                                placeholder: 'Street 1*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                                hasError: _street1Error != null,
+                                errorText: _street1Error,
+                                onChanged: (value) {
+                                  _validateStreet1(value);
+                                },
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: street2Controller,
+                                placeholder: 'Street 2',
+                                maxLines: 1,
+                                keyboardType: TextInputType.text,
+                              ),
+                              SizedBox(height: screenHeight * 0.02),
+                              CustomTextInput(
+                                controller: addnewaddressController,
+                                placeholder: 'Search service area address*',
+                                maxLines: 1,
+                                keyboardType: TextInputType.streetAddress,
+                                hasError: addnewaddressController.text.isEmpty,
+                                errorText:
+                                    addnewaddressController.text.isEmpty
+                                        ? 'Address is required'
+                                        : null,
+                                onChanged: (value) {
                                   _searchAddress(value);
                                 },
                               ),
@@ -700,7 +718,8 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                                         ? 'UPDATE SERVICE AREA'
                                         : 'ADD SERVICE AREA',
                                 onPressed: () async {
-                                  if (addnewaddressController.text.isNotEmpty &&
+                                  if (_validateAllFields() &&
+                                      addnewaddressController.text.isNotEmpty &&
                                       _selectedPosition != null) {
                                     await _saveServiceArea();
                                     if (!mounted) return;
@@ -729,7 +748,7 @@ class _AddServiceAreaState extends State<AddServiceArea> {
                                       SnackBar(
                                         backgroundColor: Colors.red,
                                         content: Text(
-                                          'Please select a valid address.',
+                                          'Please fill all required fields correctly.',
                                           style: TextStyle(
                                             fontSize: 16,
                                             color: Colors.white,

@@ -48,15 +48,6 @@ class _PaymentMethodsScreenState extends State<PaymentMethods> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'My Cards',
-              style: TextStyle(
-                fontSize: 18,
-                fontFamily: 'Outfit-Medium',
-                color: Colors.black,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
             Consumer<PaymentCardProvider>(
               builder: (context, cardProvider, child) {
                 final hasCards = cardProvider.cards.isNotEmpty;

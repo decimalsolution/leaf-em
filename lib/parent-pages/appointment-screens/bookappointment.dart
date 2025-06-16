@@ -28,12 +28,13 @@ class Bookappointment extends StatefulWidget {
 }
 
 class _BookappointmentState extends State<Bookappointment> {
-  final ServiceSelectionState _state = ServiceSelectionState();
+  List<String> selectedServices = [];
+  String selectedLocation = "Location";
   String? currentLocation;
   bool showInfoBox = true;
   String? selectedRatingFilter = 'All Ratings';
   bool isLoadingLocation = false;
-  bool shouldShowLocation = false;
+  bool shouldShowLocation = false; // Flag to control when to show location
 
   List<dynamic> availableServices = [];
   bool isServicesLoading = true;

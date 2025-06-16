@@ -130,8 +130,6 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
               ),
               onPressed: () {
                 // Set the original appointment date before navigating
-                final state = ServiceSelectionState();
-                state.originalAppointmentDate = appointmentDateTime;
 
                 Navigator.of(context).pop();
                 Navigator.of(context).push(

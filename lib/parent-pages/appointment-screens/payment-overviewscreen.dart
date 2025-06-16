@@ -6,6 +6,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/string_utils.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 
 class PaymentOverviewScreen extends StatefulWidget {
   final String appointmentId;
@@ -76,7 +77,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
           'Payment Overview',
           style: TextStyle(
             color: AppColors.lightGreen,
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
           ),
         ),
@@ -117,7 +118,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) {
-                                return AppointmentOverview(
+                                return SelectPaymentMethod(
                                   appointmentId: widget.appointmentId,
                                 );
                               },
@@ -211,7 +212,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
               "\$${double.parse(platformFee['value'].toString()).toStringAsFixed(2)}",
               bold: true,
             ),
-          const SizedBox(height: 10),
+          Divider(height: screenHeight * 0.02, thickness: screenWidth * 0.002),
           if (total != null)
             _buildRowItem(
               'Total',
@@ -244,7 +245,11 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
         children: [
           Text(
             'Chemical/Equipment',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              fontFamily: 'Outfit-Bold',
+            ),
           ),
           SizedBox(height: 8),
           ...chemicalEquipment.map(
@@ -252,7 +257,11 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
               children: [
                 Text(
                   StringUtils.capitalizeWords(equipment['label'] ?? ''),
-                  style: TextStyle(fontSize: 14, color: Colors.black54),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: Colors.black54,
+                    fontFamily: 'Outfit-Medium',
+                  ),
                 ),
                 SizedBox(height: 8),
               ],
@@ -279,6 +288,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
             style: TextStyle(
               fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               fontSize: larger ? 18 : 14,
+              fontFamily: bold ? 'Outfit-Bold' : 'Outfit-Medium',
             ),
           ),
           Text(
@@ -286,6 +296,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
             style: TextStyle(
               fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               fontSize: larger ? 18 : 14,
+              fontFamily: bold ? 'Outfit-Bold' : 'Outfit-Medium',
             ),
           ),
         ],

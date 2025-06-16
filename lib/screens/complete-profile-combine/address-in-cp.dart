@@ -843,7 +843,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   'Wisconsin',
                                   'Wyoming',
                                 ],
-                                selectedItems: [],
+                                // selectedItems: [],
                                 initialValue: selectedState,
                                 hasError: _stateError != null,
                                 errorText: _stateError,

@@ -29,6 +29,7 @@ class _RequestServicesState extends State<RequestServices> {
   @override
   void initState() {
     super.initState();
+    ServiceSelectionState().sitterId = widget.sitterId;
     final hasPottedSelection =
         ServiceSelectionState().selectedPottedPlantOption != null;
     if (hasPottedSelection) {
@@ -61,6 +62,8 @@ class _RequestServicesState extends State<RequestServices> {
           sitterServicesList
               .where((service) => service['type'] == 'square-feet')
               .toList();
+
+      if (!mounted) return;
 
       setState(() {
         sitterServices = sitterServicesList;

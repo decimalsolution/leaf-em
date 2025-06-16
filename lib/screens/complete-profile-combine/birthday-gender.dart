@@ -128,12 +128,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         .join(', ');
   }
 
-  void _updateGenderController() {
-    _genderController.text = selectedGenders
-        .where((g) => g != "Select All")
-        .join(', ');
-  }
-
   Future<void> _pickImage(ImageSource source) async {
     final pickedFile = await ImagePicker().pickImage(source: source);
     if (pickedFile != null) {

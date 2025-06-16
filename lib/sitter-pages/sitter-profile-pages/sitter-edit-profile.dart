@@ -47,6 +47,13 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   @override
   void initState() {
     super.initState();
+
+    super.initState();
+    // Add listeners for real-time validation
+    firstnameController.addListener(_validateFirstName);
+    lastnameController.addListener(_validateLastName);
+    contactController.addListener(_validateContact);
+
     final state = context.read<UserBloc>().state;
     if (state is UserLoaded && state.user.email != null) {
       final user = state.user;
@@ -90,14 +97,14 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
     "Other",
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    // Add listeners for real-time validation
-    firstnameController.addListener(_validateFirstName);
-    lastnameController.addListener(_validateLastName);
-    contactController.addListener(_validateContact);
-  }
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   // Add listeners for real-time validation
+  //   firstnameController.addListener(_validateFirstName);
+  //   lastnameController.addListener(_validateLastName);
+  //   contactController.addListener(_validateContact);
+  // }
 
   @override
   void dispose() {
@@ -249,14 +256,14 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
             content: Text(result['message'] ?? 'Profile updated successfully'),
           ),
         );
-      }
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Failed to update profile'),
-          ),
-        );
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result['message'] ?? 'Failed to update profile'),
+            ),
+          );
+        }
       }
     }
   }

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:flutter/material.dart';
-
 class ServiceSelectionState {
   static final ServiceSelectionState _instance =
       ServiceSelectionState._internal();
@@ -20,8 +18,8 @@ class ServiceSelectionState {
   TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
   TimeOfDay endTime = const TimeOfDay(hour: 13, minute: 0);
   bool isRecurring = false;
-  String recurrencePattern = '';
-  String endCondition = '';
+  String? recurrencePattern = '';
+  String? endCondition = '';
   DateTime? selectedEndDate;
   int? occurrenceCount;
 
@@ -35,7 +33,6 @@ class ServiceSelectionState {
   int numberOfPlantsForAdditionalServices = 0;
   double additionalServicesCost = 0.0;
   double totalPottedCost = 0.0;
-
   // Data for BedGarden
   dynamic selectedBedGardenOption;
   double bedGardenWateringCost = 0.0;
@@ -44,6 +41,8 @@ class ServiceSelectionState {
   double bedGardenAdditionalServicesCost = 0.0;
   double totalBedGardenCost = 0.0;
 
+  DateTime? selectedDate;
+  DateTime? originalAppointmentDate;
   List<dynamic> selectedChemicalEquipment = [];
 
   void clearSelections() {
@@ -51,22 +50,16 @@ class ServiceSelectionState {
     selectedBedGarden = [];
     selectedPottedPlantOption = null;
     wateringCost = 0.0;
-    selectedIndoorPottedServices = [];
-    selectedOutdoorPottedServices = [];
-    numberOfIndoorPlants = 0;
-    numberOfOutdoorPlants = 0;
-    indoorPottedServicesCost = 0.0;
-    outdoorPottedServicesCost = 0.0;
+    selectedAdditionalServices = [];
+    numberOfPlantsForAdditionalServices = 0;
+    additionalServicesCost = 0.0;
     totalPottedCost = 0.0;
 
     selectedBedGardenOption = null;
     bedGardenWateringCost = 0.0;
-    selectedIndoorBedGardenServices = [];
-    selectedOutdoorBedGardenServices = [];
-    indoorBedGardenArea = 0.0;
-    outdoorBedGardenArea = 0.0;
-    indoorBedGardenServicesCost = 0.0;
-    outdoorBedGardenServicesCost = 0.0;
+    selectedBedGardenAdditionalServices = [];
+    areaForAdditionalServices = 0.0;
+    bedGardenAdditionalServicesCost = 0.0;
     totalBedGardenCost = 0.0;
 
     selectedChemicalEquipment = [];
@@ -84,5 +77,8 @@ class ServiceSelectionState {
     endCondition = '';
     selectedEndDate = null;
     occurrenceCount = null;
+
+    selectedDate = null;
+    originalAppointmentDate = null;
   }
 }

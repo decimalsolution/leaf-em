@@ -98,6 +98,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         );
         setState(() {
           _appointmentData = result['data'];
+          isaccepted =
+              result['data']['appointment_slots']['approval_status'] ==
+              'accepted';
           _isLoadingAppointment = false;
         });
       } else {
@@ -576,8 +579,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder:
-                                          (context) =>
-                                              const SelectPaymentMethod(),
+                                          (context) => SelectPaymentMethod(
+                                            appointmentId: widget.appointmentId,
+                                          ),
                                     ),
                                   );
                                 },

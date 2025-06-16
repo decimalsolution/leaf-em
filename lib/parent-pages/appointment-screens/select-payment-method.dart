@@ -3,22 +3,39 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
+import 'package:provider/provider.dart';
 
 class SelectPaymentMethod extends StatefulWidget {
-  const SelectPaymentMethod({super.key});
+  final String appointmentId;
+  const SelectPaymentMethod({super.key, required this.appointmentId});
 
   @override
   _SelectPaymentMethodState createState() => _SelectPaymentMethodState();
 }
 
 class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
-  List<String> paymentMethods = [
-    ' ****1234',
-    ' ****5678',
-    ' ****9012',
-    ' ****3456',
-  ];
   int selectedIndex = -1;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCards();
+  }
+
+  Future<void> _fetchCards() async {
+    final cardProvider = Provider.of<PaymentCardProvider>(
+      context,
+      listen: false,
+    );
+    await cardProvider.fetchCardsFromBackend();
+    if (mounted) {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,86 +66,100 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
         ),
       ),
       body:
-          paymentMethods.isEmpty
-              ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any payment methods yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.05,
-                    ),
-                    child: CustomButton(
-                      text: 'ADD PAYMENT METHOD',
-                      onPressed: () {},
-                    ),
-                  ),
-                ],
-              )
-              : ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
-                itemCount: paymentMethods.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedIndex = index;
-                      });
-                    },
-                    child: Container(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      margin: EdgeInsets.all(screenWidth * 0.02),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color:
-                              selectedIndex == index
-                                  ? AppColors.darkGreen
-                                  : Colors.grey.shade300,
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : Consumer<PaymentCardProvider>(
+                builder: (context, cardProvider, child) {
+                  final cards = cardProvider.cards;
+                  if (cards.isEmpty) {
+                    return Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          'assets/images/plant.png',
+                          width: screenWidth * 0.9,
+                          height: screenHeight * 0.2,
                         ),
-                        borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                        color:
-                            selectedIndex == index
-                                ? AppColors.lightGreen.withOpacity(0.15)
-                                : Colors.transparent,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(Icons.credit_card, color: AppColors.mediumGreen),
-                          SizedBox(width: screenWidth * 0.03),
-                          Expanded(
-                            child: Text(
-                              paymentMethods[index],
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Medium',
-                              ),
-                            ),
-                          ),
-                          Icon(
-                            selectedIndex == index
-                                ? Icons.radio_button_checked
-                                : Icons.radio_button_off,
+                        Text(
+                          "You don't have any payment methods yet!",
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontFamily: 'Unbounded-Bold',
                             color: AppColors.mediumGreen,
-                            size: screenWidth * 0.05,
                           ),
-                        ],
-                      ),
-                    ),
+                        ),
+                        SizedBox(height: screenHeight * 0.02),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: screenWidth * 0.05,
+                          ),
+                          child: CustomButton(
+                            text: 'ADD PAYMENT METHOD',
+                            onPressed: () => showAddCardBottomSheet(context),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.all(screenWidth * 0.03),
+                    itemCount: cards.length,
+                    itemBuilder: (context, index) {
+                      final card = cards[index];
+                      return GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedIndex = index;
+                          });
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(screenWidth * 0.03),
+                          margin: EdgeInsets.all(screenWidth * 0.02),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color:
+                                  selectedIndex == index
+                                      ? AppColors.darkGreen
+                                      : Colors.grey.shade300,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.02,
+                            ),
+                            color:
+                                selectedIndex == index
+                                    ? AppColors.lightGreen.withOpacity(0.15)
+                                    : Colors.transparent,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.credit_card,
+                                color: AppColors.mediumGreen,
+                              ),
+                              SizedBox(width: screenWidth * 0.03),
+                              Expanded(
+                                child: Text(
+                                  card.maskedCardNumber,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                selectedIndex == index
+                                    ? Icons.radio_button_checked
+                                    : Icons.radio_button_off,
+                                color: AppColors.mediumGreen,
+                                size: screenWidth * 0.05,
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),

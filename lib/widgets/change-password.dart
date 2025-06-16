@@ -18,6 +18,34 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
   TextEditingController newPasswordController = TextEditingController();
   TextEditingController confirmPasswordController = TextEditingController();
 
+  String? oldPasswordError;
+  String? newPasswordError;
+  String? confirmPasswordError;
+
+  void _validateOldPassword() {
+    if (oldPasswordController.text.isEmpty) {
+      setState(() {
+        oldPasswordError = 'Old password is required';
+      });
+    }
+  }
+
+  void _validateNewPassword() {
+    if (newPasswordController.text.isEmpty) {
+      setState(() {
+        newPasswordError = 'New password is required';
+      });
+    }
+  }
+
+  void _validateConfirmPassword() {
+    if (confirmPasswordController.text.isEmpty) {
+      setState(() {
+        confirmPasswordError = 'Confirm password is required';
+      });
+    }
+  }
+
   AuthService _authService = AuthService();
   bool isLoading = false;
 

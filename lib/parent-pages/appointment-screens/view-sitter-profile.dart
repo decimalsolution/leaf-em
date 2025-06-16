@@ -36,11 +36,13 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
     final result = await _serviceLocationService
         .fetchGroupedServiceLocationsForSitter(widget.sitter.id!);
     if (result['success'] == true) {
+      if (!mounted) return;
       setState(() {
         sitterPrices = result['data'];
         isLoadingPrices = false;
       });
     } else {
+      if (!mounted) return;
       setState(() {
         pricesError = result['message'] ?? 'Failed to fetch prices';
         isLoadingPrices = false;
@@ -94,249 +96,256 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
             ),
           ),
         ),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  height: screenHeight * 0.1,
-                  width: double.infinity,
-                  color: Colors.grey[300],
-                  child: Image.asset(
-                    'assets/images/manageAccount.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Positioned(
-                  left: screenWidth * 0.03,
-                  bottom: -screenHeight * 0.04,
-                  child: CircleAvatar(
-                    radius: screenWidth * 0.1,
-                    backgroundColor: AppColors.darkGreen,
-                    child: CircleAvatar(
-                      radius: screenWidth * 0.09,
-                      backgroundImage: sitterImage,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.05),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-              child: Text(
-                sitterName.isNotEmpty ? sitterName : 'SITTER NAME',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Unbounded-Medium',
-                  color: AppColors.mediumGreen,
-                ),
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            TabBar(
-              labelColor: AppColors.primaryButton,
-              unselectedLabelColor: AppColors.gray,
-              indicatorColor: AppColors.primaryButton,
-              labelStyle: TextStyle(fontSize: 16, fontFamily: 'Outfit-Medium'),
-              dividerColor: Colors.transparent,
-              tabs: [
-                Tab(text: 'INFO'),
-                Tab(text: 'REVIEWS'),
-                Tab(text: 'PRICES'),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            Expanded(
-              child: TabBarView(
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
                 children: [
-                  SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'About Sitter',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Medium',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Text(
-                            sitterAbout,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          const Text(
-                            'Experience',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Medium',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Text(
-                            sitterExperience,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          const Text(
-                            'Contact',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Medium',
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Email: $sitterEmail\nPhone: $sitterPhone',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                        ],
-                      ),
+                  Container(
+                    height: screenHeight * 0.1,
+                    width: double.infinity,
+                    color: Colors.grey[300],
+                    child: Image.asset(
+                      'assets/images/manageAccount.png',
+                      fit: BoxFit.cover,
                     ),
                   ),
-                  // Reviews Tab
-                  SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Reviews',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded',
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          _buildReview(
-                            context,
-                            name: 'Daniel Galbraith',
-                            rating: 5.0,
-                            comment: 'Great to work with!',
-                          ),
-                          SizedBox(height: screenHeight * 0.02),
-                          _buildReview(
-                            context,
-                            name: 'Daniel Galbraith',
-                            rating: 5.0,
-                            comment: 'Excellent service!',
-                          ),
-                        ],
+                  Positioned(
+                    left: screenWidth * 0.03,
+                    bottom: -screenHeight * 0.04,
+                    child: CircleAvatar(
+                      radius: screenWidth * 0.1,
+                      backgroundColor: AppColors.darkGreen,
+                      child: CircleAvatar(
+                        radius: screenWidth * 0.09,
+                        backgroundImage: sitterImage,
                       ),
                     ),
-                  ),
-                  // Prices Tab
-                  Column(
-                    children: [
-                      Expanded(
-                        child:
-                            isLoadingPrices
-                                ? Center(child: CircularProgressIndicator())
-                                : pricesError != null
-                                ? Center(child: Text(pricesError!))
-                                : sitterPrices == null
-                                ? Center(child: Text('No prices available.'))
-                                : ListView.builder(
-                                  padding: EdgeInsets.zero,
-                                  itemCount: (sitterPrices as List).length,
-                                  itemBuilder: (context, catIdx) {
-                                    final category =
-                                        (sitterPrices as List)[catIdx];
-                                    final String categoryName =
-                                        category['_id'] ?? 'Category';
-                                    final List locations =
-                                        category['locations'] ?? [];
-                                    return Padding(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: screenWidth * 0.03,
-                                        vertical: screenHeight * 0.01,
-                                      ),
-                                      child: Container(
-                                        padding: EdgeInsets.all(
-                                          screenWidth * 0.03,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                            color: Colors.grey,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            screenWidth * 0.02,
-                                          ),
-                                        ),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              categoryName.toUpperCase(),
-                                              style: TextStyle(
-                                                fontSize: 18,
-                                                fontFamily: 'Outfit-Bold',
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              height: screenHeight * 0.01,
-                                            ),
-                                            ...locations.map<Widget>((loc) {
-                                              final service =
-                                                  loc['service'] ?? {};
-                                              final String serviceName =
-                                                  service['name'] ?? 'Service';
-                                              final rate = loc['rate'];
-                                              return _buildPriceRow(
-                                                serviceName,
-                                                rate != null
-                                                    ? '\$${rate.toString()}'
-                                                    : '-',
-                                                context,
-                                              );
-                                            }).toList(),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.03),
-                        child: CustomButton(
-                          text: 'SEND A REQUEST',
-                          onPressed: () {
-                            ServiceSelectionState().sitterId = widget.sitter.id;
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder:
-                                    (context) => RequestServices(
-                                      sitterId: widget.sitter.id,
-                                    ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
-            ),
-          ],
+              SizedBox(height: screenHeight * 0.05),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+                child: Text(
+                  sitterName.isNotEmpty ? sitterName : 'SITTER NAME',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Medium',
+                    color: AppColors.mediumGreen,
+                  ),
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              TabBar(
+                labelColor: AppColors.primaryButton,
+                unselectedLabelColor: AppColors.gray,
+                indicatorColor: AppColors.primaryButton,
+                labelStyle: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Medium',
+                ),
+                dividerColor: Colors.transparent,
+                tabs: [
+                  Tab(text: 'INFO'),
+                  Tab(text: 'REVIEWS'),
+                  Tab(text: 'PRICES'),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.01),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.all(screenWidth * 0.03),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'About Sitter',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Unbounded-Medium',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            Text(
+                              sitterAbout,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            const Text(
+                              'Experience',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Unbounded-Medium',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            Text(
+                              sitterExperience,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            const Text(
+                              'Contact',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Unbounded-Medium',
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Email: $sitterEmail\nPhone: $sitterPhone',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Reviews Tab
+                    SingleChildScrollView(
+                      child: Padding(
+                        padding: EdgeInsets.all(screenWidth * 0.03),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Reviews',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontFamily: 'Unbounded',
+                              ),
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            _buildReview(
+                              context,
+                              name: 'Daniel Galbraith',
+                              rating: 5.0,
+                              comment: 'Great to work with!',
+                            ),
+                            SizedBox(height: screenHeight * 0.02),
+                            _buildReview(
+                              context,
+                              name: 'Daniel Galbraith',
+                              rating: 5.0,
+                              comment: 'Excellent service!',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Prices Tab
+                    Column(
+                      children: [
+                        Expanded(
+                          child:
+                              isLoadingPrices
+                                  ? Center(child: CircularProgressIndicator())
+                                  : pricesError != null
+                                  ? Center(child: Text(pricesError!))
+                                  : sitterPrices == null
+                                  ? Center(child: Text('No prices available.'))
+                                  : ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemCount: (sitterPrices as List).length,
+                                    itemBuilder: (context, catIdx) {
+                                      final category =
+                                          (sitterPrices as List)[catIdx];
+                                      final String categoryName =
+                                          category['_id'] ?? 'Category';
+                                      final List locations =
+                                          category['locations'] ?? [];
+                                      return Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: screenWidth * 0.03,
+                                          vertical: screenHeight * 0.01,
+                                        ),
+                                        child: Container(
+                                          padding: EdgeInsets.all(
+                                            screenWidth * 0.03,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                              color: Colors.grey,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              screenWidth * 0.02,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                categoryName.toUpperCase(),
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  fontFamily: 'Outfit-Bold',
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                height: screenHeight * 0.01,
+                                              ),
+                                              ...locations.map<Widget>((loc) {
+                                                final service =
+                                                    loc['service'] ?? {};
+                                                final String serviceName =
+                                                    service['name'] ??
+                                                    'Service';
+                                                final rate = loc['rate'];
+                                                return _buildPriceRow(
+                                                  serviceName,
+                                                  rate != null
+                                                      ? '\$${rate.toString()}'
+                                                      : '-',
+                                                  context,
+                                                );
+                                              }).toList(),
+                                            ],
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(screenWidth * 0.03),
+                          child: CustomButton(
+                            text: 'SEND A REQUEST',
+                            onPressed: () {
+                              ServiceSelectionState().sitterId =
+                                  widget.sitter.id;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => RequestServices(
+                                        sitterId: widget.sitter.id,
+                                      ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

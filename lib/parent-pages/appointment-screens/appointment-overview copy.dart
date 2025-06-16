@@ -566,8 +566,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
                                       builder:
-                                          (context) =>
-                                              const SelectPaymentMethod(),
+                                          (context) => SelectPaymentMethod(
+                                            appointmentId: widget.appointmentId,
+                                          ),
                                     ),
                                   );
                                 },

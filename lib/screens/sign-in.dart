@@ -351,6 +351,7 @@ class _SignInState extends State<SignIn> {
                     }
                   },
                 ),
+                SizedBox(height: screenHeight * 0.01),
                 PasswordField(
                   hintText: 'Password',
                   controller: _passwordController,

@@ -23,7 +23,6 @@ class _SelectPlantsState extends State<SelectPlants> {
   void initState() {
     super.initState();
     plants = _plantService.plants;
-    developer.log("SelectPlants initialized with ${plants.length} plants");
   }
 
   @override

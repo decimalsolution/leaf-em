@@ -5,12 +5,18 @@ import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-ca
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:leaf_em/parent-pages/payment/add-card.dart';
 
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
@@ -53,246 +59,503 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
     return Column(
       children: [
         SizedBox(height: size.height * 0.01),
         if (widget.isParentViewingSitterSide) ...[
-          Text(
-            "You are now viewing the sitter side of the app.",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.darkGreen,
+          // Header Section with Background
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.primaryButton.withOpacity(0.1),
+                  AppColors.lightGreen.withOpacity(0.1),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(size.width * 0.04),
+            ),
+            padding: EdgeInsets.all(size.width * 0.06),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.eco,
+                  size: size.width * 0.12,
+                  color: AppColors.primaryButton,
+                ),
+                SizedBox(height: size.height * 0.015),
+                Text(
+                  "Welcome to the Sitter Side!",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.01),
+                Text(
+                  "Turn your love for plants into income",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                    color: Colors.grey[600],
+                  ),
+                ),
+                SizedBox(height: size.height * 0.02),
+                Container(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) =>
+                                  AddresstoCompleteProfile(userType: ''),
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      foregroundColor: Colors.white,
+                      padding: EdgeInsets.symmetric(
+                        vertical: size.height * 0.02,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.03),
+                      ),
+                      elevation: 2,
+                    ),
+                    child: Text(
+                      'Get Started as a Sitter',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-SemiBold',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
-        SizedBox(height: size.height * 0.01),
-        if (widget.isParentViewingSitterSide) ...[
+          SizedBox(height: size.height * 0.025),
+
+          // Stats Cards Row
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'Ready to become a sitter?',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontFamily: 'Unbounded',
-                  color: Colors.black,
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.04),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  padding: EdgeInsets.all(size.width * 0.05),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(size.width * 0.03),
+                        decoration: BoxDecoration(
+                          color: AppColors.yellow.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.star,
+                          color: AppColors.yellow,
+                          size: size.width * 0.06,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.01),
+                      Text(
+                        '0/5',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Unbounded-Bold',
+                          color: Colors.black,
+                        ),
+                      ),
+                      Text(
+                        'Rating',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              SizedBox(width: size.width * 0.02),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder:
-                          (context) => AddresstoCompleteProfile(userType: ''),
-                    ),
-                  );
-                },
-                child: Text(
-                  'Click Here',
-                  style: TextStyle(
-                    color: AppColors.primaryButton,
-                    fontSize: 14,
-                    decoration: TextDecoration.underline,
-                    decorationColor: AppColors.primaryButton,
-                    decorationThickness: 2,
+              SizedBox(width: size.width * 0.04),
+              Expanded(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(size.width * 0.04),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  padding: EdgeInsets.all(size.width * 0.05),
+                  child: Column(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(size.width * 0.03),
+                        decoration: BoxDecoration(
+                          color: AppColors.teal.withOpacity(0.2),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.reviews,
+                          color: AppColors.teal,
+                          size: size.width * 0.06,
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.01),
+                      Text(
+                        '0',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Unbounded-Bold',
+                          color: Colors.black,
+                        ),
+                      ),
+                      Text(
+                        'Reviews',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: size.height * 0.01),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                color: Colors.grey[700]!,
-                width: size.width * 0.002,
-              ),
-              borderRadius: BorderRadius.circular(size.width * 0.05),
+          SizedBox(height: size.height * 0.025),
+
+          // Background Check Card
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(size.width * 0.04),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: size.height * 0.03,
-                horizontal: size.width * 0.07,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Average Rating',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          color: Colors.black,
-                          fontWeight: FontWeight.w900,
-                        ),
+            padding: EdgeInsets.all(size.width * 0.05),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(size.width * 0.025),
+                      decoration: BoxDecoration(
+                        color: AppColors.coral.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(size.width * 0.02),
                       ),
-                      SizedBox(height: size.height * 0.005),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.star,
-                            color: AppColors.yellow,
-                            size: size.width * 0.07,
-                          ),
-                          SizedBox(width: size.width * 0.01),
-                          Text(
-                            '0/5',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
+                      child: Icon(
+                        Icons.verified_user,
+                        color: AppColors.coral,
+                        size: size.width * 0.05,
                       ),
-                    ],
-                  ),
-                  Container(
-                    height: size.height * 0.05,
-                    width: size.width * 0.003,
-                    color: Colors.black,
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Number of Reviews',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Thin',
-                          color: Colors.black,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      SizedBox(height: size.height * 0.005),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.message,
-                            color: AppColors.yellow,
-                            size: size.width * 0.07,
-                          ),
-                          SizedBox(width: size.width * 0.02),
-                          Text(
-                            '0',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(height: size.height * 0.02),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                color: Colors.grey[700]!,
-                width: size.width * 0.002,
-              ),
-              borderRadius: BorderRadius.circular(size.width * 0.05),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: size.height * 0.03,
-                horizontal: size.width * 0.04,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Background Check',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Medium',
-                      color: Colors.black,
                     ),
+                    SizedBox(width: size.width * 0.03),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Background Check Required',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-SemiBold',
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            'Complete your verification',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.025,
+                        vertical: size.width * 0.015,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.coral.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(size.width * 0.02),
+                      ),
+                      child: Text(
+                        'PENDING',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontFamily: 'Outfit-Bold',
+                          color: AppColors.coral,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: size.height * 0.015),
+                Text(
+                  'Complete your background check through Checkr to start accepting appointments and build trust with plant parents.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Regular',
+                    color: Colors.grey[700],
+                    height: 1.4,
                   ),
-                  SizedBox(height: size.height * 0.01),
-                  Text(
-                    'Make sure you complete your background check in order to start accepting appointments!',
+                ),
+                SizedBox(height: size.height * 0.015),
+                TextButton(
+                  onPressed: () {},
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  child: Text(
+                    'Complete Background Check →',
                     style: TextStyle(
+                      color: AppColors.primaryButton,
                       fontSize: 14,
-                      fontFamily: 'Outfit-Medium',
-                      color: Colors.black,
+                      fontFamily: 'Outfit-SemiBold',
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.primaryButton,
                     ),
                   ),
-                  SizedBox(height: size.height * 0.01),
-                  InkWell(
-                    onTap: () {},
-                    child: Text(
-                      'Click here to complete your background check through Checkr',
-                      style: TextStyle(
-                        color: AppColors.darkGreen,
-                        fontSize: 14,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.darkGreen,
-                        decorationThickness: 2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-          SizedBox(height: size.height * 0.02),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              side: BorderSide(
-                color: Colors.grey[700]!,
-                width: size.width * 0.002,
-              ),
-              borderRadius: BorderRadius.circular(size.width * 0.05),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: size.height * 0.03,
-                horizontal: size.width * 0.04,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Onboarding Checklist',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Bold',
-                      color: Colors.black,
+          SizedBox(height: size.height * 0.025),
+
+          // Onboarding Checklist Card
+          BlocBuilder<SetupProgressCubit, List<String>>(
+            builder: (context, completedSteps) {
+              final checklistItems = [
+                {
+                  'title': 'Profile Information',
+                  'subtitle': 'Tell us about yourself',
+                  'icon': Icons.person_outline,
+                  'step': 'personal_info',
+                },
+                {
+                  'title': 'Service Area',
+                  'subtitle': 'Where you can provide service',
+                  'icon': Icons.location_on_outlined,
+                  'step': 'service_area',
+                },
+                {
+                  'title': 'Set My Rate',
+                  'subtitle': 'Choose your services rate',
+                  'icon': Icons.attach_money,
+                  'step': 'leaf_em_service',
+                },
+                {
+                  'title': 'Bank Information',
+                  'subtitle': 'Add payment details',
+                  'icon': Icons.account_balance,
+                  'step': 'card',
+                },
+                {
+                  'title': 'Take a Quiz',
+                  'subtitle': 'Test your plant knowledge',
+                  'icon': Icons.quiz_outlined,
+                  'step': 'quiz',
+                },
+              ];
+              final completedCount =
+                  checklistItems
+                      .where((item) => completedSteps.contains(item['step']))
+                      .length;
+              return Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(size.width * 0.04),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: Offset(0, 2),
                     ),
-                  ),
-                  SizedBox(height: size.height * 0.02),
-                  _buildChecklistItem(context, 'Profile Information'),
-                  _buildChecklistItem(context, 'Bank Information'),
-                  _buildChecklistItem(context, 'Service Area'),
-                  _buildChecklistItem(context, 'Set My Rate'),
-                  _buildChecklistItem(context, 'Take a Quiz'),
-                ],
-              ),
-            ),
+                  ],
+                ),
+                padding: EdgeInsets.all(size.width * 0.05),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(size.width * 0.025),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGreen.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(
+                              size.width * 0.02,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.checklist,
+                            color: AppColors.darkGreen,
+                            size: size.width * 0.05,
+                          ),
+                        ),
+                        SizedBox(width: size.width * 0.03),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Setup Progress',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontFamily: 'Outfit-SemiBold',
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Text(
+                                '$completedCount of 5 completed',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: size.width * 0.12,
+                          height: size.width * 0.12,
+                          child: CircularProgressIndicator(
+                            value: completedCount / 5.0,
+                            backgroundColor: Colors.grey[200],
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              AppColors.lightGreen,
+                            ),
+                            strokeWidth: 3,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    ...checklistItems.map((item) {
+                      void Function()? onTap;
+                      switch (item['step']) {
+                        case 'personal_info':
+                          onTap = () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => BirthdayScreen(
+                                      userType: 'Plant Sitter',
+                                      popAfterComplete: true,
+                                    ),
+                              ),
+                            );
+                          };
+                          break;
+                        case 'service_area':
+                          onTap = () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => AddresstoCompleteProfile(
+                                      userType: 'Plant Sitter',
+                                    ),
+                              ),
+                            );
+                          };
+                          break;
+                        case 'leaf_em_service':
+                          onTap = () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) =>
+                                        RateSkills(userType: 'Plant Sitter'),
+                              ),
+                            );
+                          };
+                          break;
+                        case 'card':
+                          onTap = () {
+                            showModalBottomSheet(
+                              context: context,
+                              isScrollControlled: true,
+                              builder:
+                                  (ctx) => AddCardBottomSheet(
+                                    parentContext: context,
+                                  ),
+                            );
+                          };
+                          break;
+                        case 'quiz':
+                          onTap = () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => TestScreen(),
+                              ),
+                            );
+                          };
+                          break;
+                      }
+                      return GestureDetector(
+                        onTap: onTap,
+                        child: _buildModernChecklistItem(context, {
+                          ...item,
+                          'completed': completedSteps.contains(item['step']),
+                        }),
+                      );
+                    }).toList(),
+                  ],
+                ),
+              );
+            },
           ),
         ],
-        SizedBox(height: size.height * 0.02),
-        _buildAppointmentCardsGrid(context),
-        SizedBox(height: size.height * 0.02),
+        if (!widget.isParentViewingSitterSide) ...[
+          SizedBox(height: size.height * 0.02),
+          _buildAppointmentCardsGrid(context),
+          SizedBox(height: size.height * 0.02),
+        ],
         if (_quizPercentage != null && _quizPercentage! < 79)
           FutureBuilder<SharedPreferences>(
             future: SharedPreferences.getInstance(),
@@ -391,6 +654,20 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
   Widget _buildAppointmentCardsGrid(BuildContext context) {
     final List<AppointmentCardData> appointments = [
       AppointmentCardData(
+        title: 'Requested',
+        subtitle: 'New requests',
+        icon: Icons.notification_important_rounded,
+        color: AppColors.yellow,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRequestedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
         title: 'Pending',
         subtitle: 'Pending appointments',
         icon: Icons.pending_actions,
@@ -479,6 +756,76 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildModernChecklistItem(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) {
+    final size = MediaQuery.of(context).size;
+    final bool isCompleted = item['completed'] as bool;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: size.height * 0.01),
+      padding: EdgeInsets.all(size.width * 0.04),
+      decoration: BoxDecoration(
+        color:
+            isCompleted
+                ? AppColors.lightGreen.withOpacity(0.1)
+                : Colors.grey[50],
+        borderRadius: BorderRadius.circular(size.width * 0.03),
+        border: Border.all(
+          color: isCompleted ? AppColors.lightGreen : Colors.grey[300]!,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(size.width * 0.02),
+            decoration: BoxDecoration(
+              color: isCompleted ? AppColors.lightGreen : Colors.grey[400],
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isCompleted ? Icons.check : item['icon'],
+              color: Colors.white,
+              size: size.width * 0.04,
+            ),
+          ),
+          SizedBox(width: size.width * 0.04),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['title'],
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-SemiBold',
+                    color: isCompleted ? AppColors.darkGreen : Colors.black,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.003),
+                Text(
+                  item['subtitle'],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Outfit-Regular',
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right,
+            color: Colors.grey[400],
+            size: size.width * 0.05,
+          ),
+        ],
+      ),
     );
   }
 

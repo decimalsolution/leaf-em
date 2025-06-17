@@ -5,6 +5,7 @@ import 'package:leaf_em/screens/write-parent-review.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:intl/intl.dart';
 
 class SitterCompletedAppointment extends StatefulWidget {
   const SitterCompletedAppointment({super.key});
@@ -53,7 +54,11 @@ class _SitterCompletedAppointmentState
     }
   }
 
-  void _showPopupMenu(BuildContext context, Offset offset) async {
+  void _showPopupMenu(
+    BuildContext context,
+    Offset offset,
+    Map<String, dynamic> appointment,
+  ) async {
     final RenderBox overlay =
         Overlay.of(context).context.findRenderObject() as RenderBox;
 
@@ -67,24 +72,16 @@ class _SitterCompletedAppointmentState
       items: [
         PopupMenuItem(
           value: 'dispute',
-          child: Row(
-            children: [
-              Text(
-                'Dispute',
-                style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-              ),
-            ],
+          child: Text(
+            'Dispute',
+            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
           ),
         ),
         PopupMenuItem(
           value: 'view_details',
-          child: Row(
-            children: [
-              Text(
-                'View Details',
-                style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-              ),
-            ],
+          child: Text(
+            'View Details',
+            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
           ),
         ),
       ],
@@ -103,7 +100,10 @@ class _SitterCompletedAppointmentState
           context,
           MaterialPageRoute(
             builder: (context) {
-              return CompletedAppointmentOverview();
+              return CompletedAppointmentOverview(
+                appointmentId: appointment['_id'],
+                userType: 'plant_sitter',
+              );
             },
           ),
         );
@@ -229,6 +229,7 @@ class _SitterCompletedAppointmentState
                                     (details) => _showPopupMenu(
                                       context,
                                       details.globalPosition,
+                                      appointment,
                                     ),
                                 child: Icon(
                                   Icons.more_vert,
@@ -249,7 +250,7 @@ class _SitterCompletedAppointmentState
                                 child: Text(
                                   appointment['address'] ??
                                       appointment['location'] ??
-                                      '',
+                                      'No Location',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -268,9 +269,13 @@ class _SitterCompletedAppointmentState
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'] ??
-                                    appointment['appointment_start_date'] ??
-                                    '',
+                                appointment['appointment_start_date'] != null
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -281,7 +286,11 @@ class _SitterCompletedAppointmentState
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -302,7 +311,13 @@ class _SitterCompletedAppointmentState
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) {
-                                        return WriteParentReviewScreen();
+                                        return WriteParentReviewScreen(
+                                          appointmentId: appointment['_id'],
+                                          revieweeId:
+                                              appointment['plant_parent']['_id'],
+                                          revieweeName:
+                                              '${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}',
+                                        );
                                       },
                                     ),
                                   );
@@ -334,7 +349,10 @@ class _SitterCompletedAppointmentState
                                     context,
                                     MaterialPageRoute(
                                       builder: (context) {
-                                        return CompletedAppointmentOverview();
+                                        return CompletedAppointmentOverview(
+                                          appointmentId: appointment['_id'],
+                                          userType: 'plant_sitter',
+                                        );
                                       },
                                     ),
                                   );

@@ -9,6 +9,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:intl/intl.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -55,7 +56,11 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
     }
   }
 
-  void _showPopupMenu(BuildContext context, Offset offset) async {
+  void _showPopupMenu(
+    BuildContext context,
+    Offset offset,
+    Map<String, dynamic> appointment,
+  ) async {
     final RenderBox overlay =
         Overlay.of(context).context.findRenderObject() as RenderBox;
 
@@ -91,7 +96,12 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
       } else if (value == 'view_details') {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => CompletedAppointmentOverview()),
+          MaterialPageRoute(
+            builder:
+                (_) => CompletedAppointmentOverview(
+                  appointmentId: appointment['_id'],
+                ),
+          ),
         );
       }
     });
@@ -215,6 +225,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                     (details) => _showPopupMenu(
                                       context,
                                       details.globalPosition,
+                                      appointment,
                                     ),
                                 child: Icon(
                                   Icons.more_vert,
@@ -235,7 +246,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                 child: Text(
                                   appointment['address'] ??
                                       appointment['location'] ??
-                                      '',
+                                      'No Location',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -254,9 +265,13 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'] ??
-                                    appointment['appointment_start_date'] ??
-                                    '',
+                                appointment['appointment_start_date'] != null
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -267,7 +282,11 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',

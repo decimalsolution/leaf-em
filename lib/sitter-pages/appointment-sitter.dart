@@ -13,6 +13,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-re
 import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -22,6 +23,32 @@ class AppointmentSitter extends StatefulWidget {
 }
 
 class _AppointmentSitterState extends State<AppointmentSitter> {
+  Map<String, dynamic> _stats = {};
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchStats();
+  }
+
+  Future<void> _fetchStats() async {
+    final result = await AppointmentService().fetchAppointmentStats(
+      userType: 'plant_sitter',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      if (!mounted) return;
+      setState(() {
+        _stats = result['data'];
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -59,33 +86,36 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
           ],
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Quick Action Card
-            _buildQuickActionCard(context),
+      body:
+          _isLoading
+              ? Center(child: CircularProgressIndicator())
+              : SingleChildScrollView(
+                padding: EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Quick Action Card
+                    _buildQuickActionCard(context),
 
-            const SizedBox(height: 32),
+                    const SizedBox(height: 32),
 
-            Text(
-              'Appointment Status',
-              style: TextStyle(
-                color: AppColors.darkGreen,
-                fontSize: 20,
-                fontFamily: 'Outfit-SemiBold',
-                fontWeight: FontWeight.w600,
+                    Text(
+                      'Appointment Status',
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontSize: 20,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    // Appointment Status Grid
+                    _buildAppointmentGrid(context),
+                  ],
+                ),
               ),
-            ),
-
-            const SizedBox(height: 16),
-
-            // Appointment Status Grid
-            _buildAppointmentGrid(context),
-          ],
-        ),
-      ),
     );
   }
 
@@ -177,7 +207,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'New requests',
         icon: Icons.notification_important_rounded,
         color: AppColors.yellow,
-        count: '3',
+        count:
+            _stats['requested_appointments'] != null
+                ? _stats['requested_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -191,7 +224,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Awaiting response',
         icon: Icons.schedule_rounded,
         color: Color(0xFF4A6A7C),
-        count: '2',
+        count:
+            _stats['pending_appointments'] != null
+                ? _stats['pending_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -203,7 +239,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Ready to start',
         icon: Icons.check_circle_outline_rounded,
         color: AppColors.lightGreen,
-        count: '2',
+        count:
+            _stats['confirmed_appointments'] != null
+                ? _stats['confirmed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -217,7 +256,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Upcoming appointments',
         icon: Icons.schedule_rounded,
         color: AppColors.yellow,
-        count: '0',
+        count:
+            _stats['upcoming_appointments'] != null
+                ? _stats['upcoming_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -229,20 +271,25 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Active appointments',
         icon: Icons.play_circle_outline_rounded,
         color: AppColors.teal,
-        count: '1',
+        count:
+            _stats['in_progress_appointments'] != null
+                ? _stats['in_progress_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => SitterInProgress()),
             ),
       ),
-
       AppointmentCardData(
         title: 'Completed',
         subtitle: 'Finished appointments',
         icon: Icons.check_circle_rounded,
         color: AppColors.lightGreen,
-        count: '8',
+        count:
+            _stats['completed_appointments'] != null
+                ? _stats['completed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -256,7 +303,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
-        count: '2',
+        count:
+            _stats['cancelled_appointments'] != null
+                ? _stats['cancelled_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -268,7 +318,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Missed appointments',
         icon: Icons.access_time_rounded,
         color: AppColors.coral,
-        count: '1',
+        count:
+            _stats['missed_appointments'] != null
+                ? _stats['missed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -282,7 +335,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Refunded appointments',
         icon: Icons.money_off_rounded,
         color: AppColors.yellow,
-        count: '1',
+        count:
+            _stats['refunded_appointments'] != null
+                ? _stats['refunded_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -296,7 +352,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         subtitle: 'Rejected appointments',
         icon: Icons.block_rounded,
         color: AppColors.rememberMeColor,
-        count: '0',
+        count:
+            _stats['rejected_appointments'] != null
+                ? _stats['rejected_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,

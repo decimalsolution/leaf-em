@@ -95,7 +95,6 @@ class _MainScreenState extends State<MainScreen> {
     }
     return BlocBuilder<UserTypeBloc, UserTypeState>(
       builder: (context, state) {
-        print("state.isPlantSitter: ${state.isPlantSitter}");
         final currentPages = state.isPlantSitter ? _sitterPages : _parentPages;
         return Scaffold(
           body: IndexedStack(index: _selectedIndex, children: currentPages),

@@ -136,7 +136,12 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
 
                       // Content section
                       Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: EdgeInsets.only(
+                          left: 24,
+                          right: 24,
+                          top: 0,
+                          bottom: 24,
+                        ),
                         child: Column(
                           children: [
                             // Important notice

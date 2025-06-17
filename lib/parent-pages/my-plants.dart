@@ -23,15 +23,11 @@ class _MyPlantsState extends State<MyPlants> {
   void initState() {
     super.initState();
     plants = _plantService.plants;
-    developer.log("MyPlants initialized with ${plants.length} plants");
   }
 
   void _refreshPlants() {
     setState(() {
       plants = _plantService.plants;
-      developer.log(
-        "Plants refreshed in MyPlants, now have ${plants.length} plants",
-      );
     });
   }
 

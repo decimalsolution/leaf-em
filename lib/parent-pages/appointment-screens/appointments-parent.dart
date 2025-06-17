@@ -12,6 +12,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.da
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -21,6 +22,32 @@ class AppointmentsParent extends StatefulWidget {
 }
 
 class _AppointmentsParentState extends State<AppointmentsParent> {
+  Map<String, dynamic> _stats = {};
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchStats();
+  }
+
+  Future<void> _fetchStats() async {
+    final result = await AppointmentService().fetchAppointmentStats(
+      userType: 'plant_parent',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      if (!mounted) return;
+      setState(() {
+        _stats = result['data'];
+        _isLoading = false;
+      });
+    } else {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -217,7 +244,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Pending approval',
         icon: Icons.schedule_rounded,
         color: AppColors.yellow,
-        count: '2',
+        count:
+            _stats['requested_appointments'] != null
+                ? _stats['requested_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -229,7 +259,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Ready to start',
         icon: Icons.check_circle_outline_rounded,
         color: AppColors.lightGreen,
-        count: '3',
+        count:
+            _stats['confirmed_appointments'] != null
+                ? _stats['confirmed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -241,7 +274,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Active appointments',
         icon: Icons.play_circle_outline_rounded,
         color: AppColors.teal,
-        count: '2',
+        count:
+            _stats['in_progress_appointments'] != null
+                ? _stats['in_progress_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -254,7 +290,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Finished appointments',
         icon: Icons.check_circle_rounded,
         color: AppColors.lightGreen,
-        count: '8',
+        count:
+            _stats['completed_appointments'] != null
+                ? _stats['completed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -266,7 +305,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
-        count: '2',
+        count:
+            _stats['cancelled_appointments'] != null
+                ? _stats['cancelled_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -278,7 +320,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Missed appointments',
         icon: Icons.access_time_rounded,
         color: AppColors.coral,
-        count: '1',
+        count:
+            _stats['missed_appointments'] != null
+                ? _stats['missed_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -290,7 +335,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Refunded appointments',
         icon: Icons.money_off_rounded,
         color: AppColors.yellow,
-        count: '1',
+        count:
+            _stats['refunded_appointments'] != null
+                ? _stats['refunded_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,
@@ -302,7 +350,10 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         subtitle: 'Rejected appointments',
         icon: Icons.block_rounded,
         color: AppColors.rememberMeColor,
-        count: '0',
+        count:
+            _stats['rejected_appointments'] != null
+                ? _stats['rejected_appointments'].toString()
+                : '0',
         onTap:
             () => Navigator.push(
               context,

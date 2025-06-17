@@ -14,6 +14,10 @@ import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -31,16 +35,16 @@ class Homescreen extends StatefulWidget {
 }
 
 class _HomescreenState extends State<Homescreen> {
-  double? _quizScore;
+  double _quizScore = 0.0;
   bool isPlantSitter = true;
-  bool wasInitiallyParent = false;
+  bool wasInitiallyParent = true;
 
   @override
   void initState() {
     super.initState();
-    _loadScore();
     isPlantSitter = widget.initialIsPlantSitter;
     wasInitiallyParent = !widget.initialIsPlantSitter;
+    _loadScore();
   }
 
   Future<void> _loadScore() async {
@@ -58,209 +62,182 @@ class _HomescreenState extends State<Homescreen> {
       canPop: false,
       child: Scaffold(
         extendBodyBehindAppBar: true,
-        body: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            SafeArea(
-              maintainBottomViewPadding: true,
-              child: BlocBuilder<UserBloc, UserState>(
-                builder: (context, state) {
-                  User? user;
-                  if (state is UserLoaded) {
-                    user = state.user;
-                  }
-                  return SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    padding: EdgeInsets.all(screenWidth * 0.05),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        BlocBuilder<UserBloc, UserState>(
-                          builder: (context, state) {
-                            User? user;
-                            if (state is UserLoaded) {
-                              user = state.user;
-                            }
-                            final String apiBase = apiBaseUrl.replaceFirst(
-                              '/api',
-                              '',
-                            );
-                            return Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: screenWidth * 0.08,
-                                  backgroundColor: Colors.grey,
-                                  child: ClipOval(
-                                    child: SizedBox(
-                                      width: double.infinity,
-                                      height: double.infinity,
-                                      child:
-                                          (user != null &&
-                                                  user.profileImageId != null &&
-                                                  user
-                                                      .profileImageId!
-                                                      .link
-                                                      .isNotEmpty)
-                                              ? Image.network(
-                                                '$apiBase${user.profileImageId!.link}',
-                                                fit: BoxFit.cover,
-                                                errorBuilder: (
-                                                  context,
-                                                  error,
-                                                  stackTrace,
-                                                ) {
-                                                  return Image.asset(
-                                                    'assets/images/profile.png',
-                                                    fit: BoxFit.cover,
-                                                  );
-                                                },
-                                              )
-                                              : Image.asset(
-                                                'assets/images/profile.png',
-                                                fit: BoxFit.cover,
-                                              ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: screenWidth * 0.04),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Hi 🌿',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit-Medium',
-                                        color: AppColors.darkGray,
-                                      ),
-                                    ),
-                                    SizedBox(height: screenHeight * 0.003),
-                                    Text(
-                                      user?.firstName ?? 'User',
-                                      style: TextStyle(
-                                        fontFamily: 'Unbounded-Bold',
-                                        fontSize: 16,
-                                        color: AppColors.darkGreen,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const Expanded(child: SizedBox()),
-                                IconButton(
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/Bell.svg',
-                                    height: screenHeight * 0.04,
-                                    color: AppColors.darkGreen,
-                                  ),
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => const Notifications(),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            );
-                          },
+        body: SafeArea(
+          maintainBottomViewPadding: true,
+          child: BlocBuilder<UserBloc, UserState>(
+            builder: (context, state) {
+              final user = state is UserLoaded ? state.user : null;
+              return SingleChildScrollView(
+                padding: EdgeInsets.all(screenWidth * 0.05),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildHeader(context, user, screenWidth, screenHeight),
+                    SizedBox(height: screenHeight * 0.01),
+                    _buildWelcomeText(screenHeight),
+                    SizedBox(height: screenHeight * 0.01),
+                    _buildRoleDescription(),
+                    SizedBox(height: screenHeight * 0.02),
+                    _buildTabSwitcher(screenWidth, screenHeight),
+                    SizedBox(height: screenHeight * 0.01),
+                    isPlantSitter
+                        ? PlantSitterSection(
+                          score: _quizScore,
+                          isParentViewingSitterSide:
+                              wasInitiallyParent && isPlantSitter,
+                        )
+                        : PlantParentSection(
+                          onTabChange: widget.onTabChange,
+                          userType: '',
                         ),
-                        SizedBox(height: screenHeight * 0.01),
-                        Text(
-                          "Welcome to Leaf'Em!",
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w900,
-                            fontFamily: 'Outfit-Medium',
-                            color: AppColors.darkGreen,
-                          ),
-                        ),
-                        SizedBox(height: screenHeight * 0.01),
-                        if (isPlantSitter)
-                          Text(
-                            "As a Plant Sitter, you can help others care for their plants.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Medium',
-                              color: AppColors.darkGreen,
-                            ),
-                          ),
-                        if (!isPlantSitter)
-                          Text(
-                            "We are here to help you with your plant care needs.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Medium',
-                              color: AppColors.darkGreen,
-                            ),
-                          ),
-                        SizedBox(height: screenHeight * 0.02),
-                        Container(
-                          width: screenWidth * 0.85,
-                          height: screenHeight * 0.08,
-                          margin: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.075,
-                          ),
-                          padding: EdgeInsets.all(screenWidth * 0.01),
-                          decoration: BoxDecoration(
-                            color: AppColors.neutralBeige,
-                            borderRadius: BorderRadius.circular(
-                              screenWidth * 0.045,
-                            ),
-                            border: Border.all(
-                              color: AppColors.darkGreen.withOpacity(0.1),
-                              width: 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.darkGreen.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              _buildTabButton(
-                                'Plant Parent',
-                                !isPlantSitter,
-                                context,
-                              ),
-                              _buildTabButton(
-                                'Plant Sitter',
-                                isPlantSitter,
-                                context,
-                              ),
-                            ],
-                          ),
-                        ),
-                        isPlantSitter
-                            ? _buildPlantSitterSection(context)
-                            : _buildPlantParentSection(context),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTabButton(String text, bool isSelected, BuildContext context) {
+  Widget _buildHeader(
+    BuildContext context,
+    User? user,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    final String apiBase = apiBaseUrl.replaceFirst('/api', '');
+    return Row(
+      children: [
+        CircleAvatar(
+          radius: screenWidth * 0.08,
+          backgroundColor: Colors.grey,
+          child: ClipOval(
+            child: SizedBox(
+              width: double.infinity,
+              height: double.infinity,
+              child:
+                  (user != null &&
+                          user.profileImageId != null &&
+                          user.profileImageId!.link.isNotEmpty)
+                      ? Image.network(
+                        '$apiBase${user.profileImageId!.link}',
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Image.asset(
+                            'assets/images/profile.png',
+                            fit: BoxFit.cover,
+                          );
+                        },
+                      )
+                      : Image.asset(
+                        'assets/images/profile.png',
+                        fit: BoxFit.cover,
+                      ),
+            ),
+          ),
+        ),
+        SizedBox(width: screenWidth * 0.04),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hi 🌿',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGray,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.003),
+            Text(
+              user?.firstName ?? 'User',
+              style: TextStyle(
+                fontFamily: 'Unbounded-Bold',
+                fontSize: 16,
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+        const Expanded(child: SizedBox()),
+        IconButton(
+          icon: SvgPicture.asset(
+            'assets/icons/Bell.svg',
+            height: screenHeight * 0.04,
+            color: AppColors.darkGreen,
+          ),
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const Notifications()),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWelcomeText(double screenHeight) {
+    return Text(
+      "Welcome to Leaf'Em!",
+      style: TextStyle(
+        fontSize: 24,
+        fontWeight: FontWeight.w900,
+        fontFamily: 'Outfit-Medium',
+        color: AppColors.darkGreen,
+      ),
+    );
+  }
+
+  Widget _buildRoleDescription() {
+    return Text(
+      isPlantSitter
+          ? "As a Plant Sitter, you help others keep their plants happy and healthy."
+          : "As a Plant Parent, we help you keep your plants happy and healthy.",
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 14,
+        fontFamily: 'Outfit-Medium',
+        color: AppColors.darkGreen,
+      ),
+    );
+  }
+
+  Widget _buildTabSwitcher(double screenWidth, double screenHeight) {
+    return Container(
+      width: screenWidth * 0.85,
+      height: screenHeight * 0.08,
+      margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.075),
+      padding: EdgeInsets.all(screenWidth * 0.01),
+      decoration: BoxDecoration(
+        color: AppColors.neutralBeige,
+        borderRadius: BorderRadius.circular(screenWidth * 0.045),
+        border: Border.all(
+          color: AppColors.darkGreen.withOpacity(0.1),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _tabButton('Plant Parent', !isPlantSitter),
+          _tabButton('Plant Sitter', isPlantSitter),
+        ],
+      ),
+    );
+  }
+
+  Widget _tabButton(String text, bool isSelected) {
     final screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
       child: GestureDetector(
-        onTap: () {
-          setState(() {
-            isPlantSitter = (text == 'Plant Sitter');
-          });
-          widget.onUserTypeChanged(isPlantSitter);
-        },
+        onTap: () => _onTabSelected(text == 'Plant Sitter'),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
@@ -297,14 +274,72 @@ class _HomescreenState extends State<Homescreen> {
     );
   }
 
-  Widget _buildPlantParentSection(BuildContext context) {
-    return PlantParentSection(onTabChange: widget.onTabChange, userType: '');
-  }
-
-  Widget _buildPlantSitterSection(BuildContext context) {
-    return PlantSitterSection(
-      score: _quizScore ?? 0.0,
-      isParentViewingSitterSide: wasInitiallyParent && isPlantSitter,
+  Future<void> _onTabSelected(bool selectSitter) async {
+    if (isPlantSitter == selectSitter) return;
+    setState(() {
+      isPlantSitter = selectSitter;
+    });
+    // Show loading dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => const Center(child: CircularProgressIndicator()),
     );
+    try {
+      final role = selectSitter ? 'plant_sitter' : 'plant_parent';
+      final authService = AuthService();
+      final result = await authService.switchRole(role);
+      if (result['success'] == true) {
+        final data = result['data'];
+        final accessToken = data['accessToken'] ?? data['access_token'];
+        final refreshToken = data['refreshToken'] ?? data['refresh_token'];
+        final userJson = data['user'] ?? data['userData'] ?? data;
+
+        print('accessToken: $accessToken');
+        print('refreshToken: $refreshToken');
+        print('userJson: $userJson');
+
+        await AuthStorage().saveTokens(
+          accessToken,
+          refreshToken,
+          rememberMe: true,
+        );
+        if (mounted) {
+          context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
+        }
+        // If new role is plant_sitter, fetch setup progress
+        if (selectSitter) {
+          final setupProgress = await authService.fetchSetupProgress();
+          print('Setup Progress: \n$setupProgress');
+          // Store completed steps in global state
+          if (setupProgress['success'] == true &&
+              setupProgress['data'] != null) {
+            final steps = List<String>.from(
+              setupProgress['data']['completedSteps'] ?? setupProgress['data'],
+            );
+            if (mounted) {
+              context.read<SetupProgressCubit>().setCompletedSteps(steps);
+            }
+          }
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result['message'] ?? 'Failed to switch role'),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error switching role: $e')));
+      }
+    } finally {
+      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+    }
+    widget.onUserTypeChanged(isPlantSitter);
   }
 }

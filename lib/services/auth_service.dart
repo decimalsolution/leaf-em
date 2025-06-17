@@ -413,4 +413,66 @@ class AuthService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Switches the user role by calling /auth/switch-role/:role and returns the new tokens and user data.
+  Future<Map<String, dynamic>> switchRole(String role) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.get(
+        '$apiBaseUrl/auth/switch-role/$role',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'data': response.data['data']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to switch role',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Fetches setup progress for the current user (for plant sitter onboarding)
+  Future<Map<String, dynamic>> fetchSetupProgress() async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.get(
+        '$apiBaseUrl/auth/setup-progress',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to fetch setup progress',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

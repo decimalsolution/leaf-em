@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
@@ -146,6 +148,19 @@ class _PlantParentSectionState extends State<PlantParentSection> {
   Widget _buildServicesGrid(BuildContext context) {
     final List<AppointmentCardData> services = [
       AppointmentCardData(
+        title: 'Requested',
+        subtitle: 'Pending approval',
+        icon: Icons.schedule_rounded,
+        color: AppColors.yellow,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => RequestedAppointment()),
+            ),
+      ),
+
+      AppointmentCardData(
         title: 'In Progress',
         subtitle: 'Active appointments',
         icon: Icons.play_circle_outline_rounded,
@@ -157,26 +172,27 @@ class _PlantParentSectionState extends State<PlantParentSection> {
             ).push(MaterialPageRoute(builder: (context) => InProgress())),
       ),
       AppointmentCardData(
+        title: 'Completed',
+        subtitle: 'Finished appointments',
+        icon: Icons.check_circle_rounded,
+        color: AppColors.lightGreen,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CompletedAppointmnet()),
+            ),
+      ),
+      AppointmentCardData(
         title: 'Cancelled',
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
-        color: AppColors.lightGreen,
+        color: AppColors.coral,
         count: '0',
         onTap:
             () => Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => CancelledAppointment()),
             ),
-      ),
-      AppointmentCardData(
-        title: 'Payments',
-        subtitle: 'Payment history',
-        icon: Icons.payment_rounded,
-        color: AppColors.sage,
-        count: '0',
-        onTap:
-            () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (context) => ViewPayments())),
       ),
     ];
 

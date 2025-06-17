@@ -25,8 +25,8 @@ class BottomNavBar extends StatelessWidget {
 
   final List<String> parentLabels = const [
     'Home',
-    'Appointments',
-    'My Plants',
+    'Appts.',
+    'Plants',
     'Chats',
     'Profile',
   ];
@@ -41,8 +41,8 @@ class BottomNavBar extends StatelessWidget {
 
   final List<String> sitterLabels = const [
     'Home',
-    'Appointments',
-    'Wallets',
+    'Appts.',
+    'Wallet',
     'Chats',
     'Profile',
   ];
@@ -54,51 +54,214 @@ class BottomNavBar extends StatelessWidget {
     final navLabels = isPlantSitter ? sitterLabels : parentLabels;
 
     return Container(
-      height: size.height * 0.09,
-      margin: EdgeInsets.only(
-        left: size.width * 0.005,
-        right: size.width * 0.005,
+      margin: EdgeInsets.symmetric(
+        horizontal: size.width * 0.04,
+        vertical: size.height * 0.01,
       ),
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey),
-        boxShadow: const [
-          BoxShadow(color: Colors.grey, blurRadius: 10, spreadRadius: 3),
+        gradient: LinearGradient(
+          colors: [Colors.white, Colors.grey[50]!],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 15,
+            spreadRadius: 1,
+            offset: const Offset(0, 6),
+          ),
+          BoxShadow(
+            color: AppColors.coral.withOpacity(0.08),
+            blurRadius: 10,
+            spreadRadius: 0,
+            offset: const Offset(0, 2),
+          ),
         ],
-        color: Colors.grey[200],
-        borderRadius: BorderRadius.all(Radius.circular(size.width * 0.03)),
+        border: Border.all(color: Colors.grey[200]!, width: 1),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(navIcons.length, (index) {
-          bool isSelected = selectedIndex == index;
-          return GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: () => onPageChanged(index),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SvgPicture.asset(
-                  navIcons[index],
-                  colorFilter: ColorFilter.mode(
-                    isSelected ? AppColors.coral : Colors.black,
-                    BlendMode.srcIn,
-                  ),
-                  width: isSelected ? size.width * 0.08 : size.width * 0.06,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          height: size.height * 0.09,
+          padding: EdgeInsets.symmetric(
+            horizontal: size.width * 0.01,
+            vertical: size.height * 0.005,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: List.generate(navIcons.length, (index) {
+              bool isSelected = selectedIndex == index;
+              return Expanded(
+                child: _NavItem(
+                  icon: navIcons[index],
+                  label: navLabels[index],
+                  isSelected: isSelected,
+                  onTap: () => onPageChanged(index),
+                  size: size,
                 ),
-                if (isSelected)
-                  Text(
-                    navLabels[index],
-                    style: TextStyle(
-                      color: AppColors.coral,
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Light',
-                      fontWeight: FontWeight.w600,
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatefulWidget {
+  final String icon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final Size size;
+
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+    required this.size,
+  });
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(
+      duration: const Duration(milliseconds: 200),
+      vsync: this,
+    );
+
+    _scaleAnimation = Tween<double>(begin: 1.0, end: 1.1).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+
+    if (widget.isSelected) {
+      _animationController.forward();
+    }
+  }
+
+  @override
+  void didUpdateWidget(_NavItem oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isSelected != oldWidget.isSelected) {
+      if (widget.isSelected) {
+        _animationController.forward();
+      } else {
+        _animationController.reverse();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: widget.onTap,
+      behavior: HitTestBehavior.translucent,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOutCubic,
+        margin: EdgeInsets.symmetric(horizontal: widget.size.width * 0.005),
+        padding: EdgeInsets.symmetric(
+          horizontal: widget.size.width * 0.015,
+          vertical: widget.size.height * 0.006,
+        ),
+        decoration: BoxDecoration(
+          color:
+              widget.isSelected
+                  ? AppColors.coral.withOpacity(0.15)
+                  : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+          border:
+              widget.isSelected
+                  ? Border.all(
+                    color: AppColors.coral.withOpacity(0.3),
+                    width: 1.5,
+                  )
+                  : null,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedBuilder(
+              animation: _scaleAnimation,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: _scaleAnimation.value,
+                  child: Container(
+                    padding: EdgeInsets.all(widget.size.width * 0.008),
+
+                    child: SvgPicture.asset(
+                      widget.icon,
+                      colorFilter: ColorFilter.mode(
+                        widget.isSelected ? AppColors.coral : Colors.grey[600]!,
+                        BlendMode.srcIn,
+                      ),
+                      width:
+                          widget.isSelected
+                              ? widget.size.width * 0.06
+                              : widget.size.width * 0.055,
+                      height:
+                          widget.isSelected
+                              ? widget.size.width * 0.06
+                              : widget.size.width * 0.055,
                     ),
                   ),
-              ],
+                );
+              },
             ),
-          );
-        }),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: widget.isSelected ? widget.size.height * 0.02 : 0,
+              child: AnimatedBuilder(
+                animation: _fadeAnimation,
+                builder: (context, child) {
+                  return Opacity(
+                    opacity: widget.isSelected ? _fadeAnimation.value : 0,
+                    child:
+                        widget.isSelected
+                            ? Text(
+                              widget.label,
+                              style: TextStyle(
+                                color: AppColors.coral,
+                                fontSize: widget.size.width * 0.028,
+                                fontFamily: 'Outfit-Medium',
+                                fontWeight: FontWeight.w600,
+                                letterSpacing: 0.5,
+                              ),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                            : const SizedBox.shrink(),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

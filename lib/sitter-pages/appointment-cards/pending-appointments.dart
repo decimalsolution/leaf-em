@@ -5,6 +5,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 
 class PendingAppointments extends StatefulWidget {
@@ -372,7 +373,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                   );
                 },
               )
-              : EmptyState(
+              : EmptyStateSitter(
                 title: "No Appointments Yet",
                 subtitle:
                     "Your pending appointments will appear here. Start by finding the perfect plant parent to help!",

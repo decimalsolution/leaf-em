@@ -18,11 +18,17 @@ import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/widgets/profile_progress_header.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
+  final bool? popAfterComplete;
 
-  const BirthdayScreen({super.key, required this.userType});
+  const BirthdayScreen({
+    super.key,
+    required this.userType,
+    this.popAfterComplete = false,
+  });
 
   @override
   _BirthdayScreenState createState() => _BirthdayScreenState();
@@ -331,12 +337,17 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       isLoading = false;
     });
     if (result['success']) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder:
-              (context) => AddresstoCompleteProfile(userType: widget.userType),
-        ),
-      );
+      if (widget.popAfterComplete == true) {
+        Navigator.of(context).pop();
+      } else {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) =>
+                    AddresstoCompleteProfile(userType: widget.userType),
+          ),
+        );
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result['message'] ?? 'Profile update failed')),
@@ -380,7 +391,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           _hasPrefilled = true;
         }
         return PopScope(
-          canPop: false,
+          canPop: widget.popAfterComplete == true ? true : false,
           child: Scaffold(
             resizeToAvoidBottomInset: true,
             extendBodyBehindAppBar: true,

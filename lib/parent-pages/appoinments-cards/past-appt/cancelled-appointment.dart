@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 
@@ -13,16 +14,41 @@ class CancelledAppointment extends StatefulWidget {
 
 class _CancelledAppointmentState extends State<CancelledAppointment> {
   bool hasCancelledAppointment = true;
-  final List<Map<String, dynamic>> cancelledAppointments = [
-    {
-      'appointmentNo': '001',
-      'sitterName': 'Sitter One',
-      'address': '123 Leaf Street',
-      'date': '02/06/2025',
-      'time': '12:00 am - 11:00 pm',
-      'status': 'cancelled',
-    },
-  ];
+  bool isLoading = true;
+  String? errorMessage;
+  List<Map<String, dynamic>> cancelledAppointments = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCancelledAppointments();
+  }
+
+  Future<void> _fetchCancelledAppointments() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    final result = await AppointmentService().fetchAppointments(
+      userType: 'plant_parent',
+      appointmentSlotStatus: 'cancelled',
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final List<dynamic> data = result['data'];
+      setState(() {
+        cancelledAppointments =
+            data.map((json) => Map<String, dynamic>.from(json)).toList();
+        hasCancelledAppointment = cancelledAppointments.isNotEmpty;
+        isLoading = false;
+      });
+    } else {
+      setState(() {
+        errorMessage = result['message'] ?? 'Failed to fetch appointments';
+        isLoading = false;
+        hasCancelledAppointment = false;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +61,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
         title: Text(
           'Cancelled Appointments',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
@@ -49,7 +75,16 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
         ),
       ),
       body:
-          hasCancelledAppointment
+          isLoading
+              ? Center(child: CircularProgressIndicator())
+              : errorMessage != null
+              ? Center(
+                child: Text(
+                  errorMessage!,
+                  style: TextStyle(fontFamily: 'Outfit'),
+                ),
+              )
+              : hasCancelledAppointment
               ? ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 itemCount: cancelledAppointments.length,
@@ -84,7 +119,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo']}',
+                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       fontFamily: 'Outfit',
@@ -92,7 +127,9 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['sitterName'],
+                                    appointment['plant_sitter'] != null
+                                        ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                        : (appointment['sitterName'] ?? ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -108,16 +145,13 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                                   vertical: screenHeight * 0.005,
                                 ),
                                 decoration: BoxDecoration(
-                                  color:
-                                      status == 'cancelled'
-                                          ? AppColors.coral
-                                          : Colors.transparent,
+                                  color: AppColors.coral,
                                   borderRadius: BorderRadius.circular(
                                     screenWidth * 0.02,
                                   ),
                                 ),
                                 child: Text(
-                                  status == 'cancelled' ? 'CANCELLED' : '',
+                                  'CANCELLED',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontFamily: 'Outfit-Bold',
@@ -137,7 +171,9 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'],
+                                  appointment['location'] ??
+                                      appointment['address'] ??
+                                      '',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -156,7 +192,9 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                               ),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['date'],
+                                appointment['appointment_start_date'] != null
+                                    ? appointment['appointment_start_date']
+                                    : (appointment['date'] ?? ''),
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -167,7 +205,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'],
+                                appointment['time'] ?? '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

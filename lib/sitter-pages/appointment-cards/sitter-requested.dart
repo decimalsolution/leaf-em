@@ -124,7 +124,7 @@ class _SitterRequestedAppointmentState
         title: Text(
           'Requested Appointment',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),

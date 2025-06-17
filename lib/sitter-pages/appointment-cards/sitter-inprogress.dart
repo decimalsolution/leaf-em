@@ -4,6 +4,7 @@ import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 
 class SitterInProgress extends StatefulWidget {
@@ -305,10 +306,10 @@ class _SitterInProgressState extends State<SitterInProgress> {
                   );
                 },
               )
-              : EmptyState(
+              : EmptyStateSitter(
                 title: "No Appointments Yet",
                 subtitle:
-                    "Your in-progress appointments will appear here. Start by finding the perfect plant parent to help!",
+                    "Your in-progress appointments will appear here. You can check out the appointment details and chat with the plant parent to get started!",
                 imageAsset: 'assets/images/plant.png',
                 buttonText: 'FIND A PARENT',
                 buttonIconAsset: 'assets/icons/plant.svg',

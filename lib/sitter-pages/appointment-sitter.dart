@@ -201,7 +201,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         title: 'Confirmed',
         subtitle: 'Ready to start',
         icon: Icons.check_circle_outline_rounded,
-        color: AppColors.coral,
+        color: AppColors.lightGreen,
         count: '2',
         onTap:
             () => Navigator.push(
@@ -228,7 +228,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         title: 'Completed',
         subtitle: 'Finished appointments',
         icon: Icons.check_circle_rounded,
-        color: AppColors.teal,
+        color: AppColors.lightGreen,
         count: '8',
         onTap:
             () => Navigator.push(
@@ -242,7 +242,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         title: 'Cancelled',
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
-        color: AppColors.lightGreen,
+        color: AppColors.coral,
         count: '2',
         onTap:
             () => Navigator.push(

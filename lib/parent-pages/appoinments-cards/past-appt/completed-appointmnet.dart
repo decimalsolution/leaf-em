@@ -109,7 +109,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
         title: Text(
           'Completed Appointment',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),

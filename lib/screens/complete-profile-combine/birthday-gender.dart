@@ -394,7 +394,28 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           canPop: widget.popAfterComplete == true ? true : false,
           child: Scaffold(
             resizeToAvoidBottomInset: true,
-            extendBodyBehindAppBar: true,
+            appBar: PreferredSize(
+              preferredSize: Size.fromHeight(140),
+              child: SafeArea(
+                child: ProfileProgressHeader(
+                  userType: widget.userType,
+                  currentStep: 1,
+                  totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,
+                  stepTitle: 'Profile Information',
+                  onProfileTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder:
+                            (context) => Parentprofile(
+                              userType: '',
+                              isLimitedView: true,
+                            ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
             body: SafeArea(
               child: Column(
                 children: [
@@ -408,57 +429,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Spacer(),
-                                Text(
-                                  widget.userType == 'Plant Parent'
-                                      ? 'Parent Profile Completion'
-                                      : 'Sitter Profile Completion',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: AppColors.lightGreen,
-                                    fontFamily: 'Unbounded-Medium',
-                                  ),
-                                ),
-                                Spacer(),
-                                IconButton(
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/user-rounded.svg',
-                                    color: AppColors.lightGreen,
-                                    width: size.width * 0.06,
-                                  ),
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => Parentprofile(
-                                              userType: '',
-                                              isLimitedView: true,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: size.height * 0.01),
-                            ProgressDivider(
-                              userType: widget.userType,
-                              currentStep: 1,
-                            ),
-                            SizedBox(height: size.height * 0.01),
-                            Center(
-                              child: Text(
-                                'Profile Information',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  color: AppColors.mediumGreen,
-                                  fontFamily: 'Unbounded-Medium',
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.02),
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Text(

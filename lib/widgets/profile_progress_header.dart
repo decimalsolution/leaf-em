@@ -25,134 +25,139 @@ class ProfileProgressHeader extends StatelessWidget {
     int percentInt = (percent * 100).round();
     return Container(
       decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.lightGreen, width: 1),
-        ),
-      ),
-      child: Column(
-        children: [
-          // Top row with title and profile icon
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    userType == 'Plant Parent'
-                        ? 'Parent Profile'
-                        : 'Sitter Profile',
-                    style: TextStyle(
-                      fontSize: 18,
-                      color: AppColors.mediumGreen,
-                      fontFamily: 'Unbounded-Bold',
-                    ),
-                  ),
-                  SizedBox(height: 2),
-                  Text(
-                    'Complete your setup',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.gray,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ],
-              ),
-              IconButton(
-                icon: SvgPicture.asset(
-                  'assets/icons/user-rounded.svg',
-                  color: AppColors.lightGreen,
-                  width: size.width * 0.06,
-                ),
-                onPressed: onProfileTap,
-              ),
-            ],
-          ),
-          SizedBox(height: size.height * 0.015),
-          // Progress section
-          Row(
-            children: [
-              Text(
-                'Step $currentStep of $totalSteps',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '$percentInt% Complete',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.lightGreen,
-                  fontFamily: 'Outfit-SemiBold',
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: size.height * 0.008),
-          // Enhanced Progress Bar
-          Container(
-            width: double.infinity,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: FractionallySizedBox(
-              alignment: Alignment.centerLeft,
-              widthFactor: percent,
-              child: Container(
-                height: 4,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [
-                      AppColors.lightGreen,
-                      AppColors.lightGreen.withGreen(220),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(height: size.height * 0.01),
-          // Current step indicator
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 18,
-                height: 18,
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Text(
-                    '$currentStep',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontFamily: 'Outfit-Bold',
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: 6),
-              Text(
-                stepTitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: AppColors.mediumGreen,
-                  fontFamily: 'Outfit-SemiBold',
-                ),
-              ),
-            ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12.withAlpha(10),
+            blurRadius: 10,
+            offset: Offset(0, 10),
           ),
         ],
+        color: AppColors.cream,
+      ),
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: size.width * 0.05,
+          right: size.width * 0.05,
+          top: size.height * 0.02,
+        ),
+        child: Column(
+          children: [
+            // Top row with title and profile icon
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      userType == 'Plant Parent'
+                          ? 'Parent Profile'
+                          : 'Sitter Profile',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Bold',
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Complete your setup',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                  ],
+                ),
+                IconButton(
+                  icon: SvgPicture.asset(
+                    'assets/icons/user-rounded.svg',
+                    color: AppColors.lightGreen,
+                    width: size.width * 0.06,
+                  ),
+                  onPressed: onProfileTap,
+                ),
+              ],
+            ),
+
+            SizedBox(height: size.height * 0.02),
+
+            Row(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$currentStep',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontFamily: 'Outfit-Bold',
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 6),
+                    Text(
+                      stepTitle,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Outfit-SemiBold',
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+
+                Text(
+                  'Step $currentStep of $totalSteps',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: size.height * 0.02),
+
+            // Enhanced Progress Bar
+            Container(
+              width: double.infinity,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(2),
+              ),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: percent,
+                child: Container(
+                  height: 4,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.lightGreen,
+                        AppColors.lightGreen.withGreen(220),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

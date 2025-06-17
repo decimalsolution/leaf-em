@@ -305,6 +305,8 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                             revieweeId:
                                                 appointment['plant_sitter']['_id']
                                                     .toString(),
+                                            revieweeName:
+                                                '${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}',
                                           ),
                                     ),
                                   );

@@ -3,7 +3,13 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/tip-sitter.dart';
 
 class SubmitReview extends StatelessWidget {
-  const SubmitReview({super.key});
+  final String appointmentId;
+  final String sitterName;
+  const SubmitReview({
+    super.key,
+    required this.appointmentId,
+    required this.sitterName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +36,15 @@ class SubmitReview extends StatelessWidget {
           ElevatedButton(
             onPressed: () {
               Navigator.of(context).pop();
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => TipScreen()));
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) => TipScreen(
+                        appointmentId: appointmentId,
+                        sitterName: sitterName,
+                      ),
+                ),
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primaryButton,

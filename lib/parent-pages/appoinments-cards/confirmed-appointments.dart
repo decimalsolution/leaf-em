@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:intl/intl.dart';
 
 // ignore: must_be_immutable
 class ConfirmedAppointments extends StatefulWidget {
@@ -58,7 +59,11 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
   }
 
   // Adding the popup menu for More Options
-  void _showPopupMenu(BuildContext context, Offset position) async {
+  void _showPopupMenu(
+    BuildContext context,
+    Offset position,
+    String sitterId,
+  ) async {
     final RenderBox overlay =
         Overlay.of(context).context.findRenderObject() as RenderBox;
 
@@ -77,7 +82,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
       elevation: 8.0,
     ).then((value) {
       if (value == 'reschedule') {
-        _showRescheduleDialog(context);
+        _showRescheduleDialog(context, sitterId);
       } else if (value == 'cancel') {
         _showCancelDialog(context);
       }
@@ -85,7 +90,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
   }
 
   // Reschedule dialog logic
-  void _showRescheduleDialog(BuildContext context) {
+  void _showRescheduleDialog(BuildContext context, String sitterId) {
     DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
     DateTime now = DateTime.now();
     Duration difference = appointmentDateTime.difference(now);
@@ -135,7 +140,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                 Navigator.of(context).pop();
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (context) => RequestServices(sitterId: ""),
+                    builder: (context) => RequestServices(sitterId: sitterId),
                   ),
                 );
               },
@@ -363,6 +368,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                                         (details) => _showPopupMenu(
                                           context,
                                           details.globalPosition,
+                                          appointment['plant_sitter']['_id'],
                                         ),
                                     child: Icon(
                                       Icons.more_vert,
@@ -385,7 +391,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                                 child: Text(
                                   appointment['location'] ??
                                       appointment['address'] ??
-                                      '',
+                                      'No Location',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -405,8 +411,12 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -417,7 +427,11 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -430,97 +444,107 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
                           Divider(),
                           SizedBox(height: screenHeight * 0.015),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // Reschedule Button
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                              Expanded(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryButton,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.012,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                onPressed: () {
-                                  _showRescheduleDialog(context);
-                                },
-                                child: Text(
-                                  'RESCHEDULE',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
+                                  onPressed: () {
+                                    _showRescheduleDialog(
+                                      context,
+                                      appointment['plant_sitter']['_id'],
+                                    );
+                                  },
+                                  child: Text(
+                                    'RESCHEDULE',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                              OutlinedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => AppointmentOverview(
-                                            appointmentId:
-                                                appointment['_id'] ?? '',
-                                          ),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => AppointmentOverview(
+                                              appointmentId:
+                                                  appointment['_id'] ?? '',
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.012,
                                     ),
-                                  );
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
+                                    side: BorderSide(
+                                      color: AppColors.darkGreen,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
+                                    ),
                                   ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                  child: Text(
+                                    'VIEW DETAILS',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.darkGreen,
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'VIEW DETAILS',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Medium',
+                              ),
+                              SizedBox(width: 8),
+                              Container(
+                                height: screenHeight * 0.048,
+                                width: screenHeight * 0.048,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                  border: Border.all(
                                     color: AppColors.darkGreen,
+                                    width: screenWidth * 0.002,
                                   ),
                                 ),
-                              ),
-                              OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
+                                child: IconButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/chat.svg',
+                                    color: AppColors.darkGreen,
+                                    width: screenWidth * 0.03,
+                                    height: screenHeight * 0.03,
                                   ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                  ),
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => MainScreen(
-                                            userType: '',
-                                            initialIndex: 3,
-                                          ),
-                                    ),
-                                  );
-                                },
-                                child: SvgPicture.asset(
-                                  'assets/icons/chat.svg',
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.03,
-                                  height: screenHeight * 0.03,
                                 ),
                               ),
                             ],

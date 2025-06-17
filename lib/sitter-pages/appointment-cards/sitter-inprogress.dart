@@ -6,6 +6,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:intl/intl.dart';
 
 class SitterInProgress extends StatefulWidget {
   const SitterInProgress({super.key});
@@ -182,7 +183,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                 child: Text(
                                   appointment['location'] ??
                                       appointment['address'] ??
-                                      '',
+                                      'No Location',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -202,8 +203,12 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -214,7 +219,11 @@ class _SitterInProgressState extends State<SitterInProgress> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

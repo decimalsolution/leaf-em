@@ -206,6 +206,7 @@ class Summary extends StatelessWidget {
                         (context) => Center(child: CircularProgressIndicator()),
                   );
                   final appointmentData = _buildAppointmentData(state);
+
                   final result = await AppointmentService().createAppointment(
                     appointmentData,
                   );
@@ -281,8 +282,21 @@ class Summary extends StatelessWidget {
   }
 
   Map<String, dynamic> _buildAppointmentData(ServiceSelectionState state) {
-    // TODO: Build the appointment data map from the state
-    // Example structure (customize as needed):
+    // Helper to combine date and time
+    DateTime combineDateAndTime(DateTime date, TimeOfDay time) {
+      print("Hour: ${time.hour}");
+      print("Minute: ${time.minute}");
+      print("AM/PM: ${time.period.name}");
+      return DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    }
+
+    final DateTime baseDate = state.selectedDate;
+    final DateTime startDateTime = combineDateAndTime(
+      baseDate,
+      state.startTime,
+    );
+    final DateTime endDateTime = combineDateAndTime(baseDate, state.endTime);
+
     return {
       'potted_option': state.selectedPottedPlantOption,
       'additional_services': state.selectedAdditionalServices,
@@ -299,8 +313,8 @@ class Summary extends StatelessWidget {
           ((state.totalPottedCost + state.totalBedGardenCost) * 0.10),
       'total': (state.totalPottedCost + state.totalBedGardenCost) * 1.10,
       'location': state.selectedLocation,
-      'start_date': state.selectedDateRange.start.toIso8601String(),
-      'end_date': state.selectedDateRange.end.toIso8601String(),
+      'start_date': startDateTime.toIso8601String(),
+      'end_date': endDateTime.toIso8601String(),
       'start_time':
           '${state.startTime.hour == 0 ? '00' : state.startTime.hour}:${state.startTime.minute == 0 ? '00' : state.startTime.minute} ${state.startTime.period.name}',
       'end_time':

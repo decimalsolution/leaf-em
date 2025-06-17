@@ -7,6 +7,7 @@ import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:intl/intl.dart';
 
 class PendingAppointments extends StatefulWidget {
   const PendingAppointments({super.key});
@@ -34,7 +35,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
     });
     final result = await AppointmentService().fetchAppointments(
       userType: 'plant_sitter',
-      appointmentSlotStatus: 'confirmed',
+      appointmentSlotStatus: 'requested',
       appointmentApprovalStatus: 'accepted',
     );
     if (result['success'] == true && result['data'] != null) {
@@ -229,7 +230,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                 child: Text(
                                   appointment['location'] ??
                                       appointment['address'] ??
-                                      '',
+                                      'No Location',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -249,8 +250,12 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -261,7 +266,11 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -274,95 +283,103 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                           Divider(),
                           SizedBox(height: screenHeight * 0.015),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              SitterAppointmentOverview(
-                                                showAcceptRejectButtons: false,
-                                                appointmentId:
-                                                    appointment['_id'],
-                                              ),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (
+                                              context,
+                                            ) => SitterAppointmentOverview(
+                                              showAcceptRejectButtons: false,
+                                              appointmentId: appointment['_id'],
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryButton,
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.012,
                                     ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                child: Text(
-                                  'VIEW DETAILS',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
+                                  child: Text(
+                                    'VIEW DETAILS',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                              OutlinedButton(
-                                onPressed: _showCancelConfirmationDialog,
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: _showCancelConfirmationDialog,
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: screenHeight * 0.012,
+                                    ),
+                                    side: BorderSide(
+                                      color: AppColors.darkGreen,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
+                                    ),
                                   ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                  child: Text(
+                                    'CANCEL',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.darkGreen,
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'CANCEL',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
+                              ),
+                              SizedBox(width: 8),
+                              Container(
+                                height: screenHeight * 0.048,
+                                width: screenHeight * 0.048,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(
+                                    screenWidth * 0.02,
+                                  ),
+                                  border: Border.all(
                                     color: AppColors.darkGreen,
+                                    width: screenWidth * 0.002,
                                   ),
                                 ),
-                              ),
-                              OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.05,
-                                    vertical: screenHeight * 0.01,
+                                child: IconButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => MainScreen(
+                                              userType: '',
+                                              initialIndex: 3,
+                                            ),
+                                      ),
+                                    );
+                                  },
+                                  icon: SvgPicture.asset(
+                                    'assets/icons/chat.svg',
+                                    color: AppColors.darkGreen,
+                                    width: screenWidth * 0.03,
+                                    height: screenHeight * 0.03,
                                   ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                  ),
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => MainScreen(
-                                            userType: '',
-                                            initialIndex: 3,
-                                          ),
-                                    ),
-                                  );
-                                },
-                                child: SvgPicture.asset(
-                                  'assets/icons/chat.svg',
-                                  color: AppColors.darkGreen,
-                                  width: screenWidth * 0.03,
-                                  height: screenHeight * 0.03,
                                 ),
                               ),
                             ],

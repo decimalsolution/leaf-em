@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/services/card_service.dart';
@@ -8,7 +9,12 @@ import 'package:provider/provider.dart';
 
 class SelectPaymentMethod extends StatefulWidget {
   final String appointmentId;
-  const SelectPaymentMethod({super.key, required this.appointmentId});
+  final double totalAmount;
+  const SelectPaymentMethod({
+    super.key,
+    required this.appointmentId,
+    required this.totalAmount,
+  });
 
   @override
   _SelectPaymentMethodState createState() => _SelectPaymentMethodState();
@@ -249,8 +255,8 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
             );
             final selectedCard = cardProvider.cards[selectedIndex];
             final cardId = selectedCard.id;
-            final amount = 10.0; // TODO: Replace with actual amount
-            final currency = 'usd'; // TODO: Replace with actual currency
+            final amount = widget.totalAmount;
+            final currency = 'usd';
             final confirm = await showConfirmPaymentDialog(
               context: context,
               amount: amount,
@@ -277,11 +283,11 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text('Payment successful.')));
-              // Navigator.of(context).push(
-              //   MaterialPageRoute(
-              //     builder: (context) => ConfirmedAppointments(),
-              //   ),
-              // );
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => ConfirmedAppointments(),
+                ),
+              );
             } else {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(result['message'] ?? 'Payment failed.')),

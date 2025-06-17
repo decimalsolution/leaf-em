@@ -10,6 +10,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-ca
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-missed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-rejected.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -209,6 +210,18 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
               MaterialPageRoute(
                 builder: (context) => SitterConfirmedAppointment(),
               ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Upcoming',
+        subtitle: 'Upcoming appointments',
+        icon: Icons.schedule_rounded,
+        color: AppColors.yellow,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => UpcomingAppointment()),
             ),
       ),
       AppointmentCardData(

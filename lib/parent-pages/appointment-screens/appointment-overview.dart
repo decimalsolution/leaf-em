@@ -123,6 +123,13 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    final List<dynamic> summaries =
+        _appointmentData?['appointment_slot_service_summaries'] ?? [];
+    final total = summaries.firstWhere(
+      (s) => s['type'] == 'total',
+      orElse: () => null,
+    );
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -398,14 +405,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                       Flexible(
                                         child: Text(
                                           _appointmentData?['appointment_start_date'] !=
-                                                      null &&
-                                                  _appointmentData?['appointment_start_date'] !=
-                                                      '' &&
-                                                  _appointmentData?['appointment_end_date'] !=
-                                                      null &&
-                                                  _appointmentData?['appointment_end_date'] !=
-                                                      ''
-                                              ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
+                                                  null
+                                              ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))}"
                                               : '',
                                           style: TextStyle(
                                             fontSize: screenWidth * 0.04,
@@ -427,7 +428,12 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                       SizedBox(width: screenWidth * 0.02),
                                       Flexible(
                                         child: Text(
-                                          '12:00 AM - 11:00 PM',
+                                          _appointmentData?['appointment_start_date'] !=
+                                                      null &&
+                                                  _appointmentData?['appointment_end_date'] !=
+                                                      null
+                                              ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
+                                              : '',
                                           style: TextStyle(
                                             fontSize: screenWidth * 0.04,
                                             fontFamily: 'Outfit',
@@ -582,6 +588,9 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                       builder:
                                           (context) => SelectPaymentMethod(
                                             appointmentId: widget.appointmentId,
+                                            totalAmount: double.parse(
+                                              total['value'].toString(),
+                                            ),
                                           ),
                                     ),
                                   );

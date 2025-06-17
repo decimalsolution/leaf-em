@@ -2,9 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 
 class TipScreen extends StatefulWidget {
-  const TipScreen({super.key});
+  final String appointmentId;
+  final String sitterName;
+  const TipScreen({
+    super.key,
+    required this.appointmentId,
+    required this.sitterName,
+  });
 
   @override
   State<TipScreen> createState() => _TipScreenState();
@@ -13,15 +22,61 @@ class TipScreen extends StatefulWidget {
 class _TipScreenState extends State<TipScreen> {
   String selectedTip = "15%";
   final TextEditingController _customTipController = TextEditingController();
-  final double serviceCost = 100.0;
+  double? serviceCost; // Will be set from API
+  bool isLoading = true;
+  String? errorMessage;
 
   @override
-  void dispose() {
-    _customTipController.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    fetchAppointmentSubtotal();
+  }
+
+  Future<void> fetchAppointmentSubtotal() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+    try {
+      final appointmentService = AppointmentService();
+      // TODO: Make userType dynamic if needed
+      final result = await appointmentService.fetchAppointmentById(
+        widget.appointmentId,
+        userType: 'plant_parent',
+      );
+      if (result['success'] == true && result['data'] != null) {
+        final data = result['data'];
+        print(data);
+
+        final List<dynamic> summaries =
+            data?['appointment_slot_service_summaries'] ?? [];
+
+        final subTotal = summaries.firstWhere(
+          (s) => s['type'] == 'sub_total',
+          orElse: () => null,
+        );
+        // Try common subtotal keys
+
+        setState(() {
+          serviceCost = double.parse(subTotal['value'].toString());
+          isLoading = false;
+        });
+      } else {
+        setState(() {
+          errorMessage = result['message'] ?? 'Failed to fetch appointment.';
+          isLoading = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        errorMessage = 'Error: \\${e.toString()}';
+        isLoading = false;
+      });
+    }
   }
 
   double calculateTipAmount() {
+    if (serviceCost == null) return 0.0;
     if (selectedTip == "Other") {
       if (_customTipController.text.isEmpty) return 0.0;
       try {
@@ -31,16 +86,17 @@ class _TipScreenState extends State<TipScreen> {
       }
     } else {
       double percentage = double.parse(selectedTip.replaceAll('%', '')) / 100;
-      return serviceCost * percentage;
+      return serviceCost! * percentage;
     }
   }
 
   String getTipPercentage() {
+    if (serviceCost == null) return "0%";
     if (selectedTip == "Other" && _customTipController.text.isNotEmpty) {
       try {
         double customAmount = double.parse(_customTipController.text);
-        double percentage = (customAmount / serviceCost) * 100;
-        return "${percentage.toStringAsFixed(1)}%";
+        double percentage = (customAmount / serviceCost!) * 100;
+        return "\\${percentage.toStringAsFixed(1)}%";
       } catch (e) {
         return "0%";
       }
@@ -50,10 +106,29 @@ class _TipScreenState extends State<TipScreen> {
   }
 
   @override
+  void dispose() {
+    _customTipController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
     final tipAmount = calculateTipAmount();
+
+    if (isLoading) {
+      return Scaffold(
+        appBar: AppBar(backgroundColor: Colors.white, elevation: 0),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (errorMessage != null) {
+      return Scaffold(
+        appBar: AppBar(backgroundColor: Colors.white, elevation: 0),
+        body: Center(child: Text(errorMessage!)),
+      );
+    }
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -91,7 +166,7 @@ class _TipScreenState extends State<TipScreen> {
                   ),
                   SizedBox(height: screenHeight * 0.02),
                   Text(
-                    "Do you want to leave a tip for \n Sitter Name?",
+                    "Do you want to leave a tip for \n ${widget.sitterName}?",
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
                   ),
@@ -222,7 +297,20 @@ class _TipScreenState extends State<TipScreen> {
                             ),
                           ),
                           TextButton(
-                            onPressed: () {},
+                            onPressed: () async {
+                              final selected =
+                                  await showModalBottomSheet<String>(
+                                    context: context,
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.vertical(
+                                        top: Radius.circular(24),
+                                      ),
+                                    ),
+                                    builder: (context) => PaymentMethodSheet(),
+                                  );
+                              // You can handle the selected payment method here
+                              // setState(() { ... });
+                            },
                             child: Text(
                               "Change",
                               style: TextStyle(
@@ -295,7 +383,18 @@ class _TipScreenState extends State<TipScreen> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          Navigator.pop(context);
+                          final isPlantSitter =
+                              context.read<UserTypeBloc>().state.isPlantSitter;
+                          final userType = isPlantSitter ? 'sitter' : 'parent';
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => MainScreen(
+                                    initialIndex: 0,
+                                    userType: userType,
+                                  ),
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.neutralBeige,
@@ -310,7 +409,7 @@ class _TipScreenState extends State<TipScreen> {
                           ),
                         ),
                         child: const Text(
-                          "CANCEL",
+                          "NO THANKS",
                           style: TextStyle(
                             fontFamily: 'Outfit-Bold',
                             fontSize: 14,
@@ -334,12 +433,15 @@ class _TipScreenState extends State<TipScreen> {
                               backgroundColor: AppColors.lightGreen,
                             ),
                           );
+                          final isPlantSitter =
+                              context.read<UserTypeBloc>().state.isPlantSitter;
+                          final userType = isPlantSitter ? 'sitter' : 'parent';
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) {
                                 return MainScreen(
                                   initialIndex: 0,
-                                  userType: '',
+                                  userType: userType,
                                 );
                               },
                             ),
@@ -475,6 +577,79 @@ class _TipScreenState extends State<TipScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class PaymentMethodSheet extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return DraggableScrollableSheet(
+      initialChildSize: 0.4,
+      minChildSize: 0.25,
+      maxChildSize: 0.8,
+      expand: false,
+      builder: (context, scrollController) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: ListView(
+            controller: scrollController,
+            shrinkWrap: true,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(
+                'Select Payment Method',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: Icon(Icons.credit_card, color: AppColors.mediumGreen),
+                title: Text(
+                  '•••• •••• •••• 4865',
+                  style: TextStyle(fontFamily: 'Outfit-Medium'),
+                ),
+                trailing: Icon(
+                  Icons.radio_button_checked,
+                  color: AppColors.primaryButton,
+                ),
+                onTap: () {
+                  Navigator.pop(context, '4865');
+                },
+              ),
+              ListTile(
+                leading: Icon(Icons.credit_card, color: AppColors.mediumGreen),
+                title: Text(
+                  'Add new card',
+                  style: TextStyle(fontFamily: 'Outfit-Medium'),
+                ),
+                trailing: Icon(Icons.add, color: AppColors.primaryButton),
+                onTap: () {
+                  // You can implement add new card flow here
+                  Navigator.pop(context, 'new');
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

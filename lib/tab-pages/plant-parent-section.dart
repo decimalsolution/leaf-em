@@ -56,12 +56,15 @@ class _PlantParentSectionState extends State<PlantParentSection> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.lightGreen, AppColors.lightGreen],
+            colors: [
+              AppColors.lightGreen.withGreen(200),
+              AppColors.lightGreen.withGreen(190),
+            ],
           ),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.lightGreen.withOpacity(0.25),
+              color: AppColors.lightGreen.withOpacity(0.5),
               blurRadius: 15,
               offset: const Offset(0, 6),
             ),

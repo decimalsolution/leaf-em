@@ -568,6 +568,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                                       builder:
                                           (context) => SelectPaymentMethod(
                                             appointmentId: widget.appointmentId,
+                                            totalAmount: 10.0,
                                           ),
                                     ),
                                   );

@@ -62,6 +62,13 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
 
+    final List<dynamic> summaries =
+        _appointmentData?['appointment_slot_service_summaries'] ?? [];
+    final total = summaries.firstWhere(
+      (s) => s['type'] == 'total',
+      orElse: () => null,
+    );
+
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -120,6 +127,9 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                               builder: (context) {
                                 return SelectPaymentMethod(
                                   appointmentId: widget.appointmentId,
+                                  totalAmount: double.parse(
+                                    total['value'].toString(),
+                                  ),
                                 );
                               },
                             ),

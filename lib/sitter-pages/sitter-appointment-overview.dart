@@ -148,6 +148,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         userType: 'sitter',
       );
       if (result['success'] == true) {
+        print("result: ${result['data']}");
         setState(() {
           _appointmentData = result['data'];
           // Deep copy to avoid mutating backend data
@@ -777,10 +778,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                             Flexible(
                               child: Text(
                                 _appointmentData?['appointment_start_date'] !=
-                                            null &&
-                                        _appointmentData?['appointment_end_date'] !=
-                                            null
-                                    ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
+                                        null
+                                    ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))}"
                                     : '',
                                 style: TextStyle(
                                   fontSize: screenWidth * 0.04,
@@ -799,7 +798,12 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                             SizedBox(width: screenWidth * 0.02),
                             Flexible(
                               child: Text(
-                                '12:00 AM - 11:00 PM',
+                                _appointmentData?['appointment_start_date'] !=
+                                            null &&
+                                        _appointmentData?['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: screenWidth * 0.04,
                                   fontFamily: 'Outfit',
@@ -931,6 +935,10 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                             final service = services[index];
                             final isEditable = _isEditing && !_isAccepted;
                             final rate = service['value'] * service['quantity'];
+
+                            print("service: $service");
+
+                            final quantity = service['quantity'];
                             return InkWell(
                               onTap:
                                   isEditable
@@ -959,11 +967,13 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                                   : 0,
                                         ),
                                         Text(
-                                          StringUtils.capitalizeWords(
-                                            service['label'] ?? '',
-                                          ),
+                                          quantity > 1
+                                              ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($quantity)"
+                                              : StringUtils.capitalizeWords(
+                                                service['label'] ?? '',
+                                              ),
                                           style: TextStyle(
-                                            fontSize: screenWidth * 0.045,
+                                            fontSize: 16,
                                             fontFamily: 'Outfit',
                                             color:
                                                 isEditable
@@ -976,7 +986,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                     Text(
                                       "\$${(rate is num ? rate.toStringAsFixed(2) : rate.toString())}",
                                       style: TextStyle(
-                                        fontSize: screenWidth * 0.045,
+                                        fontSize: 16,
                                         fontFamily: 'Outfit',
                                         color:
                                             isEditable

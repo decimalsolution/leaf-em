@@ -363,15 +363,12 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Flexible(
                                 child: Text(
-                                  appointment['appointment_start_date'] !=
-                                              null &&
-                                          appointment['appointment_start_date'] !=
-                                              '' &&
-                                          appointment['appointment_end_date'] !=
-                                              null &&
-                                          appointment['appointment_end_date'] !=
-                                              ''
-                                      ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('MMM d, yyyy').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                  appointment['appointment_start_date'] != null
+                                      ? DateFormat('MMM d, yyyy').format(
+                                        DateTime.parse(
+                                          appointment['appointment_start_date'],
+                                        ),
+                                      )
                                       : '',
                                   style: TextStyle(
                                     fontSize: 14,
@@ -391,7 +388,12 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Flexible(
                                 child: Text(
-                                  appointment['time'] ?? '08:00 AM - 05:00 PM',
+                                  appointment['appointment_start_date'] !=
+                                              null &&
+                                          appointment['appointment_end_date'] !=
+                                              null
+                                      ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                      : '',
                                   style: TextStyle(
                                     fontSize: 14,
                                     color: Colors.black87,

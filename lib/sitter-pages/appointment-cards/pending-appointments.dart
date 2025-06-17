@@ -5,6 +5,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class PendingAppointments extends StatefulWidget {
   const PendingAppointments({super.key});
@@ -32,7 +33,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
     });
     final result = await AppointmentService().fetchAppointments(
       userType: 'plant_sitter',
-      appointmentSlotStatus: 'requested',
+      appointmentSlotStatus: 'confirmed',
       appointmentApprovalStatus: 'accepted',
     );
     if (result['success'] == true && result['data'] != null) {
@@ -117,7 +118,7 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
         title: Text(
           'Pending Appointment',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
@@ -371,25 +372,24 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                   );
                 },
               )
-              : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any \n appointments yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your pending appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                  ),
-                ],
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

@@ -72,6 +72,7 @@ class BottomNavBar extends StatelessWidget {
         children: List.generate(navIcons.length, (index) {
           bool isSelected = selectedIndex == index;
           return GestureDetector(
+            behavior: HitTestBehavior.translucent,
             onTap: () => onPageChanged(index),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

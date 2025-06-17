@@ -8,6 +8,7 @@ import 'package:leaf_em/screens/write-review.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -297,7 +298,14 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (_) => WriteReviewScreen(),
+                                      builder:
+                                          (_) => WriteReviewScreen(
+                                            appointmentId:
+                                                appointment['_id'].toString(),
+                                            revieweeId:
+                                                appointment['plant_sitter']['_id']
+                                                    .toString(),
+                                          ),
                                     ),
                                   );
                                 },
@@ -349,43 +357,21 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                   );
                 },
               )
-              : Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      'assets/images/plant.png',
-                      width: screenWidth * 0.9,
-                      height: screenHeight * 0.2,
-                    ),
-                    Text(
-                      "You don't have any \n appointments yet!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Unbounded-Bold',
-                        color: AppColors.mediumGreen,
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.02),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                      ),
-                      child: CustomButton(
-                        text: 'FIND A SITTER',
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => Bookappointment(),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your completed appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A SITTER',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => Bookappointment()),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

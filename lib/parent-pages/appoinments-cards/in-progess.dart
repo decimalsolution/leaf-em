@@ -7,6 +7,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -73,14 +74,14 @@ class _InProgressState extends State<InProgress> {
         title: Text(
           'In Progress Appointments',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
+          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream, size: 20),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -254,6 +255,8 @@ class _InProgressState extends State<InProgress> {
                                           '');
                                   if (lat.isNotEmpty && lng.isNotEmpty) {
                                     _openGoogleMaps(lat, lng);
+                                  } else {
+                                    _openGoogleMaps('73.9662', '-40.5997');
                                   }
                                 },
                                 style: ElevatedButton.styleFrom(
@@ -348,44 +351,25 @@ class _InProgressState extends State<InProgress> {
                   );
                 },
               )
-              : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any \n appointments yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.05,
-                    ),
-                    child: CustomButton(
-                      text: 'FIND A SITTER',
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) {
-                              return Bookappointment();
-                            },
-                          ),
-                        );
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your in-progress appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A SITTER',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return Bookappointment();
                       },
                     ),
-                  ),
-                ],
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

@@ -11,6 +11,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class RequestedAppointment extends StatefulWidget {
   const RequestedAppointment({super.key});
@@ -534,54 +535,25 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                   );
                 },
               )
-              : SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.08,
-                    vertical: screenHeight * 0.08,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        'assets/images/plant.png',
-                        width: screenWidth * 0.7,
-                        height: screenHeight * 0.18,
-                        fit: BoxFit.contain,
-                      ),
-                      SizedBox(height: screenHeight * 0.04),
-                      Text(
-                        "You don't have any appointments yet!",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 22,
-                          fontFamily: 'Unbounded-Bold',
-                          color: AppColors.mediumGreen,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.03),
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.05,
-                        ),
-                        child: CustomButton(
-                          text: 'FIND A SITTER',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) {
-                                  return Bookappointment();
-                                },
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your requested appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A SITTER',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return Bookappointment();
+                      },
+                    ),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

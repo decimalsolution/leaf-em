@@ -1118,7 +1118,7 @@ class _LocationDropdownSheet extends StatelessWidget {
                 (address) => Container(
                   decoration: BoxDecoration(
                     color:
-                        selected == address.addressName
+                        selected == address.id
                             ? AppColors.lightGreen.withOpacity(0.15)
                             : Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
@@ -1128,7 +1128,7 @@ class _LocationDropdownSheet extends StatelessWidget {
                       address.addressName,
                       style: TextStyle(
                         fontWeight:
-                            selected == address.addressName
+                            selected == address.id
                                 ? FontWeight.bold
                                 : FontWeight.normal,
                         color: AppColors.darkGreen,
@@ -1148,10 +1148,10 @@ class _LocationDropdownSheet extends StatelessWidget {
                             )
                             : null,
                     trailing:
-                        selected == address.addressName
+                        selected == address.id
                             ? Icon(Icons.check, color: AppColors.darkGreen)
                             : null,
-                    onTap: () => Navigator.of(context).pop(address.addressName),
+                    onTap: () => Navigator.of(context).pop(address.id),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

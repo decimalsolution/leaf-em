@@ -340,7 +340,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
                   text: 'START PLANT-SITTING',
                   onPressed: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => CheckOutScreen()),
+                      MaterialPageRoute(
+                        builder:
+                            (context) => CheckOutScreen(appointmentId: '123'),
+                      ),
                     );
                   },
                 ),

@@ -100,7 +100,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
           _appointmentData = result['data'];
           isaccepted =
               result['data']['appointment_slots']['approval_status'] ==
-              'accepted';
+                  'accepted' &&
+              result['data']['appointment_slots']['status'] == 'pending';
           _isLoadingAppointment = false;
         });
       } else {

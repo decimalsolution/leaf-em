@@ -2,9 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/dialogue-boxes/submit-review.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class WriteReviewScreen extends StatefulWidget {
-  const WriteReviewScreen({super.key});
+  final String appointmentId;
+  final String revieweeId;
+  // final String subject;
+
+  const WriteReviewScreen({
+    super.key,
+    required this.appointmentId,
+    required this.revieweeId,
+    // required this.subject,
+  });
+
   @override
   _WriteReviewScreenState createState() => _WriteReviewScreenState();
 }
@@ -14,6 +25,8 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   final TextEditingController _feedbackController = TextEditingController();
   String? _ratingError;
   String? _feedbackError;
+  bool _isSubmitting = false;
+  final AppointmentService _appointmentService = AppointmentService();
 
   void _setRating(int rating) {
     setState(() {
@@ -47,15 +60,62 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   }
 
   bool _isFormValid() {
-    return _ratingError == null && _feedbackError == null;
+    return _ratingError == null &&
+        _feedbackError == null &&
+        _rating > 0 &&
+        _feedbackController.text.trim().isNotEmpty;
   }
 
-  void _submitReview() {
+  void _submitReview() async {
     _validateRating();
     _validateFeedback();
 
-    if (_isFormValid()) {
-      showDialog(context: context, builder: (context) => SubmitReview());
+    if (!_isFormValid()) {
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final result = await _appointmentService.submitReview(
+        widget.appointmentId,
+        revieweeId: widget.revieweeId,
+        rating: _rating,
+        review: _feedbackController.text.trim(),
+        subject: 'Sitter Review',
+      );
+
+      setState(() {
+        _isSubmitting = false;
+      });
+
+      if (result['success'] == true) {
+        // Show success dialog
+        showDialog(context: context, builder: (context) => SubmitReview());
+      } else {
+        // Show error message
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result['message'] ?? 'Failed to submit review'),
+            backgroundColor: Colors.red,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('An error occurred: ${e.toString()}'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
     }
   }
 
@@ -63,6 +123,8 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
   void initState() {
     super.initState();
     _feedbackController.addListener(_validateFeedback);
+    print("appointmentId: ${widget.appointmentId}");
+    print("revieweeId: ${widget.revieweeId}");
   }
 
   @override
@@ -280,10 +342,13 @@ class _WriteReviewScreenState extends State<WriteReviewScreen> {
                     SizedBox(
                       width: screenWidth * 0.4,
                       child: CustomButton(
-                        text: 'SUBMIT',
-                        onPressed: () {
-                          _submitReview();
-                        },
+                        text: _isSubmitting ? 'SUBMITTING...' : 'SUBMIT',
+                        onPressed:
+                            _isSubmitting
+                                ? null
+                                : () {
+                                  _submitReview();
+                                },
                       ),
                     ),
                   ],

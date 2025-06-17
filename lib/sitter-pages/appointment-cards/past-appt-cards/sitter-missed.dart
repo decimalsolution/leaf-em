@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class SitterMissedAppointment extends StatefulWidget {
   const SitterMissedAppointment({super.key});
@@ -181,27 +183,24 @@ class _SitterMissedAppointmentState extends State<SitterMissedAppointment> {
                   );
                 },
               )
-              : Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'assets/images/plant.png',
-                      width: screenWidth * 0.9,
-                      height: screenHeight * 0.2,
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your missed appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                    Text(
-                      "You don't have any \n appointments yet!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Unbounded-Bold',
-                        color: AppColors.mediumGreen,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

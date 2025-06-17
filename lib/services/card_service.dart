@@ -72,4 +72,47 @@ class CardService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> payWithCard({
+    required String cardId,
+    required double amount,
+    required String currency,
+    required String appointmentId,
+  }) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.post(
+        '$apiBaseUrl/cards/pay',
+        data: {
+          'card_id': cardId,
+          'amount': amount,
+          'currency': currency,
+          'appointment_id': appointmentId,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to create payment intent',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
-import 'package:leaf_em/widgets/button-cards.dart';
+import 'package:leaf_em/widgets/appointment_card.dart';
 
 class PlantParentSection extends StatefulWidget {
   final Function(int) onTabChange;
@@ -24,73 +25,178 @@ class _PlantParentSectionState extends State<PlantParentSection> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Padding(
-          padding: EdgeInsets.all(size.width * 0.04),
-          child: Column(
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => Bookappointment()),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Book an Appointment',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  backgroundColor: AppColors.primaryButton,
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              InkWell(
-                onTap: () {
-                  Navigator.of(
-                    context,
-                  ).push(MaterialPageRoute(builder: (context) => InProgress()));
-                },
-                child: ButtonCards(
-                  title: 'In Progress Appointments',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  showNumber: true,
-                  backgroundColor: AppColors.teal,
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => CancelledAppointment(),
-                    ),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Cancelled Appointments',
-                  imagePath: 'assets/icons/calendar-date-schedule.svg',
-                  showNumber: true,
-                  backgroundColor: AppColors.lightGreen,
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => ViewPayments()),
-                  );
-                },
-                child: ButtonCards(
-                  title: 'Payments',
-                  imagePath: 'assets/icons/payment-confirmation.svg',
-                  showNumber: true,
-                  backgroundColor: AppColors.sage,
-                ),
-              ),
-            ],
+    return SingleChildScrollView(
+      // padding: EdgeInsets.all(size.width * 0.04),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SizedBox(height: 32),
+          // Quick Action Card for Book Appointment
+          _buildQuickActionCard(context),
+
+          const SizedBox(height: 32),
+          // Services Grid
+          _buildServicesGrid(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickActionCard(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (context) => Bookappointment()));
+      },
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.lightGreen, AppColors.lightGreen],
           ),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.lightGreen.withOpacity(0.25),
+              blurRadius: 15,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: SvgPicture.asset(
+                'assets/icons/calendar-date-schedule.svg',
+                width: 28,
+                height: 28,
+                colorFilter: ColorFilter.mode(
+                  AppColors.lightGreen,
+                  BlendMode.srcIn,
+                ),
+              ),
+            ),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Book an Appointment',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontFamily: 'Outfit-Bold',
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Find trusted plant sitters near you',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 14,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.3),
+                  width: 1,
+                ),
+              ),
+              child: const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildServicesGrid(BuildContext context) {
+    final List<AppointmentCardData> services = [
+      AppointmentCardData(
+        title: 'In Progress',
+        subtitle: 'Active appointments',
+        icon: Icons.play_circle_outline_rounded,
+        color: AppColors.teal,
+        count: '0',
+        onTap:
+            () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => InProgress())),
+      ),
+      AppointmentCardData(
+        title: 'Cancelled',
+        subtitle: 'Cancelled appointments',
+        icon: Icons.cancel_outlined,
+        color: AppColors.lightGreen,
+        count: '0',
+        onTap:
+            () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => CancelledAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Payments',
+        subtitle: 'Payment history',
+        icon: Icons.payment_rounded,
+        color: AppColors.sage,
+        count: '0',
+        onTap:
+            () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => ViewPayments())),
+      ),
+    ];
+
+    return Column(
+      children: [
+        for (int i = 0; i < services.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(bottom: i + 2 < services.length ? 16 : 0),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: AppointmentCard(data: services[i])),
+                  if (i + 1 < services.length) ...[
+                    const SizedBox(width: 16),
+                    Expanded(child: AppointmentCard(data: services[i + 1])),
+                  ] else
+                    Expanded(
+                      child: Container(),
+                    ), // Empty space if odd number of cards
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }

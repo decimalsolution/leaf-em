@@ -30,6 +30,8 @@
 		<string>We need your location to find the best plant sitters near you.</string>
 		<key>NSLocationAlwaysUsageDescription</key>
 		<string>We need your location to find the best plant sitters near you.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Scan your card to add it automatically</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true />
 		<key>UILaunchStoryboardName</key>

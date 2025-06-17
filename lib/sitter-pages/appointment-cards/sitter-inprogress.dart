@@ -4,6 +4,7 @@ import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class SitterInProgress extends StatefulWidget {
   const SitterInProgress({super.key});
@@ -62,7 +63,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
         title: Text(
           'In Progress Appointment',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
@@ -234,7 +235,11 @@ class _SitterInProgressState extends State<SitterInProgress> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => CheckOutScreen(),
+                                        builder:
+                                            (context) => CheckOutScreen(
+                                              appointmentId:
+                                                  appointment['_id'].toString(),
+                                            ),
                                       ),
                                     );
                                   },
@@ -300,27 +305,24 @@ class _SitterInProgressState extends State<SitterInProgress> {
                   );
                 },
               )
-              : Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Image.asset(
-                      'assets/images/plant.png',
-                      width: screenWidth * 0.9,
-                      height: screenHeight * 0.2,
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your in-progress appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                    Text(
-                      "You don't have any \n appointments yet!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Unbounded-Bold',
-                        color: AppColors.mediumGreen,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

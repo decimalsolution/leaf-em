@@ -5,7 +5,13 @@ import 'package:leaf_em/sitter-pages/appointment-cards/sitter-cofirmed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-past.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
-import 'package:leaf_em/widgets/button-cards.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-missed.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-rejected.dart';
+import 'package:leaf_em/widgets/appointment_card.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -19,322 +25,298 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        actionsPadding: EdgeInsets.only(right: screenWidth * 0.01),
-        backgroundColor: AppColors.darkGreen,
-        title: const Text(
-          'My Appointments',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 24,
-            fontFamily: 'Unbounded-Bold',
-          ),
-        ),
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        toolbarHeight: 80,
+        centerTitle: false,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => PendingAppointments(),
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Pending Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: Color(0xFF4A6A7C),
-                showNumber: true,
+            Text(
+              'My Appointments',
+              style: TextStyle(
+                color: AppColors.darkGreen,
+                fontSize: 20,
+                fontFamily: 'Unbounded-Bold',
+                fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return SitterInProgress();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'In Progress Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.teal,
-                showNumber: true,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return SitterRequestedAppointment();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Requested Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.lightGreen,
-                showNumber: true,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return SitterConfirmedAppointment();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Confrimed Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.coral,
-                showNumber: true,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return SitterPastAppointments();
-                    },
-                  ),
-                );
-              },
-              child: ButtonCards(
-                title: 'Past Appointment',
-                imagePath: 'assets/icons/calendar-date-schedule.svg',
-                backgroundColor: AppColors.yellow,
-                showNumber: true,
+            const SizedBox(height: 4),
+            Text(
+              'Manage your sitter schedule',
+              style: TextStyle(
+                color: AppColors.gray,
+                fontSize: 14,
+                fontFamily: 'Outfit-Regular',
               ),
             ),
           ],
         ),
       ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Quick Action Card
+            _buildQuickActionCard(context),
+
+            const SizedBox(height: 32),
+
+            Text(
+              'Appointment Status',
+              style: TextStyle(
+                color: AppColors.darkGreen,
+                fontSize: 20,
+                fontFamily: 'Outfit-SemiBold',
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Appointment Status Grid
+            _buildAppointmentGrid(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickActionCard(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.darkGreen,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: SvgPicture.asset(
+                  'assets/icons/calendar-checkmark-icon.svg',
+                  width: 24,
+                  height: 24,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Your Sitter Dashboard',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Manage all your appointments',
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.8),
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.trending_up_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAppointmentGrid(BuildContext context) {
+    final List<AppointmentCardData> appointments = [
+      AppointmentCardData(
+        title: 'Requested',
+        subtitle: 'New requests',
+        icon: Icons.notification_important_rounded,
+        color: AppColors.yellow,
+        count: '3',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRequestedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Pending',
+        subtitle: 'Awaiting response',
+        icon: Icons.schedule_rounded,
+        color: Color(0xFF4A6A7C),
+        count: '2',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PendingAppointments()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Confirmed',
+        subtitle: 'Ready to start',
+        icon: Icons.check_circle_outline_rounded,
+        color: AppColors.coral,
+        count: '2',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterConfirmedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'In Progress',
+        subtitle: 'Active appointments',
+        icon: Icons.play_circle_outline_rounded,
+        color: AppColors.teal,
+        count: '1',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SitterInProgress()),
+            ),
+      ),
+
+      AppointmentCardData(
+        title: 'Completed',
+        subtitle: 'Finished appointments',
+        icon: Icons.check_circle_rounded,
+        color: AppColors.teal,
+        count: '8',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterCompletedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Cancelled',
+        subtitle: 'Cancelled appointments',
+        icon: Icons.cancel_outlined,
+        color: AppColors.lightGreen,
+        count: '2',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SitterCancelled()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Missed',
+        subtitle: 'Missed appointments',
+        icon: Icons.access_time_rounded,
+        color: AppColors.coral,
+        count: '1',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterMissedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Refunded',
+        subtitle: 'Refunded appointments',
+        icon: Icons.money_off_rounded,
+        color: AppColors.yellow,
+        count: '1',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRefundedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Rejected',
+        subtitle: 'Rejected appointments',
+        icon: Icons.block_rounded,
+        color: AppColors.rememberMeColor,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRejectedAppointment(),
+              ),
+            ),
+      ),
+    ];
+
+    return Column(
+      children: [
+        for (int i = 0; i < appointments.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: i + 2 < appointments.length ? 16 : 0,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: AppointmentCard(data: appointments[i])),
+                  if (i + 1 < appointments.length) ...[
+                    const SizedBox(width: 16),
+                    Expanded(child: AppointmentCard(data: appointments[i + 1])),
+                  ] else
+                    Expanded(
+                      child: Container(),
+                    ), // Empty space if odd number of cards
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
-// import 'package:flutter/material.dart';
-// import 'package:leaf_em/app-colors.dart';
-// class AppointmentSitter extends StatefulWidget {
-//   const AppointmentSitter({super.key});
-
-//   @override
-//   _AppointmentSitterState createState() => _AppointmentSitterState();
-// }
-
-// class _AppointmentSitterState extends State<AppointmentSitter>
-//     with TickerProviderStateMixin {
-//   late TabController _mainTabController;
-//   late TabController _pastTabController;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _mainTabController = TabController(length: 4, vsync: this);
-//     _pastTabController = TabController(length: 5, vsync: this);
-
-//     _mainTabController.addListener(() {
-//       if (!_mainTabController.indexIsChanging &&
-//           _mainTabController.index == 3) {
-//         setState(() {});
-//       }
-//     });
-//   }
-
-//   @override
-//   void dispose() {
-//     _mainTabController.dispose();
-//     _pastTabController.dispose();
-//     super.dispose();
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final double screenWidth = MediaQuery.of(context).size.width;
-//     return Scaffold(
-//       appBar: AppBar(
-//         automaticallyImplyLeading: false,
-//         backgroundColor: Colors.green[900],
-//         titleSpacing: screenWidth * 0.02,
-//         title: const Text(
-//           'My Appointments',
-//           style: TextStyle(
-//             color: Colors.white,
-//             fontSize: 24,
-//             fontFamily: 'Unbounded-Bold',
-//           ),
-//         ),
-//         bottom: TabBar(
-//           isScrollable: true,
-//           tabAlignment: TabAlignment.start,
-//           controller: _mainTabController,
-//           indicatorColor: AppColors.yellow,
-//           unselectedLabelStyle: const TextStyle(
-//             fontSize: 16,
-//             fontFamily: 'Outfit-Medium',
-//             // fontWeight: FontWeight.w700,
-//             color: Colors.white,
-//           ),
-//           labelStyle: TextStyle(
-//             fontSize: 16,
-//             color: AppColors.yellow,
-//             fontFamily: 'Outfit-Medium',
-//           ),
-//           tabs: const [
-//             Tab(text: 'In Progress'),
-//             Tab(text: 'Requested'),
-//             Tab(text: 'Confirmed'),
-//             Tab(text: 'Past'),
-//           ],
-//         ),
-//       ),
-//       body: TabBarView(
-//         controller: _mainTabController,
-//         children: [
-//           _buildAppointmentList(context, 'In Progress'),
-//           _buildAppointmentList(context, 'Requested'),
-//           _buildAppointmentList(context, 'Confirmed'),
-//           _buildPastAppointmentsTab(),
-//         ],
-//       ),
-//     );
-//   }
-
-//   Widget _buildPastAppointmentsTab() {
-//     return Column(
-//       children: [
-//         Container(
-//           color: Colors.transparent,
-//           child: TabBar(
-//             controller: _pastTabController,
-//             labelColor: AppColors.coral,
-//             unselectedLabelColor: Colors.grey[700],
-//             indicatorColor: AppColors.coral,
-//             indicatorSize: TabBarIndicatorSize.label,
-//             labelStyle: TextStyle(
-//               fontSize: 16,
-//               fontFamily: 'Outfit-Light',
-//               color: AppColors.gray,
-//             ),
-//             isScrollable: true,
-//             tabAlignment: TabAlignment.start,
-//             tabs: const [
-//               Tab(text: 'Completed'),
-//               Tab(text: 'Cancelled'),
-//               Tab(text: 'Missed'),
-//               Tab(text: 'Refunded'),
-//               Tab(text: 'Rejected'),
-//             ],
-//           ),
-//         ),
-
-//         Expanded(
-//           child: TabBarView(
-//             controller: _pastTabController,
-//             children: [
-//               _buildPastAppointmentsList(context, 'Completed'),
-//               _buildPastAppointmentsList(context, 'Cancelled'),
-//               _buildPastAppointmentsList(context, 'Missed'),
-//               _buildPastAppointmentsList(context, 'Refunded'),
-//               _buildPastAppointmentsList(context, 'Rejected'),
-//             ],
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-// }
-
-// Widget _buildAppointmentList(BuildContext context, String status) {
-//   final screenWidth = MediaQuery.of(context).size.width;
-//   final screenHeight = MediaQuery.of(context).size.height;
-//   return Center(
-//     child: Column(
-//       mainAxisAlignment: MainAxisAlignment.center,
-//       children: [
-//         Image.asset(
-//           'assets/images/plant.png',
-//           width: screenWidth * 0.9,
-//           height: screenHeight * 0.2,
-//         ),
-//         Text(
-//           // "You don't have any $status \n appointments yet!",
-//           "You don't have any \n appointments yet!",
-//           textAlign: TextAlign.center,
-//           style: TextStyle(
-//             fontSize: 20,
-//             fontFamily: 'Unbounded-Bold',
-//             color: AppColors.mediumGreen,
-//           ),
-//         ),
-//         SizedBox(height: screenHeight * 0.02),
-//         // Padding(
-//         //   padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-//         //   child: CustomButton(
-//         //     text: 'FIND A SITTER',
-//         //     onPressed: () {
-//         //       Navigator.push(
-//         //         context,
-//         //         MaterialPageRoute(
-//         //           builder: (context) {
-//         //             return BookAppointmnet();
-//         //           },
-//         //         ),
-//         //       );
-//         //     },
-//         //   ),
-//         // ),
-//       ],
-//     ),
-//   );
-// }
-
-// Widget _buildPastAppointmentsList(BuildContext context, String status) {
-//   final screenWidth = MediaQuery.of(context).size.width;
-//   final screenHeight = MediaQuery.of(context).size.height;
-//   return Center(
-//     child: Column(
-//       mainAxisAlignment: MainAxisAlignment.center,
-//       children: [
-//         Image.asset(
-//           'assets/images/plant.png',
-//           width: screenWidth * 0.9,
-//           height: screenHeight * 0.2,
-//         ),
-//         Text(
-//           "You don't have any \n appointments yet!",
-//           textAlign: TextAlign.center,
-//           style: TextStyle(
-//             fontSize: 20,
-//             fontFamily: 'Unbounded-Bold',
-//             color: AppColors.mediumGreen,
-//           ),
-//         ),
-//       ],
-//     ),
-//   );
-// }

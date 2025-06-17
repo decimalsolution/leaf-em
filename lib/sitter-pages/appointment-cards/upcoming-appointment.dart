@@ -5,6 +5,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class UpcomingAppointment extends StatefulWidget {
   const UpcomingAppointment({super.key});
@@ -17,6 +18,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
   bool isLoading = true;
   String? errorMessage;
   List<Map<String, dynamic>> upcomingAppointments = [];
+  int? checkInLoadingIndex;
 
   @override
   void initState() {
@@ -59,7 +61,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
         title: Text(
           'Upcoming Appointment',
           style: TextStyle(
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
             color: AppColors.cream,
           ),
@@ -235,13 +237,45 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (context) => SitterInProgress(),
-                                    ),
-                                  );
-                                },
+                                onPressed:
+                                    checkInLoadingIndex == index
+                                        ? null
+                                        : () async {
+                                          setState(() {
+                                            checkInLoadingIndex = index;
+                                          });
+                                          final appointmentId =
+                                              appointment['_id'];
+                                          final result =
+                                              await AppointmentService()
+                                                  .checkInAppointment(
+                                                    appointmentId,
+                                                    userType: 'plant_sitter',
+                                                  );
+                                          setState(() {
+                                            checkInLoadingIndex = null;
+                                          });
+                                          if (result['success'] == true) {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder:
+                                                    (context) =>
+                                                        SitterInProgress(),
+                                              ),
+                                            );
+                                          } else {
+                                            ScaffoldMessenger.of(
+                                              context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  result['message'] ??
+                                                      'Failed to check in',
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.primaryButton,
                                   padding: EdgeInsets.symmetric(
@@ -254,14 +288,24 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                     ),
                                   ),
                                 ),
-                                child: Text(
-                                  'CHECK IN',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
-                                  ),
-                                ),
+                                child:
+                                    checkInLoadingIndex == index
+                                        ? SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                        : Text(
+                                          'CHECK IN',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit-Medium',
+                                            color: Colors.white,
+                                          ),
+                                        ),
                               ),
                               OutlinedButton(
                                 onPressed: () {
@@ -337,28 +381,24 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                   );
                 },
               )
-              : Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.max,
-                  children: [
-                    Image.asset(
-                      'assets/images/plant.png',
-                      width: screenWidth * 0.9,
-                      height: screenHeight * 0.2,
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your upcoming appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                    Text(
-                      "You don't have any \n appointments yet!",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Unbounded-Bold',
-                        color: AppColors.mediumGreen,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

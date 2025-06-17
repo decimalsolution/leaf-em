@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class CancelledAppointment extends StatefulWidget {
   const CancelledAppointment({super.key});
@@ -199,42 +200,21 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                   );
                 },
               )
-              : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any \n appointments yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.05,
-                    ),
-                    child: CustomButton(
-                      text: 'FIND A SITTER',
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => Bookappointment(),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
+              : EmptyState(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your cancelled appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A SITTER',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => Bookappointment()),
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

@@ -9,6 +9,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
+import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ignore: must_be_immutable
@@ -290,84 +291,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
           ),
         ],
         SizedBox(height: size.height * 0.02),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => PendingAppointments()),
-            );
-          },
-          child: ButtonCards(
-            title: 'Pending Appointment',
-            imagePath: 'assets/icons/calendar-date-schedule.svg',
-            backgroundColor: Color(0xFF4A6A7C),
-            showNumber: true,
-          ),
-        ),
-        SizedBox(height: size.height * 0.015),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => SitterCompletedAppointment(),
-              ),
-            );
-          },
-          child: ButtonCards(
-            title: 'Completed Appointment',
-            imagePath: 'assets/icons/calendar-date-schedule.svg',
-            backgroundColor: AppColors.teal,
-            showNumber: true,
-          ),
-        ),
-        SizedBox(height: size.height * 0.015),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => UpcomingAppointment()),
-            );
-          },
-          child: ButtonCards(
-            title: 'Upcoming Appointment',
-            imagePath: 'assets/icons/calendar-date-schedule.svg',
-            backgroundColor: AppColors.lightGreen,
-            showNumber: true,
-          ),
-        ),
-        SizedBox(height: size.height * 0.015),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => SitterCancelled()),
-            );
-          },
-          child: ButtonCards(
-            title: 'Cancelled Appointment',
-            imagePath: 'assets/icons/calendar-date-schedule.svg',
-            backgroundColor: AppColors.coral,
-            showNumber: true,
-          ),
-        ),
-        SizedBox(height: size.height * 0.015),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => SitterRefundedAppointment(),
-              ),
-            );
-          },
-          child: ButtonCards(
-            title: 'Refunded Appointment',
-            imagePath: 'assets/icons/calendar-date-schedule.svg',
-            backgroundColor: AppColors.yellow,
-            showNumber: true,
-          ),
-        ),
+        _buildAppointmentCardsGrid(context),
         SizedBox(height: size.height * 0.02),
         if (_quizPercentage != null && _quizPercentage! < 79)
           FutureBuilder<SharedPreferences>(
@@ -459,6 +383,100 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                 ),
               );
             },
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAppointmentCardsGrid(BuildContext context) {
+    final List<AppointmentCardData> appointments = [
+      AppointmentCardData(
+        title: 'Pending',
+        subtitle: 'Pending appointments',
+        icon: Icons.pending_actions,
+        color: const Color(0xFF4A6A7C),
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PendingAppointments()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Completed',
+        subtitle: 'Completed appointments',
+        icon: Icons.check_circle_outline,
+        color: AppColors.teal,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterCompletedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Upcoming',
+        subtitle: 'Upcoming appointments',
+        icon: Icons.schedule,
+        color: AppColors.lightGreen,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => UpcomingAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Cancelled',
+        subtitle: 'Cancelled appointments',
+        icon: Icons.cancel_outlined,
+        color: AppColors.coral,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => SitterCancelled()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Refunded',
+        subtitle: 'Refunded appointments',
+        icon: Icons.money_off,
+        color: AppColors.yellow,
+        count: '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRefundedAppointment(),
+              ),
+            ),
+      ),
+    ];
+
+    return Column(
+      children: [
+        for (int i = 0; i < appointments.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(
+              bottom: i + 2 < appointments.length ? 16 : 0,
+            ),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  Expanded(child: AppointmentCard(data: appointments[i])),
+                  if (i + 1 < appointments.length) ...[
+                    const SizedBox(width: 16),
+                    Expanded(child: AppointmentCard(data: appointments[i + 1])),
+                  ] else
+                    Expanded(
+                      child: Container(),
+                    ), // Empty space if odd number of cards
+                ],
+              ),
+            ),
           ),
       ],
     );

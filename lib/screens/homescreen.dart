@@ -90,39 +90,37 @@ class _HomescreenState extends State<Homescreen> {
                                 CircleAvatar(
                                   radius: screenWidth * 0.08,
                                   backgroundColor: Colors.grey,
-                                  child:
-                                      (user != null &&
-                                              user.profileImageId != null &&
-                                              user
-                                                  .profileImageId!
-                                                  .link
-                                                  .isNotEmpty)
-                                          ? ClipOval(
-                                            child: Image.network(
-                                              '$apiBase${user.profileImageId!.link}',
-                                              width: screenWidth * 0.16,
-                                              height: screenWidth * 0.16,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (
-                                                context,
-                                                error,
-                                                stackTrace,
-                                              ) {
-                                                return Image.asset(
-                                                  'assets/images/profile.png',
-                                                  width: screenWidth * 0.16,
-                                                  height: screenWidth * 0.16,
-                                                  fit: BoxFit.cover,
-                                                );
-                                              },
-                                            ),
-                                          )
-                                          : Image.asset(
-                                            'assets/images/profile.png',
-                                            width: screenWidth * 0.16,
-                                            height: screenWidth * 0.16,
-                                            fit: BoxFit.cover,
-                                          ),
+                                  child: ClipOval(
+                                    child: SizedBox(
+                                      width: double.infinity,
+                                      height: double.infinity,
+                                      child:
+                                          (user != null &&
+                                                  user.profileImageId != null &&
+                                                  user
+                                                      .profileImageId!
+                                                      .link
+                                                      .isNotEmpty)
+                                              ? Image.network(
+                                                '$apiBase${user.profileImageId!.link}',
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (
+                                                  context,
+                                                  error,
+                                                  stackTrace,
+                                                ) {
+                                                  return Image.asset(
+                                                    'assets/images/profile.png',
+                                                    fit: BoxFit.cover,
+                                                  );
+                                                },
+                                              )
+                                              : Image.asset(
+                                                'assets/images/profile.png',
+                                                fit: BoxFit.cover,
+                                              ),
+                                    ),
+                                  ),
                                 ),
                                 SizedBox(width: screenWidth * 0.04),
                                 Column(

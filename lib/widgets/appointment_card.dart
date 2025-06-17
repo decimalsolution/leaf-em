@@ -39,8 +39,8 @@ class AppointmentCard extends StatelessWidget {
                   child: Icon(data.icon, color: data.color, size: 24),
                 ),
                 Container(
-                  width: 32,
-                  height: 32,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: data.color,
                     shape: BoxShape.circle,

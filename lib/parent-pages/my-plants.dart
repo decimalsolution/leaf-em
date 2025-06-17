@@ -94,58 +94,138 @@ class _MyPlantsState extends State<MyPlants> {
   }
 
   Widget _buildEmptyState(Size size) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/images/plant.png',
-            width: size.width * 0.65,
-            height: size.height * 0.3,
-            fit: BoxFit.contain,
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.cream, AppColors.cream],
+        ),
+      ),
+      child: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: size.width * 0.08,
+            vertical: size.height * 0.08,
           ),
-          Text(
-            'You don\'t have any plants \n yet!',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.mediumGreen,
-            ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Decorative circular background for the image
+              Container(
+                width: size.width * 0.5,
+                height: size.width * 0.5,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      AppColors.mediumGreen.withOpacity(0.1),
+                      AppColors.mediumGreen.withOpacity(0.03),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+                child: Center(
+                  child: Image.asset(
+                    'assets/images/plant.png',
+                    width: size.width * 0.5,
+                    height: size.width * 0.5,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+              // Main title
+              Text(
+                'Your Plant Garden Awaits!',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 28,
+                  fontFamily: 'Unbounded-Bold',
+                  color: AppColors.darkGreen,
+                  height: 1.2,
+                ),
+              ),
+
+              SizedBox(height: size.height * 0.015),
+
+              // Subtitle
+              Text(
+                'Start building your collection of\nbeautiful plants',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.mediumGreen.withOpacity(0.8),
+                  height: 1.4,
+                ),
+              ),
+
+              SizedBox(height: size.height * 0.05),
+
+              // Enhanced action button
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.coral.withOpacity(0.3),
+                      blurRadius: 15,
+                      offset: Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    final Plant? newPlant = await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => AddNewPlant()),
+                    );
+                    if (newPlant != null) {
+                      setState(() {
+                        _plantService.addPlant(newPlant);
+                        _refreshPlants();
+                      });
+                    }
+                  },
+                  icon: Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.add_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                  label: Text(
+                    'Add Your First Plant',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontFamily: 'Outfit-SemiBold',
+                      color: Colors.white,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.coral,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: size.width * 0.08,
+                      vertical: size.height * 0.018,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    elevation: 0,
+                  ),
+                ),
+              ),
+
+              SizedBox(height: size.height * 0.03),
+            ],
           ),
-          SizedBox(height: size.height * 0.02),
-          Text(
-            'Add a plant to get started',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.mediumGreen,
-            ),
-          ),
-          SizedBox(height: size.height * 0.02),
-          FloatingActionButton(
-            heroTag: 'add-plant-from-body',
-            mini: false,
-            backgroundColor: AppColors.coral,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(size.width * 0.1),
-            ),
-            onPressed: () async {
-              final Plant? newPlant = await Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-              if (newPlant != null) {
-                setState(() {
-                  _plantService.addPlant(newPlant);
-                  _refreshPlants();
-                });
-              }
-            },
-            child: Icon(Icons.add, color: Colors.white, size: size.width * 0.1),
-          ),
-        ],
+        ),
       ),
     );
   }

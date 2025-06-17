@@ -54,10 +54,7 @@ class BottomNavBar extends StatelessWidget {
     final navLabels = isPlantSitter ? sitterLabels : parentLabels;
 
     return Container(
-      margin: EdgeInsets.symmetric(
-        horizontal: size.width * 0.04,
-        vertical: size.height * 0.01,
-      ),
+      margin: EdgeInsets.symmetric(horizontal: size.width * 0.04),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Colors.white, Colors.grey[50]!],

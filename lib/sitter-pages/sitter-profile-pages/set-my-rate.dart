@@ -284,96 +284,203 @@ class _SetMyRateState extends State<SetMyRate> {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
     return Scaffold(
+      backgroundColor: AppColors.cream,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(60),
+        child: Container(
+          color: AppColors.darkGreen,
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.05,
+                vertical: 12,
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    'Set Your Skills & Rates',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: 'Unbounded-Bold',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
       body: SafeArea(
         child:
             _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _buildContent(size),
-      ),
-    );
-  }
-
-  Widget _buildContent(Size size) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: size.height * 0.01),
-          _buildTitle(size.height),
-          SizedBox(height: size.height * 0.02),
-          Expanded(child: _buildServicesList(size)),
-          SizedBox(height: size.height * 0.02),
-          _buildSaveButton(),
-          SizedBox(height: size.height * 0.02),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTitle(double screenHeight) {
-    return Center(
-      child: Column(
-        children: [
-          Text(
-            'Set Your Skills Rates',
-            style: TextStyle(
-              fontSize: 20,
-              color: AppColors.mediumGreen,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          Text(
-            'Each service has its own minimum rate',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-            ),
-          ),
-        ],
+                ? Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.lightGreen,
+                    ),
+                  ),
+                )
+                : Column(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: size.width * 0.05,
+                        ),
+                        child: _buildServicesList(size),
+                      ),
+                    ),
+                    Container(
+                      padding: EdgeInsets.all(size.width * 0.05),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black12,
+                            offset: Offset(0, -2),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                      child: _buildSaveButton(),
+                    ),
+                  ],
+                ),
       ),
     );
   }
 
   Widget _buildServicesList(Size size) {
     return ListView.builder(
+      padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
       itemCount: _services.length,
       itemBuilder: (context, index) {
         final service = _services[index];
-        return _buildServiceCard(service, size);
+        return Padding(
+          padding: EdgeInsets.only(bottom: size.height * 0.015),
+          child: _buildServiceCard(service, size),
+        );
       },
     );
   }
 
   Widget _buildServiceCard(ServiceCategory service, Size size) {
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: size.height * 0.005),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.darkGreen, width: size.width * 0.002),
-        borderRadius: BorderRadius.circular(size.width * 0.03),
+    bool hasSelectedSkill = false;
+    _selectedOptions[service.title]?.forEach((option, data) {
+      if (data.checked) {
+        hasSelectedSkill = true;
+      }
+    });
+    final isExpanded = _expandedCategory == service.title;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color:
+              hasSelectedSkill
+                  ? AppColors.lightGreen.withOpacity(0.6)
+                  : Colors.grey[300]!,
+          width: hasSelectedSkill ? 2 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color:
+                hasSelectedSkill
+                    ? AppColors.lightGreen.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
+            offset: const Offset(0, 2),
+            blurRadius: 8,
+            spreadRadius: hasSelectedSkill ? 1 : 0,
+          ),
+        ],
       ),
-      child: ExpansionTile(
-        title: Text(
-          service.title,
-          style: TextStyle(
-            color: AppColors.lightGreen,
-            fontWeight: FontWeight.bold,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: Colors.transparent,
+            splashColor: AppColors.lightGreen.withOpacity(0.1),
+            highlightColor: AppColors.lightGreen.withOpacity(0.05),
+          ),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.symmetric(
+              horizontal: size.width * 0.04,
+              vertical: size.height * 0.005,
+            ),
+            childrenPadding: EdgeInsets.only(
+              left: size.width * 0.02,
+              right: size.width * 0.02,
+              bottom: size.height * 0.01,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color:
+                    hasSelectedSkill
+                        ? AppColors.lightGreen.withOpacity(0.2)
+                        : Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                _getServiceIcon(service.title),
+                color:
+                    hasSelectedSkill ? AppColors.lightGreen : Colors.grey[600],
+                size: 20,
+              ),
+            ),
+            title: Text(
+              service.title,
+              style: TextStyle(
+                color:
+                    hasSelectedSkill
+                        ? AppColors.lightGreen
+                        : AppColors.darkGreen,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                fontFamily: 'Outfit-SemiBold',
+              ),
+            ),
+            trailing: AnimatedRotation(
+              turns: isExpanded ? 0.5 : 0,
+              duration: const Duration(milliseconds: 300),
+              child: Icon(
+                Icons.keyboard_arrow_down,
+                color:
+                    hasSelectedSkill ? AppColors.lightGreen : Colors.grey[600],
+              ),
+            ),
+            initiallyExpanded: _expandedCategory == service.title,
+            onExpansionChanged: (expanded) {
+              setState(() {
+                _expandedCategory = expanded ? service.title : null;
+              });
+            },
+            children:
+                service.options.map((option) {
+                  return _buildServiceOption(service.title, option, size);
+                }).toList(),
           ),
         ),
-        initiallyExpanded: _expandedCategory == service.title,
-        onExpansionChanged: (expanded) {
-          setState(() {
-            _expandedCategory = expanded ? service.title : null;
-          });
-        },
-        children:
-            service.options.map((option) {
-              return _buildServiceOption(service.title, option, size);
-            }).toList(),
       ),
     );
+  }
+
+  IconData _getServiceIcon(String serviceTitle) {
+    switch (serviceTitle.toLowerCase()) {
+      case 'indoor plants':
+        return Icons.eco;
+      case 'outdoor plants':
+        return Icons.nature;
+      case 'garden maintenance':
+        return Icons.grass;
+      default:
+        return Icons.local_florist;
+    }
   }
 
   Widget _buildServiceOption(String category, ServiceOption option, Size size) {
@@ -392,29 +499,50 @@ class _SetMyRateState extends State<SetMyRate> {
     );
     final serviceOption = _selectedOptions[category]![option.label]!;
     final controller = _rateControllers[category]![option.label]!;
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: size.width * 0.02,
-        vertical: size.height * 0.002,
+    final hasError = _rateErrors[category]?[option.label] != null;
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: size.height * 0.005),
+      padding: EdgeInsets.all(size.width * 0.03),
+      decoration: BoxDecoration(
+        color:
+            serviceOption.checked
+                ? AppColors.lightGreen.withOpacity(0.05)
+                : Colors.grey[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color:
+              serviceOption.checked
+                  ? AppColors.lightGreen.withOpacity(0.3)
+                  : Colors.grey[200]!,
+        ),
       ),
       child: Row(
         children: [
-          Checkbox(
-            value: serviceOption.checked,
-            activeColor: AppColors.lightGreen,
-            onChanged:
-                _isSubmitting
-                    ? null
-                    : (value) => _onServiceToggled(
-                      category,
-                      option.label,
-                      value,
-                      option.minRate,
-                    ),
+          Transform.scale(
+            scale: 1.2,
+            child: Checkbox(
+              value: serviceOption.checked,
+              activeColor: AppColors.lightGreen,
+              checkColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+              onChanged:
+                  _isSubmitting
+                      ? null
+                      : (value) => _onServiceToggled(
+                        category,
+                        option.label,
+                        value,
+                        option.minRate,
+                      ),
+            ),
           ),
-          Expanded(child: _buildOptionDetails(option)),
+          SizedBox(width: size.width * 0.02),
+          Expanded(child: _buildOptionDetails(option, serviceOption.checked)),
+          SizedBox(width: size.width * 0.03),
           SizedBox(
-            width: size.width * 0.25,
+            width: size.width * 0.28,
             child: _buildRateInput(
               category,
               option.label,
@@ -428,22 +556,38 @@ class _SetMyRateState extends State<SetMyRate> {
     );
   }
 
-  Widget _buildOptionDetails(ServiceOption option) {
+  Widget _buildOptionDetails(ServiceOption option, bool isSelected) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           option.label,
           style: TextStyle(
-            color: AppColors.darkGreen,
+            color: isSelected ? AppColors.darkGreen : Colors.grey[700],
             fontFamily: 'Outfit-Medium',
-            fontSize: 16,
+            fontSize: 15,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          '(Min. rate: \$${option.minRate.toStringAsFixed(2)})',
-          style: TextStyle(color: Colors.grey[500], fontSize: 10),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.lightGreen.withOpacity(0.1)
+                    : Colors.grey[200],
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            'Min: \$${option.minRate.toStringAsFixed(2)}',
+            style: TextStyle(
+              color: isSelected ? AppColors.lightGreen : Colors.grey[600],
+              fontSize: 11,
+              fontFamily: 'Outfit-Regular',
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
       ],
     );
@@ -460,61 +604,131 @@ class _SetMyRateState extends State<SetMyRate> {
         .firstWhere((s) => s.title == category)
         .options
         .firstWhere((o) => o.label == optionLabel);
+    final hasError = _rateErrors[category]?[optionLabel] != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextFormField(
-          style: TextStyle(
-            color: serviceOption.checked ? AppColors.darkGreen : Colors.black54,
-            fontFamily: 'Outfit-Medium',
-            fontSize: 16,
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow:
+                serviceOption.checked
+                    ? [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        offset: const Offset(0, 1),
+                        blurRadius: 3,
+                      ),
+                    ]
+                    : null,
           ),
-          controller: controller,
-          readOnly: !serviceOption.checked || _isSubmitting,
-          enabled: serviceOption.checked && !_isSubmitting,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: _buildInputDecoration(category, optionLabel, size),
-          onChanged:
-              (value) =>
-                  _onRateChanged(category, optionLabel, value, option.minRate),
-        ),
-        if (_rateErrors[category]?[optionLabel] != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(
-              _rateErrors[category]![optionLabel]!,
-              style: TextStyle(
-                color: AppColors.coral,
-                fontSize: 12,
-                fontFamily: 'Outfit-Medium',
+          child: TextFormField(
+            style: TextStyle(
+              color:
+                  serviceOption.checked
+                      ? AppColors.darkGreen
+                      : Colors.grey[400],
+              fontFamily: 'Outfit-SemiBold',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            controller: controller,
+            readOnly: !serviceOption.checked || _isSubmitting,
+            enabled: serviceOption.checked && !_isSubmitting,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: size.height * 0.015,
+                horizontal: size.width * 0.03,
+              ),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 8),
+                child: Text(
+                  '\$',
+                  style: TextStyle(
+                    color:
+                        serviceOption.checked
+                            ? AppColors.darkGreen
+                            : Colors.grey[400],
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              prefixIconConstraints: const BoxConstraints(minWidth: 0),
+              filled: true,
+              fillColor:
+                  serviceOption.checked ? Colors.white : Colors.grey[100],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color:
+                      hasError
+                          ? AppColors.coral
+                          : serviceOption.checked
+                          ? AppColors.lightGreen.withOpacity(0.5)
+                          : Colors.grey[300]!,
+                  width: hasError ? 2 : 1,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color:
+                      hasError
+                          ? AppColors.coral
+                          : serviceOption.checked
+                          ? AppColors.lightGreen.withOpacity(0.5)
+                          : Colors.grey[300]!,
+                  width: hasError ? 2 : 1,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: hasError ? AppColors.coral : AppColors.lightGreen,
+                  width: 2,
+                ),
               ),
             ),
+            onChanged:
+                (value) => _onRateChanged(
+                  category,
+                  optionLabel,
+                  value,
+                  option.minRate,
+                ),
           ),
+        ),
+        if (hasError) ...[
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.coral.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline, color: AppColors.coral, size: 12),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    _rateErrors[category]![optionLabel]!,
+                    style: TextStyle(
+                      color: AppColors.coral,
+                      fontSize: 11,
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
-    );
-  }
-
-  InputDecoration _buildInputDecoration(
-    String category,
-    String option,
-    Size size,
-  ) {
-    final hasError = _rateErrors[category]?[option] != null;
-    final borderColor = hasError ? AppColors.coral : AppColors.darkGreen;
-    return InputDecoration(
-      isDense: true,
-      contentPadding: EdgeInsets.symmetric(
-        vertical: size.height * 0.01,
-        horizontal: size.width * 0.02,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.width * 0.02),
-        borderSide: BorderSide(color: borderColor, width: size.width * 0.003),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.width * 0.02),
-        borderSide: BorderSide(color: borderColor, width: size.width * 0.003),
-      ),
     );
   }
 

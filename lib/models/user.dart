@@ -147,4 +147,45 @@ class User {
               : null,
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'first_name': firstName,
+      'last_name': lastName,
+      'email': email,
+      'status': status,
+      'is_onboarded': isOnboarded,
+      'is_checker_status': isCheckerStatus,
+      'current_step': currentStep,
+      'recent_attempts': recentAttempts,
+      'last_attempt_time': lastAttemptTime,
+      'skills': skills,
+      'coupon_code': couponCode,
+      'tos_accepted': tosAccepted,
+      'country_id': countryId,
+      'state_id': stateId,
+      'city_id': cityId,
+      'zip_code': zipCode,
+      'street_address': streetAddress,
+      'checkr_candidate_id': checkrCandidateId,
+      'stripe_account_id': stripeAccountId,
+      'is_active': isActive,
+      'is_verified': isVerified,
+      'verified_type': verifiedType,
+      'time_zone': timeZone,
+      'created_at': createdAt,
+      'updated_at': updatedAt,
+      'deleted_at': deletedAt,
+      'avg_rating': avgRating,
+      'stripe_customer_id': stripeCustomerId,
+      'role': role,
+      'gender': gender,
+      'date_of_birth': dateOfBirth,
+      'about_me': aboutMe,
+      'experience': experience,
+      'profile_image_id': profileImageId,
+      'password_reset_at': passwordResetAt,
+    };
+  }
 }

@@ -87,6 +87,11 @@ class _SitterOnboardingState extends State<SitterOnboarding>
                 ),
               );
             },
+            onSkip: () {
+              Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => TestScreen()));
+            },
           ),
         ),
       ),

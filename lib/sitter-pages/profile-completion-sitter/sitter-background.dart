@@ -13,6 +13,7 @@ import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -33,6 +34,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
   bool _hasPrefilled = false;
 
   Future<void> _handleNextPressed() async {
+    validateInputs();
+    if (sitterBioError != null || sitterExperienceError != null) {
+      return;
+    }
     setState(() {
       isLoading = true;
     });
@@ -49,6 +54,15 @@ class _SitterBackgroundState extends State<SitterBackground> {
       isLoading = false;
     });
     if (result['success'] == true) {
+      // Fetch updated progress
+      final setupProgress = await _authService.fetchSetupProgress();
+      if (setupProgress['success'] == true && setupProgress['data'] != null) {
+        final steps = context.read<SetupProgressCubit>().state;
+        steps.add('experience');
+        if (mounted) {
+          context.read<SetupProgressCubit>().setCompletedSteps(steps);
+        }
+      }
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -164,6 +178,14 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     ),
                   );
                 },
+                onSkip: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) => RateSkills(userType: widget.userType),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -185,67 +207,34 @@ class _SitterBackgroundState extends State<SitterBackground> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SizedBox(height: screenHeight * 0.01),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.01,
-                                ),
-                                child: TextField(
-                                  controller: sitterBioController,
-                                  maxLines: 4,
-                                  maxLength: 500,
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontFamily: 'Outfit-Thin',
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    hintText:
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextInput(
+                                    placeholder:
                                         'Write a brief bio about your experience with plants.',
-                                    hintStyle: TextStyle(
-                                      color: Color(0xff6C6963),
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Thin',
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.05,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: Color(0xFF304D0A),
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: Color(0xFF304D0A),
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.03,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: Color(0xFF304D0A),
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
+                                    controller: sitterBioController,
+                                    maxLines: 4,
+                                    keyboardType: TextInputType.text,
+                                    hasError: sitterBioError != null,
+                                    errorText: sitterBioError,
                                   ),
-                                ),
+                                ],
                               ),
                               SizedBox(height: screenHeight * 0.01),
-                              CustomTextInput(
-                                placeholder:
-                                    'Enter years of experience (e.g. 3)',
-                                maxLines: 1,
-                                controller: sitterExperienceController,
-                                keyboardType: TextInputType.number,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextInput(
+                                    placeholder:
+                                        'Enter years of experience (e.g. 3)',
+                                    maxLines: 1,
+                                    controller: sitterExperienceController,
+                                    keyboardType: TextInputType.number,
+                                    hasError: sitterExperienceError != null,
+                                    errorText: sitterExperienceError,
+                                  ),
+                                ],
                               ),
                               SizedBox(height: screenHeight * 0.03),
                               // MultipleSelectionField(

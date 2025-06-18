@@ -5,6 +5,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:intl/intl.dart';
 
@@ -692,7 +693,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                   );
                 },
               )
-              : EmptyState(
+              : EmptyStateSitter(
                 title: "No Appointments Yet",
                 subtitle:
                     "Your upcoming appointments will appear here. Start by finding the perfect plant parent to help!",

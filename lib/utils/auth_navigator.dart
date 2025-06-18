@@ -20,12 +20,14 @@ Future<void> checkAuthAndNavigate(
   User? user,
   Duration signInDelay = const Duration(seconds: 5),
   bool loadFromStorage = true,
+  bool isPopable = false,
 }) async {
   final authStorage = AuthStorage();
   if (loadFromStorage) {
     await authStorage.loadFromStorage();
   }
   final accessToken = authStorage.accessToken;
+  print("Retrieved accessToken: $accessToken");
   User? currentUser = user;
   if (accessToken != null && currentUser == null) {
     final authService = AuthService();
@@ -63,7 +65,10 @@ Future<void> checkAuthAndNavigate(
       final screens =
           isSitter
               ? [
-                () => BirthdayScreen(userType: 'Plant Sitter'),
+                () => BirthdayScreen(
+                  userType: 'Plant Sitter',
+                  isPopable: isPopable,
+                ),
                 () => AddresstoCompleteProfile(userType: 'Plant Sitter'),
                 () => SitterBackground(userType: 'Plant Sitter'),
                 () => RateSkills(userType: 'Plant Sitter'),

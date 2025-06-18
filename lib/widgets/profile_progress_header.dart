@@ -8,6 +8,7 @@ class ProfileProgressHeader extends StatelessWidget {
   final int totalSteps;
   final String stepTitle;
   final VoidCallback? onProfileTap;
+  final VoidCallback? onSkip;
 
   const ProfileProgressHeader({
     Key? key,
@@ -16,6 +17,7 @@ class ProfileProgressHeader extends StatelessWidget {
     required this.totalSteps,
     required this.stepTitle,
     this.onProfileTap,
+    this.onSkip,
   }) : super(key: key);
 
   @override
@@ -119,13 +121,33 @@ class ProfileProgressHeader extends StatelessWidget {
                 ),
                 const Spacer(),
 
-                Text(
-                  'Step $currentStep of $totalSteps',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.gray,
-                    fontFamily: 'Outfit-Medium',
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      'Step $currentStep of $totalSteps',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.gray,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                    if (onSkip != null) ...[
+                      SizedBox(width: 12),
+                      GestureDetector(
+                        onTap: onSkip,
+                        child: Text(
+                          'Skip',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.lightGreen,
+                            fontFamily: 'Outfit-Medium',
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.lightGreen,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

@@ -401,8 +401,8 @@ class Validators {
       return 'Bio should not contain any numbers';
     }
 
-    if (value.trim().length < 50) {
-      return 'Bio must be at least 50 characters';
+    if (value.trim().length < 10) {
+      return 'Bio must be at least 10 characters';
     }
 
     if (value.trim().length > 500) {

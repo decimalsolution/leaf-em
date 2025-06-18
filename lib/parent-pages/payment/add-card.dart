@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/services/card_service.dart';
 import 'package:leaf_em/services/stripe_service.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
   final BuildContext parentContext;
@@ -177,6 +178,16 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
             isDefault: isCheckedDefault,
           );
           cardProvider.addCard(newCard);
+
+          // Update SetupProgressCubit for 'card' step
+          final steps = context.read<SetupProgressCubit>().state;
+          if (!steps.contains('card')) {
+            steps.add('card');
+            if (mounted) {
+              context.read<SetupProgressCubit>().setCompletedSteps(steps);
+            }
+          }
+
           Navigator.pop(context);
           ScaffoldMessenger.of(widget.parentContext).showSnackBar(
             SnackBar(

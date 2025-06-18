@@ -6,9 +6,10 @@ import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quiz-timeout-screen.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/quizz-details.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-// ignore: depend_on_referenced_packages
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:leaf_em/services/quiz_service.dart';
+import 'package:leaf_em/sitter-pages/quiz-screens/exhausted-all-attempts-screen.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TestScreen extends StatefulWidget {
   const TestScreen({super.key});
@@ -17,28 +18,121 @@ class TestScreen extends StatefulWidget {
   _TestScreenState createState() => _TestScreenState();
 }
 
-class _TestScreenState extends State<TestScreen> {
+class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
   int _currentQuestionIndex = 0;
   final Map<int, String> _userAnswers = {};
   Timer? _timer;
   int _secondsRemaining = 180;
-  int _attemptsRemaining = 2;
-  int _totalAttemptsRemaining = 6;
+  int _currentAttempts = 0;
+  int _recentAttempts = 0;
+  int _totalAllowedRecentAttempts = 0;
+  bool _alreadyPassed = false;
+  int _totalAttempts = 0;
   DateTime? _lockUntil;
   bool _isLoading = true;
   String? _errorMessage;
+  late AnimationController _fadeController;
+  late AnimationController _pulseController;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _pulseAnimation;
 
   List<Map<String, dynamic>> _questions = [];
 
   @override
   void initState() {
     super.initState();
-    _initializeQuiz();
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _pulseController = AnimationController(
+      duration: const Duration(milliseconds: 1000),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+    );
+    _pulseAnimation = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
+    _pulseController.repeat(reverse: true);
+    _loadAttemptsFromApi();
   }
 
-  Future<void> _initializeQuiz() async {
-    // await _loadAttemptData();
-    await _fetchQuestions();
+  Future<void> _loadAttemptsFromApi() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    final quizService = QuizService();
+    final result = await quizService.fetchQuizAttempts();
+    if (result['success'] == true && result['data'] != null) {
+      final data = result['data'];
+      print('data: $data');
+      setState(() {
+        _currentAttempts = data['current_attempts'] ?? 0;
+        _totalAttempts = data['total_attempts'] ?? 6;
+        _recentAttempts = data['recent_attempts'] ?? 0;
+        _totalAllowedRecentAttempts =
+            data['total_allowed_recent_attempts'] ?? 0;
+        _alreadyPassed = data['already_passed'] ?? false;
+      });
+
+      // Automatically redirect if already passed
+      if (_alreadyPassed) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder:
+                  (context) => MainScreen(userType: 'sitter', initialIndex: 0),
+            ),
+            (route) => false,
+          );
+        });
+        return;
+      }
+
+      print('currentAttempts: $_currentAttempts');
+      print('totalAttempts: $_totalAttempts');
+      print('recentAttempts: $_recentAttempts');
+      print('totalAllowedRecentAttempts: $_totalAllowedRecentAttempts');
+
+      print(
+        'currentAttempts > recentAttempts ${_currentAttempts > _recentAttempts}',
+      );
+      if (_currentAttempts > _totalAttempts) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder: (context) => ExhaustedAllAttemptsScreen(),
+            ),
+            (route) => false,
+          );
+        });
+        return;
+      }
+      if (_recentAttempts >= _totalAllowedRecentAttempts &&
+          _totalAllowedRecentAttempts > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(
+              builder:
+                  (context) => QuizTimeoutScreen(
+                    unlockTime: DateTime.now().add(Duration(hours: 12)),
+                  ),
+            ),
+            (route) => false,
+          );
+        });
+        return;
+      }
+      await _fetchQuestions();
+    } else {
+      setState(() {
+        _isLoading = false;
+        _errorMessage = result['message'] ?? 'Failed to load attempts.';
+      });
+    }
   }
 
   Future<void> _fetchQuestions() async {
@@ -71,86 +165,15 @@ class _TestScreenState extends State<TestScreen> {
         _userAnswers.clear();
         _secondsRemaining = 180;
       });
-      if (_attemptsRemaining > 0 && _totalAttemptsRemaining > 0) {
+      if (_currentAttempts < _totalAttempts) {
         _startTimer();
+        _fadeController.forward();
       }
     } else {
       setState(() {
         _isLoading = false;
         _errorMessage = result['message'] ?? 'Failed to load questions.';
       });
-    }
-  }
-
-  Future<void> _loadAttemptData() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      int attempts = prefs.getInt('quiz_attempts_remaining') ?? 2;
-      int totalAttempts = prefs.getInt('quiz_total_attempts_remaining') ?? 6;
-
-      // Check if all total attempts are exhausted first
-      if (totalAttempts <= 0) {
-        setState(() {
-          _isLoading = false;
-          _attemptsRemaining = 0;
-          _totalAttemptsRemaining = 0;
-        });
-        _navigateToSignInScreen();
-        return;
-      }
-
-      final lockUntilMillis = prefs.getInt('quiz_lock_until');
-      if (lockUntilMillis != null) {
-        final lockUntil = DateTime.fromMillisecondsSinceEpoch(lockUntilMillis);
-        if (lockUntil.isBefore(DateTime.now())) {
-          // Time-based lock expired, reset attempts
-          await _resetTimeBasedAttempts();
-        } else if (attempts <= 0) {
-          // Still in time-lock period
-          setState(() {
-            _isLoading = false;
-            _attemptsRemaining = 0;
-            _totalAttemptsRemaining = totalAttempts;
-            _lockUntil = lockUntil;
-          });
-          if (totalAttempts > 0) {
-            _navigateToMainScreen();
-          } else {
-            _navigateToSignInScreen();
-          }
-          return;
-        } else {
-          setState(() {
-            _attemptsRemaining = attempts;
-            _totalAttemptsRemaining = totalAttempts;
-            _lockUntil = lockUntil;
-          });
-        }
-      } else {
-        setState(() {
-          _attemptsRemaining = attempts;
-          _totalAttemptsRemaining = totalAttempts;
-        });
-      }
-
-      setState(() {
-        _isLoading = false;
-      });
-
-      if (_attemptsRemaining > 0 && _totalAttemptsRemaining > 0) {
-        _startTimer();
-      } else if (_totalAttemptsRemaining <= 0) {
-        _navigateToSignInScreen();
-      } else {
-        await _lockQuizAndNavigate();
-      }
-    } catch (e) {
-      setState(() {
-        _attemptsRemaining = 2;
-        _totalAttemptsRemaining = 6;
-        _isLoading = false;
-      });
-      _startTimer();
     }
   }
 
@@ -168,63 +191,28 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   Future<void> _saveAttemptData() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('quiz_attempts_remaining', _attemptsRemaining);
-      await prefs.setInt(
-        'quiz_total_attempts_remaining',
-        _totalAttemptsRemaining,
-      );
-
-      if (_lockUntil != null) {
-        await prefs.setInt(
-          'quiz_lock_until',
-          _lockUntil!.millisecondsSinceEpoch,
-        );
-      } else if (_attemptsRemaining <= 0) {
-        _lockUntil = DateTime.now().add(Duration(hours: 12));
-        await prefs.setInt(
-          'quiz_lock_until',
-          _lockUntil!.millisecondsSinceEpoch,
-        );
-      }
-    } catch (e) {
-      print('Error saving attempt data: $e');
-    }
+    // This method is removed as per the instructions
   }
 
   Future<void> _resetTimeBasedAttempts() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setInt('quiz_attempts_remaining', 2);
-      await prefs.remove('quiz_lock_until');
-      setState(() {
-        _attemptsRemaining = 2;
-        _lockUntil = null;
-      });
-    } catch (e) {
-      print('Error resetting quiz availability: $e');
-    }
+    // This method is removed as per the instructions
   }
 
   Future<bool> _decrementAttempts() async {
-    if (_totalAttemptsRemaining <= 0) return true;
+    if (_totalAttempts == _currentAttempts) return true;
 
     setState(() {
-      _attemptsRemaining--;
-      _totalAttemptsRemaining--;
+      _currentAttempts = _currentAttempts + 1;
     });
 
-    await _saveAttemptData();
-
-    // Check if all total attempts are exhausted
-    if (_totalAttemptsRemaining <= 0) {
-      _navigateToSignInScreen();
-      return true;
-    }
+    // // Check if all total attempts are exhausted
+    // if (_totalAttempts == _currentAttempts) {
+    //   _navigateToSignInScreen();
+    //   return true;
+    // }
 
     // Check if current time-based attempts are exhausted
-    if (_attemptsRemaining <= 0) {
+    if (_currentAttempts == _totalAttempts) {
       await _lockQuizAndNavigate();
       return true;
     }
@@ -235,56 +223,76 @@ class _TestScreenState extends State<TestScreen> {
   Future<void> _lockQuizAndNavigate() async {
     setState(() {
       _lockUntil = DateTime.now().add(Duration(hours: 12));
-      _attemptsRemaining = 0;
+      _currentAttempts = 0;
     });
-    await _saveAttemptData();
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
           (context) => AlertDialog(
-            title: Center(
-              child: Text(
-                'Quiz Attempts Exhausted',
-                style: TextStyle(
-                  color: AppColors.coral,
-                  fontSize: 18,
-                  fontFamily: 'Unbounded',
-                ),
-              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
             ),
-            content: Text(
-              'You have used your 2 attempts. You can try again in 12 hours.\n\nTotal attempts remaining: $_totalAttemptsRemaining',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.darkGray,
-                fontFamily: 'Outfit-Medium',
-                fontSize: 16,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              QuizTimeoutScreen(unlockTime: _lockUntil!),
-                    ),
-                    (route) => false,
-                  );
-                },
-                child: Text(
-                  'OK',
-                  style: TextStyle(
-                    color: AppColors.coral,
-                    fontFamily: 'Outfit-Bold',
-                    fontSize: 16,
+            backgroundColor: Colors.white,
+            contentPadding: EdgeInsets.all(screenWidth * 0.06),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.yellow.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  child: Icon(
+                    Icons.schedule_rounded,
+                    size: screenWidth * 0.12,
+                    color: AppColors.yellow,
                   ),
                 ),
-              ),
-            ],
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'Quiz Attempts Exhausted',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Bold',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  'You have used your $_totalAllowedRecentAttempts attempts. You can try again in 12 hours.\n\nTotal attempts remaining: ${_totalAttempts - _currentAttempts}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 16,
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                CustomButton(
+                  text: 'UNDERSTOOD',
+                  onPressed: () {
+                    Navigator.pop(context);
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder:
+                            (context) =>
+                                QuizTimeoutScreen(unlockTime: _lockUntil!),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  backgroundColor: AppColors.mediumGreen,
+                ),
+              ],
+            ),
           ),
     );
   }
@@ -307,46 +315,66 @@ class _TestScreenState extends State<TestScreen> {
     );
 
     // Only show this dialog if total attempts are truly exhausted
-    if (_totalAttemptsRemaining <= 0) {
+    if (_totalAttempts <= 0) {
+      final screenWidth = MediaQuery.of(context).size.width;
+      final screenHeight = MediaQuery.of(context).size.height;
+
       showDialog(
         context: context,
         barrierDismissible: false,
         builder:
             (context) => AlertDialog(
-              title: Center(
-                child: Text(
-                  'All Quiz Attempts Exhausted',
-                  style: TextStyle(
-                    color: AppColors.coral,
-                    fontSize: 18,
-                    fontFamily: 'Unbounded',
-                  ),
-                ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(screenWidth * 0.05),
               ),
-              content: Text(
-                'You have used all 6 of your quiz attempts. Please contact support for assistance.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: AppColors.darkGray,
-                  fontFamily: 'Outfit-Medium',
-                  fontSize: 16,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  child: Text(
-                    'OK',
-                    style: TextStyle(
+              backgroundColor: Colors.white,
+              contentPadding: EdgeInsets.all(screenWidth * 0.06),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.coral.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(50),
+                    ),
+                    child: Icon(
+                      Icons.block_rounded,
+                      size: screenWidth * 0.12,
                       color: AppColors.coral,
-                      fontFamily: 'Outfit-Bold',
-                      fontSize: 16,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: screenHeight * 0.02),
+                  Text(
+                    'All Quiz Attempts Exhausted',
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 20,
+                      fontFamily: 'Unbounded-Bold',
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: screenHeight * 0.01),
+                  Text(
+                    'You have used all 6 of your quiz attempts. Please contact support for assistance.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.gray,
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 16,
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.03),
+                  CustomButton(
+                    text: 'CONTACT SUPPORT',
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    backgroundColor: AppColors.coral,
+                  ),
+                ],
+              ),
             ),
       );
     }
@@ -355,6 +383,8 @@ class _TestScreenState extends State<TestScreen> {
   @override
   void dispose() {
     _timer?.cancel();
+    _fadeController.dispose();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -365,70 +395,95 @@ class _TestScreenState extends State<TestScreen> {
   }
 
   void _nextQuestion() {
+    _fadeController.reset();
     if (_currentQuestionIndex < _questions.length - 1) {
       setState(() {
         _currentQuestionIndex++;
       });
+      _fadeController.forward();
     } else {
       _showResults(context);
     }
   }
 
+  void _previousQuestion() {
+    if (_currentQuestionIndex > 0) {
+      _fadeController.reset();
+      setState(() {
+        _currentQuestionIndex--;
+      });
+      _fadeController.forward();
+    }
+  }
+
   void _showTimeUpDialog(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
           (context) => AlertDialog(
-            title: Text(
-              'Time Up!',
-              style: TextStyle(
-                color: AppColors.coral,
-                fontSize: 18,
-                fontFamily: 'Unbounded-Bold',
-              ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
             ),
-            content: Text(
-              'Your time has expired. Let\'s see how you did.',
-              style: TextStyle(
-                color: AppColors.darkGray,
-                fontFamily: 'Outfit-Medium',
-                fontSize: 16,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  _showResults(context);
-                },
-                child: Text(
-                  'View Results',
-                  style: TextStyle(
+            backgroundColor: Colors.white,
+            contentPadding: EdgeInsets.all(screenWidth * 0.06),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.coral.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  child: Icon(
+                    Icons.access_time_filled,
+                    size: screenWidth * 0.12,
                     color: AppColors.coral,
-                    fontFamily: 'Outfit-Bold',
-                    fontSize: 16,
                   ),
                 ),
-              ),
-            ],
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'Time\'s Up!',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 22,
+                    fontFamily: 'Unbounded-Bold',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  'Your time has expired. Let\'s see how you performed in the quiz.',
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 16,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                CustomButton(
+                  text: 'VIEW RESULTS',
+                  onPressed: () {
+                    Navigator.pop(context);
+                    _showResults(context);
+                  },
+                  backgroundColor: AppColors.coral,
+                ),
+              ],
+            ),
           ),
     );
   }
 
   Future<void> _restartQuiz() async {
     Navigator.pop(context);
-    // Remove this line to prevent double decrement:
-    // bool wasHandled = await _decrementAttempts();
-    // if (wasHandled) return;
-    setState(() {
-      _currentQuestionIndex = 0;
-      _userAnswers.clear();
-      _secondsRemaining = 180; // Reset to initial value
-    });
-
-    _timer?.cancel();
-    _startTimer();
+    await _loadAttemptsFromApi();
   }
 
   void _showResults(BuildContext context) async {
@@ -443,9 +498,6 @@ class _TestScreenState extends State<TestScreen> {
     double percentage = (score / _questions.length) * 100;
     int wrongAnswers = _questions.length - score;
     bool isPassing = percentage >= 80;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('quiz_score', score);
-    await prefs.setDouble('quiz_percentage', percentage);
 
     // Prepare answers payload for submission
     List<Map<String, String>> answersPayload = [];
@@ -590,8 +642,10 @@ class _TestScreenState extends State<TestScreen> {
     }
 
     // Capture attempts BEFORE decrement for dialog logic
-    int attemptsBefore = _attemptsRemaining;
-    int totalAttemptsBefore = _totalAttemptsRemaining;
+    int attemptsBefore = _currentAttempts;
+    int totalAttemptsBefore = _totalAttempts;
+    int recentAttemptsBefore = _recentAttempts;
+    int totalAllowedRecentAttemptsBefore = _totalAllowedRecentAttempts;
 
     if (!isPassing) {
       // Only decrement if the user failed
@@ -607,186 +661,274 @@ class _TestScreenState extends State<TestScreen> {
     String buttonText =
         isPassing
             ? 'DONE'
-            : (attemptsBefore > 1
+            : (recentAttemptsBefore < totalAllowedRecentAttemptsBefore
                 ? 'RETAKE QUIZ'
-                : totalAttemptsBefore <= 1
+                : attemptsBefore == totalAttemptsBefore
                 ? 'SIGN IN'
-                : 'VIEW MAIN SCREEN');
+                : 'TRY AGAIN');
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder:
-          (context) => AlertDialog(
+          (context) => Dialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.05),
+              borderRadius: BorderRadius.circular(20),
             ),
-            contentPadding: EdgeInsets.all(screenWidth * 0.05),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Quiz Completed!',
-                  style: TextStyle(
-                    color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Medium',
-                    fontSize: 24,
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Text(
-                  isPassing
-                      ? 'Here\'s how you performed in the quiz.'
-                      : _attemptsRemaining > 0
-                      ? 'You need to score at least 80% to get appointments. ($_attemptsRemaining attempts remaining now, $_totalAttemptsRemaining total attempts remaining)'
-                      : _totalAttemptsRemaining <= 0
-                      ? 'You have used all 6 quiz attempts. Please contact support for assistance.'
-                      : 'You need to score at least 80% to get appointments. No attempts remaining for 12 hours. ($_totalAttemptsRemaining total attempts remaining)',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontFamily: 'Outfit-Light',
-                    fontSize: 16,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Stack(
-                  alignment: Alignment.center,
+            backgroundColor: Colors.white,
+            insetPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 40),
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: screenHeight * 0.85,
+                maxWidth: screenWidth * 0.9,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      height: screenHeight * 0.18,
-                      width: screenWidth * 0.4,
-                      child: CircularProgressIndicator(
-                        value: percentage / 100,
-                        strokeWidth: screenWidth * 0.025,
-                        backgroundColor: Colors.grey[300],
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          isPassing ? AppColors.lightGreen : AppColors.coral,
+                    // Compact Header
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors:
+                              isPassing
+                                  ? [
+                                    AppColors.lightGreen,
+                                    AppColors.mediumGreen,
+                                  ]
+                                  : [AppColors.coral, AppColors.primaryButton],
+                        ),
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(20),
+                          topRight: Radius.circular(20),
                         ),
                       ),
-                    ),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '${percentage.toInt()}%',
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontFamily: 'Outfit-Bold',
-                            color: AppColors.coral,
+                      child: Column(
+                        children: [
+                          Icon(
+                            isPassing
+                                ? Icons.celebration_rounded
+                                : Icons.try_sms_star_rounded,
+                            size: 40,
+                            color: Colors.white,
                           ),
-                        ),
-                        Text(
-                          'YOUR SCORE',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.black,
-                            fontFamily: 'Outfit-Bold',
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildStatBox(
-                      icon: Icons.check_circle,
-                      iconColor: Colors.green,
-                      value: '100%',
-                      label: 'Completion',
-                      height: statBoxHeight,
-                      width: statBoxWidth,
-                    ),
-                    _buildStatBox(
-                      icon: Icons.question_answer,
-                      iconColor: Colors.cyan,
-                      value: '${_questions.length}',
-                      label: 'Total Questions',
-                      height: statBoxHeight,
-                      width: statBoxWidth,
-                    ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildStatBox(
-                      icon: Icons.check,
-                      iconColor: Colors.red,
-                      value: '$score',
-                      label: 'Correct',
-                      height: statBoxHeight,
-                      width: statBoxWidth,
-                    ),
-                    _buildStatBox(
-                      icon: Icons.close,
-                      iconColor: Colors.brown,
-                      value: '$wrongAnswers',
-                      label: 'Wrong',
-                      height: statBoxHeight,
-                      width: statBoxWidth,
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: EdgeInsets.only(top: screenHeight * 0.02),
-                  child: CustomButton(
-                    text: buttonText,
-                    onPressed: () {
-                      if (isPassing) {
-                        Navigator.pop(context);
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder:
-                                (context) => MainScreen(
-                                  userType: 'sitter',
-                                  initialIndex: 0,
-                                ),
-                          ),
-                        );
-                      } else if (_attemptsRemaining > 0 &&
-                          _totalAttemptsRemaining > 0) {
-                        _restartQuiz();
-                      } else if (_totalAttemptsRemaining <= 0) {
-                        Navigator.pop(context);
-                        _navigateToSignInScreen();
-                      } else {
-                        Navigator.pop(context);
-                        _lockQuizAndNavigate();
-                      }
-                    },
-                  ),
-                ),
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder:
-                            (context) => QuizDetails(
-                              questions: _questions,
-                              userAnswers: _userAnswers,
+                          SizedBox(height: 8),
+                          Text(
+                            isPassing ? 'Congratulations!' : 'Quiz Completed!',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'Unbounded-Bold',
+                              fontSize: 18,
                             ),
+                          ),
+                        ],
                       ),
-                    );
-                  },
-                  child: Text(
-                    'View Result Detail',
-                    style: TextStyle(
-                      color: AppColors.coral,
-                      decoration: TextDecoration.underline,
-                      decorationStyle: TextDecorationStyle.solid,
-                      decorationColor: AppColors.coral,
-                      fontFamily: 'Outfit-Bold',
-                      fontSize: 16,
                     ),
-                  ),
+
+                    // Content Section
+                    Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          // Compact Score Circle
+                          Container(
+                            margin: EdgeInsets.only(bottom: 16),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                SizedBox(
+                                  height: 100,
+                                  width: 100,
+                                  child: CircularProgressIndicator(
+                                    value: percentage / 100,
+                                    strokeWidth: 6,
+                                    backgroundColor: Colors.grey[200],
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      isPassing
+                                          ? AppColors.lightGreen
+                                          : AppColors.coral,
+                                    ),
+                                  ),
+                                ),
+                                Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${percentage.toInt()}%',
+                                      style: TextStyle(
+                                        fontSize: 24,
+                                        fontFamily: 'Unbounded-Bold',
+                                        color:
+                                            isPassing
+                                                ? AppColors.darkGreen
+                                                : AppColors.coral,
+                                      ),
+                                    ),
+                                    Text(
+                                      'SCORE',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppColors.gray,
+                                        fontFamily: 'Outfit-Bold',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Compact Status Message
+                          Container(
+                            padding: EdgeInsets.all(12),
+                            margin: EdgeInsets.only(bottom: 16),
+                            decoration: BoxDecoration(
+                              color:
+                                  isPassing
+                                      ? AppColors.lightGreen.withOpacity(0.1)
+                                      : AppColors.coral.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color:
+                                    isPassing
+                                        ? AppColors.lightGreen
+                                        : AppColors.coral,
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              isPassing
+                                  ? 'Excellent! You\'ve passed the quiz and can now receive appointments.'
+                                  : _currentAttempts > 0
+                                  ? 'You need 80% to get appointments.\n$_currentAttempts attempts left, $_totalAttempts total remaining.'
+                                  : _totalAttempts <= 0
+                                  ? 'All 6 quiz attempts used. Contact support for assistance.'
+                                  : 'You need 80% to get appointments.\nNo attempts left for 12 hours. ($_totalAttempts total remaining)',
+                              style: TextStyle(
+                                color:
+                                    isPassing
+                                        ? AppColors.darkGreen
+                                        : AppColors.coral,
+                                fontFamily: 'Outfit-Medium',
+                                fontSize: 12,
+                                height: 1.3,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+
+                          // Compact Stats Row
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              _buildCompactStat(
+                                icon: Icons.quiz_rounded,
+                                iconColor: AppColors.turquoise,
+                                value: '${_questions.length}',
+                                label: 'Questions',
+                              ),
+                              _buildCompactStat(
+                                icon: Icons.check_circle_rounded,
+                                iconColor: AppColors.lightGreen,
+                                value: '$score',
+                                label: 'Correct',
+                              ),
+                              _buildCompactStat(
+                                icon: Icons.cancel_rounded,
+                                iconColor: AppColors.coral,
+                                value: '$wrongAnswers',
+                                label: 'Wrong',
+                              ),
+                              _buildCompactStat(
+                                icon: Icons.schedule_rounded,
+                                iconColor: AppColors.yellow,
+                                value: '${(180 - _secondsRemaining) ~/ 60}m',
+                                label: 'Time',
+                              ),
+                            ],
+                          ),
+
+                          SizedBox(height: 20),
+
+                          // Action Buttons
+                          CustomButton(
+                            text: buttonText,
+                            backgroundColor:
+                                isPassing
+                                    ? AppColors.lightGreen
+                                    : AppColors.primaryButton,
+                            height: 44,
+                            onPressed: () {
+                              if (isPassing) {
+                                // Update SetupProgressCubit for 'quiz' step
+                                final steps =
+                                    context.read<SetupProgressCubit>().state;
+                                if (!steps.contains('quiz')) {
+                                  steps.add('quiz');
+                                  if (mounted) {
+                                    context
+                                        .read<SetupProgressCubit>()
+                                        .setCompletedSteps(steps);
+                                  }
+                                }
+                                Navigator.pop(context);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => MainScreen(
+                                          userType: 'sitter',
+                                          initialIndex: 0,
+                                        ),
+                                  ),
+                                );
+                              } else if (_currentAttempts > 0 &&
+                                  _totalAttempts > 0) {
+                                _restartQuiz();
+                              } else if (_totalAttempts <= 0) {
+                                Navigator.pop(context);
+                                _navigateToSignInScreen();
+                              } else {
+                                Navigator.pop(context);
+                                _lockQuizAndNavigate();
+                              }
+                            },
+                          ),
+
+                          SizedBox(height: 8),
+
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => QuizDetails(
+                                        questions: _questions,
+                                        userAnswers: _userAnswers,
+                                      ),
+                                ),
+                              );
+                            },
+                            child: Text(
+                              'View Detailed Results',
+                              style: TextStyle(
+                                color: AppColors.darkGreen,
+                                decoration: TextDecoration.underline,
+                                decorationColor: AppColors.darkGreen,
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
     );
@@ -802,32 +944,57 @@ class _TestScreenState extends State<TestScreen> {
   }) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
-    return SizedBox(
+    return Container(
       height: height,
       width: width,
-      child: Container(
-        padding: EdgeInsets.all(screenWidth * 0.02),
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey[300]!),
-          borderRadius: BorderRadius.circular(screenWidth * 0.02),
+      margin: EdgeInsets.symmetric(horizontal: 4),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, AppColors.cream.withOpacity(0.3)],
         ),
+        borderRadius: BorderRadius.circular(screenWidth * 0.04),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.3),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.03),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, color: iconColor, size: screenWidth * 0.06),
-                SizedBox(width: screenWidth * 0.02),
-                Text(value, style: TextStyle(fontSize: 16)),
-              ],
+            Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(25),
+              ),
+              child: Icon(icon, color: iconColor, size: screenWidth * 0.05),
             ),
-            SizedBox(height: screenHeight * 0.01),
+            SizedBox(height: screenHeight * 0.008),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.005),
             Text(
               label,
               style: TextStyle(
-                fontSize: 14,
-                color: AppColors.darkGray,
+                fontSize: 12,
+                color: AppColors.gray,
                 fontFamily: 'Outfit-Medium',
               ),
               textAlign: TextAlign.center,
@@ -838,6 +1005,45 @@ class _TestScreenState extends State<TestScreen> {
     );
   }
 
+  Widget _buildCompactStat({
+    required IconData icon,
+    required Color iconColor,
+    required String value,
+    required String label,
+  }) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Icon(icon, color: iconColor, size: 16),
+        ),
+        SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Bold',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 10,
+            color: AppColors.gray,
+            fontFamily: 'Outfit-Medium',
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -845,9 +1051,45 @@ class _TestScreenState extends State<TestScreen> {
 
     if (_isLoading) {
       return Scaffold(
+        backgroundColor: AppColors.cream,
         body: Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.lightGreen),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                padding: EdgeInsets.all(screenWidth * 0.08),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(screenWidth * 0.05),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.darkGreen.withOpacity(0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.lightGreen,
+                      ),
+                      strokeWidth: 3,
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+                    Text(
+                      'Loading Quiz...',
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -855,17 +1097,57 @@ class _TestScreenState extends State<TestScreen> {
 
     if (_errorMessage != null) {
       return Scaffold(
+        backgroundColor: AppColors.cream,
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                _errorMessage!,
-                style: TextStyle(color: Colors.red, fontSize: 18),
-              ),
-              SizedBox(height: 16),
-              ElevatedButton(onPressed: _fetchQuestions, child: Text('Retry')),
-            ],
+          child: Container(
+            margin: EdgeInsets.all(screenWidth * 0.08),
+            padding: EdgeInsets.all(screenWidth * 0.06),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.coral.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.error_outline_rounded,
+                  size: screenWidth * 0.15,
+                  color: AppColors.coral,
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'Oops! Something went wrong',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  _errorMessage!,
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                CustomButton(
+                  text: 'TRY AGAIN',
+                  onPressed: _fetchQuestions,
+                  backgroundColor: AppColors.lightGreen,
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -873,216 +1155,536 @@ class _TestScreenState extends State<TestScreen> {
 
     if (_questions.isEmpty) {
       return Scaffold(
+        backgroundColor: AppColors.cream,
         body: Center(
-          child: Text(
-            'No quiz questions available.',
-            style: TextStyle(fontSize: 18),
+          child: Container(
+            margin: EdgeInsets.all(screenWidth * 0.08),
+            padding: EdgeInsets.all(screenWidth * 0.06),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(screenWidth * 0.05),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.darkGreen.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.quiz_outlined,
+                  size: screenWidth * 0.15,
+                  color: AppColors.mediumGreen,
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  'No Quiz Available',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontSize: 20,
+                    fontFamily: 'Unbounded-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.01),
+                Text(
+                  'There are no quiz questions available at the moment.',
+                  style: TextStyle(
+                    color: AppColors.gray,
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.darkGreen,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.green),
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
+        title: Text(
+          'Plant Care Quiz',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
         actions: [
-          Padding(
-            padding: EdgeInsets.only(right: 16.0),
-            child: Center(
-              child: Text(
-                'Attempts left: $_attemptsRemaining / $_totalAttemptsRemaining',
-                style: TextStyle(
-                  color: AppColors.darkGray,
-                  fontFamily: 'Outfit-Bold',
-                  fontSize: 16,
+          Container(
+            margin: EdgeInsets.only(right: 16, top: 8, bottom: 8),
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.refresh, color: Colors.white, size: 16),
+                SizedBox(width: 4),
+                Text(
+                  '$_currentAttempts/$_totalAttempts',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Outfit-Bold',
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          // Compact Header Section with Gradient
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [AppColors.darkGreen, AppColors.mediumGreen],
+              ),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.06,
+                vertical: screenHeight * 0.015,
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Progress Info
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _currentQuestionIndex == _questions.length - 1
+                                  ? "Almost Done!"
+                                  : 'Plant Care Quiz',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontFamily: 'Unbounded-Bold',
+                                color: Colors.white,
+                              ),
+                            ),
+                            Text(
+                              "Question ${_currentQuestionIndex + 1} of ${_questions.length}",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontFamily: 'Outfit-Medium',
+                                color: Colors.white.withOpacity(0.8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Timer
+                      AnimatedBuilder(
+                        animation: _pulseAnimation,
+                        builder: (context, child) {
+                          return Transform.scale(
+                            scale:
+                                _secondsRemaining <= 60
+                                    ? _pulseAnimation.value
+                                    : 1.0,
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    _secondsRemaining <= 60
+                                        ? AppColors.coral
+                                        : Colors.white.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow:
+                                    _secondsRemaining <= 60
+                                        ? [
+                                          BoxShadow(
+                                            color: AppColors.coral.withOpacity(
+                                              0.3,
+                                            ),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ]
+                                        : null,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.access_time_rounded,
+                                    color:
+                                        _secondsRemaining <= 60
+                                            ? Colors.white
+                                            : Colors.white.withOpacity(0.9),
+                                    size: 16,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    _formatTime(_secondsRemaining),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color:
+                                          _secondsRemaining <= 60
+                                              ? Colors.white
+                                              : Colors.white.withOpacity(0.9),
+                                      fontFamily: 'Outfit-Bold',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: screenHeight * 0.012),
+                  // Progress Bar
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      value: (_currentQuestionIndex + 1) / _questions.length,
+                      backgroundColor: Colors.white.withOpacity(0.3),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.yellow,
+                      ),
+                      minHeight: 6,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.008),
+                  // Skip Button
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        _timer?.cancel();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder:
+                                (context) => MainScreen(
+                                  userType: 'sitter',
+                                  initialIndex: 0,
+                                ),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        'Skip Quiz',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontFamily: 'Outfit-Medium',
+                          fontSize: 12,
+                          decoration: TextDecoration.underline,
+                          decorationColor: Colors.white.withOpacity(0.9),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // Question Section
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.04,
+                vertical: screenHeight * 0.015,
+              ),
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.darkGreen.withOpacity(0.08),
+                        blurRadius: 15,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      // Compact Question Header
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(screenWidth * 0.04),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.08),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(screenWidth * 0.04),
+                            topRight: Radius.circular(screenWidth * 0.04),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGreen,
+                                borderRadius: BorderRadius.circular(15),
+                              ),
+                              child: Text(
+                                'Q${_currentQuestionIndex + 1}',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Outfit-Bold',
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                _questions[_currentQuestionIndex]['question'],
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Bold',
+                                  fontSize: 16,
+                                  color: AppColors.darkGreen,
+                                  height: 1.2,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Compact Options Section
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(screenWidth * 0.04),
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  itemCount:
+                                      _questions[_currentQuestionIndex]['options']
+                                          .length,
+                                  itemBuilder: (context, index) {
+                                    final option =
+                                        _questions[_currentQuestionIndex]['options'][index];
+                                    final isSelected =
+                                        _userAnswers[_currentQuestionIndex] ==
+                                        option;
+
+                                    return AnimatedContainer(
+                                      duration: Duration(milliseconds: 200),
+                                      margin: EdgeInsets.only(bottom: 8),
+                                      decoration: BoxDecoration(
+                                        color:
+                                            isSelected
+                                                ? AppColors.lightGreen
+                                                    .withOpacity(0.1)
+                                                : Colors.grey[50],
+                                        border: Border.all(
+                                          color:
+                                              isSelected
+                                                  ? AppColors.lightGreen
+                                                  : Colors.grey[300]!,
+                                          width: isSelected ? 2 : 1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow:
+                                            isSelected
+                                                ? [
+                                                  BoxShadow(
+                                                    color: AppColors.lightGreen
+                                                        .withOpacity(0.15),
+                                                    blurRadius: 5,
+                                                    offset: const Offset(0, 1),
+                                                  ),
+                                                ]
+                                                : null,
+                                      ),
+                                      child: RadioListTile<String>(
+                                        value: option,
+                                        groupValue:
+                                            _userAnswers[_currentQuestionIndex],
+                                        onChanged: (value) {
+                                          setState(() {
+                                            _userAnswers[_currentQuestionIndex] =
+                                                value!;
+                                          });
+                                        },
+                                        title: Text(
+                                          option,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color:
+                                                isSelected
+                                                    ? AppColors.darkGreen
+                                                    : AppColors.gray,
+                                            fontFamily: 'Outfit-Medium',
+                                            fontWeight:
+                                                isSelected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.normal,
+                                          ),
+                                        ),
+                                        activeColor: AppColors.lightGreen,
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 4,
+                                        ),
+                                        dense: true,
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+
+                              // Navigation Buttons Row
+                              Row(
+                                children: [
+                                  // Previous Button
+                                  if (_currentQuestionIndex > 0)
+                                    Expanded(
+                                      flex: 1,
+                                      child: Container(
+                                        height: 44,
+                                        margin: EdgeInsets.only(right: 8),
+                                        child: ElevatedButton.icon(
+                                          onPressed: _previousQuestion,
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.white,
+                                            side: BorderSide(
+                                              color: AppColors.lightGreen,
+                                              width: 1,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          icon: Icon(
+                                            Icons.arrow_back_ios,
+                                            size: 16,
+                                            color: AppColors.lightGreen,
+                                          ),
+                                          label: Text(
+                                            'BACK',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: AppColors.lightGreen,
+                                              fontFamily: 'Outfit-Bold',
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+
+                                  // Continue/Finish Button
+                                  Expanded(
+                                    flex: _currentQuestionIndex > 0 ? 2 : 1,
+                                    child: Container(
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        gradient:
+                                            _userAnswers[_currentQuestionIndex] !=
+                                                    null
+                                                ? LinearGradient(
+                                                  colors: [
+                                                    AppColors.primaryButton,
+                                                    AppColors.coral,
+                                                  ],
+                                                )
+                                                : null,
+                                        color:
+                                            _userAnswers[_currentQuestionIndex] ==
+                                                    null
+                                                ? Colors.grey[300]
+                                                : null,
+                                        borderRadius: BorderRadius.circular(12),
+                                        boxShadow:
+                                            _userAnswers[_currentQuestionIndex] !=
+                                                    null
+                                                ? [
+                                                  BoxShadow(
+                                                    color: AppColors
+                                                        .primaryButton
+                                                        .withOpacity(0.2),
+                                                    blurRadius: 5,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ]
+                                                : null,
+                                      ),
+                                      child: ElevatedButton(
+                                        onPressed:
+                                            _userAnswers[_currentQuestionIndex] !=
+                                                    null
+                                                ? _nextQuestion
+                                                : null,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: Colors.transparent,
+                                          shadowColor: Colors.transparent,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _currentQuestionIndex ==
+                                                  _questions.length - 1
+                                              ? 'FINISH'
+                                              : 'CONTINUE',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color:
+                                                _userAnswers[_currentQuestionIndex] !=
+                                                        null
+                                                    ? Colors.white
+                                                    : Colors.grey[600],
+                                            fontFamily: 'Outfit-Bold',
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ],
-      ),
-      body: Padding(
-        padding: EdgeInsets.all(screenWidth * 0.04),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              _currentQuestionIndex == _questions.length - 1
-                  ? "Great, You're Almost done!"
-                  : 'Test your Plant Sitter Skills',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: AppColors.mediumGreen,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Progress',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontFamily: 'Outfit-Bold',
-                        color: AppColors.mediumGreen,
-                      ),
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    Text(
-                      "${_currentQuestionIndex + 1} of ${_questions.length} questions",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Medium',
-                        color: AppColors.lightGreen,
-                      ),
-                    ),
-                  ],
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.02,
-                    vertical: screenHeight * 0.01,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        _secondsRemaining <= 60
-                            ? AppColors.primaryButton
-                            : AppColors.lightGreen,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.01),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.timelapse_sharp,
-                        color: Colors.white,
-                        size: screenWidth * 0.05,
-                      ),
-                      SizedBox(width: screenWidth * 0.01),
-                      Text(
-                        _formatTime(_secondsRemaining),
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontFamily: 'Outfit-Light',
-                          fontWeight:
-                              _secondsRemaining <= 60
-                                  ? FontWeight.bold
-                                  : FontWeight.normal,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            LinearProgressIndicator(
-              value: (_currentQuestionIndex + 1) / _questions.length,
-              borderRadius: BorderRadius.circular(screenWidth * 0.03),
-              backgroundColor: Colors.grey.shade300,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.yellow),
-              minHeight: 5,
-            ),
-            SizedBox(height: screenHeight * 0.03),
-            Expanded(
-              child: Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.04,
-                  vertical: screenHeight * 0.02,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.shade300,
-                      spreadRadius: 2,
-                      blurRadius: 5,
-                    ),
-                  ],
-                ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "${_currentQuestionIndex + 1}. ${_questions[_currentQuestionIndex]['question']}",
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Bold',
-                          fontSize: 18,
-                          color: AppColors.mediumGreen,
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      ..._questions[_currentQuestionIndex]['options']
-                          .map<Widget>(
-                            (option) => RadioListTile<String>(
-                              value: option,
-                              groupValue: _userAnswers[_currentQuestionIndex],
-                              onChanged: (value) {
-                                setState(() {
-                                  _userAnswers[_currentQuestionIndex] = value!;
-                                });
-                              },
-                              title: Text(
-                                option,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColors.darkGray,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                              activeColor: AppColors.coral,
-                            ),
-                          )
-                          .toList(),
-                      Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.04),
-                        child: ElevatedButton(
-                          onPressed:
-                              _userAnswers[_currentQuestionIndex] != null
-                                  ? _nextQuestion
-                                  : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryButton,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                screenWidth * 0.03,
-                              ),
-                            ),
-                            minimumSize: Size(
-                              double.infinity,
-                              screenHeight * 0.06,
-                            ),
-                          ),
-                          child: Text(
-                            _currentQuestionIndex == _questions.length - 1
-                                ? 'FINISH'
-                                : 'CONTINUE',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              color: Colors.white,
-                              fontFamily: 'Outfit-Bold',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

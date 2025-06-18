@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -9,6 +10,8 @@ import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RateSkills extends StatefulWidget {
   final String userType;
@@ -281,6 +284,15 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
       }, 'leaf_em_service');
 
       if (result['success'] == true) {
+        // Fetch updated progress
+        final setupProgress = await _authService.fetchSetupProgress();
+        if (setupProgress['success'] == true && setupProgress['data'] != null) {
+          final steps = context.read<SetupProgressCubit>().state;
+          steps.add('leaf_em_service');
+          if (mounted) {
+            context.read<SetupProgressCubit>().setCompletedSteps(steps);
+          }
+        }
         _navigateToNextScreen();
       } else {
         _showErrorMessage(result['message'] ?? 'Profile update failed');
@@ -364,6 +376,14 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                   builder:
                       (context) =>
                           SitterProfile(userType: '', isLimitedView: true),
+                ),
+              );
+            },
+            onSkip: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) => SitterOnboarding(userType: widget.userType),
                 ),
               );
             },

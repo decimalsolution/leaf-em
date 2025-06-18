@@ -19,15 +19,18 @@ import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
   final bool? popAfterComplete;
+  final bool? isPopable;
 
   const BirthdayScreen({
     super.key,
     required this.userType,
     this.popAfterComplete = false,
+    this.isPopable = false,
   });
 
   @override
@@ -337,6 +340,15 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       isLoading = false;
     });
     if (result['success']) {
+      // Fetch updated progress
+      final setupProgress = await _authService.fetchSetupProgress();
+      if (setupProgress['success'] == true && setupProgress['data'] != null) {
+        final steps = context.read<SetupProgressCubit>().state;
+        steps.add('personal_info');
+        if (mounted) {
+          context.read<SetupProgressCubit>().setCompletedSteps(steps);
+        }
+      }
       if (widget.popAfterComplete == true) {
         Navigator.of(context).pop();
       } else {
@@ -391,7 +403,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           _hasPrefilled = true;
         }
         return PopScope(
-          canPop: widget.popAfterComplete == true ? true : false,
+          canPop: widget.isPopable == true ? true : false,
           child: Scaffold(
             resizeToAvoidBottomInset: true,
             appBar: PreferredSize(
@@ -409,6 +421,16 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                             (context) => Parentprofile(
                               userType: '',
                               isLimitedView: true,
+                            ),
+                      ),
+                    );
+                  },
+                  onSkip: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder:
+                            (context) => AddresstoCompleteProfile(
+                              userType: widget.userType,
                             ),
                       ),
                     );

@@ -12,6 +12,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/parentprofile.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/utils/global_variables.dart';
@@ -21,6 +22,8 @@ import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
   final String userType;
@@ -318,16 +321,38 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       final response = await dio.get(
         url,
         options: Options(
-          headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+          headers: {'User-Agent': 'LeafemFlutter/1.0 (contact@leafem.com)'},
         ),
       );
       print("response: ${response.data}");
       if (response.statusCode == 200) {
         final data = response.data;
         final address = data['display_name'] ?? 'Unknown address';
+        final addressDetails = data['address'] ?? {};
+        // Extract fields
+        final street1 = [
+          addressDetails['house_number'],
+          addressDetails['road'],
+        ].where((e) => e != null && e.toString().trim().isNotEmpty).join(' ');
+        final street2 = [
+          addressDetails['neighbourhood'],
+          addressDetails['suburb'],
+        ].where((e) => e != null && e.toString().trim().isNotEmpty).join(', ');
+        final city =
+            addressDetails['city'] ??
+            addressDetails['town'] ??
+            addressDetails['village'] ??
+            '';
+        final state = addressDetails['state'] ?? '';
+        final zip = addressDetails['postcode'] ?? '';
         if (!mounted) return;
         setState(() {
           addnewaddressController.text = address;
+          street1Controller.text = street1;
+          street2Controller.text = street2;
+          cityController.text = city;
+          zipCodeController.text = zip;
+          selectedState = state;
         });
       } else {
         throw Exception('Failed to reverse geocode');
@@ -362,7 +387,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       final response = await dio.get(
         url,
         options: Options(
-          headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+          headers: {'User-Agent': 'LeafemFlutter/1.0 (contact@leafem.com)'},
         ),
       );
       if (response.statusCode == 200) {
@@ -557,6 +582,23 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       builder:
                           (context) =>
                               SitterProfile(userType: '', isLimitedView: true),
+                    ),
+                  );
+            },
+            onSkip: () {
+              widget.userType == 'Plant Parent'
+                  ? Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: "parent", initialIndex: 0),
+                    ),
+                  )
+                  : Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              SitterBackground(userType: widget.userType),
                     ),
                   );
             },
@@ -1063,6 +1105,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             '${street1Controller.text} ${street2Controller.text} ${apartmentNumberController.text}',
         'country': 'US',
       };
+
+      if (entryInstructionsController.text.isEmpty) {
+        addressData.remove('special_instructions');
+      }
+
       final result = await _authService.completeProfile(
         addressData,
         widget.userType == 'Plant Parent' ? 'address' : 'service_area',
@@ -1071,6 +1118,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _isLoading = false;
       });
       if (result['success']) {
+        // Fetch updated progress
+        final setupProgress = await _authService.fetchSetupProgress();
+        if (setupProgress['success'] == true && setupProgress['data'] != null) {
+          final steps = context.read<SetupProgressCubit>().state;
+          steps.add(
+            widget.userType == 'Plant Parent' ? 'address' : 'service_area',
+          );
+          if (mounted) {
+            context.read<SetupProgressCubit>().setCompletedSteps(steps);
+          }
+        }
         if (widget.userType == 'Plant Parent') {
           final double screenWidth = MediaQuery.of(context).size.width;
           final double screenHeight = MediaQuery.of(context).size.height;

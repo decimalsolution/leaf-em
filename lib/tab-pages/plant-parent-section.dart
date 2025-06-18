@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 
 class PlantParentSection extends StatefulWidget {
@@ -33,10 +40,51 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 32),
-          // Quick Action Card for Book Appointment
+
+          // Onboarding Checklist Card (moved above)
+          BlocBuilder<SetupProgressCubit, List<String>>(
+            builder: (context, completedSteps) {
+              final checklistItems = [
+                {
+                  'title': 'Profile Information',
+                  'subtitle': 'Tell us about yourself',
+                  'icon': Icons.person_outline,
+                  'step': 'personal_info',
+                },
+                {
+                  'title': 'Add Address',
+                  'subtitle': 'Where you need plant care',
+                  'icon': Icons.location_on_outlined,
+                  'step': 'address',
+                },
+              ];
+              final completedCount =
+                  checklistItems
+                      .where((item) => completedSteps.contains(item['step']))
+                      .length;
+              // Only show onboarding card if not all steps are completed
+              if (completedCount < checklistItems.length) {
+                return Column(
+                  children: [
+                    _buildOnboardingCard(
+                      context,
+                      checklistItems,
+                      completedSteps,
+                      completedCount,
+                    ),
+                    const SizedBox(height: 32),
+                  ],
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+
+          // Book Appointment Card (moved below onboarding)
           _buildQuickActionCard(context),
 
           const SizedBox(height: 32),
+
           // Services Grid
           _buildServicesGrid(context),
         ],
@@ -217,6 +265,208 @@ class _PlantParentSectionState extends State<PlantParentSection> {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildOnboardingCard(
+    BuildContext context,
+    List<Map<String, dynamic>> checklistItems,
+    List<String> completedSteps,
+    int completedCount,
+  ) {
+    final size = MediaQuery.of(context).size;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size.width * 0.04),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: EdgeInsets.all(size.width * 0.05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(size.width * 0.025),
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(size.width * 0.02),
+                ),
+                child: Icon(
+                  Icons.checklist,
+                  color: AppColors.darkGreen,
+                  size: size.width * 0.05,
+                ),
+              ),
+              SizedBox(width: size.width * 0.03),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Setup Progress',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-SemiBold',
+                        color: Colors.black,
+                      ),
+                    ),
+                    Text(
+                      '$completedCount of ${checklistItems.length} completed',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'Outfit-Medium',
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  CircularProgressIndicator(
+                    value: completedCount / checklistItems.length.toDouble(),
+                    backgroundColor: Colors.grey[200],
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.lightGreen,
+                    ),
+                    strokeWidth: 3,
+                  ),
+                  Text(
+                    '${((completedCount / checklistItems.length.toDouble()) * 100).toInt()}%',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: 'Outfit-SemiBold',
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: size.height * 0.02),
+          ...checklistItems.map((item) {
+            void Function()? onTap;
+            switch (item['step']) {
+              case 'personal_info':
+                onTap = () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => BirthdayScreen(
+                            userType: 'Plant Parent',
+                            popAfterComplete: true,
+                            isPopable: true,
+                          ),
+                    ),
+                  );
+                };
+                break;
+              case 'address':
+                onTap = () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => AddresstoCompleteProfile(
+                            userType: 'Plant Parent',
+                          ),
+                    ),
+                  );
+                };
+                break;
+            }
+            return GestureDetector(
+              onTap: onTap,
+              child: _buildModernChecklistItem(context, {
+                ...item,
+                'completed': completedSteps.contains(item['step']),
+              }),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildModernChecklistItem(
+    BuildContext context,
+    Map<String, dynamic> item,
+  ) {
+    final size = MediaQuery.of(context).size;
+    final bool isCompleted = item['completed'] as bool;
+
+    return Container(
+      margin: EdgeInsets.only(bottom: size.height * 0.01),
+      padding: EdgeInsets.all(size.width * 0.04),
+      decoration: BoxDecoration(
+        color:
+            isCompleted
+                ? AppColors.lightGreen.withOpacity(0.1)
+                : Colors.grey[50],
+        borderRadius: BorderRadius.circular(size.width * 0.03),
+        border: Border.all(
+          color: isCompleted ? AppColors.lightGreen : Colors.grey[300]!,
+          width: 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(size.width * 0.02),
+            decoration: BoxDecoration(
+              color: isCompleted ? AppColors.lightGreen : Colors.grey[400],
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isCompleted ? Icons.check : item['icon'],
+              color: Colors.white,
+              size: size.width * 0.04,
+            ),
+          ),
+          SizedBox(width: size.width * 0.04),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item['title'],
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-SemiBold',
+                    color: isCompleted ? AppColors.darkGreen : Colors.black,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.003),
+                Text(
+                  item['subtitle'],
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Outfit-Regular',
+                    color: Colors.grey[600],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right,
+            color: Colors.grey[400],
+            size: size.width * 0.05,
+          ),
+        ],
+      ),
     );
   }
 }

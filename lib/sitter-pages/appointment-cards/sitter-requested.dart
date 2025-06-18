@@ -6,6 +6,7 @@ import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/widgets/empty-state-sitter.dart';
 
 class SitterRequestedAppointment extends StatefulWidget {
   const SitterRequestedAppointment({super.key});
@@ -424,25 +425,24 @@ class _SitterRequestedAppointmentState
                   );
                 },
               )
-              : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any \n appointments yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
+              : EmptyStateSitter(
+                title: "No Appointments Yet",
+                subtitle:
+                    "Your upcoming appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                  ),
-                ],
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

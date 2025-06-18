@@ -84,7 +84,7 @@ class _HomescreenState extends State<Homescreen> {
                         ? PlantSitterSection(
                           score: _quizScore,
                           isParentViewingSitterSide:
-                              wasInitiallyParent && isPlantSitter,
+                              !(user?.isOnboarded ?? false),
                         )
                         : PlantParentSection(
                           onTabChange: widget.onTabChange,
@@ -308,19 +308,18 @@ class _HomescreenState extends State<Homescreen> {
           context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
         }
         // If new role is plant_sitter, fetch setup progress
-        if (selectSitter) {
-          final setupProgress = await authService.fetchSetupProgress();
-          print('Setup Progress: \n$setupProgress');
-          // Store completed steps in global state
-          if (setupProgress['success'] == true &&
-              setupProgress['data'] != null) {
-            final steps = List<String>.from(
-              setupProgress['data']['completedSteps'] ?? setupProgress['data'],
-            );
-            if (mounted) {
-              context.read<SetupProgressCubit>().setCompletedSteps(steps);
-            }
+        // if (selectSitter) {
+        final setupProgress = await authService.fetchSetupProgress();
+        print('Setup Progress: \n$setupProgress');
+        // Store completed steps in global state
+        if (setupProgress['success'] == true && setupProgress['data'] != null) {
+          final steps = List<String>.from(
+            setupProgress['data']['completedSteps'] ?? setupProgress['data'],
+          );
+          if (mounted) {
+            context.read<SetupProgressCubit>().setCompletedSteps(steps);
           }
+          // }
         }
       } else {
         if (mounted) {

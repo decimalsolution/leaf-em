@@ -6,6 +6,8 @@ import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
+import 'package:leaf_em/widgets/empty-state-sitter.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class SitterCompletedAppointment extends StatefulWidget {
   const SitterCompletedAppointment({super.key});
@@ -389,27 +391,24 @@ class _SitterCompletedAppointmentState
                   );
                 },
               )
-              : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Image.asset(
-                    'assets/images/plant.png',
-                    width: screenWidth * 0.9,
-                    height: screenHeight * 0.2,
-                  ),
-                  Text(
-                    "You don't have any \n completed appointments yet!",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.mediumGreen,
+              : EmptyStateSitter(
+                title: "No Completed Appointments",
+                subtitle:
+                    "Your completed appointments will appear here. Start by finding the perfect plant parent to help!",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'FIND A PARENT',
+                buttonIconAsset: 'assets/icons/plant.svg',
+                onButtonPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              MainScreen(userType: 'sitter', initialIndex: 0),
                     ),
-                  ),
-                  SizedBox(height: screenHeight * 0.02),
-                ],
+                  );
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

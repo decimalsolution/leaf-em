@@ -8,6 +8,7 @@ import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/profile_progress_header.dart';
 
 class RateSkills extends StatefulWidget {
   final String userType;
@@ -18,7 +19,7 @@ class RateSkills extends StatefulWidget {
   State<RateSkills> createState() => _RateSkillsState();
 }
 
-class _RateSkillsState extends State<RateSkills> {
+class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   // State management
   final Map<String, Map<String, ServiceOption>> _selectedOptions = {};
   final Map<String, Map<String, TextEditingController>> _rateControllers = {};
@@ -30,6 +31,9 @@ class _RateSkillsState extends State<RateSkills> {
   bool _isSubmitting = false;
   String? _expandedCategory;
 
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnimation;
+
   // Services
   final ServiceLocationService _serviceLocationService =
       ServiceLocationService();
@@ -38,11 +42,19 @@ class _RateSkillsState extends State<RateSkills> {
   @override
   void initState() {
     super.initState();
+    _fadeController = AnimationController(
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+    );
     _fetchServiceLocationsAndPrefill();
   }
 
   @override
   void dispose() {
+    _fadeController.dispose();
     // Clean up controllers
     _rateControllers.forEach((category, controllers) {
       controllers.forEach((option, controller) {
@@ -59,6 +71,7 @@ class _RateSkillsState extends State<RateSkills> {
     try {
       await _fetchAvailableServices();
       await _prefillUserServices();
+      _fadeController.forward();
     } catch (e) {
       _showErrorMessage('Failed to load services: $e');
     } finally {
@@ -336,121 +349,155 @@ class _RateSkillsState extends State<RateSkills> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
+      backgroundColor: Colors.grey[50],
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(140),
+        child: SafeArea(
+          child: ProfileProgressHeader(
+            userType: widget.userType,
+            currentStep: 4,
+            totalSteps: 5,
+            stepTitle: 'Set Your Skills & Rates',
+            onProfileTap: () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          SitterProfile(userType: '', isLimitedView: true),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
       body: SafeArea(
         child:
             _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : _buildContent(size),
+                ? Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.lightGreen,
+                    ),
+                  ),
+                )
+                : FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: _buildContent(size),
+                ),
       ),
     );
   }
 
   Widget _buildContent(Size size) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(size.width),
-          ProgressDivider(userType: widget.userType, currentStep: 4),
-          SizedBox(height: size.height * 0.01),
-          _buildTitle(size.height),
-          SizedBox(height: size.height * 0.02),
-          Expanded(child: _buildServicesList(size)),
-          SizedBox(height: size.height * 0.02),
-          _buildNextButton(),
-          SizedBox(height: size.height * 0.02),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader(double screenWidth) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
+    return Column(
       children: [
-        Text(
-          'Step 4:',
-          style: TextStyle(
-            fontSize: 16,
-            color: AppColors.darkGreen,
-            fontFamily: 'Unbounded-Bold',
+        // Container(
+        //   width: double.infinity,
+        //   padding: EdgeInsets.fromLTRB(
+        //     size.width * 0.05,
+        //     size.height * 0.02,
+        //     size.width * 0.05,
+        //     size.height * 0.015,
+        //   ),
+        //   decoration: const BoxDecoration(
+        //     color: Colors.white,
+        //     boxShadow: [
+        //       BoxShadow(
+        //         color: Colors.black12,
+        //         offset: Offset(0, 2),
+        //         blurRadius: 8,
+        //       ),
+        //     ],
+        //   ),
+        //   child: _buildTitle(size.height),
+        // ),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+            child: _buildServicesList(size),
           ),
         ),
-        SizedBox(width: screenWidth * 0.02),
-        Text(
-          'Rate Skills',
-          style: TextStyle(
-            fontSize: 16,
-            color: AppColors.lightGreen,
-            fontFamily: 'Unbounded-Medium',
-          ),
-        ),
-        Spacer(),
-        IconButton(
-          icon: SvgPicture.asset(
-            'assets/icons/user-rounded.svg',
-            color: AppColors.lightGreen,
-            width: screenWidth * 0.06,
-          ),
-          onPressed: () {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder:
-                    (context) =>
-                        SitterProfile(userType: '', isLimitedView: true),
+        Container(
+          padding: EdgeInsets.all(size.width * 0.05),
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                offset: Offset(0, -2),
+                blurRadius: 8,
               ),
-            );
-          },
+            ],
+          ),
+          child: _buildNextButton(),
         ),
       ],
     );
   }
 
   Widget _buildTitle(double screenHeight) {
-    return Center(
-      child: Column(
-        children: [
-          Text(
-            'Set Your Skills Rates',
-            style: TextStyle(
-              fontSize: 20,
-              color: AppColors.mediumGreen,
-              fontWeight: FontWeight.w700,
-            ),
+    return Column(
+      children: [
+        Text(
+          'Set Your Skills & Rates',
+          style: TextStyle(
+            fontSize: 24,
+            color: AppColors.darkGreen,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Outfit-Bold',
           ),
+        ),
+        SizedBox(height: screenHeight * 0.008),
+        Text(
+          'Choose your services and set competitive rates',
+          style: TextStyle(
+            color: Colors.grey[600],
+            fontSize: 16,
+            fontFamily: 'Outfit-Regular',
+          ),
+        ),
+        if (_skillSelectionError != null) ...[
           SizedBox(height: screenHeight * 0.01),
-          Text(
-            'Each service has its own minimum rate',
-            style: TextStyle(
-              color: Colors.grey[600],
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.coral.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.coral.withOpacity(0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline, color: AppColors.coral, size: 16),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    _skillSelectionError!,
+                    style: TextStyle(
+                      color: AppColors.coral,
+                      fontSize: 14,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-          if (_skillSelectionError != null)
-            Padding(
-              padding: EdgeInsets.only(top: screenHeight * 0.01),
-              child: Text(
-                _skillSelectionError!,
-                style: TextStyle(
-                  color: AppColors.coral,
-                  fontSize: 14,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-            ),
         ],
-      ),
+      ],
     );
   }
 
   Widget _buildServicesList(Size size) {
     return ListView.builder(
+      padding: EdgeInsets.symmetric(vertical: size.height * 0.02),
       itemCount: _services.length,
       itemBuilder: (context, index) {
         final service = _services[index];
-        return _buildServiceCard(service, size);
+        return Padding(
+          padding: EdgeInsets.only(bottom: size.height * 0.015),
+          child: _buildServiceCard(service, size),
+        );
       },
     );
   }
@@ -464,41 +511,140 @@ class _RateSkillsState extends State<RateSkills> {
       }
     });
 
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: size.height * 0.005),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(
+    final isExpanded = _expandedCategory == service.title;
+    final hasError = _skillSelectionError != null && !hasSelectedSkill;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
           color:
-              _skillSelectionError != null && !hasSelectedSkill
-                  ? AppColors.coral
-                  : AppColors.darkGreen,
-          width: size.width * 0.002,
+              hasError
+                  ? AppColors.coral.withOpacity(0.6)
+                  : hasSelectedSkill
+                  ? AppColors.lightGreen.withOpacity(0.6)
+                  : Colors.grey[300]!,
+          width: hasError || hasSelectedSkill ? 2 : 1,
         ),
-        borderRadius: BorderRadius.circular(size.width * 0.03),
-      ),
-      child: ExpansionTile(
-        title: Text(
-          service.title,
-          style: TextStyle(
+        boxShadow: [
+          BoxShadow(
             color:
-                _skillSelectionError != null && !hasSelectedSkill
-                    ? AppColors.coral
-                    : AppColors.lightGreen,
-            fontWeight: FontWeight.bold,
+                hasError
+                    ? AppColors.coral.withOpacity(0.1)
+                    : hasSelectedSkill
+                    ? AppColors.lightGreen.withOpacity(0.1)
+                    : Colors.black.withOpacity(0.05),
+            offset: const Offset(0, 2),
+            blurRadius: 8,
+            spreadRadius: hasError || hasSelectedSkill ? 1 : 0,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Theme(
+          data: Theme.of(context).copyWith(
+            dividerColor: Colors.transparent,
+            splashColor: AppColors.lightGreen.withOpacity(0.1),
+            highlightColor: AppColors.lightGreen.withOpacity(0.05),
+          ),
+          child: ExpansionTile(
+            tilePadding: EdgeInsets.symmetric(
+              horizontal: size.width * 0.04,
+              vertical: size.height * 0.005,
+            ),
+            childrenPadding: EdgeInsets.only(
+              left: size.width * 0.02,
+              right: size.width * 0.02,
+              bottom: size.height * 0.01,
+            ),
+            leading: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color:
+                    hasSelectedSkill
+                        ? AppColors.lightGreen.withOpacity(0.2)
+                        : Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                _getServiceIcon(service.title),
+                color:
+                    hasSelectedSkill ? AppColors.lightGreen : Colors.grey[600],
+                size: 20,
+              ),
+            ),
+            title: Text(
+              service.title,
+              style: TextStyle(
+                color:
+                    hasError
+                        ? AppColors.coral
+                        : hasSelectedSkill
+                        ? AppColors.lightGreen
+                        : AppColors.darkGreen,
+                fontWeight: FontWeight.w600,
+                fontSize: 16,
+                fontFamily: 'Outfit-SemiBold',
+              ),
+            ),
+            subtitle:
+                hasSelectedSkill
+                    ? Text(
+                      '${_getSelectedCount(service.title)} service${_getSelectedCount(service.title) != 1 ? 's' : ''} selected',
+                      style: TextStyle(
+                        color: AppColors.lightGreen,
+                        fontSize: 12,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    )
+                    : null,
+            trailing: AnimatedRotation(
+              turns: isExpanded ? 0.5 : 0,
+              duration: const Duration(milliseconds: 300),
+              child: Icon(
+                Icons.keyboard_arrow_down,
+                color:
+                    hasSelectedSkill ? AppColors.lightGreen : Colors.grey[600],
+              ),
+            ),
+            initiallyExpanded: _expandedCategory == service.title,
+            onExpansionChanged: (expanded) {
+              setState(() {
+                _expandedCategory = expanded ? service.title : null;
+              });
+            },
+            children:
+                service.options.map((option) {
+                  return _buildServiceOption(service.title, option, size);
+                }).toList(),
           ),
         ),
-        initiallyExpanded: _expandedCategory == service.title,
-        onExpansionChanged: (expanded) {
-          setState(() {
-            _expandedCategory = expanded ? service.title : null;
-          });
-        },
-        children:
-            service.options.map((option) {
-              return _buildServiceOption(service.title, option, size);
-            }).toList(),
       ),
     );
+  }
+
+  IconData _getServiceIcon(String serviceTitle) {
+    switch (serviceTitle.toLowerCase()) {
+      case 'indoor plants':
+        return Icons.eco;
+      case 'outdoor plants':
+        return Icons.nature;
+      case 'garden maintenance':
+        return Icons.grass;
+      default:
+        return Icons.local_florist;
+    }
+  }
+
+  int _getSelectedCount(String category) {
+    int count = 0;
+    _selectedOptions[category]?.forEach((option, data) {
+      if (data.checked) count++;
+    });
+    return count;
   }
 
   Widget _buildServiceOption(String category, ServiceOption option, Size size) {
@@ -520,29 +666,49 @@ class _RateSkillsState extends State<RateSkills> {
     final serviceOption = _selectedOptions[category]![option.label]!;
     final controller = _rateControllers[category]![option.label]!;
 
-    return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: size.width * 0.02,
-        vertical: size.height * 0.002,
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: size.height * 0.005),
+      padding: EdgeInsets.all(size.width * 0.03),
+      decoration: BoxDecoration(
+        color:
+            serviceOption.checked
+                ? AppColors.lightGreen.withOpacity(0.05)
+                : Colors.grey[50],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color:
+              serviceOption.checked
+                  ? AppColors.lightGreen.withOpacity(0.3)
+                  : Colors.grey[200]!,
+        ),
       ),
       child: Row(
         children: [
-          Checkbox(
-            value: serviceOption.checked,
-            activeColor: AppColors.lightGreen,
-            onChanged:
-                _isSubmitting
-                    ? null
-                    : (value) => _onServiceToggled(
-                      category,
-                      option.label,
-                      value,
-                      option.minRate,
-                    ),
+          Transform.scale(
+            scale: 1.2,
+            child: Checkbox(
+              value: serviceOption.checked,
+              activeColor: AppColors.lightGreen,
+              checkColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+              onChanged:
+                  _isSubmitting
+                      ? null
+                      : (value) => _onServiceToggled(
+                        category,
+                        option.label,
+                        value,
+                        option.minRate,
+                      ),
+            ),
           ),
-          Expanded(child: _buildOptionDetails(option)),
+          SizedBox(width: size.width * 0.02),
+          Expanded(child: _buildOptionDetails(option, serviceOption.checked)),
+          SizedBox(width: size.width * 0.03),
           SizedBox(
-            width: size.width * 0.25,
+            width: size.width * 0.28,
             child: _buildRateInput(
               category,
               option.label,
@@ -556,22 +722,38 @@ class _RateSkillsState extends State<RateSkills> {
     );
   }
 
-  Widget _buildOptionDetails(ServiceOption option) {
+  Widget _buildOptionDetails(ServiceOption option, bool isSelected) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           option.label,
           style: TextStyle(
-            color: AppColors.darkGreen,
+            color: isSelected ? AppColors.darkGreen : Colors.grey[700],
             fontFamily: 'Outfit-Medium',
-            fontSize: 16,
+            fontSize: 15,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
-        const SizedBox(height: 2),
-        Text(
-          '(Min. rate: \$${option.minRate.toStringAsFixed(2)})',
-          style: TextStyle(color: Colors.grey[500], fontSize: 10),
+        const SizedBox(height: 4),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.lightGreen.withOpacity(0.1)
+                    : Colors.grey[200],
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            'Min: \$${option.minRate.toStringAsFixed(2)}',
+            style: TextStyle(
+              color: isSelected ? AppColors.lightGreen : Colors.grey[600],
+              fontSize: 11,
+              fontFamily: 'Outfit-Regular',
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
       ],
     );
@@ -589,68 +771,138 @@ class _RateSkillsState extends State<RateSkills> {
         .options
         .firstWhere((o) => o.label == optionLabel);
 
+    final hasError = _rateErrors[category]?[optionLabel] != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextFormField(
-          style: TextStyle(
-            color: serviceOption.checked ? AppColors.darkGreen : Colors.black54,
-            fontFamily: 'Outfit-Medium',
-            fontSize: 16,
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            boxShadow:
+                serviceOption.checked
+                    ? [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        offset: const Offset(0, 1),
+                        blurRadius: 3,
+                      ),
+                    ]
+                    : null,
           ),
-          controller: controller,
-          readOnly: !serviceOption.checked || _isSubmitting,
-          enabled: serviceOption.checked && !_isSubmitting,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: _buildInputDecoration(category, optionLabel, size),
-          onChanged:
-              (value) =>
-                  _onRateChanged(category, optionLabel, value, option.minRate),
-        ),
-        if (_rateErrors[category]?[optionLabel] != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4.0),
-            child: Text(
-              _rateErrors[category]![optionLabel]!,
-              style: TextStyle(
-                color: AppColors.coral,
-                fontSize: 12,
-                fontFamily: 'Outfit-Medium',
+          child: TextFormField(
+            style: TextStyle(
+              color:
+                  serviceOption.checked
+                      ? AppColors.darkGreen
+                      : Colors.grey[400],
+              fontFamily: 'Outfit-SemiBold',
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            controller: controller,
+            readOnly: !serviceOption.checked || _isSubmitting,
+            enabled: serviceOption.checked && !_isSubmitting,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: size.height * 0.015,
+                horizontal: size.width * 0.03,
+              ),
+              prefixIcon: Padding(
+                padding: const EdgeInsets.only(left: 12, right: 8),
+                child: Text(
+                  '\$',
+                  style: TextStyle(
+                    color:
+                        serviceOption.checked
+                            ? AppColors.darkGreen
+                            : Colors.grey[400],
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              prefixIconConstraints: const BoxConstraints(minWidth: 0),
+              filled: true,
+              fillColor:
+                  serviceOption.checked ? Colors.white : Colors.grey[100],
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color:
+                      hasError
+                          ? AppColors.coral
+                          : serviceOption.checked
+                          ? AppColors.lightGreen.withOpacity(0.5)
+                          : Colors.grey[300]!,
+                  width: hasError ? 2 : 1,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color:
+                      hasError
+                          ? AppColors.coral
+                          : serviceOption.checked
+                          ? AppColors.lightGreen.withOpacity(0.5)
+                          : Colors.grey[300]!,
+                  width: hasError ? 2 : 1,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: hasError ? AppColors.coral : AppColors.lightGreen,
+                  width: 2,
+                ),
               ),
             ),
+            onChanged:
+                (value) => _onRateChanged(
+                  category,
+                  optionLabel,
+                  value,
+                  option.minRate,
+                ),
           ),
+        ),
+        if (hasError) ...[
+          const SizedBox(height: 4),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.coral.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.error_outline, color: AppColors.coral, size: 12),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    _rateErrors[category]![optionLabel]!,
+                    style: TextStyle(
+                      color: AppColors.coral,
+                      fontSize: 11,
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
-    );
-  }
-
-  InputDecoration _buildInputDecoration(
-    String category,
-    String option,
-    Size size,
-  ) {
-    final hasError = _rateErrors[category]?[option] != null;
-    final borderColor = hasError ? AppColors.coral : AppColors.darkGreen;
-
-    return InputDecoration(
-      isDense: true,
-      contentPadding: EdgeInsets.symmetric(
-        vertical: size.height * 0.01,
-        horizontal: size.width * 0.02,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.width * 0.02),
-        borderSide: BorderSide(color: borderColor, width: size.width * 0.003),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.width * 0.02),
-        borderSide: BorderSide(color: borderColor, width: size.width * 0.003),
-      ),
     );
   }
 
   Widget _buildNextButton() {
     return CustomButton(
-      text: 'NEXT',
+      text: 'CONTINUE',
       onPressed: _isSubmitting ? null : _handleNextPressed,
       isLoading: _isSubmitting,
     );

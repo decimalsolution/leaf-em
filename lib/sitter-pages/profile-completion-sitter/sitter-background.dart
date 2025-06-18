@@ -12,6 +12,7 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/profile_progress_header.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -73,13 +74,21 @@ class _SitterBackgroundState extends State<SitterBackground> {
   @override
   void initState() {
     sitterBioController.addListener(() {
-      setState(() {
-        sitterBioError = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            sitterBioError = null;
+          });
+        }
       });
     });
     sitterExperienceController.addListener(() {
-      setState(() {
-        sitterExperienceError = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          setState(() {
+            sitterExperienceError = null;
+          });
+        }
       });
     });
     super.initState();
@@ -138,6 +147,26 @@ class _SitterBackgroundState extends State<SitterBackground> {
           _hasPrefilled = true;
         }
         return Scaffold(
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(140),
+            child: SafeArea(
+              child: ProfileProgressHeader(
+                userType: widget.userType,
+                currentStep: 3,
+                totalSteps: 5,
+                stepTitle: 'Personal Information',
+                onProfileTap: () {
+                  Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              SitterProfile(userType: '', isLimitedView: true),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
           body: Column(
             children: [
               Expanded(
@@ -152,53 +181,6 @@ class _SitterBackgroundState extends State<SitterBackground> {
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisSize: MainAxisSize.max,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Add Biography',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.lightGreen,
-                                  fontFamily: 'Unbounded-Medium',
-                                ),
-                              ),
-                              IconButton(
-                                icon: SvgPicture.asset(
-                                  'assets/icons/user-rounded.svg',
-                                  color: AppColors.lightGreen,
-                                  width: screenWidth * 0.06,
-                                ),
-                                onPressed: () {
-                                  Navigator.of(context).pushReplacement(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => SitterProfile(
-                                            userType: '',
-                                            isLimitedView: true,
-                                          ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          ProgressDivider(
-                            userType: widget.userType,
-                            currentStep: 3,
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Center(
-                            child: Text(
-                              'Personal Information',
-                              style: TextStyle(
-                                fontSize: 24,
-                                color: AppColors.mediumGreen,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.02),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

@@ -19,6 +19,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-dropdown.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/widgets/profile_progress_header.dart';
 import 'package:leaf_em/utils/validators.dart';
 
 class AddresstoCompleteProfile extends StatefulWidget {
@@ -531,6 +532,37 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     final double screenHeight = MediaQuery.of(context).size.height;
     return Scaffold(
       resizeToAvoidBottomInset: true,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(140),
+        child: SafeArea(
+          child: ProfileProgressHeader(
+            userType: widget.userType,
+            currentStep: 2,
+            totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,
+            stepTitle:
+                widget.userType == 'Plant Parent'
+                    ? 'Add Parent Address'
+                    : 'Add Sitter Address',
+            onProfileTap: () {
+              widget.userType == 'Plant Parent'
+                  ? Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              Parentprofile(userType: '', isLimitedView: true),
+                    ),
+                  )
+                  : Navigator.of(context).pushReplacement(
+                    MaterialPageRoute(
+                      builder:
+                          (context) =>
+                              SitterProfile(userType: '', isLimitedView: true),
+                    ),
+                  );
+            },
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Stack(
           children: [
@@ -547,79 +579,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Step 2:',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: AppColors.darkGreen,
-                                  fontFamily: 'Unbounded-Bold',
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                widget.userType == 'Plant Parent'
-                                    ? 'Add Parent Address'
-                                    : 'Add Sitter Address',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.lightGreen,
-                                  fontFamily: 'Unbounded-Medium',
-                                ),
-                              ),
-                              Spacer(),
-                              IconButton(
-                                icon: SvgPicture.asset(
-                                  'assets/icons/user-rounded.svg',
-                                  color: AppColors.lightGreen,
-                                  width: screenWidth * 0.06,
-                                ),
-                                onPressed: () {
-                                  widget.userType == 'Plant Parent'
-                                      ? Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => Parentprofile(
-                                                userType: '',
-                                                isLimitedView: true,
-                                              ),
-                                        ),
-                                      )
-                                      : Navigator.of(context).pushReplacement(
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) => SitterProfile(
-                                                userType: '',
-                                                isLimitedView: true,
-                                              ),
-                                        ),
-                                      );
-                                },
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          ProgressDivider(
-                            userType: widget.userType,
-                            currentStep:
-                                widget.userType == 'Plant Parent' ? 2 : 2,
-                          ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Center(
-                            child: Text(
-                              widget.userType == 'Plant Parent'
-                                  ? 'Add Parent Address'
-                                  : 'Add Sitter Address',
-                              style: TextStyle(
-                                fontSize: 20,
-                                color: AppColors.mediumGreen,
-                                fontFamily: 'Unbounded-Medium',
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: screenHeight * 0.02),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

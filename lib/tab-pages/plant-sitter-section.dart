@@ -7,6 +7,8 @@ import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-re
 import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/button-cards.dart';
@@ -378,6 +380,12 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                   'step': 'service_area',
                 },
                 {
+                  'title': 'Bio and Experience',
+                  'subtitle': 'Tell us about yourself',
+                  'icon': Icons.person_outline,
+                  'step': 'experience',
+                },
+                {
                   'title': 'Set My Rate',
                   'subtitle': 'Choose your services rate',
                   'icon': Icons.attach_money,
@@ -447,7 +455,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                                 ),
                               ),
                               Text(
-                                '$completedCount of 5 completed',
+                                '$completedCount of 6 completed',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontFamily: 'Outfit-Medium',
@@ -502,6 +510,19 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                             );
                           };
                           break;
+                        case 'experience':
+                          onTap = () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => SitterBackground(
+                                      userType: 'Plant Sitter',
+                                    ),
+                              ),
+                            );
+                          };
+                          break;
                         case 'leaf_em_service':
                           onTap = () {
                             Navigator.push(
@@ -516,13 +537,14 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                           break;
                         case 'card':
                           onTap = () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              builder:
-                                  (ctx) => AddCardBottomSheet(
-                                    parentContext: context,
-                                  ),
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => SitterOnboarding(
+                                      userType: 'Plant Sitter',
+                                    ),
+                              ),
                             );
                           };
                           break;

@@ -94,23 +94,23 @@ class _ChatsState extends State<Chats> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
-        actions: [
-          GestureDetector(
-            onTap: () {},
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Edit',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontFamily: 'Outfit',
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
+        // actions: [
+        //   GestureDetector(
+        //     onTap: () {},
+        //     child: const Padding(
+        //       padding: EdgeInsets.symmetric(horizontal: 16),
+        //       child: Text(
+        //         'Edit',
+        //         style: TextStyle(
+        //           color: Colors.white,
+        //           fontSize: 16,
+        //           fontFamily: 'Outfit',
+        //           fontWeight: FontWeight.w600,
+        //         ),
+        //       ),
+        //     ),
+        //   ),
+        // ],
       ),
       body: Column(
         children: [

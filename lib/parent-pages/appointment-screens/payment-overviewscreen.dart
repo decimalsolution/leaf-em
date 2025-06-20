@@ -38,7 +38,6 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
         userType: 'parent',
       );
       if (result['success'] == true) {
-        print("result: ${result['data']}");
         setState(() {
           _appointmentData = result['data'];
           _isLoading = false;
@@ -62,219 +61,445 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
 
-    final List<dynamic> summaries =
-        _appointmentData?['appointment_slot_service_summaries'] ?? [];
-    final total = summaries.firstWhere(
-      (s) => s['type'] == 'total',
-      orElse: () => null,
-    );
+    final Map<String, dynamic>? totals = _appointmentData?['totals'];
+    final double totalAmount = totals?['total']?.toDouble() ?? 0.0;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        titleSpacing: -screenWidth * 0.02,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.green),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+        titleSpacing: 0,
+        leading: Container(
+          margin: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: AppColors.darkGreen,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
         title: Text(
           'Payment Overview',
           style: TextStyle(
-            color: AppColors.lightGreen,
-            fontSize: 20,
-            fontFamily: 'Unbounded-Bold',
+            fontSize: 18,
+            fontFamily: 'Unbounded-Medium',
+            color: AppColors.darkGreen,
           ),
         ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        shadowColor: Colors.black12,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
-          child:
-              _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
-                  ? Center(child: Text(_error!))
-                  : Column(
-                    mainAxisSize: MainAxisSize.max,
-                    verticalDirection: VerticalDirection.down,
+        child:
+            _isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      _buildSummaryCard(context),
-                      SizedBox(height: screenHeight * 0.02),
-                      _buildChemicalEquipmentCard(context),
+                      Icon(
+                        Icons.error_outline,
+                        size: 64,
+                        color: Colors.red[300],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'Error loading payment details',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit-SemiBold',
+                          color: Colors.red[600],
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _error!,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit',
+                          color: Colors.black54,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
-        ),
+                )
+                : SingleChildScrollView(
+                  padding: EdgeInsets.all(screenWidth * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Payment Summary Section
+                      _buildPaymentSummarySection(screenWidth, screenHeight),
+
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Equipment Section
+                      _buildEquipmentSection(screenWidth, screenHeight),
+                    ],
+                  ),
+                ),
       ),
-      bottomNavigationBar: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.04,
-          vertical: screenHeight * 0.04,
-        ),
-        child: Row(
+      bottomNavigationBar:
+          _isLoading || _error != null
+              ? null
+              : Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.04,
+                  vertical: screenHeight * 0.02,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: CustomButton(
+                          text: 'PROCEED TO PAY',
+                          onPressed:
+                              _appointmentData == null
+                                  ? null
+                                  : () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (context) {
+                                          return SelectPaymentMethod(
+                                            appointmentId: widget.appointmentId,
+                                            totalAmount: totalAmount,
+                                          );
+                                        },
+                                      ),
+                                    );
+                                  },
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.03),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.mediumGreen,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: IconButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) {
+                                  return const MainScreen(
+                                    initialIndex: 3,
+                                    userType: '',
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                          icon: SvgPicture.asset(
+                            'assets/icons/chat.svg',
+                            color: AppColors.mediumGreen,
+                            width: 24,
+                            height: 24,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+    );
+  }
+
+  Widget _buildPaymentSummarySection(double screenWidth, double screenHeight) {
+    if (_appointmentData == null) {
+      return const SizedBox.shrink();
+    }
+
+    final List<dynamic> services = _appointmentData?['services'] ?? [];
+    final Map<String, dynamic>? fees = _appointmentData?['fees'];
+    final Map<String, dynamic>? totals = _appointmentData?['totals'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header
+        Row(
           children: [
-            Expanded(
-              child: CustomButton(
-                text: 'PROCEED TO PAY',
-                onPressed:
-                    _appointmentData == null
-                        ? null
-                        : () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return SelectPaymentMethod(
-                                  appointmentId: widget.appointmentId,
-                                  totalAmount: double.parse(
-                                    total['value'].toString(),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.receipt_long_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
               ),
             ),
-            SizedBox(width: screenWidth * 0.02),
-            Container(
-              decoration: BoxDecoration(
-                color: Colors.transparent,
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                border: Border.all(
-                  color: AppColors.darkGreen,
-                  width: screenWidth * 0.002,
-                ),
-              ),
-              child: IconButton(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return const MainScreen(initialIndex: 3, userType: '');
-                      },
-                    ),
-                  );
-                },
-                icon: SvgPicture.asset(
-                  'assets/icons/chat.svg',
-                  color: AppColors.darkGreen,
-                ),
+            const SizedBox(width: 12),
+            Text(
+              'Payment Summary',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
 
-  Widget _buildSummaryCard(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    if (_appointmentData == null) {
-      return const SizedBox.shrink();
-    }
-    final List<dynamic> summaries =
-        _appointmentData?['appointment_slot_service_summaries'] ?? [];
-    final List<dynamic> serviceItems =
-        summaries.where((s) => s['type'] == 'services').toList();
-    final subTotal = summaries.firstWhere(
-      (s) => s['type'] == 'sub_total',
-      orElse: () => null,
-    );
-    final platformFee = summaries.firstWhere(
-      (s) => s['type'] == 'platform_fee',
-      orElse: () => null,
-    );
-    final total = summaries.firstWhere(
-      (s) => s['type'] == 'total',
-      orElse: () => null,
-    );
-    return Container(
-      padding: EdgeInsets.all(screenWidth * 0.03),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-        boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        children: [
-          ...serviceItems.map(
-            (service) => _buildRowItem(
-              StringUtils.capitalizeWords(service['label'] ?? ''),
-              "\$${(service['value'] * service['quantity']).toStringAsFixed(2)}",
-            ),
-          ),
-          Divider(height: screenHeight * 0.03, thickness: screenWidth * 0.002),
-          if (subTotal != null)
-            _buildRowItem(
-              'Sub Total',
-              "\$${double.parse(subTotal['value'].toString()).toStringAsFixed(2)}",
-              bold: true,
-            ),
-          if (platformFee != null)
-            _buildRowItem(
-              'Platform Fees',
-              "\$${double.parse(platformFee['value'].toString()).toStringAsFixed(2)}",
-              bold: true,
-            ),
-          Divider(height: screenHeight * 0.02, thickness: screenWidth * 0.002),
-          if (total != null)
-            _buildRowItem(
-              'Total',
-              "\$${double.parse(total['value'].toString()).toStringAsFixed(2)}",
-              bold: true,
-              larger: true,
-            ),
-        ],
-      ),
-    );
-  }
+        const SizedBox(height: 16),
 
-  Widget _buildChemicalEquipmentCard(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final List<dynamic> chemicalEquipment =
-        _appointmentData?['equipments'] ?? [];
-    print("chemicalEquipment: $chemicalEquipment");
-    return Container(
-      padding: EdgeInsets.all(screenWidth * 0.03),
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-        boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Chemical/Equipment',
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              fontSize: 18,
-              fontFamily: 'Outfit-Bold',
-            ),
+        // Payment Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          SizedBox(height: 8),
-          ...chemicalEquipment.map(
-            (equipment) => Column(
-              children: [
-                Text(
-                  StringUtils.capitalizeWords(equipment['label'] ?? ''),
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.black54,
-                    fontFamily: 'Outfit-Medium',
-                  ),
+          child: Column(
+            children: [
+              // Services
+              ...services.map(
+                (service) => _buildPaymentItem(
+                  StringUtils.capitalizeWords(service['label'] ?? ''),
+                  (service['total']?.toDouble() ?? 0.0).toStringAsFixed(2),
                 ),
-                SizedBox(height: 8),
+              ),
+
+              if (services.isNotEmpty) ...[
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 16),
+                  height: 1,
+                  color: Colors.grey[200],
+                ),
               ],
+
+              // Subtotal
+              if (totals?['subTotal'] != null)
+                _buildPaymentItem(
+                  'Subtotal',
+                  (totals!['subTotal']?.toDouble() ?? 0.0).toStringAsFixed(2),
+                  isBold: true,
+                ),
+
+              // Platform Fee
+              if (fees?['platformFee'] != null) ...[
+                const SizedBox(height: 8),
+                _buildPaymentItem(
+                  'Platform Fee',
+                  (fees!['platformFee']?.toDouble() ?? 0.0).toStringAsFixed(2),
+                ),
+              ],
+
+              // Stripe Fee
+              if (fees?['stripeFee'] != null) ...[
+                const SizedBox(height: 8),
+                _buildPaymentItem(
+                  'Processing Fee',
+                  (fees!['stripeFee']?.toDouble() ?? 0.0).toStringAsFixed(2),
+                ),
+              ],
+
+              // Tax
+              if (fees?['tax'] != null &&
+                  (fees!['tax']?.toDouble() ?? 0.0) > 0) ...[
+                const SizedBox(height: 8),
+                _buildPaymentItem(
+                  'Tax',
+                  (fees!['tax']?.toDouble() ?? 0.0).toStringAsFixed(2),
+                ),
+              ],
+
+              // Total
+              if (totals?['total'] != null) ...[
+                Container(
+                  margin: const EdgeInsets.symmetric(vertical: 16),
+                  height: 1.5,
+                  color: Colors.grey[300],
+                ),
+                _buildPaymentItem(
+                  'Total Amount',
+                  (totals!['total']?.toDouble() ?? 0.0).toStringAsFixed(2),
+                  isBold: true,
+                  isTotal: true,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEquipmentSection(double screenWidth, double screenHeight) {
+    final List<dynamic> equipments = _appointmentData?['equipments'] ?? [];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Section Header
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.build_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Required Equipment',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+
+        const SizedBox(height: 16),
+
+        // Equipment Card
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child:
+              equipments.isEmpty
+                  ? _buildEmptyEquipmentState()
+                  : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'The plant sitter will bring the following equipment:',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit',
+                          color: Colors.grey[600],
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      ...equipments.asMap().entries.map((entry) {
+                        final equipment = entry.value;
+                        final isLast = entry.key == equipments.length - 1;
+                        return _buildEquipmentItem(
+                          equipment['label'] ?? '',
+                          isLast,
+                        );
+                      }),
+                    ],
+                  ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyEquipmentState() {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.green[50],
+            borderRadius: BorderRadius.circular(50),
+          ),
+          child: Icon(
+            Icons.check_circle_outline,
+            size: 32,
+            color: Colors.green[600],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'No Additional Equipment Needed',
+          style: TextStyle(
+            fontSize: 16,
+            fontFamily: 'Outfit-SemiBold',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Your plant sitter has all the necessary tools and supplies for this service.',
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit',
+            color: Colors.grey[600],
+            height: 1.4,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEquipmentItem(String equipmentName, bool isLast) {
+    return Container(
+      margin: EdgeInsets.only(bottom: isLast ? 0 : 12),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              Icons.eco_outlined,
+              size: 16,
+              color: AppColors.mediumGreen,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              StringUtils.capitalizeWords(equipmentName),
+              style: const TextStyle(
+                fontSize: 15,
+                fontFamily: 'Outfit-Medium',
+                color: Colors.black87,
+                height: 1.3,
+              ),
             ),
           ),
         ],
@@ -282,51 +507,39 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
     );
   }
 
-  Widget _buildRowItem(
+  Widget _buildPaymentItem(
     String title,
     String amount, {
-    bool bold = false,
-    bool larger = false,
+    bool isBold = false,
+    bool isTotal = false,
   }) {
-    return Padding(
+    return Container(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-              fontSize: larger ? 18 : 14,
-              fontFamily: bold ? 'Outfit-Bold' : 'Outfit-Medium',
+          Flexible(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: isTotal ? 16 : 14,
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+                fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
+                color: isTotal ? AppColors.darkGreen : Colors.black87,
+              ),
             ),
           ),
           Text(
-            amount,
+            "\$${amount}",
             style: TextStyle(
-              fontWeight: bold ? FontWeight.bold : FontWeight.normal,
-              fontSize: larger ? 18 : 14,
-              fontFamily: bold ? 'Outfit-Bold' : 'Outfit-Medium',
+              fontSize: isTotal ? 16 : 14,
+              fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+              fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
+              color: isTotal ? AppColors.darkGreen : Colors.black87,
             ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSubItem(String title, String amount) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 13, color: Colors.black54),
-        ),
-        Text(
-          amount,
-          style: const TextStyle(fontSize: 13, color: Colors.black54),
-        ),
-      ],
     );
   }
 }

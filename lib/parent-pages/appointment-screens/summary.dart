@@ -17,6 +17,10 @@ class Summary extends StatelessWidget {
     final screenHeight = MediaQuery.of(context).size.height;
     final state = ServiceSelectionState();
 
+    // Update combined services to ensure latest data
+    state.updateCombinedPottedServices();
+    state.updateCombinedBedGardenServices();
+
     // Platform fee is 10% of subtotal
     final double subtotal = state.totalPottedCost + state.totalBedGardenCost;
     final double platformFee = double.parse(
@@ -56,29 +60,70 @@ class Summary extends StatelessWidget {
                             children: [
                               _SectionHeader(title: 'POTTED'),
                               SizedBox(height: screenHeight * 0.01),
-                              if (state.selectedPottedPlantOption != null)
+                              if (state.selectedPottedOption != null)
                                 SummaryItem(
                                   title:
                                       state
-                                          .selectedPottedPlantOption!['service']['name'],
+                                          .selectedPottedOption!['service']['name'],
                                   price:
-                                      '\$${state.wateringCost.toStringAsFixed(2)}',
+                                      '\$${state.pottedWateringCost.toStringAsFixed(2)}',
                                 ),
-                              if (state.selectedAdditionalServices.isNotEmpty)
-                                ...state.selectedAdditionalServices.map<Widget>(
+
+                              // Indoor Potted Services
+                              if (state
+                                  .indoorPottedAdditionalServices
+                                  .isNotEmpty) ...[
+                                SummaryItem(
+                                  title: 'Indoor Potted Services:',
+                                  price: '',
+                                  isBold: true,
+                                ),
+                                ...state.indoorPottedAdditionalServices.map<
+                                  Widget
+                                >(
                                   (e) => SummaryItem(
                                     title:
-                                        e['service']['name'].toString() +
-                                        (state.numberOfPlantsForAdditionalServices >
+                                        '  ${e['service']['name'].toString()}' +
+                                        (state.indoorPottedAdditionalServicesPlantCount >
                                                 0
-                                            ? ' (${state.numberOfPlantsForAdditionalServices} Plants)'
+                                            ? ' (${state.indoorPottedAdditionalServicesPlantCount} Plants)'
                                             : ''),
                                     price:
-                                        '\$${(e['rate'] * state.numberOfPlantsForAdditionalServices).toStringAsFixed(2)}',
+                                        '\$${(e['rate'] * state.indoorPottedAdditionalServicesPlantCount).toStringAsFixed(2)}',
                                   ),
                                 ),
-                              if (state.selectedPottedPlantOption == null &&
-                                  state.selectedAdditionalServices.isEmpty)
+                              ],
+
+                              // Outdoor Potted Services
+                              if (state
+                                  .outdoorPottedAdditionalServices
+                                  .isNotEmpty) ...[
+                                SummaryItem(
+                                  title: 'Outdoor Potted Services:',
+                                  price: '',
+                                  isBold: true,
+                                ),
+                                ...state.outdoorPottedAdditionalServices.map<
+                                  Widget
+                                >(
+                                  (e) => SummaryItem(
+                                    title:
+                                        '  ${e['service']['name'].toString()}' +
+                                        (state.outdoorPottedAdditionalServicesPlantCount >
+                                                0
+                                            ? ' (${state.outdoorPottedAdditionalServicesPlantCount} Plants)'
+                                            : ''),
+                                    price:
+                                        '\$${(e['rate'] * state.outdoorPottedAdditionalServicesPlantCount).toStringAsFixed(2)}',
+                                  ),
+                                ),
+                              ],
+
+                              if (state.selectedPottedOption == null &&
+                                  state
+                                      .indoorPottedAdditionalServices
+                                      .isEmpty &&
+                                  state.outdoorPottedAdditionalServices.isEmpty)
                                 Text(
                                   'No potted plant services selected',
                                   style: TextStyle(
@@ -98,34 +143,69 @@ class Summary extends StatelessWidget {
                               Divider(height: screenHeight * 0.03),
                               _SectionHeader(title: 'BEDS & GARDEN'),
                               SizedBox(height: screenHeight * 0.01),
-                              if (state.selectedBedGardenOption != null)
+                              if (state.bedGardenOption != null)
                                 SummaryItem(
                                   title:
-                                      state
-                                          .selectedBedGardenOption!['service']['name'],
+                                      state.bedGardenOption!['service']['name'],
                                   price:
                                       '\$${state.bedGardenWateringCost.toStringAsFixed(2)}',
                                 ),
+
+                              // Outdoor Garden Services
                               if (state
-                                  .selectedBedGardenAdditionalServices
-                                  .isNotEmpty)
-                                ...state.selectedBedGardenAdditionalServices.map<
+                                  .outdoorGardenAdditionalServices
+                                  .isNotEmpty) ...[
+                                SummaryItem(
+                                  title: 'Outdoor Garden Services:',
+                                  price: '',
+                                  isBold: true,
+                                ),
+                                ...state.outdoorGardenAdditionalServices.map<
                                   Widget
                                 >(
                                   (e) => SummaryItem(
                                     title:
-                                        e['service']['name'].toString() +
-                                        (state.areaForAdditionalServices > 0
-                                            ? ' (${state.areaForAdditionalServices} Sq.ft.)'
+                                        '  ${e['service']['name'].toString()}' +
+                                        (state.outdoorGardenAdditionalServicesArea >
+                                                0
+                                            ? ' (${state.outdoorGardenAdditionalServicesArea} Sq.ft.)'
                                             : ''),
                                     price:
-                                        '\$${(e['rate'] * state.areaForAdditionalServices).toStringAsFixed(2)}',
+                                        '\$${(e['rate'] * state.outdoorGardenAdditionalServicesArea).toStringAsFixed(2)}',
                                   ),
                                 ),
-                              if (state.selectedBedGardenOption == null &&
+                              ],
+
+                              // Outdoor Bed Services
+                              if (state
+                                  .outdoorBedAdditionalServices
+                                  .isNotEmpty) ...[
+                                SummaryItem(
+                                  title: 'Outdoor Bed Services:',
+                                  price: '',
+                                  isBold: true,
+                                ),
+                                ...state.outdoorBedAdditionalServices.map<
+                                  Widget
+                                >(
+                                  (e) => SummaryItem(
+                                    title:
+                                        '  ${e['service']['name'].toString()}' +
+                                        (state.outdoorBedAdditionalServicesArea >
+                                                0
+                                            ? ' (${state.outdoorBedAdditionalServicesArea} Sq.ft.)'
+                                            : ''),
+                                    price:
+                                        '\$${(e['rate'] * state.outdoorBedAdditionalServicesArea).toStringAsFixed(2)}',
+                                  ),
+                                ),
+                              ],
+
+                              if (state.bedGardenOption == null &&
                                   state
-                                      .selectedBedGardenAdditionalServices
-                                      .isEmpty)
+                                      .outdoorGardenAdditionalServices
+                                      .isEmpty &&
+                                  state.outdoorBedAdditionalServices.isEmpty)
                                 Text(
                                   'No bed/garden services selected',
                                   style: TextStyle(
@@ -145,14 +225,14 @@ class Summary extends StatelessWidget {
                               Divider(height: screenHeight * 0.03),
                               _SectionHeader(title: 'EQUIPMENT/CHEMICALS'),
                               SizedBox(height: screenHeight * 0.01),
-                              if (state.selectedChemicalEquipment.isNotEmpty)
-                                ...state.selectedChemicalEquipment.map<Widget>(
+                              if (state.chemicalEquipment.isNotEmpty)
+                                ...state.chemicalEquipment.map<Widget>(
                                   (e) => SummaryItem(
                                     title: e['name'].toString(),
                                     price: '--',
                                   ),
                                 ),
-                              if (state.selectedChemicalEquipment.isEmpty)
+                              if (state.chemicalEquipment.isEmpty)
                                 Text(
                                   'No equipment/chemicals selected',
                                   style: TextStyle(
@@ -301,20 +381,40 @@ class Summary extends StatelessWidget {
     final DateTime endDateTime = combineDateAndTime(baseDate, state.endTime);
 
     return {
-      'potted_option': state.selectedPottedPlantOption,
-      'additional_services': state.selectedAdditionalServices,
-      'number_of_plants': state.numberOfPlantsForAdditionalServices,
+      // Potted services
+      'potted_option': state.selectedPottedOption,
+      'indoor_potted_additional_services': state.indoorPottedAdditionalServices,
+      'indoor_potted_plant_count':
+          state.indoorPottedAdditionalServicesPlantCount,
+      'indoor_potted_additional_cost': state.indoorPottedAdditionalServicesCost,
+      'outdoor_potted_additional_services':
+          state.outdoorPottedAdditionalServices,
+      'outdoor_potted_plant_count':
+          state.outdoorPottedAdditionalServicesPlantCount,
+      'outdoor_potted_additional_cost':
+          state.outdoorPottedAdditionalServicesCost,
       'potted_cost': state.totalPottedCost,
-      'bed_garden_option': state.selectedBedGardenOption,
-      'bed_garden_additional_services':
-          state.selectedBedGardenAdditionalServices,
-      'area_for_additional_services': state.areaForAdditionalServices,
+
+      // Bed garden services
+      'bed_garden_option': state.bedGardenOption,
+      'outdoor_garden_additional_services':
+          state.outdoorGardenAdditionalServices,
+      'outdoor_garden_area': state.outdoorGardenAdditionalServicesArea,
+      'outdoor_garden_additional_cost':
+          state.outdoorGardenAdditionalServicesCost,
+      'outdoor_bed_additional_services': state.outdoorBedAdditionalServices,
+      'outdoor_bed_area': state.outdoorBedAdditionalServicesArea,
+      'outdoor_bed_additional_cost': state.outdoorBedAdditionalServicesCost,
       'bed_garden_cost': state.totalBedGardenCost,
-      'chemical_equipment': state.selectedChemicalEquipment,
+
+      // Equipment and pricing
+      'chemical_equipment': state.chemicalEquipment,
       'subtotal': state.totalPottedCost + state.totalBedGardenCost,
       'platform_fee':
           ((state.totalPottedCost + state.totalBedGardenCost) * 0.10),
       'total': (state.totalPottedCost + state.totalBedGardenCost) * 1.10,
+
+      // Location and scheduling
       'location': state.selectedLocation,
       'start_date': startDateTime.toIso8601String(),
       'end_date': endDateTime.toIso8601String(),

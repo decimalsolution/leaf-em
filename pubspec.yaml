@@ -50,6 +50,7 @@ dependencies:
   accordion: ^2.6.0
   flutter_stripe: ^11.5.0
   dropdown_search: ^6.0.2
+  custom_pop_up_menu: ^1.2.4
 
 dev_dependencies:
   flutter_test:

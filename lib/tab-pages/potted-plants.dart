@@ -36,8 +36,14 @@ class _PottedPlantsState extends State<PottedPlants> {
 
   late Map<String, dynamic> _pricing;
 
-  List<dynamic> _selectedAdditionalServices = [];
-  int _numberOfPlantsForAdditionalServices = 0;
+  // Separate variables for indoor and outdoor services
+  List<dynamic> _selectedIndoorAdditionalServices = [];
+  int _numberOfPlantsForIndoorServices = 0;
+  double _indoorAdditionalServicesCost = 0.0;
+
+  List<dynamic> _selectedOutdoorAdditionalServices = [];
+  int _numberOfPlantsForOutdoorServices = 0;
+  double _outdoorAdditionalServicesCost = 0.0;
 
   @override
   void initState() {
@@ -46,16 +52,29 @@ class _PottedPlantsState extends State<PottedPlants> {
       for (var service in widget.services)
         service['service']['_id'] as String: service,
     };
-    _selectedOption = ServiceSelectionState().selectedPottedPlantOption;
-    _selectedAdditionalServices =
-        ServiceSelectionState().selectedAdditionalServices;
-    _numberOfPlantsForAdditionalServices =
-        ServiceSelectionState().numberOfPlantsForAdditionalServices;
+    _selectedOption = ServiceSelectionState().selectedPottedOption;
+
+    // Initialize separate indoor and outdoor services
+    _selectedIndoorAdditionalServices =
+        ServiceSelectionState().indoorPottedAdditionalServices;
+    _numberOfPlantsForIndoorServices =
+        ServiceSelectionState().indoorPottedAdditionalServicesPlantCount;
+    _indoorAdditionalServicesCost =
+        ServiceSelectionState().indoorPottedAdditionalServicesCost;
+
+    _selectedOutdoorAdditionalServices =
+        ServiceSelectionState().outdoorPottedAdditionalServices;
+    _numberOfPlantsForOutdoorServices =
+        ServiceSelectionState().outdoorPottedAdditionalServicesPlantCount;
+    _outdoorAdditionalServicesCost =
+        ServiceSelectionState().outdoorPottedAdditionalServicesCost;
+
     _wateringCost =
         _selectedOption != null
             ? (_pricing[_selectedOption]!['rate'] as num?)?.toDouble() ?? 0.0
             : 0.0;
-    _additionalServicesCost = ServiceSelectionState().additionalServicesCost;
+    _additionalServicesCost =
+        _indoorAdditionalServicesCost + _outdoorAdditionalServicesCost;
     _updateTotalCost();
 
     List<dynamic> indoorPottedServicesList =
@@ -84,14 +103,20 @@ class _PottedPlantsState extends State<PottedPlants> {
               ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
               : 0.0;
       _updateTotalCost();
-      ServiceSelectionState().selectedPottedPlantOption = _pricing[option];
-      ServiceSelectionState().wateringCost = _wateringCost;
+      ServiceSelectionState().selectedPottedOption = _pricing[option];
+      ServiceSelectionState().pottedWateringCost = _wateringCost;
     });
   }
 
   void _updateTotalCost() {
     setState(() {
-      print('additional services cost: $_additionalServicesCost');
+      _additionalServicesCost =
+          _indoorAdditionalServicesCost + _outdoorAdditionalServicesCost;
+      print('indoor additional services cost: $_indoorAdditionalServicesCost');
+      print(
+        'outdoor additional services cost: $_outdoorAdditionalServicesCost',
+      );
+      print('total additional services cost: $_additionalServicesCost');
       print('watering cost: $_wateringCost');
       _totalCost = _wateringCost + _additionalServicesCost;
       ServiceSelectionState().totalPottedCost = _totalCost;
@@ -101,19 +126,21 @@ class _PottedPlantsState extends State<PottedPlants> {
   void _showIndoorPottedDialog() {
     showIndoorPottedDialog(
       context: context,
-      selectedServices: _selectedAdditionalServices,
+      selectedServices: _selectedIndoorAdditionalServices,
       allServices: indoorPottedServices,
-      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      initialPlantCount: _numberOfPlantsForIndoorServices,
       onConfirm: (selected, count, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _numberOfPlantsForAdditionalServices = count;
-          _additionalServicesCost = cost;
+          _selectedIndoorAdditionalServices = selected;
+          _numberOfPlantsForIndoorServices = count;
+          _indoorAdditionalServicesCost = cost;
           _updateTotalCost();
 
-          ServiceSelectionState().selectedAdditionalServices = selected;
-          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
-          ServiceSelectionState().additionalServicesCost = cost;
+          ServiceSelectionState().indoorPottedAdditionalServices = selected;
+          ServiceSelectionState().indoorPottedAdditionalServicesPlantCount =
+              count;
+          ServiceSelectionState().indoorPottedAdditionalServicesCost = cost;
+          ServiceSelectionState().updateCombinedPottedServices();
         });
       },
     );
@@ -122,19 +149,21 @@ class _PottedPlantsState extends State<PottedPlants> {
   void _showOutdoorPottedDialog() {
     showOutdoorPottedDialog(
       context: context,
-      selectedServices: _selectedAdditionalServices,
+      selectedServices: _selectedOutdoorAdditionalServices,
       allServices: outdoorPottedServices,
-      initialPlantCount: _numberOfPlantsForAdditionalServices,
+      initialPlantCount: _numberOfPlantsForOutdoorServices,
       onConfirm: (selected, count, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _numberOfPlantsForAdditionalServices = count;
-          _additionalServicesCost = cost;
+          _selectedOutdoorAdditionalServices = selected;
+          _numberOfPlantsForOutdoorServices = count;
+          _outdoorAdditionalServicesCost = cost;
           _updateTotalCost();
 
-          ServiceSelectionState().selectedAdditionalServices = selected;
-          ServiceSelectionState().numberOfPlantsForAdditionalServices = count;
-          ServiceSelectionState().additionalServicesCost = cost;
+          ServiceSelectionState().outdoorPottedAdditionalServices = selected;
+          ServiceSelectionState().outdoorPottedAdditionalServicesPlantCount =
+              count;
+          ServiceSelectionState().outdoorPottedAdditionalServicesCost = cost;
+          ServiceSelectionState().updateCombinedPottedServices();
         });
       },
     );
@@ -143,14 +172,26 @@ class _PottedPlantsState extends State<PottedPlants> {
   void _saveAndNavigate() async {
     try {
       // Save all state data
-      ServiceSelectionState().selectedPottedPlantOption = _selectedOption;
-      ServiceSelectionState().wateringCost = _wateringCost;
-      ServiceSelectionState().selectedAdditionalServices =
-          _selectedAdditionalServices;
-      ServiceSelectionState().numberOfPlantsForAdditionalServices =
-          _numberOfPlantsForAdditionalServices;
-      ServiceSelectionState().additionalServicesCost = _additionalServicesCost;
+      ServiceSelectionState().selectedPottedOption = _selectedOption;
+      ServiceSelectionState().pottedWateringCost = _wateringCost;
+
+      // Save separate indoor and outdoor services
+      ServiceSelectionState().indoorPottedAdditionalServices =
+          _selectedIndoorAdditionalServices;
+      ServiceSelectionState().indoorPottedAdditionalServicesPlantCount =
+          _numberOfPlantsForIndoorServices;
+      ServiceSelectionState().indoorPottedAdditionalServicesCost =
+          _indoorAdditionalServicesCost;
+
+      ServiceSelectionState().outdoorPottedAdditionalServices =
+          _selectedOutdoorAdditionalServices;
+      ServiceSelectionState().outdoorPottedAdditionalServicesPlantCount =
+          _numberOfPlantsForOutdoorServices;
+      ServiceSelectionState().outdoorPottedAdditionalServicesCost =
+          _outdoorAdditionalServicesCost;
+
       ServiceSelectionState().totalPottedCost = _totalCost;
+      ServiceSelectionState().updateCombinedPottedServices();
 
       print('Navigation data saved successfully');
       print('Selected option: $_selectedOption');
@@ -186,10 +227,24 @@ class _PottedPlantsState extends State<PottedPlants> {
     }
   }
 
+  // Helper method to get all selected additional services for display
+  List<dynamic> _getAllSelectedAdditionalServices() {
+    return [
+      ..._selectedIndoorAdditionalServices,
+      ..._selectedOutdoorAdditionalServices,
+    ];
+  }
+
+  // Helper method to get combined plant count for display
+  int _getTotalPlantCount() {
+    return _numberOfPlantsForIndoorServices + _numberOfPlantsForOutdoorServices;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    final allSelectedServices = _getAllSelectedAdditionalServices();
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
@@ -295,7 +350,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                 ],
               ),
             ),
-            if (_selectedAdditionalServices.isNotEmpty)
+            if (allSelectedServices.isNotEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
                 child: Column(
@@ -310,36 +365,99 @@ class _PottedPlantsState extends State<PottedPlants> {
                       ),
                     ),
                     SizedBox(height: 8),
-                    ..._selectedAdditionalServices.map<Widget>((service) {
-                      final name = service['service']['name'];
-                      final price = service['rate'] ?? 0.0;
-                      final totalPrice =
-                          price * _numberOfPlantsForAdditionalServices;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              StringUtils.capitalizeWords(name),
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontFamily: 'Outfit',
-                                color: AppColors.gray,
-                              ),
-                            ),
-                            Text(
-                              '\$${totalPrice.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.primaryButton,
-                              ),
-                            ),
-                          ],
+                    // Indoor potted services
+                    if (_selectedIndoorAdditionalServices.isNotEmpty) ...[
+                      Text(
+                        "Indoor Potted ($_numberOfPlantsForIndoorServices plants):",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.mediumGreen,
                         ),
-                      );
-                    }).toList(),
+                      ),
+                      ..._selectedIndoorAdditionalServices.map<Widget>((
+                        service,
+                      ) {
+                        final name = service['service']['name'];
+                        final price = service['rate'] ?? 0.0;
+                        final totalPrice =
+                            price * _numberOfPlantsForIndoorServices;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2.0,
+                            horizontal: 16.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                StringUtils.capitalizeWords(name),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                              Text(
+                                '\$${totalPrice.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: AppColors.primaryButton,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                    // Outdoor potted services
+                    if (_selectedOutdoorAdditionalServices.isNotEmpty) ...[
+                      SizedBox(height: 8),
+                      Text(
+                        "Outdoor Potted ($_numberOfPlantsForOutdoorServices plants):",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
+                      ..._selectedOutdoorAdditionalServices.map<Widget>((
+                        service,
+                      ) {
+                        final name = service['service']['name'];
+                        final price = service['rate'] ?? 0.0;
+                        final totalPrice =
+                            price * _numberOfPlantsForOutdoorServices;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2.0,
+                            horizontal: 16.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                StringUtils.capitalizeWords(name),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                              Text(
+                                '\$${totalPrice.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: AppColors.primaryButton,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
                   ],
                 ),
               ),

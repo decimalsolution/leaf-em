@@ -32,7 +32,7 @@ class _RequestServicesState extends State<RequestServices> {
     super.initState();
     ServiceSelectionState().sitterId = widget.sitterId;
     final hasPottedSelection =
-        ServiceSelectionState().selectedPottedPlantOption != null;
+        ServiceSelectionState().selectedPottedOption != null;
     if (hasPottedSelection) {
       isPotted = true;
     }
@@ -150,20 +150,14 @@ class _RequestServicesState extends State<RequestServices> {
                           PottedPlants(
                             services: sitterServicesPotted,
                             allServices: sitterServices,
-                            selectedItems:
-                                ServiceSelectionState().selectedPotted,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedPotted = items;
-                            },
+                            selectedItems: const [],
+                            onSelectionChanged: (_) {},
                           ),
                           BedGarden(
                             services: sitterServicesBedGarden,
                             allServices: sitterServices,
-                            selectedItems:
-                                ServiceSelectionState().selectedBedGarden,
-                            onSelectionChanged: (items) {
-                              ServiceSelectionState().selectedBedGarden = items;
-                            },
+                            selectedItems: const [],
+                            onSelectionChanged: (_) {},
                           ),
                         ],
                       ),

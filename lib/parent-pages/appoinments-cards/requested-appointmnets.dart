@@ -12,6 +12,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/widgets/appointment_card_widget.dart';
 
 class RequestedAppointment extends StatefulWidget {
   const RequestedAppointment({super.key});
@@ -20,16 +22,39 @@ class RequestedAppointment extends StatefulWidget {
   State<RequestedAppointment> createState() => _RequestedAppointmentState();
 }
 
-class _RequestedAppointmentState extends State<RequestedAppointment> {
+class _RequestedAppointmentState extends State<RequestedAppointment>
+    with TickerProviderStateMixin {
   bool hasRequestedAppointment = true;
   bool isLoading = true;
   String? errorMessage;
   List<Map<String, dynamic>> appointments = [];
+  List<CustomPopupMenuController> _controllers = [];
+  late AnimationController _buttonAnimationController;
+  late Animation<double> _buttonAnimation;
 
   @override
   void initState() {
     super.initState();
+    _buttonAnimationController = AnimationController(
+      duration: Duration(milliseconds: 150),
+      vsync: this,
+    );
+    _buttonAnimation = Tween<double>(begin: 1.0, end: 0.95).animate(
+      CurvedAnimation(
+        parent: _buttonAnimationController,
+        curve: Curves.easeInOut,
+      ),
+    );
     _fetchAppointments();
+  }
+
+  @override
+  void dispose() {
+    _buttonAnimationController.dispose();
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 
   Future<void> _fetchAppointments() async {
@@ -47,6 +72,11 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
       setState(() {
         appointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
+        // Create individual controllers for each appointment
+        _controllers = List.generate(
+          appointments.length,
+          (index) => CustomPopupMenuController(),
+        );
         hasRequestedAppointment = appointments.isNotEmpty;
         isLoading = false;
       });
@@ -59,33 +89,92 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
     }
   }
 
-  void _showPopupMenu(
-    BuildContext context,
-    Offset position,
-    String status,
-    String appointmentId,
-  ) async {
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
-
-    await showMenu(
-      context: context,
-      position: RelativeRect.fromRect(
-        Rect.fromPoints(position, position),
-        Offset.zero & overlay.size,
-      ),
-      items: [
-        PopupMenuItem(
-          value: 'cancel',
-          child: Text('Cancel', style: TextStyle(fontFamily: 'Outfit')),
-        ),
-      ],
-      elevation: 8.0,
-    ).then((value) {
-      if (value == 'cancel') {
-        _showCancelDialog(context, appointmentId);
-      }
-    });
+  Widget _buildPopupMenu(String appointmentId, int index) {
+    return TweenAnimationBuilder<double>(
+      duration: Duration(milliseconds: 200),
+      tween: Tween(begin: 0.0, end: 1.0),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: 0.8 + (0.2 * value), // Scale from 0.8 to 1.0
+          child: Opacity(
+            opacity: value, // Fade from 0 to 1
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(
+                      0.15 * value,
+                    ), // Animate shadow
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                    spreadRadius: 0,
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () {
+                    _controllers[index].hideMenu();
+                    _showCancelDialog(context, appointmentId);
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.all(16),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.red[50],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            Icons.cancel_outlined,
+                            color: Colors.red[600],
+                            size: 18,
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Cancel Appointment',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-SemiBold',
+                                fontSize: 14,
+                                color: Colors.black87,
+                                height: 1.2,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              'Cancel this appointment',
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 12,
+                                color: Colors.grey[600],
+                                height: 1.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _showCancelDialog(BuildContext context, String appointmentId) {
@@ -213,353 +302,78 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                       'pending';
                   print("status: $status");
                   print('approvalStatus: $approvalStatus');
-                  return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.02),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      side: BorderSide(
-                        color: AppColors.darkGreen,
-                        width: screenWidth * 0.002,
-                      ),
-                    ),
-                    elevation: 2,
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.04),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.065,
-                                backgroundImage: AssetImage(
-                                  'assets/images/profile.png',
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Appt. # ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].substring(0, 6) : '')}',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: 'Outfit',
-                                        color: Colors.grey[600],
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      maxLines: 1,
-                                    ),
-                                    SizedBox(height: 2),
-                                    Text(
-                                      appointment['plant_sitter'] != null
-                                          ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
-                                          : '',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit-Bold',
-                                        color: Colors.black,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      maxLines: 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.03,
-                                      vertical: screenHeight * 0.005,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          approvalStatus == 'pending'
-                                              ? Colors.orange[100]
-                                              : approvalStatus == 'accepted'
-                                              ? AppColors.green.withOpacity(
-                                                0.15,
-                                              )
-                                              : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.02,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      approvalStatus == 'pending'
-                                          ? 'PENDING'
-                                          : approvalStatus == 'accepted'
-                                          ? 'ACCEPTED NOT PAID'
-                                          : '',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontFamily: 'Outfit-Bold',
-                                        color:
-                                            approvalStatus == 'pending'
-                                                ? AppColors.coral
-                                                : approvalStatus == 'accepted'
-                                                ? AppColors.coral
-                                                : Colors.transparent,
-                                      ),
-                                    ),
-                                  ),
-                                  GestureDetector(
-                                    onTapDown:
-                                        (details) => _showPopupMenu(
-                                          context,
-                                          details.globalPosition,
-                                          approvalStatus,
-                                          appointment['_id'],
-                                        ),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(top: 4.0),
-                                      child: Icon(
-                                        Icons.more_vert,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+
+                  return AppointmentCardWidget(
+                    appointment: appointment,
+                    statusText:
+                        approvalStatus == 'pending'
+                            ? 'Pending'
+                            : approvalStatus == 'accepted'
+                            ? 'Payment Due'
+                            : null,
+                    statusColor:
+                        approvalStatus == 'pending'
+                            ? Color(0xFFE67E22)
+                            : approvalStatus == 'accepted'
+                            ? Color(0xFF27AE60)
+                            : null,
+                    statusBackgroundColor:
+                        approvalStatus == 'pending'
+                            ? Color(0xFFFFF4E6)
+                            : approvalStatus == 'accepted'
+                            ? Color(0xFFE8F5E8)
+                            : null,
+                    statusBorderColor:
+                        approvalStatus == 'pending'
+                            ? Color(0xFFFFB020).withOpacity(0.4)
+                            : approvalStatus == 'accepted'
+                            ? AppColors.green.withOpacity(0.4)
+                            : null,
+                    primaryButtonText: 'Make Payment',
+                    secondaryButtonText: 'View Details',
+                    showChatButton: true,
+                    showMoreMenu: true,
+                    isPrimaryButtonEnabled: approvalStatus != 'pending',
+                    moreMenuWidget: _buildPopupMenu(appointment['_id'], index),
+                    popupController: _controllers[index],
+                    buttonAnimationController: _buttonAnimationController,
+                    buttonAnimation: _buttonAnimation,
+                    onPrimaryButtonPressed: () {
+                      if (approvalStatus == 'pending') {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'This appointment is pending sitter confirmation.',
+                            ),
+                            backgroundColor: Colors.orange,
                           ),
-                          SizedBox(height: screenHeight * 0.018),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.grey,
-                                size: 20,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Expanded(
-                                child: Text(
-                                  (() {
-                                    final address =
-                                        appointment['appointment_address_id'];
-                                    if (address != null) {
-                                      String formatted =
-                                          (address['street_address']
-                                                  ?.toString() ??
-                                              '') +
-                                          (address['appartment_no']
-                                                      ?.toString() !=
-                                                  null
-                                              ? ' ' +
-                                                  address['appartment_no']
-                                                      .toString()
-                                              : '') +
-                                          ', ' +
-                                          (address['city']?.toString() ?? '') +
-                                          ', ' +
-                                          (address['state']?.toString() ?? '');
-                                      return formatted.trim().replaceAll(
-                                        RegExp(r'^, |, ,'),
-                                        '',
-                                      );
-                                    }
-                                    return appointment['location'] ??
-                                        'No address';
-                                  })(),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.black87,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  maxLines: 1,
+                        );
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (context) => PaymentOverviewScreen(
+                                  appointmentId: appointment['_id'],
                                 ),
-                              ),
-                            ],
                           ),
-                          SizedBox(height: screenHeight * 0.01),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.grey,
-                                size: 18,
+                        );
+                      }
+                    },
+                    onSecondaryButtonPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => AppointmentOverview(
+                                appointmentId: appointment['_id'],
                               ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Flexible(
-                                child: Text(
-                                  appointment['appointment_start_date'] != null
-                                      ? DateFormat('MMM d, yyyy').format(
-                                        DateTime.parse(
-                                          appointment['appointment_start_date'],
-                                        ),
-                                      )
-                                      : '',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.black87,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  maxLines: 1,
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Icon(
-                                Icons.access_time,
-                                color: Colors.grey,
-                                size: 18,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Flexible(
-                                child: Text(
-                                  appointment['appointment_start_date'] !=
-                                              null &&
-                                          appointment['appointment_end_date'] !=
-                                              null
-                                      ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
-                                      : '',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.black87,
-                                    fontFamily: 'Outfit',
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  maxLines: 1,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.018),
-                          Divider(),
-                          SizedBox(height: screenHeight * 0.012),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  style: ButtonStyle(
-                                    backgroundColor: MaterialStateProperty.all(
-                                      approvalStatus == 'pending'
-                                          ? Colors.grey[300]
-                                          : AppColors.primaryButton,
-                                    ),
-                                    shape: MaterialStateProperty.all(
-                                      RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(
-                                          screenWidth * 0.03,
-                                        ),
-                                      ),
-                                    ),
-                                    padding: MaterialStateProperty.all(
-                                      EdgeInsets.symmetric(
-                                        vertical: screenHeight * 0.012,
-                                      ),
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    if (approvalStatus == 'pending') {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'This appointment is pending sitter confirmation.',
-                                          ),
-                                        ),
-                                      );
-                                    } else {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder:
-                                              (context) =>
-                                                  PaymentOverviewScreen(
-                                                    appointmentId:
-                                                        appointment['_id'],
-                                                  ),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  child: Text(
-                                    'MAKE PAYMENT',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Medium',
-                                      color:
-                                          approvalStatus == 'pending'
-                                              ? Colors.grey[600]
-                                              : Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => AppointmentOverview(
-                                              appointmentId: appointment['_id'],
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.012,
-                                    ),
-                                    side: BorderSide(
-                                      color: AppColors.darkGreen,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.03,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'VIEW DETAILS',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Medium',
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Container(
-                                height: screenHeight * 0.048,
-                                width: screenHeight * 0.048,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () {},
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                      );
+                    },
+                    onChatButtonPressed: () {
+                      // Add chat functionality here
+                    },
                   );
                 },
               )

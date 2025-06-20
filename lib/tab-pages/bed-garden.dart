@@ -35,28 +35,48 @@ class _BedGardenState extends State<BedGarden> {
   List<dynamic> outdoorGardenServices = [];
   late Map<String, dynamic> _pricing;
 
-  List<dynamic> _selectedAdditionalServices = [];
-  int _areaForAdditionalServices = 0;
+  // Separate variables for outdoor garden and outdoor bed services
+  List<dynamic> _selectedOutdoorGardenAdditionalServices = [];
+  int _areaForOutdoorGardenServices = 0;
+  double _outdoorGardenAdditionalServicesCost = 0.0;
+
+  List<dynamic> _selectedOutdoorBedAdditionalServices = [];
+  int _areaForOutdoorBedServices = 0;
+  double _outdoorBedAdditionalServicesCost = 0.0;
 
   @override
   void initState() {
     super.initState();
-    _selectedOption = ServiceSelectionState().selectedBedGardenOption;
-    _selectedAdditionalServices =
-        ServiceSelectionState().selectedBedGardenAdditionalServices;
-    _areaForAdditionalServices =
-        ServiceSelectionState().areaForAdditionalServices.toInt();
-    _wateringCost =
-        _selectedOption != null
-            ? (_pricing[_selectedOption]!['rate'] as num?)?.toDouble() ?? 0.0
-            : 0.0;
-    _additionalServicesCost =
-        ServiceSelectionState().bedGardenAdditionalServicesCost;
-    _updateTotalCost();
     _pricing = {
       for (var service in widget.services)
         service['service']['_id'] as String: service,
     };
+
+    _selectedOption = ServiceSelectionState().bedGardenOption;
+
+    // Initialize separate outdoor garden and outdoor bed services
+    _selectedOutdoorGardenAdditionalServices =
+        ServiceSelectionState().outdoorGardenAdditionalServices;
+    _areaForOutdoorGardenServices =
+        ServiceSelectionState().outdoorGardenAdditionalServicesArea.toInt();
+    _outdoorGardenAdditionalServicesCost =
+        ServiceSelectionState().outdoorGardenAdditionalServicesCost;
+
+    _selectedOutdoorBedAdditionalServices =
+        ServiceSelectionState().outdoorBedAdditionalServices;
+    _areaForOutdoorBedServices =
+        ServiceSelectionState().outdoorBedAdditionalServicesArea.toInt();
+    _outdoorBedAdditionalServicesCost =
+        ServiceSelectionState().outdoorBedAdditionalServicesCost;
+
+    _wateringCost =
+        _selectedOption != null
+            ? (_selectedOption['rate'] as num?)?.toDouble() ?? 0.0
+            : 0.0;
+    _additionalServicesCost =
+        _outdoorGardenAdditionalServicesCost +
+        _outdoorBedAdditionalServicesCost;
+    _updateTotalCost();
 
     List<dynamic> outdoorBedServicesList =
         widget.allServices
@@ -84,63 +104,62 @@ class _BedGardenState extends State<BedGarden> {
               ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
               : 0.0;
       _updateTotalCost();
-      ServiceSelectionState().selectedBedGardenOption = _pricing[option];
+      ServiceSelectionState().bedGardenOption = _pricing[option];
       ServiceSelectionState().bedGardenWateringCost = _wateringCost;
     });
   }
 
   void _updateTotalCost() {
     setState(() {
+      _additionalServicesCost =
+          _outdoorGardenAdditionalServicesCost +
+          _outdoorBedAdditionalServicesCost;
       _totalCost = _wateringCost + _additionalServicesCost;
       ServiceSelectionState().totalBedGardenCost = _totalCost;
     });
   }
 
   void _showOutdoorBedDialog() {
-    List<dynamic> indoorSelectedServices = List.from(
-      _selectedAdditionalServices,
-    );
-
     showOutdoorBedDialog(
       context: context,
-      selectedServices: indoorSelectedServices,
+      selectedServices: _selectedOutdoorBedAdditionalServices,
       allServices: outdoorBedServices,
-      initialArea: _areaForAdditionalServices,
+      initialArea: _areaForOutdoorBedServices,
       onConfirm: (selected, area, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _areaForAdditionalServices = area;
-          _additionalServicesCost = cost;
+          _selectedOutdoorBedAdditionalServices = selected;
+          _areaForOutdoorBedServices = area;
+          _outdoorBedAdditionalServicesCost = cost;
           _updateTotalCost();
-          ServiceSelectionState().selectedBedGardenAdditionalServices =
-              selected;
-          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
-          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
+
+          ServiceSelectionState().outdoorBedAdditionalServices = selected;
+          ServiceSelectionState().outdoorBedAdditionalServicesArea =
+              area.toDouble();
+          ServiceSelectionState().outdoorBedAdditionalServicesCost = cost;
+          ServiceSelectionState().updateCombinedBedGardenServices();
         });
       },
     );
   }
 
   void _showOutdoorGardenDialog() {
-    List<dynamic> outdoorSelectedServices = List.from(
-      _selectedAdditionalServices,
-    );
-
     showOutdoorGardenDialog(
       context: context,
       allServices: outdoorGardenServices,
-      selectedServices: outdoorSelectedServices,
-      initialArea: _areaForAdditionalServices,
+      selectedServices: _selectedOutdoorGardenAdditionalServices,
+      initialArea: _areaForOutdoorGardenServices,
       onConfirm: (selected, area, cost) {
         setState(() {
-          _selectedAdditionalServices = selected;
-          _areaForAdditionalServices = area;
-          _additionalServicesCost = cost;
+          _selectedOutdoorGardenAdditionalServices = selected;
+          _areaForOutdoorGardenServices = area;
+          _outdoorGardenAdditionalServicesCost = cost;
           _updateTotalCost();
-          ServiceSelectionState().selectedBedGardenAdditionalServices =
-              selected;
-          ServiceSelectionState().areaForAdditionalServices = area.toDouble();
-          ServiceSelectionState().bedGardenAdditionalServicesCost = cost;
+
+          ServiceSelectionState().outdoorGardenAdditionalServices = selected;
+          ServiceSelectionState().outdoorGardenAdditionalServicesArea =
+              area.toDouble();
+          ServiceSelectionState().outdoorGardenAdditionalServicesCost = cost;
+          ServiceSelectionState().updateCombinedBedGardenServices();
         });
       },
     );
@@ -149,20 +168,34 @@ class _BedGardenState extends State<BedGarden> {
   void _saveAndNavigate() async {
     try {
       // Save all state data
-      ServiceSelectionState().selectedBedGardenOption = _selectedOption;
+      ServiceSelectionState().bedGardenOption = _selectedOption;
       ServiceSelectionState().bedGardenWateringCost = _wateringCost;
-      ServiceSelectionState().selectedBedGardenAdditionalServices =
-          _selectedAdditionalServices;
-      ServiceSelectionState().areaForAdditionalServices =
-          _areaForAdditionalServices.toDouble();
-      ServiceSelectionState().bedGardenAdditionalServicesCost =
-          _additionalServicesCost;
+
+      // Save separate outdoor garden and outdoor bed services
+      ServiceSelectionState().outdoorGardenAdditionalServices =
+          _selectedOutdoorGardenAdditionalServices;
+      ServiceSelectionState().outdoorGardenAdditionalServicesArea =
+          _areaForOutdoorGardenServices.toDouble();
+      ServiceSelectionState().outdoorGardenAdditionalServicesCost =
+          _outdoorGardenAdditionalServicesCost;
+
+      ServiceSelectionState().outdoorBedAdditionalServices =
+          _selectedOutdoorBedAdditionalServices;
+      ServiceSelectionState().outdoorBedAdditionalServicesArea =
+          _areaForOutdoorBedServices.toDouble();
+      ServiceSelectionState().outdoorBedAdditionalServicesCost =
+          _outdoorBedAdditionalServicesCost;
+
       ServiceSelectionState().totalBedGardenCost = _totalCost;
+      ServiceSelectionState().updateCombinedBedGardenServices();
 
       print('BedGarden navigation data saved successfully');
       print('Selected option: $_selectedOption');
       print('Total cost: $_totalCost');
-      print('Additional services: $_selectedAdditionalServices');
+      print(
+        'Outdoor garden services: $_selectedOutdoorGardenAdditionalServices',
+      );
+      print('Outdoor bed services: $_selectedOutdoorBedAdditionalServices');
 
       // Navigate to SelectPlants screen
       await Navigator.of(
@@ -194,10 +227,24 @@ class _BedGardenState extends State<BedGarden> {
     }
   }
 
+  // Helper method to get all selected additional services for display
+  List<dynamic> _getAllSelectedAdditionalServices() {
+    return [
+      ..._selectedOutdoorGardenAdditionalServices,
+      ..._selectedOutdoorBedAdditionalServices,
+    ];
+  }
+
+  // Helper method to get combined area for display
+  int _getTotalArea() {
+    return _areaForOutdoorGardenServices + _areaForOutdoorBedServices;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+    final allSelectedServices = _getAllSelectedAdditionalServices();
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
@@ -302,7 +349,7 @@ class _BedGardenState extends State<BedGarden> {
                 ],
               ),
             ),
-            if (_selectedAdditionalServices.isNotEmpty)
+            if (allSelectedServices.isNotEmpty)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
                 child: Column(
@@ -317,35 +364,99 @@ class _BedGardenState extends State<BedGarden> {
                       ),
                     ),
                     SizedBox(height: 8),
-                    ..._selectedAdditionalServices.map<Widget>((service) {
-                      final name = service['service']['name'];
-                      final price = service['rate'] ?? 0.0;
-                      final totalPrice = price * _areaForAdditionalServices;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 2.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              StringUtils.capitalizeWords(name),
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontFamily: 'Outfit',
-                                color: AppColors.gray,
-                              ),
-                            ),
-                            Text(
-                              '\$${totalPrice.toStringAsFixed(2)}',
-                              style: TextStyle(
-                                fontSize: 15,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.primaryButton,
-                              ),
-                            ),
-                          ],
+                    // Outdoor garden services
+                    if (_selectedOutdoorGardenAdditionalServices
+                        .isNotEmpty) ...[
+                      Text(
+                        "Outdoor Garden ($_areaForOutdoorGardenServices sq ft):",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.mediumGreen,
                         ),
-                      );
-                    }).toList(),
+                      ),
+                      ..._selectedOutdoorGardenAdditionalServices.map<Widget>((
+                        service,
+                      ) {
+                        final name = service['service']['name'];
+                        final price = service['rate'] ?? 0.0;
+                        final totalPrice =
+                            price * _areaForOutdoorGardenServices;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2.0,
+                            horizontal: 16.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                StringUtils.capitalizeWords(name),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                              Text(
+                                '\$${totalPrice.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: AppColors.primaryButton,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                    // Outdoor bed services
+                    if (_selectedOutdoorBedAdditionalServices.isNotEmpty) ...[
+                      SizedBox(height: 8),
+                      Text(
+                        "Outdoor Bed ($_areaForOutdoorBedServices sq ft):",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
+                      ..._selectedOutdoorBedAdditionalServices.map<Widget>((
+                        service,
+                      ) {
+                        final name = service['service']['name'];
+                        final price = service['rate'] ?? 0.0;
+                        final totalPrice = price * _areaForOutdoorBedServices;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 2.0,
+                            horizontal: 16.0,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                StringUtils.capitalizeWords(name),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                              Text(
+                                '\$${totalPrice.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: AppColors.primaryButton,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ],
                   ],
                 ),
               ),

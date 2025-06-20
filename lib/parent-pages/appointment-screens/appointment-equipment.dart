@@ -40,10 +40,9 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
           for (var item in items)
             (item is String ? item : (item['_id'] ?? '').toString()): {
               ...item,
-              'selected': ServiceSelectionState().selectedChemicalEquipment
-                  .contains(
-                    (item is String ? item : (item['_id'] ?? '').toString()),
-                  ),
+              'selected': ServiceSelectionState().chemicalEquipment.contains(
+                (item is String ? item : (item['_id'] ?? '').toString()),
+              ),
             },
         };
         _isLoading = false;
@@ -161,8 +160,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
                           .where((entry) => entry.value['selected'] == true)
                           .map((entry) => entry.value)
                           .toList();
-                  ServiceSelectionState().selectedChemicalEquipment =
-                      selectedEquipment;
+                  ServiceSelectionState().chemicalEquipment = selectedEquipment;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => AppointmentDateTime(),

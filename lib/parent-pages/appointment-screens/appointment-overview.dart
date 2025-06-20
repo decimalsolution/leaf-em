@@ -74,7 +74,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       final place = placemarks.first;
       setState(() {
         _currentAddress =
-            "${place.street}, ${place.locality}, ${place.administrativeArea}";
+            "${place.street}, ${place.locality}, ${place.administrativeArea}";
       });
     }
   }
@@ -91,17 +91,24 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       );
       if (result['success'] == true) {
         final data = result['data'];
-        final address = data['appointment_address_id'];
+        print(data);
+        final address = data['address'];
         bool hasLatLng =
-            address != null && address['lat'] != null && address['lng'] != null;
+            address != null &&
+            address['coordinates'] != null &&
+            address['coordinates']['lat'] != null &&
+            address['coordinates']['lng'] != null;
         LatLng? latLng;
         String? formattedAddress;
         if (hasLatLng) {
-          latLng = LatLng(address['lat'], address['lng']);
+          latLng = LatLng(
+            address['coordinates']['lat'],
+            address['coordinates']['lng'],
+          );
           formattedAddress =
-              (address['street_address'] ?? '') +
-              (address['appartment_no'] != null
-                  ? ' ' + address['appartment_no'].toString()
+              (address['streetAddress'] ?? '') +
+              (address['apartmentNo'] != null
+                  ? ' ' + address['apartmentNo'].toString()
                   : '') +
               ', ' +
               (address['city'] ?? '') +
@@ -110,9 +117,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         }
         setState(() {
           _appointmentData = data;
-          isaccepted =
-              data['appointment_slots']['approval_status'] == 'accepted' &&
-              data['appointment_slots']['status'] == 'pending';
+          print(data);
+          isaccepted = data['summary']['approvalStatus'] == 'accepted';
           _currentLatLng = latLng;
           _currentAddress = formattedAddress;
           _isLoadingAppointment = false;
@@ -140,510 +146,72 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    final List<dynamic> summaries =
-        _appointmentData?['appointment_slot_service_summaries'] ?? [];
-    final total = summaries.firstWhere(
-      (s) => s['type'] == 'total',
-      orElse: () => null,
-    );
+    final List<dynamic> services = _appointmentData?['services'] ?? [];
+    final totals = _appointmentData?['totals'];
+    final fees = _appointmentData?['fees'];
 
-    final address = _appointmentData?['appointment_address_id'];
+    final address = _appointmentData?['address'];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
-        titleSpacing: -screenWidth * 0.03,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
+        titleSpacing: 0,
+        leading: Container(
+          margin: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: AppColors.darkGreen,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
         title: Text(
           'Appointment Overview',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontFamily: 'Unbounded-Medium',
             color: AppColors.darkGreen,
           ),
         ),
         backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 1,
+        elevation: 0,
+        shadowColor: Colors.black12,
       ),
       body:
           _isLoadingAppointment
               ? const Center(child: CircularProgressIndicator())
-              : Padding(
-                padding: EdgeInsets.all(screenWidth * 0.04),
+              : SafeArea(
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.all(screenWidth * 0.04),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Print appointment data for demonstration
-                      // if (_isLoadingAppointment) const CircularProgressIndicator(),
-                      // Conditionally display buttons and text based on `showButtonsAndText`
-                      // if (widget.showButtonsAndText && !isaccepted)
-                      //   Container(
-                      //     padding: EdgeInsets.all(screenWidth * 0.03),
-                      //     decoration: BoxDecoration(
-                      //       color: AppColors.lightGreen.withOpacity(0.3),
-                      //       borderRadius: BorderRadius.circular(8),
-                      //     ),
-                      //     child: Column(
-                      //       children: [
-                      //         Row(
-                      //           mainAxisAlignment: MainAxisAlignment.start,
-                      //           crossAxisAlignment: CrossAxisAlignment.center,
-                      //           children: [
-                      //             Icon(
-                      //               Icons.info_outline,
-                      //               color: Colors.blue,
-                      //               size: screenWidth * 0.05,
-                      //             ),
-                      //             SizedBox(width: screenWidth * 0.02),
-                      //             Expanded(
-                      //               child: Text(
-                      //                 "Kirsten Michelle has updated your Appointment No. APT1 amount to \$20.00. Do you accept the changes?",
-                      //                 style: TextStyle(
-                      //                   fontFamily: 'Outfit',
-                      //                   fontSize: 14,
-                      //                 ),
-                      //                 textAlign: TextAlign.justify,
-                      //               ),
-                      //             ),
-                      //             SizedBox(width: screenWidth * 0.02),
-                      //           ],
-                      //         ),
-                      //         SizedBox(height: screenHeight * 0.01),
-                      //         Row(
-                      //           mainAxisAlignment: MainAxisAlignment.end,
-                      //           children: [
-                      //             TextButton(
-                      //               onPressed: () {
-                      //                 setState(() {
-                      //                   isaccepted = false;
-                      //                 });
-                      //               },
-                      //               child: Text(
-                      //                 "REJECT",
-                      //                 style: TextStyle(
-                      //                   fontFamily: 'Outfit',
-                      //                   color: Colors.black,
-                      //                   fontSize: 14,
-                      //                 ),
-                      //               ),
-                      //             ),
-                      //             SizedBox(width: screenWidth * 0.02),
-                      //             ElevatedButton(
-                      //               onPressed: () {
-                      //                 setState(() {
-                      //                   isaccepted = true;
-                      //                 });
-                      //               },
-                      //               style: ElevatedButton.styleFrom(
-                      //                 backgroundColor: AppColors.primaryButton,
-                      //                 padding: EdgeInsets.symmetric(
-                      //                   vertical: screenHeight * 0.005,
-                      //                   horizontal: screenWidth * 0.03,
-                      //                 ),
-                      //                 shape: RoundedRectangleBorder(
-                      //                   borderRadius: BorderRadius.circular(
-                      //                     screenWidth * 0.03,
-                      //                   ),
-                      //                 ),
-                      //               ),
-                      //               child: Text(
-                      //                 "ACCEPT",
-                      //                 style: TextStyle(
-                      //                   fontFamily: 'Outfit',
-                      //                   color: Colors.white,
-                      //                   fontSize: 14,
-                      //                 ),
-                      //               ),
-                      //             ),
-                      //           ],
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // SizedBox(height: screenHeight * 0.02),
-                      // Map and address display
-                      Card(
-                        color: Colors.white,
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(screenWidth * 0.03),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                height: screenHeight * 0.2,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.03,
-                                  ),
-                                ),
-                                child:
-                                    _currentLatLng == null
-                                        ? const Center(
-                                          child: CircularProgressIndicator(),
-                                        )
-                                        : ClipRRect(
-                                          borderRadius: BorderRadius.circular(
-                                            screenWidth * 0.03,
-                                          ),
-                                          child: GoogleMap(
-                                            initialCameraPosition:
-                                                CameraPosition(
-                                                  target: _currentLatLng!,
-                                                  zoom: 15,
-                                                ),
-                                            markers: {
-                                              Marker(
-                                                markerId: const MarkerId(
-                                                  'currentLocation',
-                                                ),
-                                                position: _currentLatLng!,
-                                              ),
-                                            },
-                                            onMapCreated: (
-                                              GoogleMapController controller,
-                                            ) {
-                                              mapController = controller;
-                                            },
-                                            zoomControlsEnabled: false,
-                                            myLocationButtonEnabled: false,
-                                          ),
-                                        ),
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Text(
-                                _currentAddress ?? 'Fetching location...',
-                                style: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
+                      // Location Section
+                      _buildLocationSection(screenWidth, screenHeight),
+
+                      SizedBox(height: screenHeight * 0.024),
+
                       // Appointment Information Section
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_month_outlined,
-                            color: AppColors.mediumGreen,
-                            size: screenWidth * 0.06,
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            'Appointment Information',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Medium',
-                              color: AppColors.mediumGreen,
-                            ),
-                          ),
-                        ],
+                      _buildAppointmentInfoSection(screenWidth, screenHeight),
+
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Payment Summary Section
+                      _buildPaymentSummarySection(
+                        services,
+                        totals,
+                        fees,
+                        screenWidth,
+                        screenHeight,
                       ),
-                      SizedBox(height: screenHeight * 0.01),
-                      Card(
-                        color: Colors.white,
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(screenWidth * 0.03),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: screenWidth * 0.06,
-                                    backgroundColor: Colors.grey,
-                                    child: Icon(
-                                      Icons.person,
-                                      size: screenWidth * 0.07,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  SizedBox(width: screenWidth * 0.02),
-                                  Flexible(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Appointment No: ${_appointmentData?['_id'].substring(0, 6)}',
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.035,
-                                            fontFamily: 'Outfit',
-                                            color: Colors.grey,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        Text(
-                                          '${_appointmentData?['plant_sitter']['first_name']} ${_appointmentData?['plant_sitter']['last_name']}',
-                                          style: TextStyle(
-                                            fontFamily: 'Outfit-Bold',
-                                            fontSize: screenWidth * 0.04,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.calendar_today,
-                                        color: Colors.grey,
-                                      ),
-                                      SizedBox(width: screenWidth * 0.02),
-                                      Flexible(
-                                        child: Text(
-                                          _appointmentData?['appointment_start_date'] !=
-                                                  null
-                                              ? "${DateFormat('MMM d, yyyy').format(DateTime.parse(_appointmentData?['appointment_start_date']))}"
-                                              : '',
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.04,
-                                            fontFamily: 'Outfit',
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: screenHeight * 0.02),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.access_time,
-                                        color: Colors.grey,
-                                      ),
-                                      SizedBox(width: screenWidth * 0.02),
-                                      Flexible(
-                                        child: Text(
-                                          _appointmentData?['appointment_start_date'] !=
-                                                      null &&
-                                                  _appointmentData?['appointment_end_date'] !=
-                                                      null
-                                              ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['appointment_end_date']))}"
-                                              : '',
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.04,
-                                            fontFamily: 'Outfit',
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              const Text(
-                                'Services',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Bold',
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: NeverScrollableScrollPhysics(),
-                                itemCount:
-                                    _appointmentData?['appointment_slot_service_summaries']
-                                        ?.where(
-                                          (service) =>
-                                              service['type'] == 'services',
-                                        )
-                                        .length ??
-                                    0,
-                                itemBuilder: (context, index) {
-                                  final services =
-                                      _appointmentData?['appointment_slot_service_summaries']
-                                          ?.where(
-                                            (service) =>
-                                                service['type'] == 'services',
-                                          )
-                                          .toList();
-                                  final service =
-                                      services != null ? services[index] : null;
-                                  return service == null
-                                      ? SizedBox.shrink()
-                                      : Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: screenHeight * 0.003,
-                                        ),
-                                        child: Text(
-                                          StringUtils.capitalizeWords(
-                                            service['label'] ?? '',
-                                          ),
-                                          style: TextStyle(
-                                            fontSize: screenWidth * 0.037,
-                                            fontFamily: 'Outfit',
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      );
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.payment_outlined,
-                            color: AppColors.mediumGreen,
-                            size: screenWidth * 0.06,
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Text(
-                            'Payment Summary',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Medium',
-                              color: AppColors.mediumGreen,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      Card(
-                        color: Colors.white,
-                        child: Padding(
-                          padding: EdgeInsets.all(screenWidth * 0.03),
-                          child: Column(
-                            children: [
-                              ListView.builder(
-                                shrinkWrap: true,
-                                physics: NeverScrollableScrollPhysics(),
-                                itemCount:
-                                    _appointmentData?['appointment_slot_service_summaries']
-                                        ?.where(
-                                          (service) =>
-                                              service['type'] == 'services',
-                                        )
-                                        .length ??
-                                    0,
-                                itemBuilder: (context, index) {
-                                  final services =
-                                      _appointmentData?['appointment_slot_service_summaries']
-                                          ?.where(
-                                            (service) =>
-                                                service['type'] == 'services',
-                                          )
-                                          .toList();
-                                  final service =
-                                      services != null ? services[index] : null;
-                                  return service == null
-                                      ? SizedBox.shrink()
-                                      : _buildPaymentItem(
-                                        StringUtils.capitalizeWords(
-                                          service['label'] ?? '',
-                                        ),
-                                        '${service['value'] * service['quantity']}',
-                                      );
-                                },
-                              ),
-                              const Divider(),
-                              _buildPaymentItem(
-                                'SUB TOTAL',
-                                '${_appointmentData?['appointment_slot_service_summaries'].firstWhere((service) => service['type'] == 'sub_total')['value']}',
-                                isBold: true,
-                              ),
-                              _buildPaymentItem(
-                                'Platform Fees',
-                                '${_appointmentData?['appointment_slot_service_summaries'].firstWhere((service) => service['type'] == 'platform_fee')['value']}',
-                              ),
-                              const Divider(),
-                              _buildPaymentItem(
-                                'TOTAL',
-                                '${_appointmentData?['appointment_slot_service_summaries'].firstWhere((service) => service['type'] == 'total')['value']}',
-                                isBold: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.02),
-                      widget.showButtonsAndText
-                          ? isaccepted
-                              ? CustomButton(
-                                text: 'MAKE PAYMENT',
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) => SelectPaymentMethod(
-                                            appointmentId: widget.appointmentId,
-                                            totalAmount: double.parse(
-                                              total['value'].toString(),
-                                            ),
-                                          ),
-                                    ),
-                                  );
-                                },
-                              )
-                              : Container(
-                                padding: EdgeInsets.all(screenWidth * 0.05),
-                                decoration: BoxDecoration(
-                                  color: AppColors.lightGreen.withOpacity(0.3),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Image.asset(
-                                      'assets/icons/infoBadg.png',
-                                      width: screenWidth * 0.04,
-                                    ),
-                                    SizedBox(width: screenWidth * 0.02),
-                                    Expanded(
-                                      child: Text(
-                                        "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit',
-                                          fontSize: 14,
-                                        ),
-                                        textAlign: TextAlign.justify,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                          : Container(),
+
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Action Button Section
+                      if (widget.showButtonsAndText)
+                        _buildActionSection(totals, screenWidth, screenHeight),
                     ],
                   ),
                 ),
@@ -651,11 +219,630 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
     );
   }
 
-  Widget _buildPaymentItem(String title, String price, {bool isBold = false}) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
+  Widget _buildLocationSection(double screenWidth, double screenHeight) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.location_on_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Service Location',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Column(
+              children: [
+                Container(
+                  height: screenHeight * 0.18,
+                  width: double.infinity,
+                  child:
+                      _currentLatLng == null
+                          ? Container(
+                            color: Colors.grey[100],
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                          : GoogleMap(
+                            initialCameraPosition: CameraPosition(
+                              target: _currentLatLng!,
+                              zoom: 15,
+                            ),
+                            markers: {
+                              Marker(
+                                markerId: const MarkerId('currentLocation'),
+                                position: _currentLatLng!,
+                              ),
+                            },
+                            onMapCreated: (GoogleMapController controller) {
+                              mapController = controller;
+                            },
+                            zoomControlsEnabled: false,
+                            myLocationButtonEnabled: false,
+                          ),
+                ),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    _currentAddress ?? 'Fetching location...',
+                    style: const TextStyle(
+                      color: Colors.black87,
+                      fontSize: 14,
+                      fontFamily: 'Outfit',
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAppointmentInfoSection(double screenWidth, double screenHeight) {
+    final List<dynamic> services = _appointmentData?['services'] ?? [];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.calendar_month_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Appointment Details',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Sitter Info
+              Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [AppColors.mediumGreen, AppColors.lightGreen],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: const Icon(
+                      Icons.person,
+                      size: 24,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${_appointmentData?['plantSitter']['firstName']} ${_appointmentData?['plantSitter']['lastName']}',
+                          style: const TextStyle(
+                            fontFamily: 'Outfit-SemiBold',
+                            fontSize: 16,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'ID: ${_appointmentData?['id'].substring(0, 8)}',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Outfit',
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Date and Time
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildInfoItem(
+                      Icons.calendar_today_outlined,
+                      'Date',
+                      _appointmentData?['schedule']['startDate'] != null
+                          ? DateFormat('MMM d, yyyy').format(
+                            DateTime.parse(
+                              _appointmentData?['schedule']['startDate'],
+                            ),
+                          )
+                          : '',
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _buildInfoItem(
+                      Icons.access_time_outlined,
+                      'Time',
+                      _appointmentData?['schedule']['startDate'] != null &&
+                              _appointmentData?['schedule']['endDate'] != null
+                          ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['endDate']))}"
+                          : '',
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 24),
+
+              // Services
+              Row(
+                children: [
+                  Icon(
+                    Icons.eco_outlined,
+                    size: 18,
+                    color: AppColors.mediumGreen,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Services',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: 'Outfit-SemiBold',
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              _buildGroupedServices(services, screenWidth, screenHeight),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInfoItem(IconData icon, String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: Colors.grey[600]),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontFamily: 'Outfit',
+                color: Colors.grey[600],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Medium',
+            color: Colors.black87,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPaymentSummarySection(
+    List<dynamic> services,
+    totals,
+    fees,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.receipt_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Payment Summary',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              _buildGroupedPaymentItems(services),
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 16),
+                height: 1,
+                color: Colors.grey[200],
+              ),
+              _buildPaymentItem(
+                'Subtotal',
+                '${totals?['subTotal'] ?? 0}',
+                isBold: true,
+              ),
+              const SizedBox(height: 8),
+              _buildPaymentItem('Platform Fee', '${fees?['platformFee'] ?? 0}'),
+              Container(
+                margin: const EdgeInsets.symmetric(vertical: 16),
+                height: 1,
+                color: Colors.grey[300],
+              ),
+              _buildPaymentItem(
+                'Total',
+                '${totals?['total'] ?? 0}',
+                isBold: true,
+                isTotal: true,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildActionSection(totals, double screenWidth, double screenHeight) {
+    if (isaccepted) {
+      return CustomButton(
+        text: 'MAKE PAYMENT',
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder:
+                  (context) => SelectPaymentMethod(
+                    appointmentId: widget.appointmentId,
+                    totalAmount: double.parse(
+                      (totals?['total'] ?? 0).toString(),
+                    ),
+                  ),
+            ),
+          );
+        },
+      );
+    } else {
+      return Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.blue[50],
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.blue[100]!),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blue[100],
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(
+                Icons.info_outline,
+                color: Colors.blue[700],
+                size: 16,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
+                style: TextStyle(
+                  fontFamily: 'Outfit',
+                  fontSize: 14,
+                  color: Colors.blue[800],
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+
+  Widget _buildGroupedServices(
+    List<dynamic> services,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    // Group services by constantDetail
+    Map<String, List<dynamic>> groupedServices = {};
+
+    for (var service in services) {
+      String groupKey = service['constantDetail']?['value'] ?? 'Other';
+      if (!groupedServices.containsKey(groupKey)) {
+        groupedServices[groupKey] = [];
+      }
+      groupedServices[groupKey]!.add(service);
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children:
+          groupedServices.entries.map((entry) {
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (entry.key != 'Other')
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        StringUtils.capitalizeWords(entry.key),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Outfit-SemiBold',
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
+                    ),
+                  ...entry.value.map((service) {
+                    String getServiceDisplayText(Map<String, dynamic> service) {
+                      String serviceType =
+                          service['constantDetail']?['name']?.toLowerCase() ??
+                          '';
+                      String serviceName = StringUtils.capitalizeWords(
+                        service['label'] ?? '',
+                      );
+                      String? unit = service['unit'];
+
+                      // For plant and square-feet types, don't show quantity
+                      if (serviceType.contains('plant') ||
+                          serviceType.contains('square-feet')) {
+                        if (unit != null && unit.isNotEmpty) {
+                          return '$serviceName ($unit)';
+                        }
+                        return serviceName;
+                      } else {
+                        int quantity = service['quantity'] ?? 0;
+                        if (unit != null && unit.isNotEmpty) {
+                          return '$serviceName (Qty: $quantity $unit)';
+                        }
+                        return '$serviceName (Qty: $quantity)';
+                      }
+                    }
+
+                    return Container(
+                      padding: EdgeInsets.only(
+                        left: entry.key != 'Other' ? 16 : 0,
+                        bottom: 4,
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 4,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: Colors.grey[400],
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              getServiceDisplayText(service),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontFamily: 'Outfit',
+                                color: Colors.black87,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                ],
+              ),
+            );
+          }).toList(),
+    );
+  }
+
+  Widget _buildGroupedPaymentItems(List<dynamic> services) {
+    // Group services by constantDetail for payment
+    Map<String, List<dynamic>> groupedServices = {};
+
+    for (var service in services) {
+      String groupKey = service['constantDetail']?['value'] ?? 'Other';
+      if (!groupedServices.containsKey(groupKey)) {
+        groupedServices[groupKey] = [];
+      }
+      groupedServices[groupKey]!.add(service);
+    }
+
+    List<Widget> paymentItems = [];
+
+    String getPaymentDisplayText(
+      Map<String, dynamic> service,
+      bool isIndented,
+    ) {
+      String serviceType =
+          service['constantDetail']?['name']?.toLowerCase() ?? '';
+      String serviceName = StringUtils.capitalizeWords(service['label'] ?? '');
+      String prefix = isIndented ? '  ' : '';
+      String? unit = service['unit'];
+
+      // For plant and square-feet types, don't show quantity
+      if (serviceType.contains('plant') ||
+          serviceType.contains('square-feet')) {
+        if (unit != null && unit.isNotEmpty) {
+          return '$prefix$serviceName ($unit)';
+        }
+        return '$prefix$serviceName';
+      } else {
+        int quantity = service['quantity'] ?? 0;
+        if (unit != null && unit.isNotEmpty) {
+          return '$prefix$serviceName (${quantity} $unit)';
+        }
+        return '$prefix$serviceName (${quantity})';
+      }
+    }
+
+    groupedServices.forEach((groupKey, groupServices) {
+      if (groupKey != 'Other') {
+        // Show group header for all services (except Other)
+        paymentItems.add(
+          _buildPaymentItem(
+            StringUtils.capitalizeWords(groupKey),
+            '',
+            isBold: true,
+            isGroupHeader: true,
+          ),
+        );
+
+        // Show individual services in group
+        for (var service in groupServices) {
+          paymentItems.add(
+            _buildPaymentItem(
+              getPaymentDisplayText(service, true),
+              '${service['total']}',
+              isIndented: true,
+            ),
+          );
+        }
+      } else {
+        // Show individual services for 'Other' category
+        for (var service in groupServices) {
+          paymentItems.add(
+            _buildPaymentItem(
+              getPaymentDisplayText(service, false),
+              '${service['total']}',
+            ),
+          );
+        }
+      }
+    });
+
+    return Column(children: paymentItems);
+  }
+
+  Widget _buildPaymentItem(
+    String title,
+    String price, {
+    bool isBold = false,
+    bool isGroupHeader = false,
+    bool isIndented = false,
+    bool isTotal = false,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -663,23 +850,28 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: screenWidth * 0.045,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-                fontFamily: 'Outfit',
+                fontSize: isTotal ? 16 : 14,
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+                fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
+                color:
+                    isGroupHeader
+                        ? AppColors.mediumGreen
+                        : isTotal
+                        ? AppColors.darkGreen
+                        : Colors.black87,
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
           ),
-          Text(
-            // Modularize the price to always show up to 2 decimal places
-            "\$${double.parse(price).toStringAsFixed(2)}",
-            style: TextStyle(
-              fontSize: screenWidth * 0.045,
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              fontFamily: 'Outfit',
+          if (price.isNotEmpty)
+            Text(
+              "\$${double.parse(price).toStringAsFixed(2)}",
+              style: TextStyle(
+                fontSize: isTotal ? 16 : 14,
+                fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
+                fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
+                color: isTotal ? AppColors.darkGreen : Colors.black87,
+              ),
             ),
-          ),
         ],
       ),
     );

@@ -75,70 +75,31 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: const Color(0xFFFAFAFA),
       appBar: AppBar(
-        elevation: 0,
-        titleSpacing: -screenWidth * 0.03,
-        backgroundColor: AppColors.darkGreen,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            size: screenWidth * 0.04,
-            color: Colors.white,
+        titleSpacing: 0,
+        leading: Container(
+          margin: const EdgeInsets.only(left: 8),
+          child: IconButton(
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              size: 20,
+              color: AppColors.darkGreen,
+            ),
+            onPressed: () => Navigator.of(context).pop(),
           ),
-          onPressed: () {
-            Navigator.of(context).pop();
-          },
         ),
         title: Text(
           'Select Payment Method',
           style: TextStyle(
-            fontSize: 20,
+            fontSize: 18,
             fontFamily: 'Unbounded-Medium',
-            color: Colors.white,
+            color: AppColors.darkGreen,
           ),
         ),
-        bottom: PreferredSize(
-          preferredSize: Size.fromHeight(70),
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.darkGreen,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(20),
-                bottomRight: Radius.circular(20),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Total Amount',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Outfit',
-                    color: Colors.white70,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Row(
-                  children: [
-                    Icon(Icons.attach_money, color: Colors.white, size: 24),
-                    Text(
-                      widget.totalAmount.toStringAsFixed(2),
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontFamily: 'Unbounded-Bold',
-                        color: Colors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        shadowColor: Colors.black12,
       ),
       body:
           isLoading
@@ -146,10 +107,21 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
               : Consumer<PaymentCardProvider>(
                 builder: (context, cardProvider, child) {
                   final cards = cardProvider.cards;
-                  if (cards.isEmpty) {
-                    return _buildEmptyState(screenWidth, screenHeight);
-                  }
-                  return _buildCardsList(cards, screenWidth);
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Payment Methods Section
+                        if (cards.isEmpty)
+                          _buildEmptyState()
+                        else
+                          _buildPaymentMethodsSection(cards),
+
+                        SizedBox(height: 100),
+                      ],
+                    ),
+                  );
                 },
               ),
       floatingActionButton: Consumer<PaymentCardProvider>(
@@ -159,11 +131,11 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
               ? FloatingActionButton.extended(
                 onPressed: () => showAddCardBottomSheet(context),
                 backgroundColor: AppColors.primaryButton,
-                elevation: 4,
+                elevation: 2,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                icon: Icon(Icons.add, color: Colors.white),
+                icon: Icon(Icons.add, color: Colors.white, size: 20),
                 label: Text(
                   'Add Card',
                   style: TextStyle(
@@ -186,25 +158,95 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
                   color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black12,
+                      color: Colors.black.withOpacity(0.05),
                       blurRadius: 10,
-                      offset: Offset(0, -5),
+                      offset: Offset(0, -2),
                     ),
                   ],
                 ),
                 child: SafeArea(
-                  child: CustomButton(
-                    text: isPaying ? 'PROCESSING...' : 'PAY TO PROCEED',
-                    isLoading: isPaying,
-                    onPressed: () async {
-                      if (selectedIndex == -1 || isPaying) {
-                        if (!isPaying) {
-                          _showSnackBar('Please select a payment method.');
-                        }
-                        return;
-                      }
-                      await _processPayment();
-                    },
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Total amount display
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 16,
+                        ),
+                        margin: EdgeInsets.only(bottom: 16),
+                        decoration: BoxDecoration(
+                          color: Colors.grey.shade50,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Colors.grey.shade200,
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Total Amount',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Medium',
+                                fontSize: 16,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                            Text(
+                              '\$${widget.totalAmount.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 18,
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Payment button
+                      ElevatedButton(
+                        onPressed:
+                            isPaying || selectedIndex == -1
+                                ? null
+                                : () async {
+                                  await _processPayment();
+                                },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          minimumSize: Size(double.infinity, 0),
+                        ),
+                        child:
+                            isPaying
+                                ? SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                )
+                                : Text(
+                                  selectedIndex == -1
+                                      ? 'SELECT A PAYMENT METHOD'
+                                      : 'CONFIRM PAYMENT',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 16,
+                                  ),
+                                ),
+                      ),
+                    ],
                   ),
                 ),
               )
@@ -214,25 +256,161 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
     );
   }
 
+  Widget _buildPaymentMethodsSection(List cards) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Payment Methods',
+          style: TextStyle(
+            fontSize: 18,
+            fontFamily: 'Outfit-Bold',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: 16),
+        ListView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          itemCount: cards.length,
+          itemBuilder: (context, index) {
+            final card = cards[index];
+            final isSelected = selectedIndex == index;
+
+            return Container(
+              margin: EdgeInsets.only(bottom: 12),
+              child: GestureDetector(
+                onTap: () {
+                  setState(() {
+                    selectedIndex = index;
+                  });
+                },
+                child: Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? AppColors.primaryButton
+                              : Colors.grey.shade300,
+                      width: isSelected ? 2 : 1,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      // Card icon
+                      Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color:
+                              isSelected
+                                  ? AppColors.primaryButton
+                                  : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.credit_card,
+                          color:
+                              isSelected ? Colors.white : Colors.grey.shade600,
+                          size: 20,
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Text(
+                                  card.maskedCardNumber,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                                if (card.isDefault) ...[
+                                  SizedBox(width: 8),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryButton,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      'Default',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontFamily: 'Outfit-Medium',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              card.cardHolderName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade600,
+                                fontFamily: 'Outfit',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Selection indicator
+                      if (isSelected)
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryButton,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.check,
+                            size: 14,
+                            color: Colors.white,
+                          ),
+                        )
+                      else
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey.shade400),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
   Widget _buildLoadingState() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.lightGreen.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppColors.primaryButton,
-              ),
-              strokeWidth: 3,
-            ),
+          CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryButton),
           ),
-          SizedBox(height: 24),
+          SizedBox(height: 16),
           Text(
             'Loading payment methods...',
             style: TextStyle(
@@ -246,355 +424,79 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
     );
   }
 
-  Widget _buildEmptyState(double screenWidth, double screenHeight) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Enhanced visual with multiple elements
-            Container(
-              width: screenWidth * 0.4,
-              height: screenWidth * 0.4,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Background circle
-                  Container(
-                    width: screenWidth * 0.4,
-                    height: screenWidth * 0.4,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppColors.lightGreen.withOpacity(0.1),
-                          AppColors.mediumGreen.withOpacity(0.05),
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Credit card icon with animation
-                  TweenAnimationBuilder(
-                    duration: Duration(milliseconds: 1200),
-                    tween: Tween<double>(begin: 0, end: 1),
-                    builder: (context, double value, child) {
-                      return Transform.scale(
-                        scale: 0.8 + (0.2 * value),
-                        child: Container(
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.mediumGreen.withOpacity(0.2),
-                                blurRadius: 15,
-                                offset: Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.credit_card_off,
-                            size: 48,
-                            color: AppColors.mediumGreen,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 24),
-
-            // Enhanced messaging
-            Text(
-              "No Payment Methods",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 20,
-                fontFamily: 'Unbounded-Bold',
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(height: 8),
-            Text(
-              "Add a card to proceed with your booking.",
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit',
-                color: AppColors.gray,
-                height: 1.4,
-              ),
-            ),
-            SizedBox(height: 24),
-
-            // Benefits/Features list - more compact
-            Container(
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 8,
-                    offset: Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  _buildFeatureItem(
-                    Icons.security,
-                    "Secure & Protected",
-                    "Encrypted payment info",
-                  ),
-                  SizedBox(height: 12),
-                  _buildFeatureItem(
-                    Icons.speed,
-                    "Quick Checkout",
-                    "Faster future bookings",
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 24),
-
-            // Enhanced CTA button
-            Container(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton.icon(
-                onPressed: () => showAddCardBottomSheet(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryButton,
-                  foregroundColor: Colors.white,
-                  elevation: 4,
-                  shadowColor: AppColors.primaryButton.withOpacity(0.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                ),
-                icon: Icon(Icons.add_card, size: 20),
-                label: Text(
-                  'ADD YOUR FIRST CARD',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Unbounded-Medium',
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFeatureItem(IconData icon, String title, String description) {
-    return Row(
+  Widget _buildEmptyState() {
+    return Column(
       children: [
-        Container(
-          padding: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.lightGreen.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(8),
+        Text(
+          'Payment Methods',
+          style: TextStyle(
+            fontSize: 18,
+            fontFamily: 'Outfit-Bold',
+            color: AppColors.darkGreen,
           ),
-          child: Icon(icon, color: AppColors.mediumGreen, size: 20),
         ),
-        SizedBox(width: 12),
-        Expanded(
+        SizedBox(height: 40),
+
+        Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 8,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Icon(
+                Icons.credit_card_off,
+                size: 48,
+                color: Colors.grey.shade400,
+              ),
+              SizedBox(height: 16),
               Text(
-                title,
+                "No Payment Methods",
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 18,
                   fontFamily: 'Outfit-Bold',
                   color: AppColors.darkGreen,
                 ),
               ),
+              SizedBox(height: 8),
               Text(
-                description,
+                "Add a card to proceed with your booking.",
+                textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: 'Outfit',
-                  color: AppColors.gray,
+                  color: Colors.grey.shade600,
+                ),
+              ),
+              SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () => showAddCardBottomSheet(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  'Add Your First Card',
+                  style: TextStyle(fontSize: 14, fontFamily: 'Outfit-Medium'),
                 ),
               ),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildCardsList(List cards, double screenWidth) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: ListView.builder(
-        padding: EdgeInsets.all(20),
-        itemCount: cards.length,
-        itemBuilder: (context, index) {
-          final card = cards[index];
-          final isSelected = selectedIndex == index;
-
-          return AnimatedContainer(
-            duration: Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-            margin: EdgeInsets.only(bottom: 16),
-            child: GestureDetector(
-              onTap: () {
-                setState(() {
-                  selectedIndex = index;
-                });
-              },
-              child: Container(
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(
-                    color:
-                        isSelected
-                            ? AppColors.primaryButton
-                            : Colors.grey.shade200,
-                    width: isSelected ? 2 : 1,
-                  ),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    if (isSelected)
-                      BoxShadow(
-                        color: AppColors.primaryButton.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: Offset(0, 5),
-                      )
-                    else
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.05),
-                        blurRadius: 8,
-                        offset: Offset(0, 2),
-                      ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    // Card icon with background
-                    Container(
-                      padding: EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color:
-                            isSelected
-                                ? AppColors.primaryButton.withOpacity(0.1)
-                                : AppColors.lightGreen.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        Icons.credit_card,
-                        color:
-                            isSelected
-                                ? AppColors.primaryButton
-                                : AppColors.mediumGreen,
-                        size: 24,
-                      ),
-                    ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text(
-                                card.maskedCardNumber,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: AppColors.darkGreen,
-                                ),
-                              ),
-                              if (card.isDefault) ...[
-                                SizedBox(width: 8),
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryButton,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    'Default',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontFamily: 'Outfit-Bold',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                          SizedBox(height: 6),
-                          Text(
-                            card.cardHolderName,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit-Medium',
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Expires ${card.expiryDate}',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.gray,
-                              fontFamily: 'Outfit',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    // Selection indicator
-                    AnimatedContainer(
-                      duration: Duration(milliseconds: 200),
-                      width: 24,
-                      height: 24,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color:
-                              isSelected
-                                  ? AppColors.primaryButton
-                                  : Colors.grey.shade400,
-                          width: 2,
-                        ),
-                        color:
-                            isSelected
-                                ? AppColors.primaryButton
-                                : Colors.transparent,
-                      ),
-                      child:
-                          isSelected
-                              ? Icon(Icons.check, size: 16, color: Colors.white)
-                              : null,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 
@@ -713,352 +615,120 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
   }) {
     return showDialog<bool>(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return Dialog(
-          backgroundColor: Colors.transparent,
-          insetPadding: EdgeInsets.all(20),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
+            padding: EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header with gradient background
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(24),
-                      topRight: Radius.circular(24),
-                    ),
-                  ),
-                  padding: EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      // Main icon with animated background
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.primaryButton,
-                              AppColors.primaryButton.withOpacity(0.8),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.payment_rounded,
-                          color: Colors.white,
-                          size: 40,
-                        ),
-                      ),
-                      SizedBox(height: 16),
-                      // Title
-                      Text(
-                        'Confirm Payment',
-                        style: TextStyle(
-                          fontFamily: 'Unbounded-Bold',
-                          fontSize: 24,
-                          color: AppColors.darkGreen,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 8),
-                      // Subtitle
-                      Text(
-                        'Review and confirm your payment details',
-                        style: TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 16,
-                          color: AppColors.mediumGreen,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+                Text(
+                  'Confirm Payment',
+                  style: TextStyle(
+                    fontFamily: 'Outfit-Bold',
+                    fontSize: 20,
+                    color: AppColors.darkGreen,
                   ),
                 ),
+                SizedBox(height: 20),
 
-                // Content section
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: 24,
-                    right: 24,
-                    top: 0,
-                    bottom: 24,
-                  ),
-                  child: Column(
-                    children: [
-                      // Amount display with enhanced styling
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.primaryButton.withOpacity(0.1),
-                              AppColors.lightGreen.withOpacity(0.1),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.primaryButton.withOpacity(0.2),
-                            width: 1,
+                // Amount
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Amount:',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 16,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                    Text(
+                      '\$${amount.toStringAsFixed(2)}',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 18,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 16),
+
+                // Card info
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Card:',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 16,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                    Text(
+                      selectedCard.maskedCardNumber,
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 16,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 24),
+
+                // Buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          side: BorderSide(color: Colors.grey.shade300),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: Column(
-                          children: [
-                            Text(
-                              'Total Amount',
-                              style: TextStyle(
-                                fontFamily: 'Outfit-Medium',
-                                fontSize: 14,
-                                color: AppColors.mediumGreen,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.attach_money,
-                                  color: AppColors.primaryButton,
-                                  size: 32,
-                                ),
-                                Text(
-                                  amount.toStringAsFixed(2),
-                                  style: TextStyle(
-                                    fontFamily: 'Unbounded-Bold',
-                                    fontSize: 28,
-                                    color: AppColors.primaryButton,
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                Text(
-                                  currency.toUpperCase(),
-                                  style: TextStyle(
-                                    fontFamily: 'Unbounded-Medium',
-                                    fontSize: 16,
-                                    color: AppColors.primaryButton,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: 20),
-
-                      // Payment method section
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.credit_card_rounded,
-                                color: AppColors.mediumGreen,
-                                size: 20,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'Payment Method',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Bold',
-                                  fontSize: 16,
-                                  color: AppColors.darkGreen,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 12),
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColors.lightGreen.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.lightGreen.withOpacity(0.3),
-                                width: 1,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryButton.withOpacity(
-                                      0.15,
-                                    ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(
-                                    Icons.credit_card,
-                                    color: AppColors.primaryButton,
-                                    size: 20,
-                                  ),
-                                ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        selectedCard.maskedCardNumber,
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Bold',
-                                          fontSize: 16,
-                                          color: AppColors.darkGreen,
-                                        ),
-                                      ),
-                                      SizedBox(height: 4),
-                                      Text(
-                                        selectedCard.cardHolderName,
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Medium',
-                                          fontSize: 14,
-                                          color: AppColors.mediumGreen,
-                                        ),
-                                      ),
-                                      Text(
-                                        'Expires ${selectedCard.expiryDate}',
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit',
-                                          fontSize: 12,
-                                          color: AppColors.gray,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Icon(
-                                  Icons.verified_rounded,
-                                  color: AppColors.primaryButton,
-                                  size: 24,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      SizedBox(height: 20),
-
-                      // Security notice
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.mediumGreen.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.mediumGreen.withOpacity(0.3),
-                            width: 1,
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 14,
+                            color: Colors.grey.shade700,
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.security_rounded,
-                              color: AppColors.mediumGreen,
-                              size: 20,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Your payment is secured with 256-bit SSL encryption',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 12,
-                                  color: AppColors.mediumGreen,
-                                ),
-                              ),
-                            ),
-                          ],
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () => Navigator.of(context).pop(true),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        child: Text(
+                          'Confirm',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 14,
+                          ),
                         ),
                       ),
-
-                      SizedBox(height: 24),
-
-                      // Action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.of(context).pop(false),
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                side: BorderSide(
-                                  color: AppColors.gray,
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text(
-                                'Cancel',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: AppColors.gray,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: () => Navigator.of(context).pop(true),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryButton,
-                                foregroundColor: Colors.white,
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                elevation: 4,
-                                shadowColor: AppColors.primaryButton
-                                    .withOpacity(0.3),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.payment_rounded, size: 20),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Confirm Payment',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Bold',
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),

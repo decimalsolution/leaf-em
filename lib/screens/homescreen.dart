@@ -44,14 +44,6 @@ class _HomescreenState extends State<Homescreen> {
     super.initState();
     isPlantSitter = widget.initialIsPlantSitter;
     wasInitiallyParent = !widget.initialIsPlantSitter;
-    _loadScore();
-  }
-
-  Future<void> _loadScore() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _quizScore = prefs.getDouble('test_score') ?? 0.0;
-    });
   }
 
   @override

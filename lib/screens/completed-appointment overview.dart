@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/image_gallery_modal.dart';
 import 'package:intl/intl.dart';
 
 class CompletedAppointmentOverview extends StatefulWidget {
@@ -21,6 +23,7 @@ class CompletedAppointmentOverview extends StatefulWidget {
 class _CompletedAppointmentOverviewState
     extends State<CompletedAppointmentOverview> {
   Map<String, dynamic>? _appointmentData;
+  List<dynamic>? _checkoutImages;
   bool _isLoading = true;
   String? _error;
   LatLng? _currentLatLng;
@@ -42,19 +45,55 @@ class _CompletedAppointmentOverviewState
         widget.appointmentId,
         userType: widget.userType,
       );
+
+      // Fetch checkout images
+      final checkoutImagesResult = await AppointmentService()
+          .fetchCheckoutImages(widget.appointmentId);
+      print('Checkout Images Result: $checkoutImagesResult');
+
       if (result['success'] == true && result['data'] != null) {
         final data = result['data'];
+
+        final address = data['appointment_address_id'];
+        bool hasLatLng =
+            address != null && address['lat'] != null && address['lng'] != null;
+        LatLng? latLng;
+        String? formattedAddress;
+        if (hasLatLng) {
+          latLng = LatLng(
+            (address['lat'] as num).toDouble(),
+            (address['lng'] as num).toDouble(),
+          );
+          formattedAddress =
+              (address['street_address'] ?? '') +
+              (address['appartment_no'] != null &&
+                      address['appartment_no'].toString().isNotEmpty
+                  ? ' ' + address['appartment_no'].toString()
+                  : '') +
+              ', ' +
+              (address['city'] ?? '') +
+              ', ' +
+              (address['state'] ?? '');
+        }
         setState(() {
           _appointmentData = data;
-          // Try to get lat/lng and address if available
-          final loc = data['location'] ?? {};
-          if (loc['latitude'] != null && loc['longitude'] != null) {
-            _currentLatLng = LatLng(
-              (loc['latitude'] as num).toDouble(),
-              (loc['longitude'] as num).toDouble(),
-            );
-          }
-          _currentAddress = loc['address'] ?? data['address'] ?? '';
+          _checkoutImages =
+              checkoutImagesResult['success'] == true
+                  ? checkoutImagesResult['data']
+                  : null;
+          _currentLatLng =
+              latLng ??
+              ((data['location'] != null &&
+                      data['location']['latitude'] != null &&
+                      data['location']['longitude'] != null)
+                  ? LatLng(
+                    (data['location']['latitude'] as num).toDouble(),
+                    (data['location']['longitude'] as num).toDouble(),
+                  )
+                  : null);
+          _currentAddress =
+              formattedAddress ??
+              (data['location']?['address'] ?? data['address'] ?? '');
           _isLoading = false;
         });
       } else {
@@ -234,7 +273,10 @@ class _CompletedAppointmentOverviewState
                     ),
                     SizedBox(height: screenHeight * 0.01),
                     Text(
-                      _currentAddress ?? 'No Address',
+                      _currentAddress != null &&
+                              _currentAddress!.trim().isNotEmpty
+                          ? _currentAddress!
+                          : 'No Address',
                       style: const TextStyle(
                         color: Colors.grey,
                         fontSize: 16,
@@ -477,6 +519,207 @@ class _CompletedAppointmentOverviewState
                 ],
               ),
               SizedBox(height: screenHeight * 0.03),
+              // Checkout Images Section
+              if (_checkoutImages != null && _checkoutImages!.isNotEmpty) ...[
+                Row(
+                  children: [
+                    Icon(Icons.photo_library, color: AppColors.mediumGreen),
+                    SizedBox(width: screenWidth * 0.02),
+                    Text(
+                      'Checkout Images',
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Medium',
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(screenWidth * 0.03),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.2),
+                        spreadRadius: 2,
+                        blurRadius: 5,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: screenWidth * 0.02,
+                          mainAxisSpacing: screenWidth * 0.02,
+                          childAspectRatio: 1.0,
+                        ),
+                        itemCount: _checkoutImages!.length,
+                        itemBuilder: (context, index) {
+                          final image = _checkoutImages![index];
+                          final imageDetails = image['image_details'];
+                          final baseUrlWithoutApi = apiBaseUrl.replaceAll(
+                            '/api',
+                            '',
+                          );
+                          final imageUrl =
+                              '$baseUrlWithoutApi${imageDetails['link']}';
+
+                          return GestureDetector(
+                            onTap: () {
+                              showImageGallery(
+                                context: context,
+                                images:
+                                    _checkoutImages!
+                                        .cast<Map<String, dynamic>>(),
+                                baseUrl: apiBaseUrl.replaceAll('/api', ''),
+                                initialIndex: index,
+                              );
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.02,
+                                ),
+                                border: Border.all(
+                                  color: Colors.grey.withOpacity(0.3),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.02,
+                                ),
+                                child: Stack(
+                                  children: [
+                                    Hero(
+                                      tag: 'image_$index',
+                                      child: Image.network(
+                                        imageUrl,
+                                        fit: BoxFit.cover,
+                                        width: double.infinity,
+                                        height: double.infinity,
+                                        loadingBuilder: (
+                                          context,
+                                          child,
+                                          loadingProgress,
+                                        ) {
+                                          if (loadingProgress == null)
+                                            return child;
+                                          return Container(
+                                            color: Colors.grey[100],
+                                            child: Center(
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  SizedBox(
+                                                    width: 30,
+                                                    height: 30,
+                                                    child: CircularProgressIndicator(
+                                                      value:
+                                                          loadingProgress
+                                                                      .expectedTotalBytes !=
+                                                                  null
+                                                              ? loadingProgress
+                                                                      .cumulativeBytesLoaded /
+                                                                  loadingProgress
+                                                                      .expectedTotalBytes!
+                                                              : null,
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  const Text(
+                                                    'Loading...',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                        errorBuilder: (
+                                          context,
+                                          error,
+                                          stackTrace,
+                                        ) {
+                                          return Container(
+                                            color: Colors.grey[200],
+                                            child: const Center(
+                                              child: Column(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    Icons.error_outline,
+                                                    color: Colors.grey,
+                                                    size: 30,
+                                                  ),
+                                                  SizedBox(height: 8),
+                                                  Text(
+                                                    'Error',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.grey,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    // Overlay with zoom icon
+                                    Positioned(
+                                      top: 8,
+                                      right: 8,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.black.withOpacity(0.6),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.zoom_in,
+                                          color: Colors.white,
+                                          size: 16,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+              ],
             ],
           ),
         ),

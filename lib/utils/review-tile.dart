@@ -5,7 +5,7 @@ class ReviewTile extends StatelessWidget {
   final String timeAgo;
   final int stars;
   final String review;
-  final String imageUrl;
+  final String? imageUrl;
 
   const ReviewTile({
     super.key,
@@ -13,7 +13,7 @@ class ReviewTile extends StatelessWidget {
     required this.timeAgo,
     required this.stars,
     required this.review,
-    required this.imageUrl,
+    this.imageUrl,
   });
 
   @override
@@ -21,8 +21,32 @@ class ReviewTile extends StatelessWidget {
     return ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(
-        backgroundImage: NetworkImage(imageUrl),
         radius: 24,
+        backgroundColor: Colors.grey,
+        child: ClipOval(
+          child: SizedBox(
+            width: double.infinity,
+            height: double.infinity,
+            child:
+                imageUrl != null &&
+                        imageUrl!.isNotEmpty &&
+                        !imageUrl!.contains('placeholder')
+                    ? Image.network(
+                      imageUrl!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Image.asset(
+                          'assets/images/profile.png',
+                          fit: BoxFit.cover,
+                        );
+                      },
+                    )
+                    : Image.asset(
+                      'assets/images/profile.png',
+                      fit: BoxFit.cover,
+                    ),
+          ),
+        ),
       ),
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,

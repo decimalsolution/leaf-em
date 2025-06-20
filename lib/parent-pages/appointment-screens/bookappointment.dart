@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/dialogue-boxes/filter-alert.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
-import 'package:leaf_em/utils/service-selection-state.dart';
-import 'package:leaf_em/utils/string_utils.dart';
-import 'package:leaf_em/widgets/custom-dropdown.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart'; // Add this import
-import 'package:leaf_em/services/users_service.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/services/leafem_services_service.dart';
-import 'package:leaf_em/models/service.dart';
-import 'package:leaf_em/services/address_service.dart';
-import 'package:leaf_em/models/address.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geocoding/geocoding.dart'; // Add this import
+import 'package:geolocator/geolocator.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/address.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
+import 'package:leaf_em/services/address_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/services/users_service.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/utils/string_utils.dart';
+import 'package:leaf_em/widgets/progress-divider.dart';
 
 class Bookappointment extends StatefulWidget {
   const Bookappointment({super.key});
@@ -47,6 +43,8 @@ class _BookappointmentState extends State<Bookappointment> {
   List<Address> userAddresses = [];
   bool isAddressesLoading = true;
   String? addressesError;
+
+  String sitterSearchQuery = '';
 
   @override
   void initState() {
@@ -191,9 +189,15 @@ class _BookappointmentState extends State<Bookappointment> {
       if (result['success'] == true && result['data'] != null) {
         // If the API returns a list of service names directly
         if (result['data'] is List) {
+          final services = result['data'];
           setState(() {
-            availableServices = result['data'];
+            availableServices = services;
             isServicesLoading = false;
+            // By default, check all services if none are selected
+            if (selectedServices.isEmpty && services.isNotEmpty) {
+              selectedServices =
+                  services.map<String>((s) => s["_id"] as String).toList();
+            }
           });
         } else {
           setState(() {
@@ -230,10 +234,18 @@ class _BookappointmentState extends State<Bookappointment> {
         return;
       }
       final fetched = await AddressService().fetchAddresses();
+      final filteredAddresses =
+          fetched.where((a) => a.userId == userState.user.id).toList();
       setState(() {
-        userAddresses =
-            fetched.where((a) => a.userId == userState.user.id).toList();
+        userAddresses = filteredAddresses;
         isAddressesLoading = false;
+        // Set default selectedLocation to first address id if available
+        if (userAddresses.isNotEmpty &&
+            (selectedLocation == "Location" ||
+                userAddresses.every((a) => a.id != selectedLocation))) {
+          selectedLocation = userAddresses.first.id;
+          ServiceSelectionState().selectedLocation = userAddresses.first.id;
+        }
       });
     } catch (e) {
       setState(() {
@@ -245,14 +257,27 @@ class _BookappointmentState extends State<Bookappointment> {
 
   List<User> getFilteredSitters() {
     if (selectedRatingFilter == 'All Ratings') {
-      return sitters;
+      // Filter by search query if present
+      return _filterSittersBySearch(sitters);
     }
     double filterValue = double.parse(
       selectedRatingFilter!.replaceAll(' +', ''),
     );
-    return sitters.where((sitter) {
-      double rating = sitter.avgRating ?? 0.0;
-      return rating >= filterValue;
+    final filteredByRating =
+        sitters.where((sitter) {
+          double rating = sitter.avgRating ?? 0.0;
+          return rating >= filterValue;
+        }).toList();
+    return _filterSittersBySearch(filteredByRating);
+  }
+
+  List<User> _filterSittersBySearch(List<User> input) {
+    if (sitterSearchQuery.trim().isEmpty) return input;
+    final query = sitterSearchQuery.trim().toLowerCase();
+    return input.where((sitter) {
+      final first = (sitter.firstName ?? '').toLowerCase();
+      final last = (sitter.lastName ?? '').toLowerCase();
+      return first.contains(query) || last.contains(query);
     }).toList();
   }
 
@@ -316,7 +341,7 @@ class _BookappointmentState extends State<Bookappointment> {
                 },
                 onSearchChanged: (value) {
                   setState(() {
-                    selectedLocation = value.isEmpty ? "Location" : value;
+                    sitterSearchQuery = value;
                   });
                 },
                 userAddresses: userAddresses,
@@ -429,6 +454,11 @@ class LocationSelector extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextField(
+            style: TextStyle(
+              color: AppColors.gray,
+              fontSize: 16,
+              fontFamily: 'Outfit-Medium',
+            ),
             decoration: InputDecoration(
               hintText: 'Search',
               hintStyle: TextStyle(
@@ -920,13 +950,32 @@ class FilterBadgeRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Map selectedLocation (id) to addressName
+    String locationLabel = "Location";
+    if (selectedLocation != "Location") {
+      final address = userAddresses.firstWhere(
+        (a) => a.id == selectedLocation,
+        orElse:
+            () => Address(
+              id: '',
+              userId: '',
+              addressName: '',
+              isPrimary: false,
+              label: '',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+      );
+      if (address.id.isNotEmpty && address.addressName.isNotEmpty) {
+        locationLabel = address.addressName;
+      }
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
           FilterBadge(
-            label:
-                selectedLocation == "Location" ? "Location" : selectedLocation,
+            label: locationLabel,
             icon: Icons.location_on,
             onTap: () async {
               final result = await showModalBottomSheet<String>(

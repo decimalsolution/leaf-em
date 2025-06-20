@@ -10,9 +10,11 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/refunded-appoin
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rejected-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-appointments.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -118,31 +120,35 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Quick Action Card
-            _buildQuickActionCard(context),
+      body: RefreshIndicator(
+        onRefresh: _fetchStats,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Quick Action Card
+              _buildQuickActionCard(context),
 
-            const SizedBox(height: 32),
+              const SizedBox(height: 32),
 
-            Text(
-              'Appointment Status',
-              style: TextStyle(
-                color: AppColors.darkGreen,
-                fontSize: 20,
-                fontFamily: 'Outfit-SemiBold',
-                fontWeight: FontWeight.w600,
+              Text(
+                'Appointment Status',
+                style: TextStyle(
+                  color: AppColors.darkGreen,
+                  fontSize: 20,
+                  fontFamily: 'Outfit-SemiBold',
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Appointment Status Grid
-            _buildAppointmentGrid(context),
-          ],
+              // Appointment Status Grid
+              _buildAppointmentGrid(context),
+            ],
+          ),
         ),
       ),
     );
@@ -239,6 +245,24 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
 
   Widget _buildAppointmentGrid(BuildContext context) {
     final List<AppointmentCardData> appointments = [
+      AppointmentCardData(
+        title: 'Pending',
+        subtitle: 'Pending appointments',
+        icon: Icons.pending_rounded,
+        color: AppColors.yellow,
+        count:
+            _stats['pending_appointments'] != null
+                ? _stats['pending_appointments'].toString()
+                : '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_parent'),
+              ),
+            ),
+      ),
       AppointmentCardData(
         title: 'Requested',
         subtitle: 'Pending approval',
@@ -358,6 +382,23 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => RejectedAppointmnet()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Rescheduled',
+        subtitle: 'Rescheduled appointments',
+        icon: Icons.calendar_today,
+        color: AppColors.sage,
+        count:
+            _stats['rescheduled_appointments'] != null
+                ? _stats['rescheduled_appointments'].toString()
+                : '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RescheduledAppointments(),
+              ),
             ),
       ),
     ];

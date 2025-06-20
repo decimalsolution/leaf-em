@@ -98,7 +98,7 @@ class AppointmentService {
     }
     try {
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/cancel?userType=$userType',
+        '$apiBaseUrl/appointments/$appointmentId/cancel',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -185,6 +185,42 @@ class AppointmentService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to update status',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Fetches checkout images for a specific appointment from /appointments/:id/checkout-images
+  Future<Map<String, dynamic>> fetchCheckoutImages(String appointmentId) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/appointments/$appointmentId/checkout-images',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ??
+              'Checkout images fetched successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to fetch checkout images',
         };
       }
     } on DioException catch (e) {
@@ -284,8 +320,7 @@ class AppointmentService {
     }
     try {
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/check-out' +
-            (userType != null ? '?userType=$userType' : ''),
+        '$apiBaseUrl/appointments/$appointmentId/check-out${userType != null ? '?userType=$userType' : ''}',
         data: {'image_ids': imageIds},
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
@@ -299,6 +334,45 @@ class AppointmentService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to check out',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Reschedules an appointment by sending a PATCH request to /appointments/:id/reschedule
+  Future<Map<String, dynamic>> rescheduleAppointment(
+    String appointmentId, {
+    required Map<String, dynamic> body,
+    required String userType,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/reschedule?userType=$userType',
+        data: body,
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Appointment rescheduled',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to reschedule appointment',
         };
       }
     } on DioException catch (e) {
@@ -394,6 +468,39 @@ class AppointmentService {
     }
   }
 
+  /// Fetches all reviews for the current user from the /reviews/my-reviews endpoint
+  Future<Map<String, dynamic>> fetchMyReviews() async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/reviews/my-reviews',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Fetched reviews successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch reviews',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
   /// Fetches appointment stats from the /appointments/stats endpoint
   Future<Map<String, dynamic>> fetchAppointmentStats({
     required String userType,
@@ -417,6 +524,116 @@ class AppointmentService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to fetch stats',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Negotiates the price for an appointment by sending a PATCH request to /appointments/:id/negotiate-price
+  Future<Map<String, dynamic>> negotiateAppointmentPrice(
+    String appointmentId, {
+    required String userType,
+    required List<Map<String, dynamic>> updatedServiceSummaries,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/negotiate-price?userType=$userType',
+        data: {'appointment_slot_service_summaries': updatedServiceSummaries},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Price negotiation sent',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to negotiate price',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Fetches negotiations for an appointment by sending a GET request to /appointments/:id/negotiations
+  Future<Map<String, dynamic>> fetchAppointmentNegotiations(
+    String appointmentId,
+  ) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/appointments/$appointmentId/negotiations',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ?? 'Fetched negotiations successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch negotiations',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Accepts negotiation for an appointment by sending a PATCH request to /appointments/:id/accept-negotiation
+  Future<Map<String, dynamic>> acceptAppointmentNegotiation(
+    String appointmentId,
+  ) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.patch(
+        '$apiBaseUrl/appointments/$appointmentId/accept-negotiation',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ?? 'Negotiation accepted successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to accept negotiation',
         };
       }
     } on DioException catch (e) {

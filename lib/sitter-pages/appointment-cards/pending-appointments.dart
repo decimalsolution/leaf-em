@@ -10,7 +10,8 @@ import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:intl/intl.dart';
 
 class PendingAppointments extends StatefulWidget {
-  const PendingAppointments({super.key});
+  final String userType;
+  const PendingAppointments({super.key, required this.userType});
 
   @override
   State<PendingAppointments> createState() => _PendingAppointmentsState();
@@ -34,9 +35,9 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
       errorMessage = null;
     });
     final result = await AppointmentService().fetchAppointments(
-      userType: 'plant_sitter',
-      appointmentSlotStatus: 'requested',
-      appointmentApprovalStatus: 'accepted',
+      userType: widget.userType,
+      appointmentSlotStatus: 'negotiated',
+      appointmentApprovalStatus: 'pending',
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
@@ -184,9 +185,15 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                     ),
                                   ),
                                   Text(
-                                    appointment['plant_parent'] != null
+                                    widget.userType == 'plant_sitter'
                                         ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
-                                        : (appointment['parentName'] ?? ''),
+                                        : (appointment['plant_sitter'] != null
+                                            ? (appointment['plant_sitter']['first_name'] ??
+                                                    '') +
+                                                ' ' +
+                                                (appointment['plant_sitter']['last_name'] ??
+                                                    '')
+                                            : ''),
                                     style: TextStyle(
                                       fontSize: 18,
                                       fontFamily: 'Outfit-Bold',
@@ -228,9 +235,32 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['location'] ??
-                                      appointment['address'] ??
-                                      'No Location',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['location'] ??
+                                        appointment['address'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -290,12 +320,15 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
                                         builder:
-                                            (
-                                              context,
-                                            ) => SitterAppointmentOverview(
-                                              showAcceptRejectButtons: false,
-                                              appointmentId: appointment['_id'],
-                                            ),
+                                            (context) =>
+                                                SitterAppointmentOverview(
+                                                  showAcceptRejectButtons:
+                                                      widget.userType ==
+                                                      'plant_parent',
+                                                  appointmentId:
+                                                      appointment['_id'],
+                                                  userType: widget.userType,
+                                                ),
                                       ),
                                     );
                                   },

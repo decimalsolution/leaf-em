@@ -426,8 +426,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                       ),
                                       Text(
                                         appointment['sitterName'] ??
-                                            (appointment['plant_sitter'] != null
-                                                ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
+                                            (appointment['plant_parent'] != null
+                                                ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
                                                 : ''),
                                         style: TextStyle(
                                           fontSize: 18,
@@ -477,9 +477,32 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'] ??
-                                      appointment['location'] ??
-                                      'No Location',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['address'] ??
+                                        appointment['location'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -618,12 +641,13 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                       context,
                                       MaterialPageRoute(
                                         builder:
-                                            (context) =>
-                                                SitterAppointmentOverview(
-                                                  showAcceptRejectButtons:
-                                                      false,
-                                                  appointmentId: "",
-                                                ),
+                                            (
+                                              context,
+                                            ) => SitterAppointmentOverview(
+                                              showAcceptRejectButtons: false,
+                                              appointmentId: appointment['_id'],
+                                              userType: 'plant_sitter',
+                                            ),
                                       ),
                                     );
                                   },

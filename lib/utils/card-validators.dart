@@ -64,7 +64,7 @@ class CardValidator {
 
   static String? validateExpiryDate(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please enter expiry date';
+      return 'Expiry date is required';
     }
 
     if (!RegExp(r'^\d{2}/\d{2}$').hasMatch(value)) {

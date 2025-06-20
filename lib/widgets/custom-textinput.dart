@@ -19,6 +19,7 @@ class CustomTextInput extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final bool? enabled;
   final bool readOnly;
+  final int? errorTextSize;
 
   const CustomTextInput({
     super.key,
@@ -36,6 +37,7 @@ class CustomTextInput extends StatefulWidget {
     this.inputFormatters,
     this.enabled = true,
     this.readOnly = false,
+    this.errorTextSize = 14,
   });
 
   @override
@@ -171,7 +173,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
               widget.errorText!,
               style: TextStyle(
                 color: AppColors.coral,
-                fontSize: 14,
+                fontSize: widget.errorTextSize!.toDouble(),
                 fontFamily: 'Outfit-Regular',
               ),
             ),

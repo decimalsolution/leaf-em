@@ -161,7 +161,26 @@ class _SitterRequestedAppointmentState
                             .trim();
                   }
                   // Extract address
-                  String address = appointment['location'] ?? 'No address';
+                  String address =
+                      (() {
+                        final addr = appointment['appointment_address_id'];
+                        if (addr != null) {
+                          String formatted =
+                              (addr['street_address']?.toString() ?? '') +
+                              (addr['appartment_no']?.toString() != null
+                                  ? ' ' + addr['appartment_no'].toString()
+                                  : '') +
+                              ', ' +
+                              (addr['city']?.toString() ?? '') +
+                              ', ' +
+                              (addr['state']?.toString() ?? '');
+                          return formatted.trim().replaceAll(
+                            RegExp(r'^, |, ,'),
+                            '',
+                          );
+                        }
+                        return appointment['location'] ?? 'No address';
+                      })();
                   // Extract date and time
                   String date = '';
                   String time = '';
@@ -326,66 +345,45 @@ class _SitterRequestedAppointmentState
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              ElevatedButton(
-                                onPressed: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              SitterAppointmentOverview(
-                                                appointmentId:
-                                                    appointment['_id'],
-                                              ),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) =>
+                                                SitterAppointmentOverview(
+                                                  appointmentId:
+                                                      appointment['_id'],
+                                                  showAcceptRejectButtons: true,
+                                                  userType: 'plant_sitter',
+                                                ),
+                                      ),
+                                    );
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primaryButton,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.1,
+                                      vertical: screenHeight * 0.01,
                                     ),
-                                  );
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        screenWidth * 0.02,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                child: Text(
-                                  'ACCEPT',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
+                                  child: Text(
+                                    'VIEW DETAILS',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ),
                               ),
-                              OutlinedButton(
-                                onPressed: _showRejectConfirmationDialog,
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.1,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    side: BorderSide(
-                                      color: AppColors.darkGreen,
-                                    ),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  'REJECT',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
+                              SizedBox(width: screenWidth * 0.03),
                               OutlinedButton(
                                 style: OutlinedButton.styleFrom(
                                   padding: EdgeInsets.symmetric(

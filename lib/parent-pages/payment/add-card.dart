@@ -11,6 +11,7 @@ import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/services/card_service.dart';
 import 'package:leaf_em/services/stripe_service.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'dart:async';
 
 class AddCardBottomSheet extends StatefulWidget {
   final BuildContext parentContext;
@@ -36,10 +37,17 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   String? expiryDateError;
   String? cvvError;
 
+  // Debounce timer for validation
+  Timer? _validationTimer;
+
   @override
   void initState() {
     super.initState();
-    // Add listener to format card number
+    _setupListeners();
+  }
+
+  void _setupListeners() {
+    // Add listener to format card number with debounced validation
     _cardNumberController.addListener(() {
       final text = _cardNumberController.text.replaceAll(' ', '');
       if (text.length <= 16) {
@@ -51,54 +59,16 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           );
         }
       }
-      _validateCardNumber();
+      _debouncedValidation(() => _validateCardNumber());
     });
 
-    // Add validation listeners
-    _cardHolderController.addListener(_validateCardHolder);
-    _expiryDateController.addListener(_validateExpiryDate);
-    _cvvController.addListener(_validateCVV);
-  }
-
-  void _validateCardHolder() {
-    setState(() {
-      cardHolderError = CardValidator.validateCardHolder(
-        _cardHolderController.text,
-      );
-    });
-  }
-
-  void _validateCardNumber() {
-    setState(() {
-      cardNumberError = CardValidator.validateCardNumber(
-        _cardNumberController.text,
-        _cvvController.text,
-      );
-    });
-  }
-
-  void _validateExpiryDate() {
-    setState(() {
-      expiryDateError = CardValidator.validateExpiryDate(
-        _expiryDateController.text,
-      );
-    });
-  }
-
-  void _validateCVV() {
-    setState(() {
-      cvvError = CardValidator.validateCVV(
-        _cvvController.text,
-        _cardNumberController.text,
-      );
-    });
-    // Add listener to format expiry date as MM/YY
+    // Add listener to format expiry date
     _expiryDateController.addListener(() {
       String text = _expiryDateController.text.replaceAll('/', '');
       if (text.length > 4) text = text.substring(0, 4);
       String formatted = text;
       if (text.length > 2) {
-        formatted = text.substring(0, 2) + '/' + text.substring(2);
+        formatted = '${text.substring(0, 2)}/${text.substring(2)}';
       }
       if (formatted != _expiryDateController.text) {
         _expiryDateController.value = TextEditingValue(
@@ -106,11 +76,78 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           selection: TextSelection.collapsed(offset: formatted.length),
         );
       }
+      _debouncedValidation(() => _validateExpiryDate());
     });
+
+    // Add validation listeners with debouncing
+    _cardHolderController.addListener(
+      () => _debouncedValidation(() => _validateCardHolder()),
+    );
+    _cvvController.addListener(
+      () => _debouncedValidation(() => _validateCVV()),
+    );
+  }
+
+  void _debouncedValidation(VoidCallback validationFunction) {
+    _validationTimer?.cancel();
+    _validationTimer = Timer(
+      const Duration(milliseconds: 100),
+      validationFunction,
+    );
+  }
+
+  void _validateCardHolder() {
+    final error = CardValidator.validateCardHolder(_cardHolderController.text);
+    if (cardHolderError != error) {
+      setState(() {
+        cardHolderError = error;
+      });
+    }
+  }
+
+  void _validateCardNumber() {
+    final error = CardValidator.validateCardNumber(
+      _cardNumberController.text,
+      _cvvController.text,
+    );
+    if (cardNumberError != error) {
+      setState(() {
+        cardNumberError = error;
+      });
+    }
+  }
+
+  void _validateExpiryDate() {
+    final error = CardValidator.validateExpiryDate(_expiryDateController.text);
+    if (expiryDateError != error) {
+      setState(() {
+        expiryDateError = error;
+      });
+    }
+  }
+
+  void _validateCVV() {
+    final error = CardValidator.validateCVV(
+      _cvvController.text,
+      _cardNumberController.text,
+    );
+    if (cvvError != error) {
+      setState(() {
+        cvvError = error;
+      });
+    }
+  }
+
+  void _validateAllFields() {
+    _validateCardHolder();
+    _validateCardNumber();
+    _validateExpiryDate();
+    _validateCVV();
   }
 
   @override
   void dispose() {
+    _validationTimer?.cancel();
     _cardHolderController.dispose();
     _cardNumberController.dispose();
     _expiryDateController.dispose();
@@ -119,16 +156,39 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   }
 
   void _addCard() async {
-    // Parse expiry date (MM/YY or MM/YYYY)
+    if (isLoading) return;
+
+    // Validate all fields first
+    _validateAllFields();
+
+    // Check terms acceptance
+    if (!isCheckedTerms) {
+      ScaffoldMessenger.of(widget.parentContext).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Please accept the Terms of Service and Privacy Policy',
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    // Check if there are any validation errors
+    if (cardHolderError != null ||
+        cardNumberError != null ||
+        expiryDateError != null ||
+        cvvError != null) {
+      return;
+    }
+
+    // Parse expiry date (MM/YY)
     String expMonth = '';
     String expYear = '';
     if (_expiryDateController.text.contains('/')) {
       final parts = _expiryDateController.text.split('/');
       if (parts.length == 2) {
-        expMonth = parts[0].replaceFirst(
-          RegExp(r'^0+'),
-          '',
-        ); // Remove leading zero if any
+        expMonth = parts[0].replaceFirst(RegExp(r'^0+'), '');
         expYear = parts[1];
         if (expYear.length == 4) {
           expYear = expYear.substring(2, 4);
@@ -136,116 +196,146 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
       }
     }
 
-    _validateCardHolder();
-    _validateCardNumber();
-    _validateExpiryDate();
-    _validateCVV();
-    if (_formKey.currentState!.validate() &&
-        isCheckedTerms &&
-        cardHolderError == null &&
-        cardNumberError == null &&
-        expiryDateError == null &&
-        cvvError == null) {
-      setState(() {
-        isLoading = true;
-      });
-      try {
-        final stripeService = StripeService();
-        final token = await stripeService.getToken(
-          cardNumber: _cardNumberController.text.replaceAll(' ', ''),
-          expMonth: expMonth,
-          expYear: expYear,
-          cvc: _cvvController.text,
-        );
-        print("token: $token");
-        final cardService = CardService();
-        final result = await cardService.addCard(
-          token: token,
-          name: _cardHolderController.text.trim(),
-          isDefault: isCheckedDefault,
-        );
-        if (result['success'] == true) {
-          final cardProvider = Provider.of<PaymentCardProvider>(
-            context,
-            listen: false,
-          );
-          final newCard = PaymentCard(
-            id: const Uuid().v4(),
-            cardHolderName: _cardHolderController.text.trim(),
-            cardNumber: _cardNumberController.text.replaceAll(' ', ''),
-            expiryDate: _expiryDateController.text,
-            cvv: _cvvController.text,
-            isDefault: isCheckedDefault,
-          );
-          cardProvider.addCard(newCard);
+    setState(() {
+      isLoading = true;
+    });
 
-          // Update SetupProgressCubit for 'card' step
-          final steps = context.read<SetupProgressCubit>().state;
-          if (!steps.contains('card')) {
-            steps.add('card');
-            if (mounted) {
-              context.read<SetupProgressCubit>().setCompletedSteps(steps);
-            }
+    try {
+      final stripeService = StripeService();
+      final token = await stripeService.getToken(
+        cardNumber: _cardNumberController.text.replaceAll(' ', ''),
+        expMonth: expMonth,
+        expYear: expYear,
+        cvc: _cvvController.text,
+      );
+
+      final cardService = CardService();
+      final result = await cardService.addCard(
+        token: token,
+        name: _cardHolderController.text.trim(),
+        isDefault: isCheckedDefault,
+      );
+
+      if (result['success'] == true) {
+        final cardProvider = Provider.of<PaymentCardProvider>(
+          context,
+          listen: false,
+        );
+        final cardData = result['data']['card'];
+        final newCard = PaymentCard.fromJson(cardData);
+        cardProvider.addCard(newCard);
+
+        // Update SetupProgressCubit for 'card' step
+        final steps = context.read<SetupProgressCubit>().state;
+        if (!steps.contains('card')) {
+          steps.add('card');
+          if (mounted) {
+            context.read<SetupProgressCubit>().setCompletedSteps(steps);
           }
+        }
 
+        if (mounted) {
           Navigator.pop(context);
           ScaffoldMessenger.of(widget.parentContext).showSnackBar(
             SnackBar(
-              content: Text('Card added successfully'),
+              content: const Text('Card added successfully'),
               backgroundColor: AppColors.darkGreen,
             ),
           );
-        } else {
+        }
+      } else {
+        if (mounted) {
           ScaffoldMessenger.of(widget.parentContext).showSnackBar(
             SnackBar(
-              content: Text('Failed to add card: \\${result['message']}'),
+              content: Text('Failed to add card: ${result['message']}'),
               backgroundColor: Colors.red,
             ),
           );
         }
-      } catch (e) {
-        print("error: $e");
+      }
+    } catch (e) {
+      if (mounted) {
         ScaffoldMessenger.of(widget.parentContext).showSnackBar(
           SnackBar(
-            content: Text('Failed to add card: \\${e.toString()}'),
+            content: Text('Failed to add card: ${e.toString()}'),
             backgroundColor: Colors.red,
           ),
         );
-      } finally {
+      }
+    } finally {
+      if (mounted) {
         setState(() {
           isLoading = false;
         });
       }
-    } else if (!isCheckedTerms) {
-      ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Please accept the Terms of Service and Privacy Policy',
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
     }
+  }
+
+  Widget _buildInputField({
+    required String label,
+    required String placeholder,
+    required TextEditingController controller,
+    required TextInputType keyboardType,
+    String? errorText,
+    List<TextInputFormatter>? inputFormatters,
+    int maxLines = 1,
+  }) {
+    final screenHeight = MediaQuery.of(context).size.height;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 18,
+            fontFamily: 'Outfit-Light',
+            color: AppColors.gray,
+          ),
+        ),
+        SizedBox(height: screenHeight * 0.01),
+        CustomTextInput(
+          placeholder: placeholder,
+          maxLines: maxLines,
+          keyboardType: keyboardType,
+          controller: controller,
+          hasError: errorText != null,
+          errorText: errorText,
+          inputFormatters: inputFormatters,
+          errorTextSize: 12,
+        ),
+        // Always reserve space for error message to prevent layout shifts
+        SizedBox(height: screenHeight * 0.015),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
+
     return DraggableScrollableSheet(
       initialChildSize: 0.8,
       minChildSize: 0.6,
       maxChildSize: 1.0,
       expand: false,
       builder: (context, scrollController) {
-        return SingleChildScrollView(
-          controller: scrollController,
-          child: Padding(
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(screenWidth * 0.05),
+            ),
+          ),
+          child: SingleChildScrollView(
+            controller: scrollController,
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom,
-              left: screenWidth * 0.03,
-              right: screenWidth * 0.03,
-              top: screenHeight * 0.04,
+              bottom:
+                  MediaQuery.of(context).viewInsets.bottom +
+                  screenHeight * 0.02,
+              left: screenWidth * 0.05,
+              right: screenWidth * 0.05,
+              top: screenHeight * 0.03,
             ),
             child: Form(
               key: _formKey,
@@ -253,66 +343,62 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Header with drag indicator
+                  Center(
+                    child: Container(
+                      width: screenWidth * 0.15,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.gray.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.03),
+
+                  // Title and subtitle
                   Text(
                     "Add New Payment Method",
-                    style: TextStyle(fontSize: 18, fontFamily: 'Outfit-Medium'),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Outfit-Medium',
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
                   Text(
                     "Please enter details to add a new payment method.",
                     style: TextStyle(
                       fontSize: 16,
-                      fontFamily: 'Outfit-Medium',
+                      fontFamily: 'Outfit-Regular',
                       color: AppColors.gray,
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.03),
-                  Text(
-                    "Card Holder Name",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Light',
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  CustomTextInput(
-                    placeholder: 'Card Holder Name',
-                    maxLines: 1,
-                    keyboardType: TextInputType.text,
+
+                  // Card Holder Name
+                  _buildInputField(
+                    label: "Card Holder Name",
+                    placeholder: "Enter full name as on card",
                     controller: _cardHolderController,
-                    validator: CardValidator.validateCardHolder,
-                    hasError: cardHolderError != null,
+                    keyboardType: TextInputType.text,
                     errorText: cardHolderError,
                   ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Text(
-                    "Card Number",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Light',
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  CustomTextInput(
-                    placeholder: '4242 4242 4242 4242',
-                    maxLines: 1,
-                    keyboardType: TextInputType.number,
+
+                  // Card Number
+                  _buildInputField(
+                    label: "Card Number",
+                    placeholder: "1234 5678 9012 3456",
                     controller: _cardNumberController,
-                    validator:
-                        (value) => CardValidator.validateCardNumber(
-                          value,
-                          _cvvController.text,
-                        ),
-                    hasError: cardNumberError != null,
+                    keyboardType: TextInputType.number,
                     errorText: cardNumberError,
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(19),
                       FilteringTextInputFormatter.digitsOnly,
                     ],
                   ),
-                  SizedBox(height: screenHeight * 0.02),
+
+                  // Expiry Date and CVV Row
                   Row(
                     children: [
                       Expanded(
@@ -320,7 +406,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Card Expiry Date",
+                              "Expiry Date",
                               style: TextStyle(
                                 fontSize: 18,
                                 fontFamily: 'Outfit-Light',
@@ -328,29 +414,25 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                               ),
                             ),
                             SizedBox(height: screenHeight * 0.01),
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.01,
-                              ),
-                              child: CustomTextInput(
-                                placeholder: 'MM/YY',
-                                maxLines: 1,
-                                keyboardType: TextInputType.datetime,
-                                controller: _expiryDateController,
-                                validator: CardValidator.validateExpiryDate,
-                                hasError: expiryDateError != null,
-                                errorText: expiryDateError,
-                                inputFormatters: [
-                                  LengthLimitingTextInputFormatter(5),
-                                  FilteringTextInputFormatter.digitsOnly,
-                                  _ExpiryDateFormatter(),
-                                ],
-                              ),
+                            CustomTextInput(
+                              placeholder: 'MM/YY',
+                              maxLines: 1,
+                              keyboardType: TextInputType.datetime,
+                              controller: _expiryDateController,
+                              hasError: expiryDateError != null,
+                              errorText: expiryDateError,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(5),
+                                FilteringTextInputFormatter.digitsOnly,
+                                _ExpiryDateFormatter(),
+                              ],
+                              errorTextSize: 12,
                             ),
+                            SizedBox(height: 20),
                           ],
                         ),
                       ),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: screenWidth * 0.04),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,123 +446,134 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                               ),
                             ),
                             SizedBox(height: screenHeight * 0.01),
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.02,
-                              ),
-                              child: CustomTextInput(
-                                placeholder: '321',
-                                maxLines: 1,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  LengthLimitingTextInputFormatter(3),
-                                  FilteringTextInputFormatter.digitsOnly,
-                                ],
-                                controller: _cvvController,
-                                validator:
-                                    (value) => CardValidator.validateCVV(
-                                      value,
-                                      _cardNumberController.text,
-                                    ),
-                                hasError: cvvError != null,
-                                errorText: cvvError,
-                              ),
+                            CustomTextInput(
+                              placeholder: '123',
+                              maxLines: 1,
+                              keyboardType: TextInputType.number,
+                              inputFormatters: [
+                                LengthLimitingTextInputFormatter(4),
+                                FilteringTextInputFormatter.digitsOnly,
+                              ],
+                              controller: _cvvController,
+                              hasError: cvvError != null,
+                              errorText: cvvError,
+                              errorTextSize: 12,
                             ),
+                            SizedBox(height: 20),
                           ],
                         ),
                       ),
                     ],
                   ),
+
+                  // Checkboxes section
                   SizedBox(height: screenHeight * 0.01),
-                  Row(
-                    children: [
-                      Checkbox(
-                        activeColor: AppColors.primaryButton,
-                        side: BorderSide(
-                          color: AppColors.gray,
-                          width: screenWidth * 0.0015,
+
+                  // Set as Default checkbox
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        isCheckedDefault = !isCheckedDefault;
+                      });
+                    },
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          activeColor: AppColors.primaryButton,
+                          side: BorderSide(color: AppColors.gray, width: 1.5),
+                          value: isCheckedDefault,
+                          onChanged: (value) {
+                            setState(() {
+                              isCheckedDefault = value!;
+                            });
+                          },
                         ),
-                        value: isCheckedDefault,
-                        onChanged: (value) {
-                          setState(() {
-                            isCheckedDefault = value!;
-                          });
-                        },
-                      ),
-                      Text(
-                        "Set as Default",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Light',
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Checkbox(
-                        activeColor: AppColors.primaryButton,
-                        side: BorderSide(
-                          color: AppColors.gray,
-                          width: screenWidth * 0.0015,
-                        ),
-                        value: isCheckedTerms,
-                        onChanged: (value) {
-                          setState(() {
-                            isCheckedTerms = value!;
-                          });
-                        },
-                      ),
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            text: "By adding card details, I accept the ",
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Light',
-                              color: Colors.black,
-                            ),
-                            children: [
-                              TextSpan(
-                                text: "Terms of Service",
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                              TextSpan(text: " and "),
-                              TextSpan(
-                                text: "Privacy Policy",
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          "Set as Default",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Regular',
+                            color: Colors.black,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  SizedBox(height: screenHeight * 0.04),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      SizedBox(
-                        width: screenWidth * 0.4,
-                        height: screenHeight * 0.05,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            backgroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                color: AppColors.darkGreen,
-                                width: screenWidth * 0.0015,
+
+                  // Terms checkbox
+                  InkWell(
+                    onTap: () {
+                      setState(() {
+                        isCheckedTerms = !isCheckedTerms;
+                      });
+                    },
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          activeColor: AppColors.primaryButton,
+                          side: BorderSide(color: AppColors.gray, width: 1.5),
+                          value: isCheckedTerms,
+                          onChanged: (value) {
+                            setState(() {
+                              isCheckedTerms = value!;
+                            });
+                          },
+                        ),
+                        Expanded(
+                          child: RichText(
+                            text: TextSpan(
+                              text: "By adding card details, I accept the ",
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Regular',
+                                color: Colors.black,
                               ),
+                              children: [
+                                TextSpan(
+                                  text: "Terms of Service",
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    decoration: TextDecoration.underline,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                                const TextSpan(text: " and "),
+                                TextSpan(
+                                  text: "Privacy Policy",
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    decoration: TextDecoration.underline,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(height: screenHeight * 0.04),
+
+                  // Action buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: AppColors.darkGreen,
+                              width: 1.5,
+                            ),
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.darkGreen,
+                            padding: EdgeInsets.symmetric(
+                              vertical: screenHeight * 0.015,
+                            ),
+                            shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
-                                screenWidth * 0.01,
+                                screenWidth * 0.02,
                               ),
                             ),
                           ),
@@ -489,16 +582,15 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                           child: Text(
                             "CANCEL",
                             style: TextStyle(
-                              color: AppColors.darkGreen,
                               fontSize: 16,
                               fontFamily: 'Outfit-Bold',
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                       ),
-                      SizedBox(
-                        width: screenWidth * 0.45,
-                        height: screenHeight * 0.05,
+                      SizedBox(width: screenWidth * 0.04),
+                      Expanded(
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
@@ -506,13 +598,14 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                 isCheckedTerms && !isLoading
                                     ? AppColors.primaryButton
                                     : AppColors.neutralBeige,
+                            foregroundColor:
+                                isCheckedTerms ? Colors.white : Colors.black54,
+                            padding: EdgeInsets.symmetric(
+                              vertical: screenHeight * 0.015,
+                            ),
                             shape: RoundedRectangleBorder(
-                              side: BorderSide(
-                                color: Colors.black,
-                                width: screenWidth * 0.0015,
-                              ),
                               borderRadius: BorderRadius.circular(
-                                screenWidth * 0.01,
+                                screenWidth * 0.02,
                               ),
                             ),
                           ),
@@ -528,20 +621,20 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                     ),
                                   )
                                   : Text(
-                                    "ADD",
+                                    "ADD CARD",
                                     style: TextStyle(
-                                      color:
-                                          isCheckedTerms
-                                              ? Colors.white
-                                              : Colors.black54,
                                       fontSize: 16,
                                       fontFamily: 'Outfit-Bold',
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                         ),
                       ),
                     ],
                   ),
+
+                  // Bottom padding for safe area
+                  SizedBox(height: screenHeight * 0.02),
                 ],
               ),
             ),
@@ -560,11 +653,10 @@ class _ExpiryDateFormatter extends TextInputFormatter {
   ) {
     final text = newValue.text.replaceAll('/', '');
     if (text.length >= 2) {
+      final formatted = '${text.substring(0, 2)}/${text.substring(2)}';
       return TextEditingValue(
-        text: '${text.substring(0, 2)}/${text.substring(2)}',
-        selection: TextSelection.collapsed(
-          offset: newValue.selection.baseOffset + 1,
-        ),
+        text: formatted,
+        selection: TextSelection.collapsed(offset: formatted.length),
       );
     }
     return newValue;

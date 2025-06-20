@@ -244,9 +244,32 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['address'] ??
-                                      appointment['location'] ??
-                                      'No Location',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['address'] ??
+                                        appointment['location'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',

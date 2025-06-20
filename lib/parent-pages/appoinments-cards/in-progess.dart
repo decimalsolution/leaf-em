@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:intl/intl.dart';
 
 class InProgress extends StatefulWidget {
   const InProgress({super.key});
@@ -72,7 +73,7 @@ class _InProgressState extends State<InProgress> {
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
         title: Text(
-          'In Progress Appointments',
+          'In Progress Appointment',
           style: TextStyle(
             fontSize: 20,
             fontFamily: 'Unbounded-Bold',
@@ -192,9 +193,32 @@ class _InProgressState extends State<InProgress> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['location'] ??
-                                      appointment['address'] ??
-                                      '',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['location'] ??
+                                        appointment['address'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -214,8 +238,12 @@ class _InProgressState extends State<InProgress> {
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -226,7 +254,11 @@ class _InProgressState extends State<InProgress> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,

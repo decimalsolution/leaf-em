@@ -41,7 +41,7 @@ class ServiceSelectionState {
   double bedGardenAdditionalServicesCost = 0.0;
   double totalBedGardenCost = 0.0;
 
-  DateTime selectedDate = DateTime.now();
+  DateTime selectedDate = DateTime.now().add(Duration(days: 1));
   DateTime? originalAppointmentDate;
   List<dynamic> selectedChemicalEquipment = [];
 
@@ -78,7 +78,7 @@ class ServiceSelectionState {
     selectedEndDate = null;
     occurrenceCount = null;
 
-    selectedDate = DateTime.now();
+    selectedDate = DateTime.now().add(Duration(days: 1));
     originalAppointmentDate = null;
   }
 }

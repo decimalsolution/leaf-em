@@ -668,7 +668,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                           builder:
                               (context) => SitterAppointmentOverview(
                                 showAcceptRejectButtons: false,
-                                appointmentId: "",
+                                appointmentId: appointment['_id'],
+                                userType: 'plant_sitter',
                               ),
                         ),
                       );

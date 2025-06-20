@@ -5,6 +5,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 
 class Summary extends StatelessWidget {
   const Summary({super.key});
@@ -214,6 +215,7 @@ class Summary extends StatelessWidget {
                   if (result['success'] == true) {
                     showDialog(
                       context: context,
+                      barrierDismissible: false,
                       builder: (context) {
                         return Dialog(
                           shape: RoundedRectangleBorder(
@@ -244,6 +246,15 @@ class Summary extends StatelessWidget {
                                 CustomButton(
                                   text: 'SEE MY REQUESTS',
                                   onPressed: () {
+                                    Navigator.of(context).popUntil((route) {
+                                      return route.settings.name == null &&
+                                          route is MaterialPageRoute &&
+                                          (route.settings
+                                                  is MaterialPageRoute &&
+                                              (route as MaterialPageRoute)
+                                                      .builder(context)
+                                                  is Bookappointment);
+                                    });
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
                                         builder:

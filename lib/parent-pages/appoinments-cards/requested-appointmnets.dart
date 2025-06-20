@@ -340,7 +340,33 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['location'] ?? 'No address',
+                                  (() {
+                                    final address =
+                                        appointment['appointment_address_id'];
+                                    if (address != null) {
+                                      String formatted =
+                                          (address['street_address']
+                                                  ?.toString() ??
+                                              '') +
+                                          (address['appartment_no']
+                                                      ?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  address['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (address['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (address['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['location'] ??
+                                        'No address';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',

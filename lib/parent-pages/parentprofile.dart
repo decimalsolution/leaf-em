@@ -81,7 +81,7 @@ class _ParentprofileState extends State<Parentprofile> {
               ),
               _buildListTile(
                 context,
-                'Reviews & Raitng',
+                'Reviews & Ratings',
                 ViewEditReviews(isParent: true),
               ),
               _buildListTile(context, 'Contact Support', ContactSupport()),

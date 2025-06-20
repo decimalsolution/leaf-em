@@ -7,6 +7,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-ca
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
+import 'package:intl/intl.dart';
 
 class SitterConfirmedAppointment extends StatefulWidget {
   const SitterConfirmedAppointment({super.key});
@@ -212,9 +213,32 @@ class _SitterConfirmedAppointmentState
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['location'] ??
-                                      appointment['address'] ??
-                                      '',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['location'] ??
+                                        appointment['address'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -234,8 +258,12 @@ class _SitterConfirmedAppointmentState
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -246,7 +274,11 @@ class _SitterConfirmedAppointmentState
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -276,7 +308,7 @@ class _SitterConfirmedAppointmentState
                                   ),
                                 ),
                                 onPressed: () {
-                                  _showRescheduleDialog(context);
+                                  _showRescheduleDialog(context, appointment);
                                 },
                                 child: Text(
                                   'RESCHEDULE',
@@ -407,71 +439,231 @@ class _SitterConfirmedAppointmentState
     });
   }
 
-  void _showRescheduleDialog(BuildContext context) {
-    DateTime appointmentDateTime = DateTime(2025, 6, 2, 12, 0);
+  void _showRescheduleDialog(
+    BuildContext context,
+    Map<String, dynamic> appointment,
+  ) {
+    // Extract and format date and time from appointment
+    String appointmentDateStr = '';
+    String appointmentStartTimeStr = '';
+    String appointmentEndTimeStr = '';
+
+    if (appointment['appointment_start_date'] != null) {
+      final startDate = DateTime.tryParse(
+        appointment['appointment_start_date'],
+      );
+      if (startDate != null) {
+        final localStartDate = startDate.toLocal();
+        appointmentDateStr = DateFormat('yyyy-MM-dd').format(localStartDate);
+        appointmentStartTimeStr = DateFormat('h:mm a').format(localStartDate);
+      }
+    }
+    if (appointment['appointment_end_date'] != null) {
+      final endDate = DateTime.tryParse(appointment['appointment_end_date']);
+      if (endDate != null) {
+        final localEndDate = endDate.toLocal();
+        appointmentEndTimeStr = DateFormat('h:mm a').format(localEndDate);
+      }
+    }
+
+    DateTime appointmentDateTime =
+        DateTime.tryParse(appointment['appointment_start_date'] ?? '') ??
+        DateTime.now();
     DateTime now = DateTime.now();
     Duration difference = appointmentDateTime.difference(now);
 
     String message = '';
+    String feeInfo = '';
+    Color statusColor = AppColors.darkGreen;
+    IconData statusIcon = Icons.check_circle_outline;
+
     if (difference.inHours >= 48) {
-      message = 'You can reschedule without any platform fee deduction.';
+      message = 'No additional fees';
+      feeInfo =
+          'You can reschedule without any platform fee deduction. Are you sure you want to proceed?';
+      statusColor = AppColors.darkGreen;
+      statusIcon = Icons.check_circle_outline;
     } else {
-      message = 'Rescheduling within 48 hours will incur a platform fee.';
+      message = 'Platform fee applies';
+      feeInfo =
+          'Rescheduling within 48 hours will incur a platform fee. The platform fee is 10% of the service charges.';
+      statusColor = Colors.orange;
+      statusIcon = Icons.warning_amber_outlined;
     }
+
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    print('appointmentDateStr: $appointmentDateStr');
+    print('appointmentStartTimeStr: $appointmentStartTimeStr');
+    print('appointmentEndTimeStr: $appointmentEndTimeStr');
 
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
-        return AlertDialog(
+        return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            'Reschedule Appointment',
-            style: TextStyle(fontFamily: 'Unbounded-Bold', fontSize: 20),
-          ),
-          content: Text(
-            message,
-            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Bold',
-                ),
-              ),
+          child: Container(
+            width: screenWidth * 0.85,
+            padding: EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: Colors.white,
             ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryButton,
-              ),
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder:
-                        (context) => SitterRescheduling(
-                          appointmentDate: appointmentDateTime.toString(),
-                          appointmentTime: appointmentDateTime.toString(),
-                        ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header with icon
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppColors.darkGreen.withOpacity(0.1),
+                    shape: BoxShape.circle,
                   ),
-                );
-              },
-              child: Text(
-                'Proceed',
-                style: TextStyle(
-                  fontFamily: 'Outfit-Bold',
-                  color: Colors.white,
+                  child: Icon(
+                    Icons.schedule,
+                    size: 40,
+                    color: AppColors.darkGreen,
+                  ),
                 ),
-              ),
+                SizedBox(height: 20),
+
+                // Title
+                Text(
+                  'Reschedule Appointment',
+                  style: TextStyle(
+                    fontFamily: 'Unbounded-Bold',
+                    fontSize: 22,
+                    color: Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 16),
+
+                // Status container
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: statusColor.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: statusColor.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Icon(statusIcon, color: statusColor, size: 24),
+                                SizedBox(width: 12),
+                                Text(
+                                  message,
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 16,
+                                    color: statusColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              feeInfo,
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 14,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 24),
+
+                // Action buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        style: OutlinedButton.styleFrom(
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          side: BorderSide(
+                            color: Colors.grey[400]!,
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          padding: EdgeInsets.symmetric(vertical: 16),
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => ReschedulingScreen(
+                                    appointmentId: appointment['_id'] ?? '',
+                                    appointmentDate: appointmentDateStr,
+                                    appointmentStartTime:
+                                        appointmentStartTimeStr,
+                                    appointmentEndTime: appointmentEndTimeStr,
+                                    userType: 'sitter',
+                                  ),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Continue',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );

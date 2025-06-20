@@ -175,6 +175,41 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
     if (!_hasSelectedDate) {
       return 'Please select an appointment date.';
     }
+    // 12-hour gap validation
+    final now = DateTime.now();
+    final selectedDate = ServiceSelectionState().selectedDate;
+    final startTime = ServiceSelectionState().startTime;
+    final selectedDateTime = DateTime(
+      selectedDate!.year,
+      selectedDate.month,
+      selectedDate.day,
+      startTime.hour,
+      startTime.minute,
+    );
+
+    print("Difference: ${selectedDateTime.difference(now).inMinutes}");
+    print("DIfference now: ${12 * 60}");
+    if (selectedDateTime.difference(now).inMinutes < 12 * 60) {
+      return 'Appointment must be at least 12 hours from now.';
+    }
+    // Ensure appointment is at least 30 minutes
+    final start = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      startTime.hour,
+      startTime.minute,
+    );
+    final end = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+      ServiceSelectionState().endTime.hour,
+      ServiceSelectionState().endTime.minute,
+    );
+    if (end.difference(start).inMinutes < 30) {
+      return 'Appointment duration must be at least 30 minutes.';
+    }
     // Time validation is already handled in pickers, but double-check
     if (ServiceSelectionState().endTime.hour <
             ServiceSelectionState().startTime.hour ||

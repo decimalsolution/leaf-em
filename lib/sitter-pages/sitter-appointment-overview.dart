@@ -7,12 +7,14 @@ import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/utils/string_utils.dart';
+import 'package:collection/collection.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
   final bool showAcceptRejectButtons;
   final String? parentName; // Added for better user experience
   final String? appointmentNumber; // Added for better user experience
   final String appointmentId;
+  final String userType;
 
   const SitterAppointmentOverview({
     super.key,
@@ -20,6 +22,7 @@ class SitterAppointmentOverview extends StatefulWidget {
     this.parentName,
     this.appointmentNumber,
     required this.appointmentId,
+    required this.userType,
   });
 
   @override
@@ -32,12 +35,15 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   bool _saveChanges = false;
   bool _isEditing = false;
   bool _isLoadingLocation = true;
+  bool _isAcceptLoading = false;
+  bool _isRejectLoading = false;
   GoogleMapController? mapController;
   LatLng? _currentLatLng;
   String? _currentAddress;
   double _baseRate = 15.00;
   final double _serviceFeePercentage = 0.10;
   final String _serviceDescription = '1-5 Plants';
+  List<Map<String, dynamic>>? _negotiations;
 
   // Appointment data state
   Map<String, dynamic>? _appointmentData;
@@ -56,9 +62,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   @override
   void initState() {
     super.initState();
-    _getCurrentLocation();
-    _rateController.text = _baseRate.toStringAsFixed(2);
     _fetchAppointment();
+    _rateController.text = _baseRate.toStringAsFixed(2);
+    _fetchNegotiations();
   }
 
   @override
@@ -132,7 +138,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     } catch (e) {
       setState(() {
         _isLoadingLocation = false;
-        _currentAddress = 'Error getting location: ${e.toString()}';
+        _currentAddress = 'Error getting location: \\${e.toString()}';
       });
     }
   }
@@ -148,16 +154,40 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         userType: 'sitter',
       );
       if (result['success'] == true) {
-        print("result: ${result['data']}");
+        final data = result['data'];
+        final address = data['appointment_address_id'];
+        bool hasLatLng =
+            address != null && address['lat'] != null && address['lng'] != null;
+        LatLng? latLng;
+        String? formattedAddress;
+        if (hasLatLng) {
+          latLng = LatLng(address['lat'], address['lng']);
+          formattedAddress =
+              (address['street_address']?.toString() ?? '') +
+              (address['appartment_no']?.toString() != null
+                  ? ' ' + address['appartment_no'].toString()
+                  : '') +
+              ', ' +
+              (address['city']?.toString() ?? '') +
+              ', ' +
+              (address['state']?.toString() ?? '');
+        }
         setState(() {
-          _appointmentData = result['data'];
-          // Deep copy to avoid mutating backend data
+          _appointmentData = data;
           _localServiceSummaries = List<Map<String, dynamic>>.from(
-            (_appointmentData!['appointment_slot_service_summaries'] as List)
-                .map((e) => Map<String, dynamic>.from(e)),
+            (data['appointment_slot_service_summaries'] as List).map(
+              (e) => Map<String, dynamic>.from(e),
+            ),
           );
           _isLoadingAppointment = false;
+          _currentLatLng = latLng;
+          _currentAddress = formattedAddress;
+          _isLoadingLocation = false;
         });
+        if (!hasLatLng) {
+          // Fallback to current location if lat/lng not present
+          await _getCurrentLocation();
+        }
       } else {
         setState(() {
           _appointmentError = result['message'] ?? 'Unknown error';
@@ -170,6 +200,188 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         _isLoadingAppointment = false;
       });
     }
+  }
+
+  Future<void> _fetchNegotiations() async {
+    final result = await AppointmentService().fetchAppointmentNegotiations(
+      widget.appointmentId,
+    );
+    if (result['success'] == true && result['data'] != null) {
+      final negotiationsList = result['data'] as List<dynamic>;
+      if (negotiationsList.isNotEmpty) {
+        final latestNegotiation = negotiationsList.first;
+        final negotiations =
+            latestNegotiation['data']['apiData']['negotiate_prices']
+                as List<dynamic>;
+        setState(() {
+          _negotiations =
+              negotiations.map((e) => Map<String, dynamic>.from(e)).toList();
+        });
+        print('Parsed negotiations: $_negotiations');
+      }
+    }
+  }
+
+  // Helper function to find negotiated price for a service
+  Map<String, dynamic>? _findNegotiatedPrice(String serviceId) {
+    if (_negotiations == null) return null;
+
+    for (final negotiation in _negotiations!) {
+      if (negotiation['id'] == serviceId) {
+        return negotiation;
+      }
+    }
+    return null;
+  }
+
+  // Helper function to get negotiated total from negotiations data
+  double? _getNegotiatedTotal() {
+    if (_negotiations == null || _negotiations!.isEmpty) return null;
+
+    // The total should be available in the negotiations response
+    // Based on your data structure: negotiate_prices: [...], total: 34.1
+    // We need to access the parent structure that contains the total
+    return null; // Will be updated when we have access to the full negotiation data
+  }
+
+  // Helper function to check if price has changed
+  bool _hasPriceChanged(Map<String, dynamic> service) {
+    final negotiatedPrice = _findNegotiatedPrice(
+      service['_id'] ?? service['id'],
+    );
+    if (negotiatedPrice == null) return false;
+
+    final currentPrice = (service['value'] as num).toDouble();
+    final newPrice = (negotiatedPrice['negotiate_price'] as num).toDouble();
+
+    return currentPrice != newPrice;
+  }
+
+  // Helper function to check if summary item (subtotal, platform fee, total) has changed
+  bool _hasSummaryItemChanged(String type, double currentValue) {
+    if (_negotiations == null) return false;
+
+    // Calculate negotiated values based on service changes
+    if (type == 'sub_total') {
+      double negotiatedSubTotal = 0.0;
+      final services = (_localServiceSummaries ??
+              _appointmentData?['appointment_slot_service_summaries']
+                  as List? ??
+              [])
+          .where((s) => s['type'] == 'services');
+
+      for (final service in services) {
+        final serviceId = service['_id'] ?? service['id'];
+        final negotiatedPrice = _getNegotiatedPrice(serviceId);
+        final quantity = service['quantity'] ?? 1;
+
+        if (negotiatedPrice != null) {
+          negotiatedSubTotal += negotiatedPrice * quantity;
+        } else {
+          negotiatedSubTotal += (service['value'] as num).toDouble() * quantity;
+        }
+      }
+
+      return (negotiatedSubTotal - currentValue).abs() > 0.01;
+    } else if (type == 'platform_fee') {
+      // Platform fee is calculated as percentage of subtotal
+      double negotiatedSubTotal = 0.0;
+      final services = (_localServiceSummaries ??
+              _appointmentData?['appointment_slot_service_summaries']
+                  as List? ??
+              [])
+          .where((s) => s['type'] == 'services');
+
+      for (final service in services) {
+        final serviceId = service['_id'] ?? service['id'];
+        final negotiatedPrice = _getNegotiatedPrice(serviceId);
+        final quantity = service['quantity'] ?? 1;
+
+        if (negotiatedPrice != null) {
+          negotiatedSubTotal += negotiatedPrice * quantity;
+        } else {
+          negotiatedSubTotal += (service['value'] as num).toDouble() * quantity;
+        }
+      }
+
+      final negotiatedPlatformFee = negotiatedSubTotal * _serviceFeePercentage;
+      return (negotiatedPlatformFee - currentValue).abs() > 0.01;
+    } else if (type == 'total') {
+      // Total is subtotal + platform fee
+      double negotiatedSubTotal = 0.0;
+      final services = (_localServiceSummaries ??
+              _appointmentData?['appointment_slot_service_summaries']
+                  as List? ??
+              [])
+          .where((s) => s['type'] == 'services');
+
+      for (final service in services) {
+        final serviceId = service['_id'] ?? service['id'];
+        final negotiatedPrice = _getNegotiatedPrice(serviceId);
+        final quantity = service['quantity'] ?? 1;
+
+        if (negotiatedPrice != null) {
+          negotiatedSubTotal += negotiatedPrice * quantity;
+        } else {
+          negotiatedSubTotal += (service['value'] as num).toDouble() * quantity;
+        }
+      }
+
+      final negotiatedPlatformFee = negotiatedSubTotal * _serviceFeePercentage;
+      final negotiatedTotal = negotiatedSubTotal + negotiatedPlatformFee;
+      return (negotiatedTotal - currentValue).abs() > 0.01;
+    }
+
+    return false;
+  }
+
+  // Helper function to get negotiated value for summary items
+  double? _getNegotiatedSummaryValue(String type) {
+    if (_negotiations == null) return null;
+
+    if (type == 'sub_total') {
+      double negotiatedSubTotal = 0.0;
+      final services = (_localServiceSummaries ??
+              _appointmentData?['appointment_slot_service_summaries']
+                  as List? ??
+              [])
+          .where((s) => s['type'] == 'services');
+
+      for (final service in services) {
+        final serviceId = service['_id'] ?? service['id'];
+        final negotiatedPrice = _getNegotiatedPrice(serviceId);
+        final quantity = service['quantity'] ?? 1;
+
+        if (negotiatedPrice != null) {
+          negotiatedSubTotal += negotiatedPrice * quantity;
+        } else {
+          negotiatedSubTotal += (service['value'] as num).toDouble() * quantity;
+        }
+      }
+
+      return negotiatedSubTotal;
+    } else if (type == 'platform_fee') {
+      final negotiatedSubTotal = _getNegotiatedSummaryValue('sub_total');
+      if (negotiatedSubTotal != null) {
+        return negotiatedSubTotal * _serviceFeePercentage;
+      }
+    } else if (type == 'total') {
+      final negotiatedSubTotal = _getNegotiatedSummaryValue('sub_total');
+      final negotiatedPlatformFee = _getNegotiatedSummaryValue('platform_fee');
+      if (negotiatedSubTotal != null && negotiatedPlatformFee != null) {
+        return negotiatedSubTotal + negotiatedPlatformFee;
+      }
+    }
+
+    return null;
+  }
+
+  // Helper function to get the negotiated price
+  double? _getNegotiatedPrice(String serviceId) {
+    final negotiatedPrice = _findNegotiatedPrice(serviceId);
+    return negotiatedPrice != null
+        ? (negotiatedPrice['negotiate_price'] as num).toDouble()
+        : null;
   }
 
   void _recalculateSummary() {
@@ -398,71 +610,423 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   }
 
   Future<void> _handleAccept() async {
-    final result = await AppointmentService().changeAppointmentApprovalStatus(
-      widget.appointmentId,
-      newApprovalStatus: 'accepted',
-      userType: 'sitter',
-    );
-    if (result['success'] == true) {
-      setState(() {
-        _isAccepted = true;
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Appointment accepted successfully!'),
-          backgroundColor: Colors.green,
-          duration: Duration(seconds: 2),
-        ),
-      );
-      Future.delayed(const Duration(milliseconds: 500), () {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => PendingAppointments()),
+    setState(() {
+      _isAcceptLoading = true;
+    });
+    try {
+      if (widget.userType == 'plant_parent') {
+        // Plant parent accepting negotiation
+        final result = await AppointmentService().acceptAppointmentNegotiation(
+          widget.appointmentId,
         );
+        if (result['success'] == true) {
+          setState(() {
+            _isAccepted = true;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Negotiation accepted successfully!'),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+            ),
+          );
+          Future.delayed(const Duration(milliseconds: 500), () {
+            Navigator.of(context).pop(); // Go back to previous screen
+          });
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result['message'] ?? 'Failed to accept negotiation',
+              ),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      } else {
+        // Plant sitter logic
+        // Compare the original and local service summaries for changes
+        final originalSummaries =
+            _appointmentData?['appointment_slot_service_summaries'] as List?;
+        final localSummaries = _localServiceSummaries;
+        final eq = const DeepCollectionEquality().equals;
+        bool changed = false;
+        if (originalSummaries != null && localSummaries != null) {
+          changed = !eq(originalSummaries, localSummaries);
+        }
+
+        if (changed) {
+          // Send negotiate price call
+          print("Local Summaries: $localSummaries");
+          final result = await AppointmentService().negotiateAppointmentPrice(
+            widget.appointmentId,
+            userType: 'sitter',
+            updatedServiceSummaries: localSummaries!,
+          );
+          if (result['success'] == true) {
+            setState(() {
+              _saveChanges = false;
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Price negotiation sent to parent!'),
+                backgroundColor: Colors.green,
+                duration: Duration(seconds: 2),
+              ),
+            );
+            Future.delayed(const Duration(milliseconds: 500), () {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          PendingAppointments(userType: 'plant_sitter'),
+                ),
+              );
+            });
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(result['message'] ?? 'Failed to negotiate price'),
+                backgroundColor: Colors.red,
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          }
+          return;
+        }
+        // If not changed, proceed with normal accept
+        final result = await AppointmentService()
+            .changeAppointmentApprovalStatus(
+              widget.appointmentId,
+              newApprovalStatus: 'accepted',
+              userType: 'sitter',
+            );
+        if (result['success'] == true) {
+          setState(() {
+            _isAccepted = true;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Appointment accepted successfully!'),
+              backgroundColor: Colors.green,
+              duration: Duration(seconds: 2),
+            ),
+          );
+          Future.delayed(const Duration(milliseconds: 500), () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_sitter'),
+              ),
+            );
+          });
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result['message'] ?? 'Failed to accept appointment',
+              ),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      }
+    } finally {
+      setState(() {
+        _isAcceptLoading = false;
       });
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? 'Failed to accept appointment'),
-          backgroundColor: Colors.red,
-          duration: const Duration(seconds: 2),
-        ),
-      );
     }
   }
 
   void _handleReject() {
     showDialog(
       context: context,
+      barrierDismissible: true,
       builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Reject Appointment'),
-          content: const Text(
-            'Are you sure you want to reject this appointment?',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('CANCEL'),
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(20),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                ),
+              ],
             ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop(); // Go back to previous screen
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Appointment rejected'),
-                    backgroundColor: Colors.red,
-                    duration: Duration(seconds: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header with gradient background
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
+                    ),
                   ),
-                );
-              },
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-              child: const Text(
-                'REJECT',
-                style: TextStyle(color: Colors.white),
-              ),
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      // Main icon with animated background
+                      Container(
+                        width: 80,
+                        height: 80,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.red, Colors.red.withOpacity(0.8)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.cancel_rounded,
+                          color: Colors.white,
+                          size: 40,
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      // Title
+                      Text(
+                        'Reject Appointment?',
+                        style: TextStyle(
+                          fontFamily: 'Unbounded-Bold',
+                          fontSize: 24,
+                          color: AppColors.darkGreen,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8),
+                      // Subtitle
+                      Text(
+                        'This action cannot be undone',
+                        style: TextStyle(
+                          fontFamily: 'Outfit',
+                          fontSize: 16,
+                          color: AppColors.mediumGreen,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Content section
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 24,
+                    right: 24,
+                    top: 0,
+                    bottom: 24,
+                  ),
+                  child: Column(
+                    children: [
+                      // Important notice
+                      Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.red.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.red,
+                              size: 24,
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Rejecting will immediately cancel this appointment',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 14,
+                                  color: Colors.red[700],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: 32),
+
+                      // Action buttons
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.of(context).pop(),
+                              style: OutlinedButton.styleFrom(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                side: BorderSide(
+                                  color: AppColors.gray,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              child: Text(
+                                'No, Keep',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 16,
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 16),
+                          Expanded(
+                            flex: 1,
+                            child: StatefulBuilder(
+                              builder: (context, setDialogState) {
+                                return ElevatedButton(
+                                  onPressed:
+                                      _isRejectLoading
+                                          ? null
+                                          : () async {
+                                            setDialogState(() {
+                                              _isRejectLoading = true;
+                                            });
+                                            try {
+                                              Navigator.of(context).pop();
+                                              final result =
+                                                  await AppointmentService()
+                                                      .cancelAppointment(
+                                                        widget.appointmentId,
+                                                        userType: 'sitter',
+                                                      );
+                                              if (result['success'] == true) {
+                                                if (mounted) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text(
+                                                        'Appointment rejected',
+                                                      ),
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                      duration: Duration(
+                                                        seconds: 2,
+                                                      ),
+                                                    ),
+                                                  );
+                                                  Future.delayed(
+                                                    const Duration(
+                                                      milliseconds: 500,
+                                                    ),
+                                                    () {
+                                                      Navigator.of(
+                                                        context,
+                                                      ).pushReplacement(
+                                                        MaterialPageRoute(
+                                                          builder:
+                                                              (
+                                                                context,
+                                                              ) => PendingAppointments(
+                                                                userType:
+                                                                    'plant_sitter',
+                                                              ),
+                                                        ),
+                                                      );
+                                                    },
+                                                  );
+                                                }
+                                              } else {
+                                                if (mounted) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        result['message'] ??
+                                                            'Failed to reject appointment',
+                                                      ),
+                                                      backgroundColor:
+                                                          Colors.red,
+                                                      duration: const Duration(
+                                                        seconds: 2,
+                                                      ),
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                            } finally {
+                                              setDialogState(() {
+                                                _isRejectLoading = false;
+                                              });
+                                            }
+                                          },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                    foregroundColor: Colors.white,
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    elevation: 4,
+                                    shadowColor: Colors.red.withOpacity(0.3),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child:
+                                      _isRejectLoading
+                                          ? SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    Colors.white,
+                                                  ),
+                                            ),
+                                          )
+                                          : Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
+                                                Icons.cancel_outlined,
+                                                size: 20,
+                                              ),
+                                              SizedBox(width: 8),
+                                              Text(
+                                                'Yes, Reject',
+                                                style: TextStyle(
+                                                  fontFamily: 'Outfit-Bold',
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -517,7 +1081,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
       bool isBold = false,
       bool larger = false,
       Color? color,
+      String? summaryType,
     }) {
+      final currentValue = double.tryParse(price) ?? 0.0;
+      final hasChanged =
+          summaryType != null
+              ? _hasSummaryItemChanged(summaryType, currentValue)
+              : false;
+      final negotiatedValue =
+          summaryType != null ? _getNegotiatedSummaryValue(summaryType) : null;
+
       return Padding(
         padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
         child: Row(
@@ -536,14 +1109,48 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text(
-              "\$${price}",
-              style: TextStyle(
-                fontSize: larger ? screenWidth * 0.05 : screenWidth * 0.045,
-                fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-                fontFamily: 'Outfit',
-                color: color ?? Colors.black,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (hasChanged && negotiatedValue != null) ...[
+                  // Show old price crossed out
+                  Text(
+                    "\$${price}",
+                    style: TextStyle(
+                      fontSize:
+                          larger ? screenWidth * 0.04 : screenWidth * 0.035,
+                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontFamily: 'Outfit',
+                      color: Colors.grey,
+                      decoration: TextDecoration.lineThrough,
+                      decorationColor: Colors.red,
+                      decorationThickness: 2,
+                    ),
+                  ),
+                  // Show new negotiated price
+                  Text(
+                    "\$${negotiatedValue.toStringAsFixed(2)}",
+                    style: TextStyle(
+                      fontSize:
+                          larger ? screenWidth * 0.05 : screenWidth * 0.045,
+                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontFamily: 'Outfit',
+                      color: Colors.green,
+                    ),
+                  ),
+                ] else
+                  // Show regular price if no negotiation
+                  Text(
+                    "\$${price}",
+                    style: TextStyle(
+                      fontSize:
+                          larger ? screenWidth * 0.05 : screenWidth * 0.045,
+                      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                      fontFamily: 'Outfit',
+                      color: color ?? Colors.black,
+                    ),
+                  ),
+              ],
             ),
           ],
         ),
@@ -757,7 +1364,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                   Text(
-                                    '${_appointmentData?['plant_parent']?['first_name'] ?? ''} ${_appointmentData?['plant_parent']?['last_name'] ?? ''}',
+                                    widget.userType == 'plant_parent'
+                                        ? '${_appointmentData?['plant_sitter']?['first_name'] ?? ''} ${_appointmentData?['plant_sitter']?['last_name'] ?? ''}'
+                                        : '${_appointmentData?['plant_parent']?['first_name'] ?? ''} ${_appointmentData?['plant_parent']?['last_name'] ?? ''}',
                                     style: TextStyle(
                                       fontFamily: 'Outfit-Bold',
                                       fontSize: screenWidth * 0.04,
@@ -884,7 +1493,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       ),
                     ),
                     const Spacer(),
-                    if (!_isAccepted && widget.showAcceptRejectButtons)
+                    if (!_isAccepted &&
+                        widget.showAcceptRejectButtons &&
+                        widget.userType == 'plant_sitter')
                       IconButton(
                         icon:
                             _isEditing
@@ -933,8 +1544,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                     )
                                     .toList();
                             final service = services[index];
-                            final isEditable = _isEditing && !_isAccepted;
+                            final isEditable =
+                                _isEditing &&
+                                !_isAccepted &&
+                                widget.userType == 'plant_sitter';
                             final rate = service['value'] * service['quantity'];
+                            final serviceId = service['_id'] ?? service['id'];
+                            final hasPriceChanged = _hasPriceChanged(service);
+                            final negotiatedPrice = _getNegotiatedPrice(
+                              serviceId,
+                            );
 
                             print("service: $service");
 
@@ -983,16 +1602,49 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                         ),
                                       ],
                                     ),
-                                    Text(
-                                      "\$${(rate is num ? rate.toStringAsFixed(2) : rate.toString())}",
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit',
-                                        color:
-                                            isEditable
-                                                ? AppColors.primaryButton
-                                                : Colors.black,
-                                      ),
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        if (hasPriceChanged &&
+                                            negotiatedPrice != null) ...[
+                                          // Show old price crossed out
+                                          Text(
+                                            "\$${(rate is num ? rate.toStringAsFixed(2) : rate.toString())}",
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontFamily: 'Outfit',
+                                              color: Colors.grey,
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                              decorationColor: Colors.red,
+                                              decorationThickness: 2,
+                                            ),
+                                          ),
+                                          // Show new negotiated price
+                                          Text(
+                                            "\$${(negotiatedPrice * quantity).toStringAsFixed(2)}",
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontFamily: 'Outfit',
+                                              color: Colors.green,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ] else
+                                          // Show regular price if no negotiation
+                                          Text(
+                                            "\$${(rate is num ? rate.toStringAsFixed(2) : rate.toString())}",
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              fontFamily: 'Outfit',
+                                              color:
+                                                  isEditable
+                                                      ? AppColors.primaryButton
+                                                      : Colors.black,
+                                            ),
+                                          ),
+                                      ],
                                     ),
                                   ],
                                 ),
@@ -1010,6 +1662,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                   as num)
                               .toStringAsFixed(2),
                           isBold: true,
+                          summaryType: 'sub_total',
                         ),
                         _buildSummaryItem(
                           'Platform Fees',
@@ -1019,6 +1672,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                   )['value']
                                   as num)
                               .toStringAsFixed(2),
+                          summaryType: 'platform_fee',
                         ),
                         const Divider(),
                         _buildSummaryItem(
@@ -1032,6 +1686,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                           isBold: true,
                           larger: true,
                           color: AppColors.mediumGreen,
+                          summaryType: 'total',
                         ),
                       ],
                     ),
@@ -1043,7 +1698,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: _handleAccept,
+                          onPressed: _isAcceptLoading ? null : _handleAccept,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primaryButton,
                             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -1051,14 +1706,26 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: const Text(
-                            'ACCEPT',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'Outfit-Medium',
-                              fontSize: 16,
-                            ),
-                          ),
+                          child:
+                              _isAcceptLoading
+                                  ? SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                  : const Text(
+                                    'ACCEPT',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 16,
+                                    ),
+                                  ),
                         ),
                       ),
                       SizedBox(width: screenWidth * 0.02),

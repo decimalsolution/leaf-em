@@ -4,6 +4,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:intl/intl.dart';
 
 class SitterRejectedAppointment extends StatefulWidget {
   const SitterRejectedAppointment({super.key});
@@ -177,9 +178,32 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Expanded(
                                 child: Text(
-                                  appointment['location'] ??
-                                      appointment['address'] ??
-                                      '',
+                                  (() {
+                                    final addr =
+                                        appointment['appointment_address_id'];
+                                    if (addr != null) {
+                                      String formatted =
+                                          (addr['street_address']?.toString() ??
+                                              '') +
+                                          (addr['appartment_no']?.toString() !=
+                                                  null
+                                              ? ' ' +
+                                                  addr['appartment_no']
+                                                      .toString()
+                                              : '') +
+                                          ', ' +
+                                          (addr['city']?.toString() ?? '') +
+                                          ', ' +
+                                          (addr['state']?.toString() ?? '');
+                                      return formatted.trim().replaceAll(
+                                        RegExp(r'^, |, ,'),
+                                        '',
+                                      );
+                                    }
+                                    return appointment['location'] ??
+                                        appointment['address'] ??
+                                        'No Location';
+                                  })(),
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontFamily: 'Outfit',
@@ -199,8 +223,12 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                               SizedBox(width: screenWidth * 0.02),
                               Text(
                                 appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
+                                    ? DateFormat('MMM d, yyyy').format(
+                                      DateTime.parse(
+                                        appointment['appointment_start_date'],
+                                      ),
+                                    )
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontFamily: 'Outfit',
@@ -211,7 +239,11 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                               Icon(Icons.access_time, color: Colors.grey),
                               SizedBox(width: screenWidth * 0.02),
                               Text(
-                                appointment['time'] ?? '',
+                                appointment['appointment_start_date'] != null &&
+                                        appointment['appointment_end_date'] !=
+                                            null
+                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
+                                    : '',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Colors.black87,
@@ -223,20 +255,11 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
                           SizedBox(height: screenHeight * 0.015),
                           Divider(),
                           SizedBox(height: screenHeight * 0.015),
-                          Center(
-                            child: CustomButton(
-                              text: 'BOOK AGAIN',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return Bookappointment();
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
+                          CustomButton(
+                            text: 'Back to Appointments',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
                           ),
                         ],
                       ),

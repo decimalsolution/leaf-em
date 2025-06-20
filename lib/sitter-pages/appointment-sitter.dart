@@ -14,6 +14,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/sitter-rescheduled.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -36,6 +37,8 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
     final result = await AppointmentService().fetchAppointmentStats(
       userType: 'plant_sitter',
     );
+
+    print("result: $result");
     if (result['success'] == true && result['data'] != null) {
       if (!mounted) return;
       setState(() {
@@ -89,31 +92,35 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
       body:
           _isLoading
               ? Center(child: CircularProgressIndicator())
-              : SingleChildScrollView(
-                padding: EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Quick Action Card
-                    _buildQuickActionCard(context),
+              : RefreshIndicator(
+                onRefresh: _fetchStats,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Quick Action Card
+                      _buildQuickActionCard(context),
 
-                    const SizedBox(height: 32),
+                      const SizedBox(height: 32),
 
-                    Text(
-                      'Appointment Status',
-                      style: TextStyle(
-                        color: AppColors.darkGreen,
-                        fontSize: 20,
-                        fontFamily: 'Outfit-SemiBold',
-                        fontWeight: FontWeight.w600,
+                      Text(
+                        'Appointment Status',
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 20,
+                          fontFamily: 'Outfit-SemiBold',
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
 
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 16),
 
-                    // Appointment Status Grid
-                    _buildAppointmentGrid(context),
-                  ],
+                      // Appointment Status Grid
+                      _buildAppointmentGrid(context),
+                    ],
+                  ),
                 ),
               ),
     );
@@ -231,7 +238,10 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         onTap:
             () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => PendingAppointments()),
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_sitter'),
+              ),
             ),
       ),
       AppointmentCardData(
@@ -361,6 +371,23 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
               context,
               MaterialPageRoute(
                 builder: (context) => SitterRejectedAppointment(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Rescheduled',
+        subtitle: 'Rescheduled appointments',
+        icon: Icons.calendar_today,
+        color: AppColors.sage,
+        count:
+            _stats['rescheduled_appointments'] != null
+                ? _stats['rescheduled_appointments'].toString()
+                : '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => SitterRescheduledAppointments(),
               ),
             ),
       ),

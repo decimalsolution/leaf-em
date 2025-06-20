@@ -37,7 +37,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   @override
   void initState() {
     super.initState();
-    _getCurrentLocation();
     _fetchAppointment();
   }
 
@@ -75,7 +74,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       final place = placemarks.first;
       setState(() {
         _currentAddress =
-            "${place.street}, ${place.locality}, ${place.administrativeArea}";
+            "${place.street}, ${place.locality}, ${place.administrativeArea}";
       });
     }
   }
@@ -86,24 +85,42 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       _appointmentError = null;
     });
     try {
-      // TODO: Replace 'your-appointment-id' with actual ID as needed
       final result = await AppointmentService().fetchAppointmentById(
         widget.appointmentId,
         userType: 'parent',
       );
       if (result['success'] == true) {
-        print('result: ${result['data']}');
-        print(
-          'appointment_slot_service_summaries: ${result['data']['appointment_slot_service_summaries']}',
-        );
+        final data = result['data'];
+        final address = data['appointment_address_id'];
+        bool hasLatLng =
+            address != null && address['lat'] != null && address['lng'] != null;
+        LatLng? latLng;
+        String? formattedAddress;
+        if (hasLatLng) {
+          latLng = LatLng(address['lat'], address['lng']);
+          formattedAddress =
+              (address['street_address'] ?? '') +
+              (address['appartment_no'] != null
+                  ? ' ' + address['appartment_no'].toString()
+                  : '') +
+              ', ' +
+              (address['city'] ?? '') +
+              ', ' +
+              (address['state'] ?? '');
+        }
         setState(() {
-          _appointmentData = result['data'];
+          _appointmentData = data;
           isaccepted =
-              result['data']['appointment_slots']['approval_status'] ==
-                  'accepted' &&
-              result['data']['appointment_slots']['status'] == 'pending';
+              data['appointment_slots']['approval_status'] == 'accepted' &&
+              data['appointment_slots']['status'] == 'pending';
+          _currentLatLng = latLng;
+          _currentAddress = formattedAddress;
           _isLoadingAppointment = false;
         });
+        if (!hasLatLng) {
+          // Fallback to current location if lat/lng not present
+          await _getCurrentLocation();
+        }
       } else {
         setState(() {
           _appointmentError = result['message'] ?? 'Unknown error';
@@ -129,6 +146,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       (s) => s['type'] == 'total',
       orElse: () => null,
     );
+
+    final address = _appointmentData?['appointment_address_id'];
 
     return Scaffold(
       backgroundColor: Colors.white,

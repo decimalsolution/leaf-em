@@ -14,6 +14,7 @@ import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/services/users_service.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/utils/string_utils.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class Bookappointment extends StatefulWidget {
@@ -295,17 +296,13 @@ class _BookappointmentState extends State<Bookappointment> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text(
-                'BOOK AN APPOINTMENT',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: AppColors.lightGreen,
-                  fontFamily: 'Unbounded-Bold',
-                ),
+              AppointmentHeader(
+                title: 'FIND A SITTER',
+                currentStep: 1,
+                totalSteps: 6,
+                screenHeight: screenHeight,
+                icon: Icons.search,
               ),
-              SizedBox(height: screenHeight * 0.01),
-              ProgressDivider(currentStep: 1, totalSteps: 6),
-              SizedBox(height: screenHeight * 0.02),
               LocationSelector(
                 isLoadingLocation: isLoadingLocation,
                 currentLocation: currentLocation,

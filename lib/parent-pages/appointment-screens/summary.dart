@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
@@ -35,22 +36,13 @@ class Summary extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'SUMMARY',
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: AppColors.lightGreen,
-                              fontFamily: 'Unbounded-Bold',
-                            ),
-                          ),
-                        ],
+                      AppointmentHeader(
+                        title: 'SUMMARY',
+                        currentStep: 6,
+                        totalSteps: 6,
+                        screenHeight: screenHeight,
+                        icon: Icons.receipt_long,
                       ),
-                      SizedBox(height: screenHeight * 0.01),
-                      ProgressDivider(currentStep: 6, totalSteps: 6),
-                      SizedBox(height: screenHeight * 0.03),
                       Card(
                         elevation: 4,
                         shape: RoundedRectangleBorder(

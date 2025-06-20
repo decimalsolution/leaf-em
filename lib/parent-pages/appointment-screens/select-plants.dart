@@ -5,6 +5,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/plant-models/plant-service.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class SelectPlants extends StatefulWidget {
@@ -55,22 +56,14 @@ class _SelectPlantsState extends State<SelectPlants> {
       body: SafeArea(
         child: Column(
           children: [
-            Container(
+            Padding(
               padding: EdgeInsets.all(size.width * 0.03),
-              child: Column(
-                children: [
-                  Text(
-                    'SELECT PLANTS',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.lightGreen,
-                      fontFamily: 'Unbounded-Bold',
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.01),
-                  ProgressDivider(currentStep: 3, totalSteps: 6),
-                  SizedBox(height: size.height * 0.02),
-                ],
+              child: AppointmentHeader(
+                title: 'SELECT PLANTS',
+                currentStep: 3,
+                totalSteps: 6,
+                screenHeight: size.height,
+                icon: Icons.local_florist,
               ),
             ),
             // Content section that takes remaining space

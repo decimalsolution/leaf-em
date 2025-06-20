@@ -4,6 +4,7 @@ import 'package:leaf_em/models/group-service-location.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/tab-pages/bed-garden.dart';
 import 'package:leaf_em/tab-pages/potted-plants.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/service_location_service.dart';
 
@@ -100,17 +101,13 @@ class _RequestServicesState extends State<RequestServices> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Text(
-                  'REQUEST SERVICES',
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.lightGreen,
-                    fontFamily: 'Unbounded-Bold',
-                  ),
+                AppointmentHeader(
+                  title: 'REQUEST SERVICES',
+                  currentStep: 2,
+                  totalSteps: 6,
+                  screenHeight: screenHeight,
+                  icon: Icons.settings,
                 ),
-                SizedBox(height: screenHeight * 0.01),
-                ProgressDivider(currentStep: 2, totalSteps: 6),
-                SizedBox(height: screenHeight * 0.02),
                 Center(
                   child: Container(
                     width: screenWidth * 0.8,

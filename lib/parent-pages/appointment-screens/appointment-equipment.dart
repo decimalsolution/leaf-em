@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/chemical_equipment_service.dart';
@@ -86,22 +87,13 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'EQUIPMENT/CHEMICALS',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: AppColors.lightGreen,
-                      fontFamily: 'Unbounded-Bold',
-                    ),
-                  ),
-                ],
+              AppointmentHeader(
+                title: 'EQUIPMENT/CHEMICALS',
+                currentStep: 4,
+                totalSteps: 6,
+                screenHeight: screenHeight,
+                icon: Icons.build,
               ),
-              SizedBox(height: screenHeight * 0.01),
-              ProgressDivider(currentStep: 4, totalSteps: 6),
-              SizedBox(height: screenHeight * 0.02),
               Text(
                 "Please select any equipment you have on hand that your sitter can use",
                 style: TextStyle(

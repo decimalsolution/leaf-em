@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
@@ -273,22 +274,13 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'DATE AND TIME',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.lightGreen,
-                        fontFamily: 'Unbounded-Bold',
-                      ),
-                    ),
-                  ],
+                AppointmentHeader(
+                  title: 'DATE AND TIME',
+                  currentStep: 5,
+                  totalSteps: 6,
+                  screenHeight: screenHeight,
+                  icon: Icons.calendar_today_rounded,
                 ),
-                SizedBox(height: screenHeight * 0.01),
-                ProgressDivider(currentStep: 5, totalSteps: 6),
-                SizedBox(height: screenHeight * 0.02),
                 Text(
                   "When do you need a sitter?",
                   style: TextStyle(

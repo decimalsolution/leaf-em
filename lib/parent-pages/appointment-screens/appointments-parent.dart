@@ -355,21 +355,6 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             ),
       ),
       AppointmentCardData(
-        title: 'Refunded',
-        subtitle: 'Refunded appointments',
-        icon: Icons.money_off_rounded,
-        color: AppColors.yellow,
-        count:
-            _stats['refunded_appointments'] != null
-                ? _stats['refunded_appointments'].toString()
-                : '0',
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => RefundedAppointments()),
-            ),
-      ),
-      AppointmentCardData(
         title: 'Rejected',
         subtitle: 'Rejected appointments',
         icon: Icons.block_rounded,
@@ -399,6 +384,21 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
               MaterialPageRoute(
                 builder: (context) => RescheduledAppointments(),
               ),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Refunded',
+        subtitle: 'Refunded appointments',
+        icon: Icons.money_off_rounded,
+        color: AppColors.yellow,
+        count:
+            _stats['refunded_appointments'] != null
+                ? _stats['refunded_appointments'].toString()
+                : '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => RefundedAppointments()),
             ),
       ),
     ];

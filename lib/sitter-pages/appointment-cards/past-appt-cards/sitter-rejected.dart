@@ -5,6 +5,7 @@ import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:intl/intl.dart';
+import 'package:leaf_em/widgets/appointment_card_widget.dart';
 
 class SitterRejectedAppointment extends StatefulWidget {
   const SitterRejectedAppointment({super.key});
@@ -92,178 +93,31 @@ class _SitterRejectedAppointmentState extends State<SitterRejectedAppointment> {
               )
               : hasRejectedAppointments
               ? ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.01,
+                ),
                 itemCount: rejectedAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = rejectedAppointments[index];
-                  final status = appointment['status'] ?? 'rejected';
-                  return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      side: BorderSide(
-                        color: AppColors.darkGreen,
-                        width: screenWidth * 0.002,
+                  return Column(
+                    children: [
+                      AppointmentCardWidget(
+                        appointment: appointment,
+                        statusText: 'REJECTED',
+                        statusColor: Colors.orange,
+                        statusBackgroundColor: Colors.orange[100],
+                        statusBorderColor: Colors.transparent,
+                        primaryButtonText: '',
+                        showPrimaryButton: false,
+                        showChatButton: false,
+                        showMoreMenu: false,
+                        isPrimaryButtonEnabled: false,
+                        onPrimaryButtonPressed: null,
                       ),
-                    ),
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.065,
-                                backgroundImage: AssetImage(
-                                  'assets/images/profile.png',
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    appointment['plant_parent'] != null
-                                        ? "${appointment['plant_parent']['first_name']} ${appointment['plant_parent']['last_name']}"
-                                        : (appointment['parentName'] ?? ''),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Spacer(),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenHeight * 0.005,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange[100],
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Text(
-                                  'REJECTED',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: Colors.orange,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Expanded(
-                                child: Text(
-                                  (() {
-                                    final addr =
-                                        appointment['appointment_address_id'];
-                                    if (addr != null) {
-                                      String formatted =
-                                          (addr['street_address']?.toString() ??
-                                              '') +
-                                          (addr['appartment_no']?.toString() !=
-                                                  null
-                                              ? ' ' +
-                                                  addr['appartment_no']
-                                                      .toString()
-                                              : '') +
-                                          ', ' +
-                                          (addr['city']?.toString() ?? '') +
-                                          ', ' +
-                                          (addr['state']?.toString() ?? '');
-                                      return formatted.trim().replaceAll(
-                                        RegExp(r'^, |, ,'),
-                                        '',
-                                      );
-                                    }
-                                    return appointment['location'] ??
-                                        appointment['address'] ??
-                                        'No Location';
-                                  })(),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.007),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null
-                                    ? DateFormat('MMM d, yyyy').format(
-                                      DateTime.parse(
-                                        appointment['appointment_start_date'],
-                                      ),
-                                    )
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Icon(Icons.access_time, color: Colors.grey),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null &&
-                                        appointment['appointment_end_date'] !=
-                                            null
-                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black87,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Divider(),
-                          SizedBox(height: screenHeight * 0.015),
-                          CustomButton(
-                            text: 'Back to Appointments',
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
+                      if (index < rejectedAppointments.length - 1)
+                        SizedBox(height: screenHeight * 0.01),
+                    ],
                   );
                 },
               )

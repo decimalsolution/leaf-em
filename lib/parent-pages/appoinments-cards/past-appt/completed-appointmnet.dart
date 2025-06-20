@@ -10,6 +10,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:intl/intl.dart';
+import 'package:leaf_em/widgets/appointment_card_widget.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -56,57 +58,6 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
     }
   }
 
-  void _showPopupMenu(
-    BuildContext context,
-    Offset offset,
-    Map<String, dynamic> appointment,
-  ) async {
-    final RenderBox overlay =
-        Overlay.of(context).context.findRenderObject() as RenderBox;
-
-    await showMenu(
-      context: context,
-      position: RelativeRect.fromRect(
-        Rect.fromPoints(offset, offset),
-        Rect.fromPoints(Offset.zero, overlay.size.bottomRight(Offset.zero)),
-      ),
-      color: Colors.white,
-      items: [
-        PopupMenuItem(
-          value: 'dispute',
-          child: Text(
-            'Dispute',
-            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-          ),
-        ),
-        PopupMenuItem(
-          value: 'view_details',
-          child: Text(
-            'View Details',
-            style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-          ),
-        ),
-      ],
-    ).then((value) {
-      if (value == 'dispute') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => DisputeScreen()),
-        );
-      } else if (value == 'view_details') {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder:
-                (_) => CompletedAppointmentOverview(
-                  appointmentId: appointment['_id'],
-                ),
-          ),
-        );
-      }
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -148,256 +99,125 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                 itemBuilder: (context, index) {
                   final appointment = completedAppointments[index];
                   final status = appointment['status'] ?? 'completed';
-                  return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      side: BorderSide(
-                        color: AppColors.darkGreen,
-                        width: screenWidth * 0.002,
+                  final popupController = CustomPopupMenuController();
+
+                  return AppointmentCardWidget(
+                    appointment: appointment,
+                    statusText: status == 'completed' ? 'COMPLETED' : '',
+                    statusColor: AppColors.darkGreen,
+                    statusBackgroundColor: Colors.green[100],
+                    statusBorderColor: Colors.transparent,
+                    primaryButtonText: 'REVIEW & TIP',
+                    secondaryButtonText: 'BOOK AGAIN',
+                    showChatButton: false,
+                    showMoreMenu: true,
+                    popupController: popupController,
+                    moreMenuWidget: Container(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      width: 230,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(8),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
-                    ),
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.065,
-                                backgroundImage: AssetImage(
-                                  'assets/images/profile.png',
+                          InkWell(
+                            onTap: () {
+                              popupController.hideMenu();
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => DisputeScreen(),
                                 ),
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
                               ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
+                                  Icon(Icons.report_problem_outlined, size: 18),
+                                  SizedBox(width: 12),
                                   Text(
-                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
+                                    'Dispute',
                                     style: TextStyle(
-                                      fontSize: 14,
                                       fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    appointment['sitterName'] ??
-                                        (appointment['plant_sitter'] != null
-                                            ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
-                                            : ''),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
+                                      fontSize: 16,
                                     ),
                                   ),
                                 ],
                               ),
-                              Spacer(),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenHeight * 0.005,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      status == 'completed'
-                                          ? Colors.green[100]
-                                          : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Text(
-                                  status == 'completed' ? 'COMPLETED' : '',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTapDown:
-                                    (details) => _showPopupMenu(
-                                      context,
-                                      details.globalPosition,
-                                      appointment,
-                                    ),
-                                child: Icon(
-                                  Icons.more_vert,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Expanded(
-                                child: Text(
-                                  (() {
-                                    final addr =
-                                        appointment['appointment_address_id'];
-                                    if (addr != null) {
-                                      String formatted =
-                                          (addr['street_address']?.toString() ??
-                                              '') +
-                                          (addr['appartment_no']?.toString() !=
-                                                  null
-                                              ? ' ' +
-                                                  addr['appartment_no']
-                                                      .toString()
-                                              : '') +
-                                          ', ' +
-                                          (addr['city']?.toString() ?? '') +
-                                          ', ' +
-                                          (addr['state']?.toString() ?? '');
-                                      return formatted.trim().replaceAll(
-                                        RegExp(r'^, |, ,'),
-                                        '',
-                                      );
-                                    }
-                                    return appointment['address'] ??
-                                        appointment['location'] ??
-                                        'No Location';
-                                  })(),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.007),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null
-                                    ? DateFormat('MMM d, yyyy').format(
-                                      DateTime.parse(
-                                        appointment['appointment_start_date'],
+                          Divider(height: 1),
+                          InkWell(
+                            onTap: () {
+                              popupController.hideMenu();
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder:
+                                      (_) => CompletedAppointmentOverview(
+                                        appointmentId: appointment['_id'],
                                       ),
-                                    )
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
                                 ),
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
                               ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Icon(Icons.access_time, color: Colors.grey),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null &&
-                                        appointment['appointment_end_date'] !=
-                                            null
-                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Divider(),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.12,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                              child: Row(
+                                children: [
+                                  Icon(Icons.visibility_outlined, size: 18),
+                                  SizedBox(width: 12),
+                                  Text(
+                                    'View Details',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit',
+                                      fontSize: 16,
                                     ),
                                   ),
-                                ),
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder:
-                                          (_) => WriteReviewScreen(
-                                            appointmentId:
-                                                appointment['_id'].toString(),
-                                            revieweeId:
-                                                appointment['plant_sitter']['_id']
-                                                    .toString(),
-                                            revieweeName:
-                                                '${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}',
-                                          ),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  'REVIEW & TIP',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
-                                  ),
-                                ),
+                                ],
                               ),
-                              SizedBox(width: screenWidth * 0.02),
-                              OutlinedButton(
-                                onPressed: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => Bookappointment(),
-                                    ),
-                                  );
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.12,
-                                    vertical: screenHeight * 0.01,
-                                  ),
-                                  side: BorderSide(color: AppColors.darkGreen),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                  ),
-                                ),
-                                child: Text(
-                                  'BOOK AGAIN',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
                         ],
                       ),
                     ),
+                    onPrimaryButtonPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (_) => WriteReviewScreen(
+                                appointmentId: appointment['_id'].toString(),
+                                revieweeId:
+                                    appointment['plant_sitter']['_id']
+                                        .toString(),
+                                revieweeName:
+                                    '${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}',
+                              ),
+                        ),
+                      );
+                    },
+                    onSecondaryButtonPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => Bookappointment()),
+                      );
+                    },
                   );
                 },
               )

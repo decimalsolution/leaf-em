@@ -4,6 +4,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:leaf_em/widgets/appointment_card_widget.dart';
 
 class CancelledAppointment extends StatefulWidget {
   const CancelledAppointment({super.key});
@@ -86,155 +87,37 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
               )
               : hasCancelledAppointment
               ? ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.01,
+                ),
                 itemCount: cancelledAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = cancelledAppointments[index];
-                  final status = appointment['status'] ?? 'cancelled';
-                  return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      side: BorderSide(
-                        color: AppColors.darkGreen,
-                        width: screenWidth * 0.002,
-                      ),
-                    ),
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.065,
-                                backgroundImage: AssetImage(
-                                  'assets/images/profile.png',
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    appointment['plant_sitter'] != null
-                                        ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
-                                        : (appointment['sitterName'] ?? ''),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Spacer(),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenHeight * 0.005,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.coral,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Text(
-                                  'CANCELLED',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: AppColors.cream,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Expanded(
-                                child: Text(
-                                  appointment['location'] ??
-                                      appointment['address'] ??
-                                      '',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.black87,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.007),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null
-                                    ? appointment['appointment_start_date']
-                                    : (appointment['date'] ?? ''),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Icon(Icons.access_time, color: Colors.grey),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['time'] ?? '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black87,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Divider(),
-                          SizedBox(height: screenHeight * 0.015),
-                          Center(
-                            child: CustomButton(
-                              text: 'BOOK AGAIN',
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) {
-                                      return Bookappointment();
-                                    },
-                                  ),
-                                );
-                              },
+                  return Column(
+                    children: [
+                      AppointmentCardWidget(
+                        appointment: appointment,
+                        statusText: 'CANCELLED',
+                        statusColor: AppColors.cream,
+                        statusBackgroundColor: AppColors.coral,
+                        statusBorderColor: Colors.transparent,
+                        primaryButtonText: 'BOOK AGAIN',
+                        showChatButton: false,
+                        showMoreMenu: false,
+                        isPrimaryButtonEnabled: true,
+                        onPrimaryButtonPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => Bookappointment(),
                             ),
-                          ),
-                        ],
+                          );
+                        },
                       ),
-                    ),
+                      if (index < cancelledAppointments.length - 1)
+                        SizedBox(height: screenHeight * 0.01),
+                    ],
                   );
                 },
               )

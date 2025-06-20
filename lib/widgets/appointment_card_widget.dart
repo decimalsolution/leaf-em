@@ -17,6 +17,7 @@ class AppointmentCardWidget extends StatefulWidget {
   final String? secondaryButtonText;
   final bool showChatButton;
   final bool showMoreMenu;
+  final bool showPrimaryButton;
   final bool isPrimaryButtonEnabled;
   final Widget? moreMenuWidget;
   final CustomPopupMenuController? popupController;
@@ -37,6 +38,7 @@ class AppointmentCardWidget extends StatefulWidget {
     this.secondaryButtonText,
     this.showChatButton = true,
     this.showMoreMenu = false,
+    this.showPrimaryButton = true,
     this.isPrimaryButtonEnabled = true,
     this.moreMenuWidget,
     this.popupController,
@@ -84,9 +86,19 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
   }
 
   String _getSitterName() {
-    return widget.appointment['plant_sitter'] != null
-        ? "${widget.appointment['plant_sitter']['first_name']} ${widget.appointment['plant_sitter']['last_name']}"
-        : '';
+    // If plant_sitter exists, show sitter name (for plant parent view)
+    if (widget.appointment['plant_sitter'] != null) {
+      return "${widget.appointment['plant_sitter']['first_name']} ${widget.appointment['plant_sitter']['last_name']}";
+    }
+    // If plant_parent exists, show parent name (for sitter view)
+    else if (widget.appointment['plant_parent'] != null) {
+      return "${widget.appointment['plant_parent']['first_name']} ${widget.appointment['plant_parent']['last_name']}";
+    }
+    // Fallback to sitterName field if available
+    else if (widget.appointment['sitterName'] != null) {
+      return widget.appointment['sitterName'];
+    }
+    return '';
   }
 
   String _getAppointmentNumber() {
@@ -310,96 +322,107 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
               ],
             ),
 
-            SizedBox(height: screenHeight * 0.015),
-            Divider(height: 1, color: Colors.grey[200]),
-            SizedBox(height: screenHeight * 0.012),
+            if (widget.showPrimaryButton ||
+                widget.secondaryButtonText != null ||
+                widget.showChatButton) ...[
+              SizedBox(height: screenHeight * 0.015),
+              Divider(height: 1, color: Colors.grey[200]),
+              SizedBox(height: screenHeight * 0.012),
+            ],
 
             // Action buttons
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    height: screenHeight * 0.045,
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor:
-                            widget.isPrimaryButtonEnabled
-                                ? AppColors.primaryButton
-                                : Colors.grey[300],
-                        foregroundColor:
-                            widget.isPrimaryButtonEnabled
-                                ? Colors.white
-                                : Colors.grey[600],
-                        elevation: 0,
-                        shadowColor: Colors.transparent,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      onPressed: widget.onPrimaryButtonPressed,
-                      child: Text(
-                        widget.primaryButtonText,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-SemiBold',
-                          height: 1.2,
+            if (widget.showPrimaryButton ||
+                widget.secondaryButtonText != null ||
+                widget.showChatButton)
+              Row(
+                children: [
+                  if (widget.showPrimaryButton) ...[
+                    Expanded(
+                      child: Container(
+                        height: screenHeight * 0.045,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                widget.isPrimaryButtonEnabled
+                                    ? AppColors.primaryButton
+                                    : Colors.grey[300],
+                            foregroundColor:
+                                widget.isPrimaryButtonEnabled
+                                    ? Colors.white
+                                    : Colors.grey[600],
+                            elevation: 0,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          onPressed: widget.onPrimaryButtonPressed,
+                          child: Text(
+                            widget.primaryButtonText,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: 'Outfit-SemiBold',
+                              height: 1.2,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                if (widget.secondaryButtonText != null) ...[
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Container(
+                  ],
+                  if (widget.secondaryButtonText != null) ...[
+                    if (widget.showPrimaryButton) SizedBox(width: 8),
+                    Expanded(
+                      child: Container(
+                        height: screenHeight * 0.045,
+                        child: OutlinedButton(
+                          onPressed: widget.onSecondaryButtonPressed,
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(
+                              color: AppColors.darkGreen,
+                              width: 1.2,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            widget.secondaryButtonText!,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: 'Outfit-SemiBold',
+                              color: AppColors.darkGreen,
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (widget.showChatButton) ...[
+                    if (widget.showPrimaryButton ||
+                        widget.secondaryButtonText != null)
+                      SizedBox(width: 8),
+                    Container(
+                      width: screenHeight * 0.045,
                       height: screenHeight * 0.045,
-                      child: OutlinedButton(
-                        onPressed: widget.onSecondaryButtonPressed,
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                            color: AppColors.darkGreen,
-                            width: 1.2,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                        ),
-                        child: Text(
-                          widget.secondaryButtonText!,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'Outfit-SemiBold',
-                            color: AppColors.darkGreen,
-                            height: 1.2,
-                          ),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        onPressed: widget.onChatButtonPressed,
+                        icon: SvgPicture.asset(
+                          'assets/icons/chat.svg',
+                          color: AppColors.darkGreen,
+                          width: 18,
+                          height: 18,
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-                if (widget.showChatButton) ...[
-                  SizedBox(width: 8),
-                  Container(
-                    width: screenHeight * 0.045,
-                    height: screenHeight * 0.045,
-                    decoration: BoxDecoration(
-                      color: AppColors.darkGreen.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: widget.onChatButtonPressed,
-                      icon: SvgPicture.asset(
-                        'assets/icons/chat.svg',
-                        color: AppColors.darkGreen,
-                        width: 18,
-                        height: 18,
-                      ),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              ),
           ],
         ),
       ),

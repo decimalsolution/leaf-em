@@ -6,6 +6,9 @@ import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/widgets/appointment_card_widget.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class RescheduledAppointments extends StatefulWidget {
   const RescheduledAppointments({super.key});
@@ -20,6 +23,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
   String? errorMessage;
   bool hasRescheduled = true;
   List<Map<String, dynamic>> rescheduledAppointments = [];
+  List<CustomPopupMenuController> _controllers = [];
 
   @override
   void initState() {
@@ -43,6 +47,12 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
             data.map((json) => Map<String, dynamic>.from(json)).toList();
         hasRescheduled = rescheduledAppointments.isNotEmpty;
         isLoading = false;
+
+        // Initialize popup controllers for each appointment
+        _controllers = List.generate(
+          rescheduledAppointments.length,
+          (index) => CustomPopupMenuController(),
+        );
       });
     } else {
       setState(() {
@@ -51,6 +61,44 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
         hasRescheduled = false;
       });
     }
+  }
+
+  Widget _buildPopupMenu(String appointmentId, int index) {
+    return Container(
+      width: 140,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 8,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            dense: true,
+            leading: Icon(Icons.cancel_outlined, color: Colors.red, size: 20),
+            title: Text(
+              'Cancel',
+              style: TextStyle(
+                fontFamily: 'Outfit-Medium',
+                fontSize: 14,
+                color: Colors.red,
+              ),
+            ),
+            onTap: () {
+              _controllers[index].hideMenu();
+              _showCancelDialog(context);
+            },
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -89,334 +137,93 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
               )
               : hasRescheduled
               ? ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.03,
+                  vertical: screenHeight * 0.01,
+                ),
                 itemCount: rescheduledAppointments.length,
                 itemBuilder: (context, index) {
                   final appointment = rescheduledAppointments[index];
-                  return Card(
-                    margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      side: BorderSide(
-                        color: AppColors.darkGreen,
-                        width: screenWidth * 0.002,
-                      ),
-                    ),
-                    color: Colors.white,
-                    child: Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.03),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              CircleAvatar(
-                                radius: screenWidth * 0.065,
-                                backgroundImage: AssetImage(
-                                  'assets/images/profile.png',
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.03),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Appointment No. ${appointment['appointmentNo'] ?? (appointment['_id'] != null ? appointment['_id'].toString().substring(0, 6) : '')}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    appointment['sitterName'] ??
-                                        (appointment['plant_sitter'] != null
-                                            ? "${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}"
-                                            : ''),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Spacer(),
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenHeight * 0.005,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue[100],
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
-                                child: Text(
-                                  'RESCHEDULED',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: Colors.blue[700],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Expanded(
-                                child: Text(
-                                  (() {
-                                    final addr =
-                                        appointment['appointment_address_id'];
-                                    if (addr != null) {
-                                      String formatted =
-                                          (addr['street_address']?.toString() ??
-                                              '') +
-                                          (addr['appartment_no']?.toString() !=
-                                                  null
-                                              ? ' ' +
-                                                  addr['appartment_no']
-                                                      .toString()
-                                              : '') +
-                                          ', ' +
-                                          (addr['city']?.toString() ?? '') +
-                                          ', ' +
-                                          (addr['state']?.toString() ?? '');
-                                      return formatted.trim().replaceAll(
-                                        RegExp(r'^, |, ,'),
+                  return Column(
+                    children: [
+                      AppointmentCardWidget(
+                        appointment: appointment,
+                        statusText: 'RESCHEDULED',
+                        statusColor: Colors.blue[700],
+                        statusBackgroundColor: Colors.blue[100],
+                        statusBorderColor: Colors.transparent,
+                        primaryButtonText: 'RESCHEDULE',
+                        secondaryButtonText: 'VIEW DETAILS',
+                        showChatButton: true,
+                        showMoreMenu: true,
+                        isPrimaryButtonEnabled: true,
+                        moreMenuWidget: _buildPopupMenu(
+                          appointment['_id'] ?? '',
+                          index,
+                        ),
+                        popupController:
+                            index < _controllers.length
+                                ? _controllers[index]
+                                : null,
+                        onPrimaryButtonPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => ReschedulingScreen(
+                                    appointmentId: appointment['_id'] ?? '',
+                                    appointmentDate:
+                                        appointment['appointment_start_date'] ??
                                         '',
-                                      );
-                                    }
-                                    return appointment['location'] ?? '';
-                                  })(),
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit',
-                                    color: Colors.grey[700],
+                                    appointmentStartTime:
+                                        appointment['appointment_start_date'] ??
+                                        '',
+                                    appointmentEndTime:
+                                        appointment['appointment_end_date'] ??
+                                        '',
+                                    userType: 'parent',
                                   ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null
-                                    ? DateFormat('MMM d, yyyy').format(
-                                      DateTime.parse(
-                                        appointment['appointment_start_date'],
-                                      ),
-                                    )
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.grey[700],
-                                ),
-                              ),
-                              SizedBox(width: screenWidth * 0.04),
-                              Icon(Icons.access_time, color: Colors.grey),
-                              SizedBox(width: screenWidth * 0.02),
-                              Text(
-                                appointment['appointment_start_date'] != null &&
-                                        appointment['appointment_end_date'] !=
-                                            null
-                                    ? "${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_start_date']))} - ${DateFormat('h:mm a').format(DateTime.parse(appointment['appointment_end_date']))}"
-                                    : '',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                  color: Colors.grey[700],
-                                ),
-                              ),
-                            ],
-                          ),
-                          Divider(),
-                          SizedBox(height: screenHeight * 0.015),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primaryButton,
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.012,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.02,
-                                      ),
-                                    ),
+                            ),
+                          );
+                        },
+                        onSecondaryButtonPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context) => AppointmentOverview(
+                                    appointmentId: appointment['_id'] ?? '',
                                   ),
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => ReschedulingScreen(
-                                              appointmentId:
-                                                  appointment['_id'] ?? '',
-                                              appointmentDate:
-                                                  appointment['appointment_start_date'] ??
-                                                  '',
-                                              appointmentStartTime:
-                                                  appointment['appointment_start_date'] ??
-                                                  '',
-                                              appointmentEndTime:
-                                                  appointment['appointment_end_date'] ??
-                                                  '',
-                                              userType: 'parent',
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  child: Text(
-                                    'RESCHEDULE',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit-Medium',
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => AppointmentOverview(
-                                              appointmentId:
-                                                  appointment['_id'] ?? '',
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.012,
-                                    ),
-                                    side: BorderSide(
-                                      color: AppColors.darkGreen,
-                                    ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.02,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    'VIEW DETAILS',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit-Medium',
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Container(
-                                height: screenHeight * 0.048,
-                                width: screenHeight * 0.048,
-                                decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                  border: Border.all(
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.002,
-                                  ),
-                                ),
-                                child: IconButton(
-                                  padding: EdgeInsets.zero,
-                                  onPressed: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder:
-                                            (context) => MainScreen(
-                                              userType: '',
-                                              initialIndex: 3,
-                                            ),
-                                      ),
-                                    );
-                                  },
-                                  icon: SvgPicture.asset(
-                                    'assets/icons/chat.svg',
-                                    color: AppColors.darkGreen,
-                                    width: screenWidth * 0.03,
-                                    height: screenHeight * 0.03,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              GestureDetector(
-                                onTapDown: (details) async {
-                                  final RenderBox overlay =
-                                      Overlay.of(
-                                            context,
-                                          ).context.findRenderObject()
-                                          as RenderBox;
-                                  final result = await showMenu(
-                                    context: context,
-                                    position: RelativeRect.fromRect(
-                                      details.globalPosition &
-                                          const Size(40, 40),
-                                      Offset.zero & overlay.size,
-                                    ),
-                                    items: [
-                                      PopupMenuItem(
-                                        value: 'cancel',
-                                        child: Text(
-                                          'Cancel',
-                                          style: TextStyle(
-                                            fontFamily: 'Outfit',
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    elevation: 8.0,
-                                  );
-                                  if (result == 'cancel') {
-                                    _showCancelDialog(context);
-                                  }
-                                },
-                                child: Icon(
-                                  Icons.more_vert,
-                                  color: Colors.grey,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
+                            ),
+                          );
+                        },
+                        onChatButtonPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      MainScreen(userType: '', initialIndex: 3),
+                            ),
+                          );
+                        },
                       ),
-                    ),
+                      if (index < rescheduledAppointments.length - 1)
+                        SizedBox(height: screenHeight * 0.01),
+                    ],
                   );
                 },
               )
-              : Center(
-                child: Text(
-                  'No rescheduled appointments found.',
-                  style: TextStyle(fontFamily: 'Outfit'),
-                ),
+              : EmptyState(
+                title: "No Rescheduled Appointments",
+                subtitle:
+                    "Your rescheduled appointments will appear here when you reschedule any appointment.",
+                imageAsset: 'assets/images/plant.png',
+                buttonText: 'VIEW ALL APPOINTMENTS',
+                buttonIconAsset: 'assets/icons/calendar-checkmark-icon.svg',
+                onButtonPressed: () {
+                  Navigator.pop(context);
+                },
+                infoText: "Need help? Contact our support team",
+                infoIcon: Icons.info_outline,
               ),
     );
   }

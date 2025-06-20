@@ -25,7 +25,8 @@ class AppointmentOverview extends StatefulWidget {
 }
 
 class _AppointmentOverviewState extends State<AppointmentOverview> {
-  bool isaccepted = false;
+  bool shouldShowText = false;
+  bool shouldShowMakePayment = false;
   late GoogleMapController mapController;
   LatLng? _currentLatLng;
   String? _currentAddress;
@@ -118,7 +119,12 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         setState(() {
           _appointmentData = data;
           print(data);
-          isaccepted = data['summary']['approvalStatus'] == 'accepted';
+          shouldShowText =
+              data['summary']['approvalStatus'] == 'pending' &&
+              data['summary']['status'] == 'requested';
+          shouldShowMakePayment =
+              data['summary']['approvalStatus'] == 'accepted' &&
+              data['summary']['status'] == 'requested';
           _currentLatLng = latLng;
           _currentAddress = formattedAddress;
           _isLoadingAppointment = false;
@@ -589,7 +595,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   }
 
   Widget _buildActionSection(totals, double screenWidth, double screenHeight) {
-    if (isaccepted) {
+    if (shouldShowMakePayment) {
       return CustomButton(
         text: 'MAKE PAYMENT',
         onPressed: () {
@@ -606,7 +612,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
           );
         },
       );
-    } else {
+    } else if (shouldShowText) {
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
@@ -644,6 +650,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         ),
       );
     }
+    return const SizedBox.shrink();
   }
 
   Widget _buildGroupedServices(

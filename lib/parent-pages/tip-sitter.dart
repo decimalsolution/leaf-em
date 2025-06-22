@@ -22,7 +22,8 @@ class TipScreen extends StatefulWidget {
 class _TipScreenState extends State<TipScreen> {
   String selectedTip = "15%";
   final TextEditingController _customTipController = TextEditingController();
-  double? serviceCost; // Will be set from API
+  double? serviceCost; // Will be set from API (subtotal for tip calculation)
+  double? totalAmount; // Will be set from API (total order amount)
   bool isLoading = true;
   String? errorMessage;
 
@@ -48,19 +49,51 @@ class _TipScreenState extends State<TipScreen> {
         final data = result['data'];
         print(data);
 
-        final List<dynamic> summaries =
-            data?['appointment_slot_service_summaries'] ?? [];
+        // Try to get subtotal and total from the new structure
+        double? subtotalAmount;
+        double? totalOrderAmount;
 
-        final subTotal = summaries.firstWhere(
-          (s) => s['type'] == 'sub_total',
-          orElse: () => null,
-        );
-        // Try common subtotal keys
+        // First try totals.subTotal and totals.total
+        if (data['totals'] != null) {
+          if (data['totals']['subTotal'] != null) {
+            subtotalAmount = double.tryParse(
+              data['totals']['subTotal'].toString(),
+            );
+          }
+          if (data['totals']['total'] != null) {
+            totalOrderAmount = double.tryParse(
+              data['totals']['total'].toString(),
+            );
+          }
+        }
+        // Fallback to summary fields
+        if (subtotalAmount == null &&
+            data['summary'] != null &&
+            data['summary']['serviceTotal'] != null) {
+          subtotalAmount = double.tryParse(
+            data['summary']['serviceTotal'].toString(),
+          );
+        }
+        if (totalOrderAmount == null &&
+            data['summary'] != null &&
+            data['summary']['grandTotal'] != null) {
+          totalOrderAmount = double.tryParse(
+            data['summary']['grandTotal'].toString(),
+          );
+        }
 
-        setState(() {
-          serviceCost = double.parse(subTotal['value'].toString());
-          isLoading = false;
-        });
+        if (subtotalAmount != null) {
+          setState(() {
+            serviceCost = subtotalAmount;
+            totalAmount = totalOrderAmount; // This might be null, which is okay
+            isLoading = false;
+          });
+        } else {
+          setState(() {
+            errorMessage = 'Could not find subtotal in appointment data.';
+            isLoading = false;
+          });
+        }
       } else {
         setState(() {
           errorMessage = result['message'] ?? 'Failed to fetch appointment.';
@@ -96,7 +129,7 @@ class _TipScreenState extends State<TipScreen> {
       try {
         double customAmount = double.parse(_customTipController.text);
         double percentage = (customAmount / serviceCost!) * 100;
-        return "\\${percentage.toStringAsFixed(1)}%";
+        return "${percentage.toStringAsFixed(1)}%";
       } catch (e) {
         return "0%";
       }
@@ -270,17 +303,83 @@ class _TipScreenState extends State<TipScreen> {
                         },
                       ),
                     ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: screenHeight * 0.02,
-                    ),
-                    child: Text(
-                      "Tip amount: \$${tipAmount.toStringAsFixed(2)} (${getTipPercentage()})",
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.mediumGreen,
-                        fontFamily: 'Outfit-Medium',
+                  // Tip Summary Section
+                  Container(
+                    margin: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade50,
+                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                      border: Border.all(
+                        color: AppColors.mediumGreen.withOpacity(0.2),
+                        width: 1,
                       ),
+                    ),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Appointment Subtotal:",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade700,
+                                fontFamily: 'Outfit-Medium',
+                              ),
+                            ),
+                            Text(
+                              "\$${serviceCost?.toStringAsFixed(2) ?? '0.00'}",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey.shade700,
+                                fontFamily: 'Outfit-Medium',
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: screenHeight * 0.012),
+                        Divider(
+                          color: AppColors.mediumGreen.withOpacity(0.3),
+                          thickness: 1,
+                        ),
+                        SizedBox(height: screenHeight * 0.012),
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.008,
+                            horizontal: screenWidth * 0.02,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.mediumGreen.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(
+                              screenWidth * 0.02,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "Your Tip (${getTipPercentage()}):",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.mediumGreen,
+                                  fontFamily: 'Outfit-Medium',
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                "\$${tipAmount.toStringAsFixed(2)}",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.mediumGreen,
+                                  fontFamily: 'Outfit-Bold',
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   Column(

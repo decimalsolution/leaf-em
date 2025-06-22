@@ -130,6 +130,18 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   }
 
   DateTime _parseDateString(String dateString) {
+    // First try parsing as ISO 8601 datetime string
+    if (dateString.contains('T') ||
+        dateString.contains('Z') ||
+        dateString.contains('-')) {
+      try {
+        return DateTime.parse(dateString);
+      } catch (e) {
+        print('Failed to parse as ISO datetime: $e');
+        // Fall through to try other formats
+      }
+    }
+
     // Try multiple date formats
     final formats = ['MM/dd/yyyy', 'dd/MM/yyyy', 'yyyy-MM-dd', 'MMM d, yyyy'];
 
@@ -151,8 +163,31 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
 
   TimeOfDay _parseTimeString(String timeString) {
     try {
-      final format = DateFormat('h:mm a');
       print('timeString: $timeString');
+
+      // Check if it's an ISO 8601 datetime string
+      if (timeString.contains('T') ||
+          timeString.contains('Z') ||
+          timeString.contains('-')) {
+        try {
+          final dateTime = DateTime.parse(timeString);
+          int hour = dateTime.hour;
+          int minute = dateTime.minute;
+          // Clamp hour and minute to valid TimeOfDay ranges
+          if (hour < 0) hour = 0;
+          if (hour > 23) hour = 23;
+          if (minute < 0) minute = 0;
+          if (minute > 59) minute = 59;
+          print('ISO parsed - hour: $hour, minute: $minute');
+          return TimeOfDay(hour: hour, minute: minute);
+        } catch (e) {
+          print('Failed to parse as ISO datetime: $e');
+          // Fall through to try other formats
+        }
+      }
+
+      // Try parsing as regular time format (h:mm a)
+      final format = DateFormat('h:mm a');
       final cleaned = timeString.trim().replaceAll('.', '').toUpperCase();
       final dateTime = format.parse(cleaned);
       int hour = dateTime.hour;
@@ -162,7 +197,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       if (hour > 23) hour = 23;
       if (minute < 0) minute = 0;
       if (minute > 59) minute = 59;
-      print('hour: $hour, minute: $minute');
+      print('Regular format parsed - hour: $hour, minute: $minute');
       return TimeOfDay(hour: hour, minute: minute);
     } catch (e) {
       throw FormatException('Unable to parse time: $timeString');
@@ -504,17 +539,6 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     }
   }
 
-  String get _disclaimerText {
-    switch (widget.userType) {
-      case 'parent':
-        return 'Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.';
-      case 'sitter':
-        return 'Date range and time slots are your availability preferences and are not guaranteed unless confirmed directly with the parent.';
-      default:
-        return 'Date range and time slots are only a request and are not guaranteed unless confirmed directly with the sitter.';
-    }
-  }
-
   String get _buttonText {
     return 'Reschedule Appointment';
   }
@@ -674,14 +698,19 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
         title: Text(
           _appBarTitle,
           style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Unbounded-Bold',
-            color: AppColors.cream,
+            fontSize: 20,
+            fontFamily: 'Outfit-Bold',
+            color: Colors.white,
+            letterSpacing: 0.5,
           ),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream, size: 20),
+          icon: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+            child: Icon(Icons.arrow_back_ios, color: Colors.white, size: 16),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -708,17 +737,28 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
 
                   // Header section with improved styling
                   Container(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    padding: EdgeInsets.all(screenWidth * 0.05),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white,
+                          AppColors.cream.withOpacity(0.5),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          offset: const Offset(0, 2),
+                          color: AppColors.darkGreen.withOpacity(0.1),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
                         ),
                       ],
+                      border: Border.all(
+                        color: AppColors.lightGreen.withOpacity(0.3),
+                        width: 1,
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -726,15 +766,29 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
-                                color: AppColors.lightGreen.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(8),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    AppColors.lightGreen,
+                                    AppColors.mediumGreen,
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.3,
+                                    ),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
                               ),
                               child: Icon(
                                 _headerIcon,
-                                color: AppColors.darkGreen,
-                                size: 18,
+                                color: Colors.white,
+                                size: 20,
                               ),
                             ),
                             SizedBox(width: screenWidth * 0.03),
@@ -743,8 +797,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                 _headerTitle,
                                 style: TextStyle(
                                   color: AppColors.darkGreen,
-                                  fontSize: 16,
-                                  fontFamily: 'Unbounded-Medium',
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit-Bold',
+                                  letterSpacing: 0.5,
                                 ),
                               ),
                             ),
@@ -754,7 +809,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                         Text(
                           _headerDescription,
                           style: TextStyle(
-                            color: AppColors.gray,
+                            color: AppColors.darkGray,
                             fontSize: 14,
                             fontFamily: 'Outfit-Regular',
                             height: 1.4,
@@ -773,6 +828,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                       color: AppColors.darkGreen,
                       fontSize: 16,
                       fontFamily: 'Outfit-SemiBold',
+                      letterSpacing: 0.3,
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.01),
@@ -781,25 +837,37 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                     hasSuccess: _hasSelectedDate && _dateError == null,
                     child: InkWell(
                       onTap: () => _selectDate(context),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                       child: Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
+                          color: Colors.white,
                           border: Border.all(
                             color:
                                 _dateError != null
                                     ? AppColors.coral
                                     : _hasSelectedDate && _dateError == null
                                     ? AppColors.lightGreen
-                                    : AppColors.darkGreen,
+                                    : AppColors.darkGreen.withOpacity(0.5),
                             width: _dateError != null ? 2 : 1.5,
                           ),
-                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                                  _dateError != null
+                                      ? AppColors.coral.withOpacity(0.1)
+                                      : _hasSelectedDate && _dateError == null
+                                      ? AppColors.lightGreen.withOpacity(0.1)
+                                      : Colors.black.withOpacity(0.05),
+                              blurRadius: 8,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.04,
-                            vertical: screenHeight * 0.015,
+                            horizontal: screenWidth * 0.05,
+                            vertical: screenHeight * 0.018,
                           ),
                           child: Row(
                             children: [
@@ -807,25 +875,42 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                 child: Text(
                                   _dateText,
                                   style: TextStyle(
-                                    fontSize: 16,
+                                    fontSize: 17,
                                     color:
                                         _hasSelectedDate
-                                            ? AppColors.darkGray
+                                            ? AppColors.darkGreen
                                             : AppColors.gray,
-                                    fontFamily: 'Outfit-Regular',
-                                    fontWeight: FontWeight.w500,
+                                    fontFamily:
+                                        _hasSelectedDate
+                                            ? 'Outfit-SemiBold'
+                                            : 'Outfit-Medium',
+                                    letterSpacing: 0.3,
                                   ),
                                 ),
                               ),
-                              Icon(
-                                Icons.calendar_today_outlined,
-                                size: 20,
-                                color:
-                                    _dateError != null
-                                        ? AppColors.coral
-                                        : _hasSelectedDate && _dateError == null
-                                        ? AppColors.lightGreen
-                                        : AppColors.darkGreen,
+                              Container(
+                                padding: EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: (_dateError != null
+                                          ? AppColors.coral
+                                          : _hasSelectedDate &&
+                                              _dateError == null
+                                          ? AppColors.lightGreen
+                                          : AppColors.darkGreen)
+                                      .withOpacity(0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Icon(
+                                  Icons.calendar_today_outlined,
+                                  size: 18,
+                                  color:
+                                      _dateError != null
+                                          ? AppColors.coral
+                                          : _hasSelectedDate &&
+                                              _dateError == null
+                                          ? AppColors.lightGreen
+                                          : AppColors.darkGreen,
+                                ),
                               ),
                             ],
                           ),
@@ -868,14 +953,28 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
 
                   // Time window section
                   Container(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    padding: EdgeInsets.all(screenWidth * 0.05),
                     decoration: BoxDecoration(
-                      color: AppColors.lightGreen.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.lightGreen.withOpacity(0.3),
-                        width: 1,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.lightGreen.withOpacity(0.08),
+                          AppColors.mediumGreen.withOpacity(0.05),
+                        ],
                       ),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: AppColors.lightGreen.withOpacity(0.4),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.lightGreen.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -927,8 +1026,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                               "Start Time",
                               style: TextStyle(
                                 color: AppColors.darkGreen,
-                                fontSize: 14,
+                                fontSize: 16,
                                 fontFamily: 'Outfit-SemiBold',
+                                letterSpacing: 0.3,
                               ),
                             ),
                             SizedBox(height: screenHeight * 0.01),
@@ -941,21 +1041,41 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: screenWidth * 0.04,
-                                    vertical: screenHeight * 0.015,
+                                    vertical: screenHeight * 0.018,
                                   ),
                                   decoration: BoxDecoration(
+                                    color: Colors.white,
                                     border: Border.all(
                                       color:
                                           _startTimeError != null
                                               ? AppColors.coral
                                               : _startTime != null &&
                                                   _startTimeError == null
-                                              ? AppColors.lightGreen
-                                              : AppColors.darkGreen,
+                                              ? AppColors.mediumGreen
+                                              : AppColors.darkGreen.withOpacity(
+                                                0.5,
+                                              ),
                                       width: _startTimeError != null ? 2 : 1.5,
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            _startTimeError != null
+                                                ? AppColors.coral.withOpacity(
+                                                  0.1,
+                                                )
+                                                : _startTime != null &&
+                                                    _startTimeError == null
+                                                ? AppColors.mediumGreen
+                                                    .withOpacity(0.1)
+                                                : Colors.black.withOpacity(
+                                                  0.05,
+                                                ),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
@@ -1029,8 +1149,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                               "End Time",
                               style: TextStyle(
                                 color: AppColors.darkGreen,
-                                fontSize: 14,
+                                fontSize: 16,
                                 fontFamily: 'Outfit-SemiBold',
+                                letterSpacing: 0.3,
                               ),
                             ),
                             SizedBox(height: screenHeight * 0.01),
@@ -1043,21 +1164,42 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: screenWidth * 0.04,
-                                    vertical: screenHeight * 0.015,
+                                    vertical: screenHeight * 0.018,
                                   ),
                                   decoration: BoxDecoration(
+                                    color: Colors.white,
                                     border: Border.all(
                                       color:
                                           _endTimeError != null
                                               ? AppColors.coral
                                               : _endTime != null &&
                                                   _endTimeError == null
-                                              ? AppColors.lightGreen
-                                              : AppColors.darkGreen,
+                                              ? AppColors.sage
+                                              : AppColors.darkGreen.withOpacity(
+                                                0.5,
+                                              ),
                                       width: _endTimeError != null ? 2 : 1.5,
                                     ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:
+                                            _endTimeError != null
+                                                ? AppColors.coral.withOpacity(
+                                                  0.1,
+                                                )
+                                                : _endTime != null &&
+                                                    _endTimeError == null
+                                                ? AppColors.sage.withOpacity(
+                                                  0.1,
+                                                )
+                                                : Colors.black.withOpacity(
+                                                  0.05,
+                                                ),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 2),
+                                      ),
+                                    ],
                                   ),
                                   child: Row(
                                     mainAxisAlignment:
@@ -1125,16 +1267,18 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                     ],
                   ),
 
-                  SizedBox(height: screenHeight * 0.03),
-
-                  // Disclaimer section
+                  SizedBox(height: screenHeight * 0.025),
+                  // Reschedule note
                   Container(
-                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.04,
+                      vertical: screenHeight * 0.02,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.sage.withOpacity(0.1),
+                      color: AppColors.neutralBeige.withOpacity(0.5),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppColors.sage.withOpacity(0.3),
+                        color: AppColors.gray.withOpacity(0.3),
                         width: 1,
                       ),
                     ),
@@ -1142,14 +1286,16 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Icon(
-                          Icons.info_outline,
-                          color: AppColors.sage,
-                          size: 18,
+                          Icons.info_outline_rounded,
+                          color: AppColors.darkGray,
+                          size: 16,
                         ),
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            _disclaimerText,
+                            widget.userType == 'sitter'
+                                ? 'This reschedule request will be sent to the parent. The appointment will only be rescheduled upon their acceptance.'
+                                : 'This reschedule request will be sent to the sitter. The appointment will only be rescheduled upon their acceptance.',
                             style: TextStyle(
                               color: AppColors.darkGray,
                               fontSize: 13,
@@ -1162,8 +1308,11 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                     ),
                   ),
 
+                  // Disclaimer section
+
                   // Error message display
-                  if (_errorMessage != null)
+                  if (_errorMessage != null) ...[
+                    SizedBox(height: screenHeight * 0.03),
                     AnimatedBuilder(
                       animation: _errorAnimation,
                       builder: (context, child) {
@@ -1201,6 +1350,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                         );
                       },
                     ),
+                  ],
 
                   SizedBox(height: screenHeight * 0.04),
 
@@ -1210,18 +1360,29 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                     builder: (context, child) {
                       return Container(
                         width: double.infinity,
-                        height: 54,
+                        height: 58,
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(20),
+                          gradient:
+                              _isLoading
+                                  ? null
+                                  : LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: [
+                                      AppColors.primaryButton,
+                                      AppColors.primaryButton.withOpacity(0.85),
+                                    ],
+                                  ),
                           boxShadow:
                               _isLoading
                                   ? []
                                   : [
                                     BoxShadow(
                                       color: AppColors.primaryButton
-                                          .withOpacity(0.3),
-                                      blurRadius: 15,
-                                      offset: const Offset(0, 8),
+                                          .withOpacity(0.2),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 10),
                                     ),
                                   ],
                         ),
@@ -1231,11 +1392,12 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                             backgroundColor:
                                 _isLoading
                                     ? AppColors.gray.withOpacity(0.6)
-                                    : AppColors.primaryButton,
+                                    : Colors.transparent,
                             foregroundColor: Colors.white,
                             elevation: 0,
+                            shadowColor: Colors.transparent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                           ),
                           child:
@@ -1244,23 +1406,24 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       SizedBox(
-                                        width: 20,
-                                        height: 20,
+                                        width: 22,
+                                        height: 22,
                                         child: CircularProgressIndicator(
-                                          strokeWidth: 2,
+                                          strokeWidth: 2.5,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
                                                 Colors.white,
                                               ),
                                         ),
                                       ),
-                                      SizedBox(width: 12),
+                                      SizedBox(width: 14),
                                       Text(
                                         _loadingText,
                                         style: TextStyle(
-                                          fontSize: 16,
-                                          fontFamily: 'Outfit-SemiBold',
+                                          fontSize: 17,
+                                          fontFamily: 'Outfit-Bold',
                                           color: Colors.white,
+                                          letterSpacing: 0.5,
                                         ),
                                       ),
                                     ],
@@ -1268,19 +1431,28 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                   : Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(
-                                        _headerIcon,
-                                        size: 20,
-                                        color: Colors.white,
+                                      Container(
+                                        padding: EdgeInsets.all(4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.2),
+                                          borderRadius: BorderRadius.circular(
+                                            6,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          _headerIcon,
+                                          size: 18,
+                                          color: Colors.white,
+                                        ),
                                       ),
-                                      SizedBox(width: 8),
+                                      SizedBox(width: 12),
                                       Text(
                                         _buttonText,
                                         style: TextStyle(
-                                          fontSize: 16,
+                                          fontSize: 18,
                                           fontFamily: 'Outfit-Bold',
                                           color: Colors.white,
-                                          letterSpacing: 0.5,
+                                          letterSpacing: 0.8,
                                         ),
                                       ),
                                     ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
+import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
 
 class RescheduleAppointmentModal {
   static Future<void> show({

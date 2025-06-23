@@ -7,9 +7,12 @@ import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/local_image_gallery.dart';
+import 'package:leaf_em/services/dispute_service.dart';
 
 class DisputeScreen extends StatefulWidget {
-  const DisputeScreen({super.key});
+  final String appointmentId;
+  const DisputeScreen({super.key, required this.appointmentId});
 
   @override
   State<DisputeScreen> createState() => _DisputeScreenState();
@@ -17,6 +20,7 @@ class DisputeScreen extends StatefulWidget {
 
 class _DisputeScreenState extends State<DisputeScreen> {
   final ImagePicker _picker = ImagePicker();
+  final DisputeService _disputeService = DisputeService();
   List<XFile> _images = [];
   final int _maxFiles = 5;
   final List<String> _allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
@@ -28,6 +32,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
   String? _reasonError;
   String? _imagesError;
   String? _categoryError;
+  bool _isSubmitting = false;
 
   String? _selectedCategory;
   final List<String> _disputeCategories = [
@@ -40,6 +45,18 @@ class _DisputeScreenState extends State<DisputeScreen> {
     'Safety Concerns',
     'Other Issues',
   ];
+
+  // Mapping display categories to API categories
+  final Map<String, String> _categoryMapping = {
+    'Service Quality Issues': 'service_quality',
+    'Payment/Billing Problems': 'payment',
+    'Appointment Scheduling Issues': 'no_show',
+    'Sitter Conduct/Behavior': 'behavior',
+    'Plant Damage/Loss': 'damage',
+    'Communication Problems': 'other',
+    'Safety Concerns': 'other',
+    'Other Issues': 'other',
+  };
 
   @override
   void initState() {
@@ -96,6 +113,59 @@ class _DisputeScreenState extends State<DisputeScreen> {
         _reasonError == null &&
         _categoryError == null &&
         _imagesError == null;
+  }
+
+  Future<void> _submitDispute() async {
+    if (!_validateAllFields()) {
+      _showSnackBar('Please fill in all required fields', AppColors.coral);
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      // Get the API category from the selected display category
+      final apiCategory = _categoryMapping[_selectedCategory]!;
+
+      // For now, using hardcoded appointment ID.
+      // In a real app, this would come from navigation arguments or context
+      final appointmentId = widget.appointmentId;
+
+      final result = await _disputeService.createDispute(
+        appointmentId: appointmentId,
+        category: apiCategory,
+        title: _titleController.text.trim(),
+        description: _reasonController.text.trim(),
+        imagePaths: _images.map((image) => image.path).toList(),
+      );
+
+      if (result['success']) {
+        // Success - show confirmation and navigate back
+        Navigator.of(context).pop();
+        _showSnackBar(
+          'Dispute submitted successfully! You will receive a confirmation email.',
+          AppColors.darkGreen,
+        );
+      } else {
+        // Error from API
+        _showSnackBar(
+          result['message'] ?? 'Failed to submit dispute',
+          AppColors.coral,
+        );
+      }
+    } catch (e) {
+      // Unexpected error
+      _showSnackBar(
+        'An unexpected error occurred. Please try again.',
+        AppColors.coral,
+      );
+    } finally {
+      setState(() {
+        _isSubmitting = false;
+      });
+    }
   }
 
   bool _isValidFileType(String path) {
@@ -207,54 +277,265 @@ class _DisputeScreenState extends State<DisputeScreen> {
     return '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
   }
 
+  void _showImageGallery(int initialIndex) {
+    showLocalImageGallery(
+      context: context,
+      images: _images,
+      initialIndex: initialIndex,
+    );
+  }
+
   void _removeImage(int index) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final image = _images[index];
+    final fileName = _getFileName(image.path);
+
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          title: Text(
-            'Delete Image',
-            style: TextStyle(
-              color: AppColors.darkGreen,
-              fontSize: 20,
-              fontFamily: 'Outfit-Medium',
-            ),
-          ),
-          content: Text(
-            'Are you sure you want to delete this image?',
-            style: TextStyle(fontFamily: 'Outfit-Regular', fontSize: 16),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: AppColors.gray,
-                  fontFamily: 'Outfit-Medium',
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            width: screenWidth * 0.85,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
                 ),
-              ),
+              ],
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                setState(() {
-                  _images.removeAt(index);
-                  _validateImages();
-                });
-              },
-              child: Text(
-                'Delete',
-                style: TextStyle(
-                  color: AppColors.coral,
-                  fontFamily: 'Outfit-Medium',
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header with icon
+                Container(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: AppColors.coral.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.delete_outline,
+                          color: AppColors.coral,
+                          size: 32,
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      Text(
+                        'Delete Evidence',
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 22,
+                          fontFamily: 'Outfit-SemiBold',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+
+                // Image preview
+                Container(
+                  margin: EdgeInsets.symmetric(horizontal: 24),
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.neutralBeige.withOpacity(0.3),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.lightGreen.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 60,
+                        height: 60,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.lightGreen,
+                            width: 2,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Image.file(
+                            File(image.path),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              fileName,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.darkGreen,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              _getFileSize(image.path),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit-Regular',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Message
+                Container(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Text(
+                        'Are you sure you want to delete this evidence?',
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Medium',
+                          fontSize: 16,
+                          color: AppColors.darkGreen,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'This action cannot be undone and will remove the image from your dispute.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.gray,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Action buttons
+                Container(
+                  padding: EdgeInsets.only(left: 24, right: 24, bottom: 24),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: AppColors.gray.withOpacity(0.3),
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit-Medium',
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                              setState(() {
+                                _images.removeAt(index);
+                                _validateImages();
+                              });
+
+                              // Show success feedback
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle_outline,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Evidence deleted successfully',
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Medium',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  backgroundColor: AppColors.darkGreen,
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.coral,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.delete_outline, size: 18),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Delete',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         );
       },
     );
@@ -531,8 +812,12 @@ class _DisputeScreenState extends State<DisputeScreen> {
               color: _imagesError != null ? AppColors.coral : AppColors.gray,
               strokeWidth: 2,
               child: Container(
+                padding: EdgeInsets.symmetric(
+                  vertical: screenHeight * 0.04,
+                  horizontal: screenWidth * 0.04,
+                ),
                 width: double.infinity,
-                height: screenHeight * 0.15,
+                // height: screenHeight * 0.15,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(screenWidth * 0.025),
                 ),
@@ -660,6 +945,16 @@ class _DisputeScreenState extends State<DisputeScreen> {
             ],
           ),
           SizedBox(height: screenHeight * 0.015),
+          Text(
+            'Tap any image to view in full screen',
+            style: TextStyle(
+              fontSize: 11,
+              color: AppColors.gray.withOpacity(0.8),
+              fontFamily: 'Outfit-Regular',
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.015),
           ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
@@ -679,19 +974,28 @@ class _DisputeScreenState extends State<DisputeScreen> {
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: screenWidth * 0.14,
-                      height: screenWidth * 0.14,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.lightGreen,
-                          width: 2,
+                    GestureDetector(
+                      onTap: () => _showImageGallery(index),
+                      child: Container(
+                        width: screenWidth * 0.14,
+                        height: screenWidth * 0.14,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.lightGreen,
+                            width: 2,
+                          ),
                         ),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: Image.file(File(image.path), fit: BoxFit.cover),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(6),
+                          child: Hero(
+                            tag: 'dispute_image_$index',
+                            child: Image.file(
+                              File(image.path),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     SizedBox(width: screenWidth * 0.03),
@@ -911,18 +1215,6 @@ class _DisputeScreenState extends State<DisputeScreen> {
                     _buildTipsSection(),
                     SizedBox(height: screenHeight * 0.024),
 
-                    // Appointment Number Section
-                    _buildSectionTitle('APPOINTMENT NO.'),
-                    _buildHelpText('The appointment this dispute relates to'),
-                    SizedBox(height: screenHeight * 0.01),
-                    CustomTextInput(
-                      placeholder: '37',
-                      keyboardType: TextInputType.number,
-                      maxLines: 1,
-                      readOnly: true,
-                    ),
-                    SizedBox(height: screenHeight * 0.024),
-
                     // Category Section
                     _buildSectionTitle('DISPUTE CATEGORY', isRequired: true),
                     _buildHelpText(
@@ -1013,95 +1305,89 @@ class _DisputeScreenState extends State<DisputeScreen> {
                   ),
                   SizedBox(height: 12),
                   CustomButton(
-                    text: 'SUBMIT DISPUTE',
-                    onPressed: () {
-                      if (!_validateAllFields()) {
-                        _showSnackBar(
-                          'Please fill in all required fields',
-                          AppColors.coral,
-                        );
-                        return;
-                      }
-
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          return AlertDialog(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            title: Text(
-                              'Confirm Submission',
-                              style: TextStyle(
-                                color: AppColors.darkGreen,
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Medium',
-                              ),
-                            ),
-                            content: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Are you sure you want to submit this dispute?',
-                                  style: TextStyle(
-                                    fontFamily: 'Outfit-Regular',
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                SizedBox(height: 12),
-                                Container(
-                                  padding: EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.neutralBeige.withOpacity(
-                                      0.5,
+                    text: _isSubmitting ? 'SUBMITTING...' : 'SUBMIT DISPUTE',
+                    onPressed:
+                        _isSubmitting
+                            ? null
+                            : () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
                                     ),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    'You will receive a confirmation email and can track the status in your account.',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.gray,
-                                      fontFamily: 'Outfit-Regular',
+                                    title: Text(
+                                      'Confirm Submission',
+                                      style: TextStyle(
+                                        color: AppColors.darkGreen,
+                                        fontSize: 20,
+                                        fontFamily: 'Outfit-Medium',
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            actions: [
-                              TextButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: AppColors.gray,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                  Navigator.of(context).pop();
-                                  _showSnackBar(
-                                    'Dispute submitted successfully! You will receive a confirmation email.',
-                                    AppColors.darkGreen,
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Are you sure you want to submit this dispute?',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit-Regular',
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                        SizedBox(height: 12),
+                                        Container(
+                                          padding: EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.neutralBeige
+                                                .withOpacity(0.5),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'You will receive a confirmation email and can track the status in your account.',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: AppColors.gray,
+                                              fontFamily: 'Outfit-Regular',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed:
+                                            () => Navigator.of(context).pop(),
+                                        child: Text(
+                                          'Cancel',
+                                          style: TextStyle(
+                                            color: AppColors.gray,
+                                            fontFamily: 'Outfit-Medium',
+                                          ),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                          _submitDispute();
+                                        },
+                                        child: Text(
+                                          'Submit',
+                                          style: TextStyle(
+                                            color: AppColors.darkGreen,
+                                            fontFamily: 'Outfit-Medium',
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   );
                                 },
-                                child: Text(
-                                  'Submit',
-                                  style: TextStyle(
-                                    color: AppColors.darkGreen,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      );
-                    },
+                              );
+                            },
                   ),
                 ],
               ),

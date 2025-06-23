@@ -246,24 +246,6 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   Widget _buildAppointmentGrid(BuildContext context) {
     final List<AppointmentCardData> appointments = [
       AppointmentCardData(
-        title: 'Pending',
-        subtitle: 'Pending appointments',
-        icon: Icons.pending_rounded,
-        color: AppColors.yellow,
-        count:
-            _stats['pending_appointments'] != null
-                ? _stats['pending_appointments'].toString()
-                : '0',
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder:
-                    (context) => PendingAppointments(userType: 'plant_parent'),
-              ),
-            ),
-      ),
-      AppointmentCardData(
         title: 'Requested',
         subtitle: 'Pending approval',
         icon: Icons.schedule_rounded,
@@ -276,6 +258,24 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             () => Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => RequestedAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        title: 'Pending',
+        subtitle: 'Pending appointments',
+        icon: Icons.pending_rounded,
+        color: Color(0xFF4A6A7C),
+        count:
+            _stats['pending_appointments'] != null
+                ? _stats['pending_appointments'].toString()
+                : '0',
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_parent'),
+              ),
             ),
       ),
       AppointmentCardData(

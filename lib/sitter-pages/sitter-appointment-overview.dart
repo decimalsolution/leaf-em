@@ -42,7 +42,6 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   String? _currentAddress;
   double _baseRate = 15.00;
   final double _serviceFeePercentage = 0.10;
-  final String _serviceDescription = '1-5 Plants';
   List<Map<String, dynamic>>? _negotiations;
 
   // Appointment data state
@@ -155,7 +154,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
       );
       if (result['success'] == true) {
         final data = result['data'];
-        print('data: $data');
+
         final address = data['address'];
         bool hasLatLng =
             address != null &&
@@ -179,13 +178,14 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               ', ' +
               (address['state'] ?? '');
         }
+
+        print('data: $data');
         setState(() {
           _appointmentData = data;
           // Convert services to local format for editing
           if (data['services'] != null) {
             _localServiceSummaries = List<Map<String, dynamic>>.from(
               (data['services'] as List).map((service) {
-                print('service inside: $service');
                 return {
                   '_id': service['id'],
                   'id': service['id'],
@@ -194,6 +194,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                   'value': service['value'], // Using 'value' from API
                   'quantity': service['quantity'],
                   'total': service['total'], // Include total from API
+                  'unit': service['unit'],
                 };
               }),
             );
@@ -257,7 +258,6 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
           _negotiations =
               negotiations.map((e) => Map<String, dynamic>.from(e)).toList();
         });
-        print('Parsed negotiations: $_negotiations');
       }
     }
   }
@@ -438,6 +438,17 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
 
   void _recalculateSummary() {
     if (_localServiceSummaries == null) return;
+
+    // First, update individual service totals
+    for (var service in _localServiceSummaries!.where(
+      (s) => s['type'] == 'services',
+    )) {
+      final value = (service['value'] as num?)?.toDouble() ?? 0.0;
+      final quantity = (service['quantity'] as num?)?.toInt() ?? 1;
+      service['total'] = value * quantity;
+    }
+
+    // Then calculate overall totals
     double subtotal = _localServiceSummaries!
         .where((s) => s['type'] == 'services')
         .fold(0.0, (sum, s) {
@@ -447,6 +458,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         });
     double platformFee = subtotal * _serviceFeePercentage;
     double total = subtotal + platformFee;
+
     void upsert(String type, double value) {
       final idx = _localServiceSummaries!.indexWhere((s) => s['type'] == type);
       if (idx >= 0) {
@@ -476,6 +488,10 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
       builder: (BuildContext context) {
         final screenWidth = MediaQuery.of(context).size.width;
         final screenHeight = MediaQuery.of(context).size.height;
+        final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+        final availableHeight =
+            screenHeight - keyboardHeight - 40; // 40 for padding
+
         return StatefulBuilder(
           builder: (context, setDialogState) {
             String? errorText;
@@ -485,7 +501,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               child: Container(
                 constraints: BoxConstraints(
                   maxWidth: screenWidth * 0.9,
-                  minHeight: screenHeight * 0.35,
+                  maxHeight: availableHeight,
                 ),
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -498,322 +514,435 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     ),
                   ],
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Header with gradient background
-                    Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppColors.primaryButton,
-                            AppColors.primaryButton.withOpacity(0.8),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Header with gradient background
+                      Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.primaryButton,
+                              AppColors.primaryButton.withOpacity(0.8),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(24),
+                            topRight: Radius.circular(24),
+                          ),
+                        ),
+                        padding: EdgeInsets.all(24),
+                        child: Column(
+                          children: [
+                            // Animated edit icon
+                            Container(
+                              width: 60,
+                              height: 60,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.2),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.edit_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                            SizedBox(height: 16),
+                            // Title
+                            Text(
+                              'Edit Service Rate',
+                              style: TextStyle(
+                                fontFamily: 'Unbounded-Bold',
+                                fontSize: 20,
+                                color: Colors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            SizedBox(height: 6),
+                            // Service name
+                            Text(
+                              StringUtils.capitalizeWords(
+                                service['label'] ?? service['type'],
+                              ),
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Medium',
+                                fontSize: 16,
+                                color: Colors.white.withOpacity(0.9),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ],
                         ),
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(24),
-                          topRight: Radius.circular(24),
-                        ),
                       ),
-                      padding: EdgeInsets.all(24),
-                      child: Column(
-                        children: [
-                          // Animated edit icon
-                          Container(
-                            width: 60,
-                            height: 60,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.edit_rounded,
-                              color: Colors.white,
-                              size: 28,
-                            ),
-                          ),
-                          SizedBox(height: 16),
-                          // Title
-                          Text(
-                            'Edit Service Rate',
-                            style: TextStyle(
-                              fontFamily: 'Unbounded-Bold',
-                              fontSize: 20,
-                              color: Colors.white,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(height: 6),
-                          // Service name
-                          Text(
-                            StringUtils.capitalizeWords(
-                              service['label'] ?? service['type'],
-                            ),
-                            style: TextStyle(
-                              fontFamily: 'Outfit-Medium',
-                              fontSize: 16,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
 
-                    // Content section
-                    Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // Current rate display
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(16),
-                            decoration: BoxDecoration(
-                              color: AppColors.lightGreen.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.lightGreen.withOpacity(0.3),
-                                width: 1,
+                      // Content section
+                      Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Original rate display
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGreen.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.lightGreen.withOpacity(0.3),
+                                  width: 1,
+                                ),
                               ),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.info_outline_rounded,
-                                  color: AppColors.mediumGreen,
-                                  size: 20,
-                                ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'Current rate: \$${((service['value'] as num?)?.toDouble() ?? 0.0).toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Medium',
-                                      fontSize: 14,
-                                      color: AppColors.mediumGreen,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(height: 20),
-
-                          // Input field
-                          Text(
-                            'New Rate',
-                            style: TextStyle(
-                              fontFamily: 'Outfit-SemiBold',
-                              fontSize: 16,
-                              color: AppColors.darkGreen,
-                            ),
-                          ),
-                          SizedBox(height: 8),
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              controller: _serviceControllers[serviceId],
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
-                                  ),
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontFamily: 'Outfit-Medium',
-                                color: AppColors.darkGreen,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: '0.00',
-                                hintStyle: TextStyle(
-                                  color: Colors.grey[400],
-                                  fontFamily: 'Outfit',
-                                  fontSize: 18,
-                                ),
-                                prefixIcon: Container(
-                                  margin: EdgeInsets.all(12),
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: AppColors.primaryButton,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(
-                                    Icons.attach_money_rounded,
-                                    color: Colors.white,
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline_rounded,
+                                    color: AppColors.mediumGreen,
                                     size: 20,
                                   ),
-                                ),
-                                suffixText: 'USD',
-                                suffixStyle: TextStyle(
-                                  color: AppColors.mediumGreen,
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 14,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(
-                                    color: Colors.grey[200]!,
-                                    width: 1.5,
+                                  SizedBox(width: 12),
+                                  Expanded(
+                                    child: Builder(
+                                      builder: (context) {
+                                        // Find the original service data
+                                        final originalServices =
+                                            _appointmentData?['services']
+                                                as List? ??
+                                            [];
+                                        final serviceId =
+                                            service['_id'] ?? service['id'];
+                                        final originalService = originalServices
+                                            .firstWhere(
+                                              (s) => s['id'] == serviceId,
+                                              orElse: () => null,
+                                            );
+                                        final originalRate =
+                                            originalService != null
+                                                ? (originalService['value']
+                                                            as num?)
+                                                        ?.toDouble() ??
+                                                    0.0
+                                                : (service['value'] as num?)
+                                                        ?.toDouble() ??
+                                                    0.0;
+                                        final quantity =
+                                            (service['quantity'] as num?)
+                                                ?.toInt() ??
+                                            1;
+
+                                        return Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Original booking rate: \$${originalRate.toStringAsFixed(2)}',
+                                              style: TextStyle(
+                                                fontFamily: 'Outfit-Medium',
+                                                fontSize: 14,
+                                                color: AppColors.mediumGreen,
+                                              ),
+                                            ),
+                                            if (quantity > 1) ...[
+                                              SizedBox(height: 4),
+                                              Text(
+                                                'Quantity: $quantity × \$${originalRate.toStringAsFixed(2)} = \$${(originalRate * quantity).toStringAsFixed(2)}',
+                                                style: TextStyle(
+                                                  fontFamily: 'Outfit',
+                                                  fontSize: 12,
+                                                  color: AppColors.mediumGreen
+                                                      .withOpacity(0.8),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        );
+                                      },
+                                    ),
                                   ),
-                                ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(
-                                    color: Colors.grey[200]!,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(
-                                    color: AppColors.primaryButton,
-                                    width: 2,
-                                  ),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(
-                                    color: Colors.red,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide(
-                                    color: Colors.red,
-                                    width: 2,
-                                  ),
-                                ),
-                                filled: true,
-                                fillColor: Colors.white,
-                                errorText: errorText,
-                                contentPadding: EdgeInsets.symmetric(
-                                  vertical: 20,
-                                  horizontal: 20,
-                                ),
+                                ],
                               ),
-                              onChanged: (_) {
-                                setDialogState(() {
-                                  errorText = null;
-                                });
-                              },
                             ),
-                          ),
 
-                          SizedBox(height: errorText == null ? 32 : 24),
+                            SizedBox(height: 20),
 
-                          // Action buttons
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                  },
-                                  style: OutlinedButton.styleFrom(
-                                    padding: EdgeInsets.symmetric(vertical: 16),
-                                    side: BorderSide(
-                                      color: Colors.grey[300]!,
+                            // Input field
+                            Text(
+                              'New Rate',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-SemiBold',
+                                fontSize: 16,
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
+                            SizedBox(height: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.05),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: _serviceControllers[serviceId],
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: AppColors.darkGreen,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: '0.00',
+                                  hintStyle: TextStyle(
+                                    color: Colors.grey[400],
+                                    fontFamily: 'Outfit',
+                                    fontSize: 18,
+                                  ),
+                                  prefixIcon: Container(
+                                    margin: EdgeInsets.all(12),
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryButton,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Icon(
+                                      Icons.attach_money_rounded,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                  suffixText: 'USD',
+                                  suffixStyle: TextStyle(
+                                    color: AppColors.mediumGreen,
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 14,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey[200]!,
                                       width: 1.5,
                                     ),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(
+                                      color: Colors.grey[200]!,
+                                      width: 1.5,
                                     ),
                                   ),
-                                  child: Text(
-                                    'Cancel',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Medium',
-                                      fontSize: 16,
-                                      color: Colors.grey[600],
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(
+                                      color: AppColors.primaryButton,
+                                      width: 2,
                                     ),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(
+                                      color: Colors.red,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    borderSide: BorderSide(
+                                      color: Colors.red,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  errorText: errorText,
+                                  contentPadding: EdgeInsets.symmetric(
+                                    vertical: 20,
+                                    horizontal: 20,
                                   ),
                                 ),
+                                onChanged: (value) {
+                                  setDialogState(() {
+                                    errorText = null;
+                                  });
+                                },
                               ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                flex: 2,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    double? newRate = double.tryParse(
-                                      _serviceControllers[serviceId]!.text,
-                                    );
-                                    if (newRate != null && newRate > 0) {
-                                      setState(() {
-                                        // Update the correct service in local state
-                                        if (_localServiceSummaries != null) {
-                                          final idx = _localServiceSummaries!
-                                              .indexWhere(
-                                                (s) =>
-                                                    s['type'] == 'services' &&
-                                                    (s['label'] ?? s['type']) ==
-                                                        serviceId,
-                                              );
-                                          if (idx >= 0) {
-                                            _localServiceSummaries![idx]['value'] =
-                                                newRate;
-                                          }
-                                          _recalculateSummary();
-                                        }
-                                        _saveChanges = true;
-                                      });
-                                      Navigator.of(context).pop();
-                                    } else {
-                                      setDialogState(() {
-                                        errorText =
-                                            'Please enter a valid rate greater than 0';
-                                      });
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primaryButton,
-                                    foregroundColor: Colors.white,
-                                    padding: EdgeInsets.symmetric(vertical: 16),
-                                    elevation: 2,
-                                    shadowColor: AppColors.primaryButton
-                                        .withOpacity(0.3),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(14),
+                            ),
+
+                            // Live calculation preview
+                            if (((service['quantity'] as num?)?.toInt() ?? 1) >
+                                1) ...[
+                              SizedBox(height: 16),
+                              Container(
+                                width: double.infinity,
+                                padding: EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primaryButton.withOpacity(
+                                    0.05,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: AppColors.primaryButton.withOpacity(
+                                      0.2,
                                     ),
+                                    width: 1,
                                   ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.check_rounded, size: 20),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Update Rate',
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Bold',
-                                          fontSize: 16,
+                                ),
+                                child: Builder(
+                                  builder: (context) {
+                                    final newRate =
+                                        double.tryParse(
+                                          _serviceControllers[serviceId]!.text,
+                                        ) ??
+                                        0.0;
+                                    final quantity =
+                                        (service['quantity'] as num?)
+                                            ?.toInt() ??
+                                        1;
+                                    final newTotal = newRate * quantity;
+
+                                    return Row(
+                                      children: [
+                                        Icon(
+                                          Icons.calculate_outlined,
+                                          color: AppColors.primaryButton,
+                                          size: 16,
                                         ),
-                                      ),
-                                    ],
-                                  ),
+                                        SizedBox(width: 8),
+                                        Expanded(
+                                          child: Text(
+                                            'New total: $quantity × \$${newRate.toStringAsFixed(2)} = \$${newTotal.toStringAsFixed(2)}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontFamily: 'Outfit-Medium',
+                                              color: AppColors.primaryButton,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
                               ),
                             ],
-                          ),
-                        ],
+
+                            SizedBox(height: errorText == null ? 32 : 24),
+
+                            // Action buttons
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      side: BorderSide(
+                                        color: Colors.grey[300]!,
+                                        width: 1.5,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Medium',
+                                        fontSize: 16,
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 16),
+                                Expanded(
+                                  flex: 2,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      double? newRate = double.tryParse(
+                                        _serviceControllers[serviceId]!.text,
+                                      );
+                                      if (newRate != null && newRate > 0) {
+                                        setState(() {
+                                          // Update the correct service in local state
+                                          if (_localServiceSummaries != null) {
+                                            final idx = _localServiceSummaries!
+                                                .indexWhere(
+                                                  (s) =>
+                                                      s['type'] == 'services' &&
+                                                      (s['label'] ??
+                                                              s['type']) ==
+                                                          serviceId,
+                                                );
+                                            if (idx >= 0) {
+                                              _localServiceSummaries![idx]['value'] =
+                                                  newRate;
+                                            }
+                                            _recalculateSummary();
+                                          }
+                                          _saveChanges = true;
+                                        });
+                                        Navigator.of(context).pop();
+                                      } else {
+                                        setDialogState(() {
+                                          errorText =
+                                              'Please enter a valid rate greater than 0';
+                                        });
+                                      }
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primaryButton,
+                                      foregroundColor: Colors.white,
+                                      padding: EdgeInsets.symmetric(
+                                        vertical: 16,
+                                      ),
+                                      elevation: 2,
+                                      shadowColor: AppColors.primaryButton
+                                          .withOpacity(0.3),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.check_rounded, size: 20),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          'Update Rate',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit-Bold',
+                                            fontSize: 16,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
@@ -828,7 +957,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
       _isAcceptLoading = true;
     });
     try {
-      if (widget.userType == 'plant_parent') {
+      if (widget.userType == 'plant_parent' &&
+          _appointmentData?['summary']['status'] == 'negotiated') {
         // Plant parent accepting negotiation
         final result = await AppointmentService().acceptAppointmentNegotiation(
           widget.appointmentId,
@@ -873,9 +1003,8 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
           changed = !eq(originalSummaries, localSummaries);
         }
 
-        if (changed) {
+        if (changed && _appointmentData?['summary']['status'] == 'requested') {
           // Send negotiate price call
-          print("Local Summaries: $localSummaries");
           final result = await AppointmentService().negotiateAppointmentPrice(
             widget.appointmentId,
             userType: 'sitter',
@@ -1285,6 +1414,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         'value': service['value'], // Using 'value' instead of 'rate'
         'quantity': service['quantity'],
         'total': service['total'], // Include total from API
+        'unit': service['unit'],
       });
     }
 
@@ -1661,27 +1791,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               Row(
                 children: [
                   Expanded(
-                    child: _buildInfoItem(
+                    child: _buildDateInfoItem(
                       Icons.calendar_today_outlined,
                       'Date',
-                      _appointmentData?['schedule']['startDate'] != null
-                          ? DateFormat('MMM d, yyyy').format(
-                            DateTime.parse(
-                              _appointmentData!['schedule']['startDate'],
-                            ),
-                          )
-                          : '',
                     ),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
-                    child: _buildInfoItem(
+                    child: _buildTimeInfoItem(
                       Icons.access_time_outlined,
                       'Time',
-                      _appointmentData?['schedule']['startDate'] != null &&
-                              _appointmentData?['schedule']['endDate'] != null
-                          ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData!['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData!['schedule']['endDate']))}"
-                          : '',
                     ),
                   ),
                 ],
@@ -1753,12 +1872,184 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     );
   }
 
+  Widget _buildDateInfoItem(IconData icon, String label) {
+    // Check if rescheduled schedule exists
+    final hasRescheduledSchedule =
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['startDate'] !=
+            null &&
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['endDate'] !=
+            null;
+
+    final originalStartDate = _appointmentData?['schedule']['startDate'];
+    final rescheduledStartDate =
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['startDate'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: Colors.grey[600]),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Outfit',
+                  color: Colors.grey[600],
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        if (hasRescheduledSchedule) ...[
+          // Show original date crossed out
+          Text(
+            originalStartDate != null
+                ? DateFormat(
+                  'MMM d, yyyy',
+                ).format(DateTime.parse(originalStartDate).toLocal())
+                : '',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: Colors.grey,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Colors.red,
+              decorationThickness: 2,
+            ),
+          ),
+          const SizedBox(height: 2),
+          // Show rescheduled date
+          Text(
+            rescheduledStartDate != null
+                ? DateFormat(
+                  'MMM d, yyyy',
+                ).format(DateTime.parse(rescheduledStartDate).toLocal())
+                : '',
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
+              color: Colors.green[700],
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ] else
+          // Show original date if no reschedule
+          Text(
+            originalStartDate != null
+                ? DateFormat(
+                  'MMM d, yyyy',
+                ).format(DateTime.parse(originalStartDate).toLocal())
+                : '',
+            style: const TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
+              color: Colors.black87,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildTimeInfoItem(IconData icon, String label) {
+    // Check if rescheduled schedule exists
+    final hasRescheduledSchedule =
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['startDate'] !=
+            null &&
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['endDate'] !=
+            null;
+
+    final originalStartDate = _appointmentData?['schedule']['startDate'];
+    final originalEndDate = _appointmentData?['schedule']['endDate'];
+    final rescheduledStartDate =
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['startDate'];
+    final rescheduledEndDate =
+        _appointmentData?['appointmentSlot']?['rescheduledSchedule']?['endDate'];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: Colors.grey[600]),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Outfit',
+                  color: Colors.grey[600],
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        if (hasRescheduledSchedule) ...[
+          // Show original time crossed out
+          Text(
+            originalStartDate != null && originalEndDate != null
+                ? "${DateFormat('h:mm a').format(DateTime.parse(originalStartDate).toLocal())} - ${DateFormat('h:mm a').format(DateTime.parse(originalEndDate).toLocal())}"
+                : '',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: Colors.grey,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Colors.red,
+              decorationThickness: 2,
+            ),
+          ),
+          const SizedBox(height: 2),
+          // Show rescheduled time
+          Text(
+            rescheduledStartDate != null && rescheduledEndDate != null
+                ? "${DateFormat('h:mm a').format(DateTime.parse(rescheduledStartDate).toLocal())} - ${DateFormat('h:mm a').format(DateTime.parse(rescheduledEndDate).toLocal())}"
+                : '',
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
+              color: Colors.green[700],
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ] else
+          // Show original time if no reschedule
+          Text(
+            originalStartDate != null && originalEndDate != null
+                ? "${DateFormat('h:mm a').format(DateTime.parse(originalStartDate).toLocal())} - ${DateFormat('h:mm a').format(DateTime.parse(originalEndDate).toLocal())}"
+                : '',
+            style: const TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Medium',
+              color: Colors.black87,
+            ),
+            overflow: TextOverflow.ellipsis,
+            maxLines: 2,
+          ),
+      ],
+    );
+  }
+
   // Add new payment summary section with editing capability
   Widget _buildPaymentSummarySection(
     List<Map<String, dynamic>> summaries,
     double screenWidth,
     double screenHeight,
   ) {
+    final showEditIcon =
+        _appointmentData?['summary'] != null &&
+        _appointmentData?['summary']['status'] == 'requested' &&
+        _appointmentData?['summary']['approvalStatus'] == 'pending' &&
+        widget.userType == 'plant_sitter';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1786,9 +2077,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               ),
             ),
             const Spacer(),
-            if (!_isAccepted &&
-                widget.showAcceptRejectButtons &&
-                widget.userType == 'plant_sitter')
+            if (showEditIcon)
               IconButton(
                 icon: Icon(
                   _isEditing ? Icons.check_circle : Icons.edit,
@@ -1807,10 +2096,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         ),
 
         // Helpful message for editing when no changes have been made
-        if (!_saveChanges &&
-            !_isAccepted &&
-            widget.showAcceptRejectButtons &&
-            widget.userType == 'plant_sitter') ...[
+        if (showEditIcon && !_saveChanges) ...[
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -1882,6 +2168,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                       !_isAccepted &&
                       widget.userType == 'plant_sitter';
                   final quantity = (service['quantity'] as num?)?.toInt() ?? 1;
+                  final unit = service['unit'] ?? '';
                   final total =
                       (service['total'] as num?)?.toDouble() ??
                       ((service['value'] as num?)?.toDouble() ?? 0.0) *
@@ -1913,7 +2200,9 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                                 Expanded(
                                   child: Text(
                                     quantity > 1
-                                        ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($quantity)"
+                                        ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($quantity${unit.isNotEmpty ? ' $unit' : ''})"
+                                        : unit.isNotEmpty
+                                        ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($unit)"
                                         : StringUtils.capitalizeWords(
                                           service['label'] ?? '',
                                         ),
@@ -2114,6 +2403,25 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
 
   // Add new action section for sitter
   Widget _buildActionSection(double screenWidth, double screenHeight) {
+    final isRequestedAppointment =
+        _appointmentData?['summary'] != null &&
+        _appointmentData?['summary']['status'] == 'requested' &&
+        _appointmentData?['summary']['approvalStatus'] == 'pending' &&
+        widget.userType == 'plant_sitter';
+
+    final isRescheduledAppointment =
+        _appointmentData?['summary'] != null &&
+        _appointmentData?['summary']['status'] == 'rescheduled' &&
+        _appointmentData?['summary']['approvalStatus'] == 'pending';
+
+    final isRescheduledByMe =
+        isRescheduledAppointment &&
+        _appointmentData?['appointmentSlot']['rescheduledBy'] ==
+            widget.userType;
+
+    final showButtons =
+        isRequestedAppointment || isRescheduledAppointment || isRescheduledByMe;
+
     if (_isAccepted) {
       return Container(
         padding: const EdgeInsets.all(20),
@@ -2151,206 +2459,245 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
           ],
         ),
       );
-    } else if (widget.showAcceptRejectButtons) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.08),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            // Header text
-            Text(
-              'Review this appointment request',
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: 'Outfit-SemiBold',
-                color: AppColors.darkGreen,
+    } else if (showButtons) {
+      if (!isRescheduledByMe) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'You can accept as is or negotiate the pricing',
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit',
-                color: Colors.grey[600],
+            ],
+          ),
+          child: Column(
+            children: [
+              // Header text
+              Text(
+                'Review this appointment request',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
+              const SizedBox(height: 8),
+              Text(
+                'You can accept as is or negotiate the pricing',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit',
+                  color: Colors.grey[600],
+                ),
+              ),
+              const SizedBox(height: 24),
 
-            // Action buttons
-            Row(
-              children: [
-                // Reject button
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.red.withOpacity(0.15),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _handleReject,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.red[600],
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        side: BorderSide(color: Colors.red[300]!, width: 1.5),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.close_rounded,
-                            size: 20,
-                            color: Colors.red[600],
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Reject',
-                            style: TextStyle(
-                              fontFamily: 'Outfit-SemiBold',
-                              fontSize: 16,
-                              color: Colors.red[600],
-                            ),
+              // Action buttons
+              Row(
+                children: [
+                  // Reject button
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.red.withOpacity(0.15),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
                           ),
                         ],
+                      ),
+                      child: ElevatedButton(
+                        onPressed: _handleReject,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: Colors.red[600],
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          side: BorderSide(color: Colors.red[300]!, width: 1.5),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: Colors.red[600],
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Reject',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-SemiBold',
+                                fontSize: 16,
+                                color: Colors.red[600],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                const SizedBox(width: 16),
+                  const SizedBox(width: 16),
 
-                // Accept button
-                Expanded(
-                  flex: 2,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primaryButton,
-                          AppColors.primaryButton.withOpacity(0.8),
+                  // Accept button
+                  Expanded(
+                    flex: 2,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.primaryButton,
+                            AppColors.primaryButton.withOpacity(0.8),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.primaryButton.withOpacity(0.3),
+                            blurRadius: 12,
+                            offset: const Offset(0, 6),
+                          ),
                         ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryButton.withOpacity(0.3),
-                          blurRadius: 12,
-                          offset: const Offset(0, 6),
+                      child: ElevatedButton(
+                        onPressed: _isAcceptLoading ? null : _handleAccept,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 18),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                      ],
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _isAcceptLoading ? null : _handleAccept,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      child:
-                          _isAcceptLoading
-                              ? SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  valueColor: AlwaysStoppedAnimation<Color>(
-                                    Colors.white,
-                                  ),
-                                ),
-                              )
-                              : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.check_circle_rounded,
-                                    size: 20,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    _saveChanges
-                                        ? 'Send Negotiation'
-                                        : 'Accept',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Bold',
-                                      fontSize: 16,
-                                      color: Colors.white,
+                        child:
+                            _isAcceptLoading
+                                ? SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
                                     ),
                                   ),
-                                ],
-                              ),
+                                )
+                                : Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      size: 20,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      _saveChanges
+                                          ? 'Send Negotiation'
+                                          : 'Accept',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                      ),
                     ),
+                  ),
+                ],
+              ),
+
+              // Info text - only show when changes are made
+              if (_saveChanges) ...[
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.lightGreen.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: AppColors.mediumGreen,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Your pricing changes will be sent to the parent for approval',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Outfit',
+                            color: AppColors.mediumGreen,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
-            ),
-
-            // Info text - only show when changes are made
-            if (_saveChanges) ...[
-              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      } else {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.blue[50],
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.blue[100]!),
+          ),
+          child: Row(
+            children: [
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.lightGreen.withOpacity(0.3),
-                    width: 1,
-                  ),
+                  color: Colors.blue[100],
+                  borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: AppColors.mediumGreen,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Your pricing changes will be sent to the parent for approval',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontFamily: 'Outfit',
-                          color: AppColors.mediumGreen,
-                          height: 1.3,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Icon(
+                  Icons.info_outline,
+                  color: Colors.blue[700],
+                  size: 16,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  "Waiting for ${widget.userType == 'plant_sitter' ? 'parent' : 'sitter'} to accept your appointment request. You'll be able to make payment once they confirm.",
+                  style: TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 14,
+                    color: Colors.blue[800],
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
-          ],
-        ),
-      );
+          ),
+        );
+      }
     } else {
       return const SizedBox.shrink();
     }

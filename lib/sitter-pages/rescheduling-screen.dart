@@ -215,12 +215,22 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       return;
     }
 
+    // Allow same date if time is different
+    // Only check for exact same date + time combination
     if (_originalDate != null &&
         _selectedDate!.year == _originalDate!.year &&
         _selectedDate!.month == _originalDate!.month &&
-        _selectedDate!.day == _originalDate!.day) {
+        _selectedDate!.day == _originalDate!.day &&
+        _startTime != null &&
+        _endTime != null &&
+        _originalStartTime != null &&
+        _originalEndTime != null &&
+        _startTime!.hour == _originalStartTime!.hour &&
+        _startTime!.minute == _originalStartTime!.minute &&
+        _endTime!.hour == _originalEndTime!.hour &&
+        _endTime!.minute == _originalEndTime!.minute) {
       setState(() {
-        _dateError = 'Please select a different date';
+        _dateError = 'Please select a different date or time';
       });
       _errorAnimationController.forward().then((_) {
         _errorAnimationController.reverse();
@@ -244,51 +254,18 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       return;
     }
 
-    // Allow same times if date is different
-    if (_originalStartTime != null &&
-        _startTime!.hour == _originalStartTime!.hour &&
-        _startTime!.minute == _originalStartTime!.minute &&
-        _selectedDate != null &&
-        _originalDate != null &&
-        _selectedDate!.year == _originalDate!.year &&
-        _selectedDate!.month == _originalDate!.month &&
-        _selectedDate!.day == _originalDate!.day) {
-      setState(() {
-        _startTimeError = 'Please select a different start time';
-      });
-      _errorAnimationController.forward().then((_) {
-        _errorAnimationController.reverse();
-      });
-      return;
-    }
-
     setState(() {
       _startTimeError = null;
     });
+
+    // Revalidate date to check complete date+time combination
+    _validateDate();
   }
 
   void _validateEndTime() {
     if (_endTime == null) {
       setState(() {
         _endTimeError = 'Please select an end time';
-      });
-      _errorAnimationController.forward().then((_) {
-        _errorAnimationController.reverse();
-      });
-      return;
-    }
-
-    // Allow same times if date is different
-    if (_originalEndTime != null &&
-        _endTime!.hour == _originalEndTime!.hour &&
-        _endTime!.minute == _originalEndTime!.minute &&
-        _selectedDate != null &&
-        _originalDate != null &&
-        _selectedDate!.year == _originalDate!.year &&
-        _selectedDate!.month == _originalDate!.month &&
-        _selectedDate!.day == _originalDate!.day) {
-      setState(() {
-        _endTimeError = 'Please select a different end time';
       });
       _errorAnimationController.forward().then((_) {
         _errorAnimationController.reverse();
@@ -309,6 +286,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     setState(() {
       _endTimeError = null;
     });
+
+    // Revalidate date to check complete date+time combination
+    _validateDate();
   }
 
   bool _validateAllFields() {

@@ -1,75 +1,192 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/dispute-details.dart';
+import 'package:leaf_em/services/dispute_service.dart';
 
-class DisputeStatus extends StatelessWidget {
+class DisputeStatus extends StatefulWidget {
   final String userType;
 
-  final List<Map<String, dynamic>> parentDisputes = [
-    {
-      'disputeId': '#DIS001',
-      'appointmentNo': '#12345',
-      'title': 'Plant Care Issue',
-      'reason':
-          'The sitter did not water the plants as requested and some plants died.',
-      'status': 'pending',
-      'submittedDate': '01/06/2025',
-      'sitterName': 'Sitter A',
-      'parentName': 'John Doe',
-      'images': 3,
-    },
-    {
-      'disputeId': '#DIS002',
-      'appointmentNo': '#67890',
-      'title': 'Service Not Provided',
-      'reason': 'The sitter did not show up for the scheduled appointment.',
-      'status': 'resolved',
-      'submittedDate': '28/05/2025',
-      'sitterName': 'Sitter B',
-      'parentName': 'Jane Smith',
-      'images': 1,
-    },
-  ];
-
-  final List<Map<String, dynamic>> sitterDisputes = [
-    {
-      'disputeId': '#DIS003',
-      'appointmentNo': '#54321',
-      'title': 'Property Damage',
-      'reason': 'Plant pot was broken during the service.',
-      'status': 'pending',
-      'submittedDate': '25/05/2025',
-      'sitterName': 'Current Sitter',
-      'parentName': 'Alice Johnson',
-      'images': 2,
-      'response': null,
-    },
-    {
-      'disputeId': '#DIS004',
-      'appointmentNo': '#98765',
-      'title': 'Late Arrival',
-      'reason': 'The sitter arrived 2 hours late without prior notice.',
-      'status': 'resolved',
-      'submittedDate': '20/05/2025',
-      'sitterName': 'Current Sitter',
-      'parentName': 'Bob Wilson',
-      'images': 0,
-      'response':
-          'I apologize for the delay. There was an emergency that I had to handle.',
-      'resolutionNote':
-          'Dispute resolved. Partial refund provided to the parent.',
-    },
-  ];
-
   DisputeStatus({super.key, required this.userType});
+
+  @override
+  _DisputeStatusState createState() => _DisputeStatusState();
+}
+
+class _DisputeStatusState extends State<DisputeStatus> {
+  final DisputeService _disputeService = DisputeService();
+  List<Map<String, dynamic>> disputes = [];
+  bool isLoading = true;
+  String? errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchDisputes();
+  }
+
+  Future<void> _fetchDisputes() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final result = await _disputeService.fetchDisputes();
+
+      // Print the API response for debugging
+      print('=== DISPUTES API RESPONSE ===');
+      print('Success: ${result['success']}');
+      print('Message: ${result['message']}');
+      print('Data: ${result['data']}');
+      print('Raw response: $result');
+      print('==============================');
+
+      if (result['success'] == true) {
+        final data = result['data'];
+        if (data is Map && data['disputes'] is List) {
+          final disputesList = data['disputes'] as List;
+          setState(() {
+            disputes = List<Map<String, dynamic>>.from(disputesList);
+            isLoading = false;
+          });
+
+          // Print individual disputes for detailed inspection
+          print('=== INDIVIDUAL DISPUTES ===');
+          for (int i = 0; i < disputes.length; i++) {
+            print('Dispute $i: ${disputes[i]}');
+          }
+          print('===========================');
+        } else {
+          setState(() {
+            disputes = [];
+            isLoading = false;
+            errorMessage =
+                'Invalid data format received - expected disputes array';
+          });
+        }
+      } else {
+        setState(() {
+          disputes = [];
+          isLoading = false;
+          errorMessage = result['message'] ?? 'Failed to fetch disputes';
+        });
+      }
+    } catch (e) {
+      print('=== ERROR FETCHING DISPUTES ===');
+      print('Error: $e');
+      print('===============================');
+
+      setState(() {
+        disputes = [];
+        isLoading = false;
+        errorMessage = 'An error occurred: $e';
+      });
+    }
+  }
+
+  // Helper methods to handle API field mapping
+  String _getDisputeField(
+    Map<String, dynamic> dispute,
+    String field, [
+    String defaultValue = '',
+  ]) {
+    // Map fields based on actual API response structure
+    switch (field) {
+      case 'disputeId':
+        final id = dispute['id']?.toString();
+        if (id != null && id.length > 6) {
+          return '#${id.substring(id.length - 6)}';
+        }
+        return id != null ? '#$id' : defaultValue;
+      case 'appointmentNo':
+        // Get appointment ID from nested appointment object
+        final appointment = dispute['appointment'];
+        if (appointment is Map) {
+          final appointmentId = appointment['id']?.toString();
+          if (appointmentId != null && appointmentId.length > 6) {
+            return '#${appointmentId.substring(appointmentId.length - 6)}';
+          }
+          return appointmentId != null ? '#$appointmentId' : '#N/A';
+        }
+        return defaultValue;
+      case 'title':
+        return dispute['title']?.toString() ?? defaultValue;
+      case 'reason':
+        return dispute['description']?.toString() ?? defaultValue;
+      case 'status':
+        return dispute['status']?.toString() ?? defaultValue;
+      case 'submittedDate':
+        final createdAt = dispute['createdAt']?.toString();
+        if (createdAt != null) {
+          try {
+            final dateTime = DateTime.parse(createdAt);
+            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}';
+          } catch (e) {
+            return createdAt;
+          }
+        }
+        return defaultValue;
+      case 'sitterName':
+        // Get sitter name from 'against' field (person the dispute is against)
+        final against = dispute['against'];
+        if (against is Map) {
+          return against['fullName']?.toString() ??
+              '${against['firstName'] ?? ''} ${against['lastName'] ?? ''}'
+                  .trim();
+        }
+        return defaultValue;
+      case 'parentName':
+        // Get parent name from 'raisedBy' field (person who raised the dispute)
+        final raisedBy = dispute['raisedBy'];
+        if (raisedBy is Map) {
+          return raisedBy['fullName']?.toString() ??
+              '${raisedBy['firstName'] ?? ''} ${raisedBy['lastName'] ?? ''}'
+                  .trim();
+        }
+        return defaultValue;
+      case 'response':
+        // This would be a separate field if available
+        return dispute['response']?.toString() ?? '';
+      case 'resolutionNote':
+        return dispute['resolutionNote']?.toString() ??
+            dispute['resolution']?.toString() ??
+            '';
+      case 'category':
+        return dispute['category']?.toString() ?? defaultValue;
+      case 'priority':
+        return dispute['priority']?.toString() ?? defaultValue;
+      default:
+        return dispute[field]?.toString() ?? defaultValue;
+    }
+  }
+
+  int _getImagesCount(Map<String, dynamic> dispute) {
+    final images = dispute['images'] ?? [];
+    if (images is List) return images.length;
+    if (images is int) return images;
+    return 0;
+  }
+
+  // Determine if the current user is the one who raised the dispute or if it's against them
+  bool _isDisputeRaisedByCurrentUser(Map<String, dynamic> dispute) {
+    // For now, we'll determine this based on userType
+    // If userType is sitter, they are likely viewing disputes against them
+    // If userType is parent, they are likely viewing disputes they raised
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    // You might need to compare with actual user ID from auth service
+    // For now, using the userType as an indicator
+    return !isSitter; // Parents typically raise disputes, sitters have disputes against them
+  }
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pending':
-        return Colors.orange;
+        return AppColors.coral;
       case 'resolved':
-        return Colors.green;
+        return AppColors.darkGreen;
       case 'rejected':
-        return Colors.red;
+        return AppColors.primaryButton;
       default:
         return Colors.grey;
     }
@@ -89,131 +206,313 @@ class DisputeStatus extends StatelessWidget {
   }
 
   void _showDisputeDetails(BuildContext context, Map<String, dynamic> dispute) {
-    final bool isSitter = userType.toLowerCase().contains('sitter');
-    final double screenWidth = MediaQuery.of(context).size.width;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => DisputeDetails(
+              disputeId: dispute['id'],
+              userType: widget.userType,
+            ),
+      ),
+    );
+  }
+
+  void _showDisputeDetailsOld(
+    BuildContext context,
+    Map<String, dynamic> dispute,
+  ) {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
     showDialog(
       context: context,
+      barrierDismissible: true,
       builder: (context) {
-        return AlertDialog(
+        return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            side: BorderSide(color: AppColors.darkGreen),
+            borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            isSitter ? 'Dispute Filed Against You' : 'Your Dispute Details',
-            style: TextStyle(
-              fontFamily: 'Unbounded-Bold',
-              fontSize: 18,
-              color: AppColors.darkGreen,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+              maxWidth: MediaQuery.of(context).size.width * 0.9,
             ),
-          ),
-          content: SingleChildScrollView(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildDetailRow('Dispute ID:', dispute['disputeId']),
-                _buildDetailRow('Appointment No:', dispute['appointmentNo']),
-                _buildDetailRow('Title:', dispute['title']),
-                if (isSitter)
-                  _buildDetailRow('Filed by:', dispute['parentName'])
-                else
-                  _buildDetailRow('Sitter:', dispute['sitterName']),
-                _buildDetailRow('Submitted:', dispute['submittedDate']),
-                _buildDetailRow('Status:', _getStatusText(dispute['status'])),
-                SizedBox(height: 10),
-                Text(
-                  isSitter ? 'Parent\'s Complaint:' : 'Reason:',
-                  style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
+                // Header with gradient
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.darkGreen, AppColors.mediumGreen],
+                    ),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.gavel_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          isSitter
+                              ? 'Dispute Filed Against You'
+                              : 'Your Dispute Details',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 20,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                SizedBox(height: 5),
-                Text(
-                  dispute['reason'],
-                  style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+                // Content
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildDetailRow('Dispute ID:', dispute['disputeId']),
+                        _buildDetailRow(
+                          'Appointment No:',
+                          dispute['appointmentNo'],
+                        ),
+                        _buildDetailRow('Title:', dispute['title']),
+                        if (isSitter)
+                          _buildDetailRow('Filed by:', dispute['parentName'])
+                        else
+                          _buildDetailRow('Sitter:', dispute['sitterName']),
+                        _buildDetailRow('Submitted:', dispute['submittedDate']),
+                        _buildDetailRow(
+                          'Status:',
+                          _getStatusText(dispute['status']),
+                        ),
+
+                        SizedBox(height: 16),
+                        Text(
+                          isSitter ? 'Parent\'s Complaint:' : 'Reason:',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 16,
+                            color: AppColors.darkGreen,
+                          ),
+                        ),
+                        SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: AppColors.cream,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.grey[200]!),
+                          ),
+                          child: Text(
+                            dispute['reason'],
+                            style: TextStyle(
+                              fontFamily: 'Outfit',
+                              fontSize: 14,
+                              color: Colors.grey[700],
+                              height: 1.5,
+                            ),
+                          ),
+                        ),
+
+                        if (dispute['images'] > 0) ...[
+                          SizedBox(height: 16),
+                          Container(
+                            padding: EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.primaryButton.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.attach_file_rounded,
+                                  color: AppColors.primaryButton,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Attachments: ${dispute['images']} image(s)',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 14,
+                                    color: AppColors.primaryButton,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+
+                        if (isSitter && dispute['response'] != null) ...[
+                          SizedBox(height: 20),
+                          Text(
+                            'Your Response:',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Bold',
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.lightGreen.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.lightGreen.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Text(
+                              dispute['response'],
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 14,
+                                color: AppColors.darkGreen,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+
+                        if (dispute['resolutionNote'] != null) ...[
+                          SizedBox(height: 20),
+                          Text(
+                            'Resolution:',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Bold',
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.darkGreen.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Text(
+                              dispute['resolutionNote'],
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 14,
+                                color: AppColors.darkGreen,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-                if (dispute['images'] > 0) ...[
-                  SizedBox(height: 10),
-                  Text(
-                    'Attachments: ${dispute['images']} image(s)',
-                    style: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontSize: 14,
-                      color: AppColors.primaryButton,
-                    ),
+                // Action buttons
+                Container(
+                  padding: EdgeInsets.all(24),
+                  child: Row(
+                    children: [
+                      if (isSitter &&
+                          _getDisputeField(dispute, 'status') == 'pending' &&
+                          _getDisputeField(dispute, 'response').isEmpty) ...[
+                        Expanded(
+                          child: Container(
+                            height: 48,
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primaryButton,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                                _showResponseDialog(context, dispute);
+                              },
+                              child: Text(
+                                'Respond',
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Bold',
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 12),
+                      ],
+                      Expanded(
+                        child: Container(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.darkGreen,
+                              side: BorderSide(color: AppColors.darkGreen),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Close',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-                if (isSitter && dispute['response'] != null) ...[
-                  SizedBox(height: 15),
-                  Text(
-                    'Your Response:',
-                    style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
-                  ),
-                  SizedBox(height: 5),
-                  Container(
-                    padding: EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.blue[50],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.blue[200]!),
-                    ),
-                    child: Text(
-                      dispute['response'],
-                      style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
-                    ),
-                  ),
-                ],
-                // Show resolution note if available
-                if (dispute['resolutionNote'] != null) ...[
-                  SizedBox(height: 15),
-                  Text(
-                    'Resolution:',
-                    style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
-                  ),
-                  SizedBox(height: 5),
-                  Container(
-                    padding: EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.green[50],
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Colors.green[200]!),
-                    ),
-                    child: Text(
-                      dispute['resolutionNote'],
-                      style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
-                    ),
-                  ),
-                ],
+                ),
               ],
             ),
           ),
-          actions: [
-            if (isSitter &&
-                dispute['status'] == 'pending' &&
-                dispute['response'] == null)
-              TextButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                  _showResponseDialog(context, dispute);
-                },
-                child: Text(
-                  'Respond',
-                  style: TextStyle(
-                    color: AppColors.primaryButton,
-                    fontFamily: 'Outfit-Bold',
-                  ),
-                ),
-              ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Close',
-                style: TextStyle(
-                  color: AppColors.darkGreen,
-                  fontFamily: 'Outfit-Bold',
-                ),
-              ),
-            ),
-          ],
         );
       },
     );
@@ -225,115 +524,215 @@ class DisputeStatus extends StatelessWidget {
 
     showDialog(
       context: context,
+      barrierDismissible: true,
       builder: (context) {
-        final double screenWidth = MediaQuery.of(context).size.width;
-        return AlertDialog(
+        return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
+            borderRadius: BorderRadius.circular(20),
           ),
-          title: Text(
-            'Respond to Dispute',
-            style: TextStyle(
-              fontFamily: 'Unbounded-Bold',
-              fontSize: 18,
-              color: AppColors.darkGreen,
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
             ),
-          ),
-          content: Form(
-            key: formKey,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Provide your response to this dispute:',
-                  style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
-                ),
-                SizedBox(height: 10),
-                TextFormField(
-                  controller: responseController,
-                  maxLines: 4,
-                  style: TextStyle(
-                    fontFamily: 'Outfit',
-                    fontSize: 14,
-                    color: Colors.black,
+                // Header
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primaryButton, AppColors.coral],
+                    ),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                    ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Response cannot be empty';
-                    }
-                    return null;
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Enter your response...',
-                    hintStyle: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontSize: 14,
-                      color: Colors.grey,
-                    ),
-                    errorStyle: TextStyle(
-                      fontFamily: 'Outfit',
-                      fontSize: 12,
-                      color: AppColors.coral,
-                    ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      borderSide: BorderSide(color: AppColors.darkGreen),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      borderSide: BorderSide(color: AppColors.coral),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      borderSide: BorderSide(color: AppColors.coral),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          Icons.reply_rounded,
+                          color: Colors.white,
+                          size: 24,
+                        ),
+                      ),
+                      SizedBox(width: 16),
+                      Text(
+                        'Respond to Dispute',
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 20,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                // Content
+                Flexible(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Form(
+                      key: formKey,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Provide your response to this dispute:',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 16,
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                          SizedBox(height: 16),
+                          Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: Colors.grey[300]!),
+                            ),
+                            child: TextFormField(
+                              controller: responseController,
+                              maxLines: 5,
+                              style: TextStyle(
+                                fontFamily: 'Outfit',
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                              validator: (value) {
+                                if (value == null || value.trim().isEmpty) {
+                                  return 'Response cannot be empty';
+                                }
+                                return null;
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Enter your response...',
+                                hintStyle: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontSize: 14,
+                                  color: Colors.grey[500],
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.all(16),
+                                errorStyle: TextStyle(
+                                  fontFamily: 'Outfit',
+                                  fontSize: 12,
+                                  color: AppColors.coral,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 24),
+                          // Action buttons
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  height: 48,
+                                  child: OutlinedButton(
+                                    onPressed:
+                                        () => Navigator.of(context).pop(),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.grey[600],
+                                      side: BorderSide(
+                                        color: Colors.grey[300]!,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Expanded(
+                                child: Container(
+                                  height: 48,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primaryButton,
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      if (formKey.currentState!.validate()) {
+                                        Navigator.of(context).pop();
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Your response has been submitted',
+                                              style: TextStyle(
+                                                fontFamily: 'Outfit-Medium',
+                                              ),
+                                            ),
+                                            backgroundColor:
+                                                AppColors.darkGreen,
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      'Submit',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                'Cancel',
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontFamily: 'Outfit-Bold',
-                ),
-              ),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryButton,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(screenWidth * 0.02),
-                ),
-              ),
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Your response has been submitted'),
-                      backgroundColor: Colors.green[500],
-                    ),
-                  );
-                }
-              },
-              child: Text(
-                'Submit',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Outfit-Bold',
-                ),
-              ),
-            ),
-          ],
         );
       },
     );
@@ -341,7 +740,7 @@ class DisputeStatus extends StatelessWidget {
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -349,13 +748,21 @@ class DisputeStatus extends StatelessWidget {
             width: 100,
             child: Text(
               label,
-              style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 14),
+              style: TextStyle(
+                fontFamily: 'Outfit-Bold',
+                fontSize: 14,
+                color: AppColors.darkGreen,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: TextStyle(fontFamily: 'Outfit', fontSize: 14),
+              style: TextStyle(
+                fontFamily: 'Outfit',
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
             ),
           ),
         ],
@@ -367,40 +774,149 @@ class DisputeStatus extends StatelessWidget {
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
     final double screenHeight = MediaQuery.of(context).size.height;
-    final bool isSitter = userType.toLowerCase().contains('sitter');
-    final displayedDisputes = isSitter ? sitterDisputes : parentDisputes;
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
-        titleSpacing: -15,
-        automaticallyImplyLeading: false,
+        elevation: 0,
+        backgroundColor: AppColors.darkGreen,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            size: screenWidth * 0.05,
-            color: Colors.white,
-          ),
+          icon: Icon(Icons.arrow_back_ios, size: 20, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: AppColors.darkGreen,
         title: Text(
           'Dispute Status',
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
-            fontSize: 24,
+            fontSize: 20,
             fontFamily: 'Unbounded-Bold',
+            fontWeight: FontWeight.w700,
           ),
         ),
+        centerTitle: true,
+        actions: [
+          IconButton(
+            icon: Icon(Icons.refresh, color: Colors.white),
+            onPressed: _fetchDisputes,
+          ),
+        ],
       ),
-      body:
-          displayedDisputes.isEmpty
-              ? _buildEmptyState(screenWidth, screenHeight, isSitter)
-              : _buildDisputesList(
-                screenWidth,
-                screenHeight,
-                displayedDisputes,
-                isSitter,
+      body: _buildBody(screenWidth, screenHeight, isSitter),
+    );
+  }
+
+  Widget _buildBody(double screenWidth, double screenHeight, bool isSitter) {
+    if (isLoading) {
+      return _buildLoadingState();
+    }
+
+    if (errorMessage != null) {
+      return _buildErrorState(screenWidth, screenHeight, isSitter);
+    }
+
+    if (disputes.isEmpty) {
+      return _buildEmptyState(screenWidth, screenHeight, isSitter);
+    }
+
+    return _buildDisputesList(screenWidth, screenHeight, disputes, isSitter);
+  }
+
+  Widget _buildLoadingState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(AppColors.darkGreen),
+          ),
+          SizedBox(height: 16),
+          Text(
+            'Loading disputes...',
+            style: TextStyle(
+              fontFamily: 'Outfit-Medium',
+              fontSize: 16,
+              color: AppColors.darkGreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState(
+    double screenWidth,
+    double screenHeight,
+    bool isSitter,
+  ) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(height: screenHeight * 0.1),
+            Container(
+              width: screenWidth * 0.3,
+              height: screenWidth * 0.3,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.coral.withOpacity(0.1),
               ),
+              child: Icon(
+                Icons.error_outline,
+                size: screenWidth * 0.15,
+                color: AppColors.coral,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.03),
+            Text(
+              'Error Loading Disputes',
+              style: TextStyle(
+                fontSize: 24,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            Container(
+              constraints: BoxConstraints(maxWidth: screenWidth * 0.8),
+              child: Text(
+                errorMessage ?? 'An unknown error occurred',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit',
+                  color: Colors.grey[600],
+                  height: 1.5,
+                ),
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.04),
+            Container(
+              width: double.infinity,
+              height: 48,
+              margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.1),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryButton,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: _fetchDisputes,
+                child: Text(
+                  'Retry',
+                  style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -409,58 +925,98 @@ class DisputeStatus extends StatelessWidget {
     double screenHeight,
     bool isSitter,
   ) {
-    return Padding(
-      padding: EdgeInsets.all(screenWidth * 0.03),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isSitter ? 'Disputes Against You' : 'Your Dispute History',
-            style: TextStyle(
-              fontSize: 20,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.darkGreen,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                isSitter ? 'Disputes Against You' : 'Your Dispute History',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-          SizedBox(height: screenHeight * 0.02),
-          Expanded(
-            child: Center(
+            SizedBox(height: screenHeight * 0.05),
+            Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.assignment_outlined,
-                    size: 80,
-                    color: Colors.grey[400],
-                  ),
-                  SizedBox(height: 20),
-                  Text(
-                    isSitter
-                        ? 'No disputes filed against you'
-                        : 'No disputes found',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontFamily: 'Outfit-Bold',
-                      color: Colors.grey,
+                  // Beautiful circular background
+                  Container(
+                    width: screenWidth * 0.6,
+                    height: screenWidth * 0.6,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.lightGreen.withOpacity(0.1),
+                          AppColors.mediumGreen.withOpacity(0.05),
+                        ],
+                      ),
+                    ),
+                    child: Center(
+                      child: Container(
+                        width: screenWidth * 0.4,
+                        height: screenWidth * 0.4,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 20,
+                              offset: Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.assignment_outlined,
+                          size: screenWidth * 0.15,
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
                     ),
                   ),
-                  SizedBox(height: 10),
+                  SizedBox(height: screenHeight * 0.04),
                   Text(
-                    isSitter
-                        ? 'No parents have filed disputes against your services. Keep up the great work!'
-                        : 'You haven\'t submitted any disputes yet',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit',
-                      color: Colors.grey,
+                    isSitter ? 'No Disputes Filed' : 'No Disputes Found',
+                    style: TextStyle(
+                      fontSize: 26,
+                      fontFamily: 'Outfit-Bold',
+                      color: AppColors.darkGreen,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.015),
+                  Container(
+                    constraints: BoxConstraints(maxWidth: screenWidth * 0.8),
+                    child: Text(
+                      isSitter
+                          ? 'No parents have filed disputes against your services. Keep up the great work!'
+                          : 'You haven\'t submitted any disputes yet. If you encounter any issues with your appointments, you can file a dispute here.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit',
+                        color: Colors.grey[600],
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -471,274 +1027,351 @@ class DisputeStatus extends StatelessWidget {
     List<Map<String, dynamic>> disputes,
     bool isSitter,
   ) {
-    return Padding(
-      padding: EdgeInsets.all(screenWidth * 0.03),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isSitter ? 'Disputes Against You' : 'Your Dispute History',
-            style: TextStyle(
-              fontSize: 20,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.darkGreen,
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+              child: Text(
+                isSitter ? 'Disputes Against You' : 'Your Dispute History',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
-          ),
-          SizedBox(height: screenHeight * 0.02),
-          Expanded(
-            child: ListView.builder(
+            SizedBox(height: screenHeight * 0.02),
+            ListView.builder(
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
               itemCount: disputes.length,
               itemBuilder: (context, index) {
                 var dispute = disputes[index];
-                return Card(
+
+                // Print dispute data for debugging
+                print('=== RENDERING DISPUTE $index ===');
+                print('Raw dispute data: $dispute');
+                print('Dispute ID: ${_getDisputeField(dispute, 'disputeId')}');
+                print(
+                  'Appointment No: ${_getDisputeField(dispute, 'appointmentNo')}',
+                );
+                print('Title: ${_getDisputeField(dispute, 'title')}');
+                print('Status: ${_getDisputeField(dispute, 'status')}');
+                print('Reason: ${_getDisputeField(dispute, 'reason')}');
+                print(
+                  'Submitted Date: ${_getDisputeField(dispute, 'submittedDate')}',
+                );
+                print(
+                  'Parent Name: ${_getDisputeField(dispute, 'parentName')}',
+                );
+                print(
+                  'Sitter Name: ${_getDisputeField(dispute, 'sitterName')}',
+                );
+                print('Images count: ${_getImagesCount(dispute)}');
+                print('Category: ${_getDisputeField(dispute, 'category')}');
+                print('Priority: ${_getDisputeField(dispute, 'priority')}');
+                print('Is sitter view: $isSitter');
+                print('==============================');
+
+                return Container(
                   margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    side: BorderSide(
-                      color: AppColors.darkGreen,
-                      width: screenWidth * 0.002,
-                    ),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.04),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                        spreadRadius: 0,
+                      ),
+                    ],
                   ),
-                  color: Colors.white,
                   child: Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.03),
+                    padding: EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Header Row
+                        // Header - Icon, Title and Status in one row
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: _getStatusColor(
+                                  _getDisputeField(dispute, 'status'),
+                                ).withOpacity(0.15),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                Icons.gavel_rounded,
+                                color: _getStatusColor(
+                                  _getDisputeField(dispute, 'status'),
+                                ),
+                                size: 18,
+                              ),
+                            ),
+                            SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Dispute ${dispute['disputeId']}',
+                                    _getDisputeField(dispute, 'title'),
                                     style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit',
-                                      color: Colors.grey[600],
-                                    ),
-                                  ),
-                                  Text(
-                                    dispute['title'],
-                                    style: TextStyle(
-                                      fontSize: 18,
+                                      fontSize: 16,
                                       fontFamily: 'Outfit-Bold',
-                                      color: Colors.black,
+                                      color: AppColors.darkGreen,
+                                      fontWeight: FontWeight.w700,
                                     ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                  SizedBox(height: 2),
                                   Text(
-                                    'Appointment: ${dispute['appointmentNo']}',
+                                    '${_getDisputeField(dispute, 'appointmentNo')} • ${_getDisputeField(dispute, 'submittedDate')}',
                                     style: TextStyle(
                                       fontSize: 12,
-                                      fontFamily: 'Outfit',
+                                      fontFamily: 'Outfit-Medium',
                                       color: Colors.grey[600],
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            Column(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.03,
-                                    vertical: screenHeight * 0.005,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: _getStatusColor(
-                                      dispute['status'],
-                                    ).withOpacity(0.2),
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
-                                    ),
-                                    border: Border.all(
-                                      color: _getStatusColor(dispute['status']),
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    _getStatusText(dispute['status']),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: _getStatusColor(dispute['status']),
-                                    ),
-                                  ),
+                            SizedBox(width: 8),
+                            // Status Badge
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _getStatusColor(
+                                  _getDisputeField(dispute, 'status'),
+                                ).withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: _getStatusColor(
+                                    _getDisputeField(dispute, 'status'),
+                                  ).withOpacity(0.3),
+                                  width: 1,
                                 ),
-                                // Show response indicator for sitters
-                                if (isSitter &&
-                                    dispute['status'] == 'pending') ...[
-                                  SizedBox(height: 4),
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.02,
-                                      vertical: screenHeight * 0.003,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          dispute['response'] != null
-                                              ? Colors.blue[100]
-                                              : Colors.orange[100],
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.015,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      dispute['response'] != null
-                                          ? 'RESPONDED'
-                                          : 'RESPOND',
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        fontFamily: 'Outfit-Bold',
-                                        color:
-                                            dispute['response'] != null
-                                                ? Colors.blue[700]
-                                                : Colors.orange[700],
-                                      ),
-                                    ),
+                              ),
+                              child: Text(
+                                _getStatusText(
+                                  _getDisputeField(dispute, 'status'),
+                                ),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: _getStatusColor(
+                                    _getDisputeField(dispute, 'status'),
                                   ),
-                                ],
-                              ],
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.3,
+                                ),
+                              ),
                             ),
                           ],
                         ),
-                        SizedBox(height: screenHeight * 0.01),
+                        SizedBox(height: 12),
 
-                        // Parent/Sitter and Date Info
+                        // Quick info row
                         Row(
                           children: [
                             Icon(
-                              Icons.person_outline,
-                              color: Colors.grey,
-                              size: 16,
+                              Icons.person_outline_rounded,
+                              color: AppColors.mediumGreen,
+                              size: 14,
                             ),
-                            SizedBox(width: screenWidth * 0.02),
+                            SizedBox(width: 6),
                             Text(
                               isSitter
-                                  ? 'Filed by: ${dispute['parentName']}'
-                                  : dispute['sitterName'],
+                                  ? _getDisputeField(dispute, 'parentName')
+                                  : _getDisputeField(dispute, 'sitterName'),
                               style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Outfit',
-                                color: Colors.black87,
+                                fontSize: 13,
+                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.darkGreen,
                               ),
                             ),
-                            SizedBox(width: screenWidth * 0.04),
-                            Icon(
-                              Icons.calendar_today_outlined,
-                              color: Colors.grey,
-                              size: 16,
-                            ),
-                            SizedBox(width: screenWidth * 0.02),
-                            Text(
-                              dispute['submittedDate'],
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Outfit',
-                                color: Colors.black87,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: screenHeight * 0.01),
-
-                        // Reason Preview
-                        Text(
-                          dispute['reason'].length > 80
-                              ? '${dispute['reason'].substring(0, 80)}...'
-                              : dispute['reason'],
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'Outfit',
-                            color: Colors.grey[700],
-                          ),
-                        ),
-
-                        if (dispute['images'] > 0) ...[
-                          SizedBox(height: screenHeight * 0.01),
-                          Row(
-                            children: [
+                            if (_getImagesCount(dispute) > 0) ...[
+                              SizedBox(width: 12),
                               Icon(
-                                Icons.attach_file,
-                                color: Colors.grey,
-                                size: 16,
+                                Icons.attach_file_rounded,
+                                color: AppColors.primaryButton,
+                                size: 14,
                               ),
-                              SizedBox(width: screenWidth * 0.02),
+                              SizedBox(width: 4),
                               Text(
-                                '${dispute['images']} attachment(s)',
+                                '${_getImagesCount(dispute)}',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  fontFamily: 'Outfit',
+                                  fontFamily: 'Outfit-Medium',
                                   color: AppColors.primaryButton,
                                 ),
                               ),
                             ],
+                          ],
+                        ),
+                        SizedBox(height: 12),
+
+                        // Brief reason
+                        Text(
+                          _getDisputeField(dispute, 'reason').length > 80
+                              ? '${_getDisputeField(dispute, 'reason').substring(0, 80)}...'
+                              : _getDisputeField(dispute, 'reason'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontFamily: 'Outfit',
+                            color: Colors.grey[700],
+                            height: 1.3,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+
+                        // Response indicator for sitters (compact)
+                        if (isSitter &&
+                            _getDisputeField(dispute, 'status') ==
+                                'pending') ...[
+                          SizedBox(height: 10),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color:
+                                  _getDisputeField(
+                                        dispute,
+                                        'response',
+                                      ).isNotEmpty
+                                      ? AppColors.lightGreen.withOpacity(0.15)
+                                      : AppColors.coral.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _getDisputeField(
+                                        dispute,
+                                        'response',
+                                      ).isNotEmpty
+                                      ? Icons.check_circle_outline_rounded
+                                      : Icons.access_time_rounded,
+                                  size: 12,
+                                  color:
+                                      _getDisputeField(
+                                            dispute,
+                                            'response',
+                                          ).isNotEmpty
+                                          ? AppColors.darkGreen
+                                          : AppColors.coral,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  _getDisputeField(
+                                        dispute,
+                                        'response',
+                                      ).isNotEmpty
+                                      ? 'Responded'
+                                      : 'Response needed',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontFamily: 'Outfit-Bold',
+                                    color:
+                                        _getDisputeField(
+                                              dispute,
+                                              'response',
+                                            ).isNotEmpty
+                                            ? AppColors.darkGreen
+                                            : AppColors.coral,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
 
-                        SizedBox(height: screenHeight * 0.015),
-                        Divider(),
-                        SizedBox(height: screenHeight * 0.01),
+                        SizedBox(height: 16),
 
-                        // Action Buttons
+                        // Action Buttons - more compact
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            // For sitters, show respond button if pending and no response yet
                             if (isSitter &&
-                                dispute['status'] == 'pending' &&
-                                dispute['response'] == null)
-                              ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.06,
-                                    vertical: screenHeight * 0.008,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      screenWidth * 0.02,
+                                _getDisputeField(dispute, 'status') ==
+                                    'pending' &&
+                                _getDisputeField(
+                                  dispute,
+                                  'response',
+                                ).isEmpty) ...[
+                              Expanded(
+                                child: Container(
+                                  height: 40,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primaryButton,
+                                      foregroundColor: Colors.white,
+                                      elevation: 1,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    onPressed:
+                                        () => _showResponseDialog(
+                                          context,
+                                          dispute,
+                                        ),
+                                    child: Text(
+                                      'RESPOND',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontFamily: 'Outfit-Bold',
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.5,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                onPressed:
-                                    () => _showResponseDialog(context, dispute),
-                                child: Text(
-                                  'RESPOND',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              )
-                            else
-                              SizedBox.shrink(),
-
-                            OutlinedButton(
-                              onPressed:
-                                  () => _showDisputeDetails(context, dispute),
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.06,
-                                  vertical: screenHeight * 0.008,
-                                ),
-                                side: BorderSide(color: AppColors.darkGreen),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(
-                                    screenWidth * 0.02,
-                                  ),
-                                ),
                               ),
-                              child: Text(
-                                'VIEW DETAILS',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Medium',
-                                  color: AppColors.darkGreen,
+                              SizedBox(width: 10),
+                            ],
+                            Expanded(
+                              child: Container(
+                                height: 40,
+                                child: OutlinedButton(
+                                  onPressed:
+                                      () =>
+                                          _showDisputeDetails(context, dispute),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.darkGreen,
+                                    side: BorderSide(
+                                      color: AppColors.darkGreen,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'VIEW DETAILS',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Bold',
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.3,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ),
@@ -750,8 +1383,8 @@ class DisputeStatus extends StatelessWidget {
                 );
               },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

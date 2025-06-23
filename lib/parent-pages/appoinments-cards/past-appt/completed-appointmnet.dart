@@ -135,7 +135,9 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => DisputeScreen(),
+                                  builder: (_) => DisputeScreen(
+                                    appointmentId: appointment['_id'],
+                                  ),
                                 ),
                               );
                             },

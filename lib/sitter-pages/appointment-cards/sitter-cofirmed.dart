@@ -4,7 +4,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.da
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
+import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/appointment_card_widget.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';

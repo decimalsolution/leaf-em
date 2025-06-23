@@ -1,0 +1,1523 @@
+import 'package:flutter/material.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/services/dispute_service.dart';
+import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/image_gallery_modal.dart';
+
+class DisputeDetails extends StatefulWidget {
+  final String disputeId;
+  final String userType;
+
+  const DisputeDetails({
+    super.key,
+    required this.disputeId,
+    required this.userType,
+  });
+
+  @override
+  State<DisputeDetails> createState() => _DisputeDetailsState();
+}
+
+class _DisputeDetailsState extends State<DisputeDetails> {
+  bool isResponding = false;
+  bool isLoading = true;
+  String? errorMessage;
+  Map<String, dynamic>? dispute;
+  final DisputeService _disputeService = DisputeService();
+  final TextEditingController _responseController = TextEditingController();
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchDisputeDetails();
+  }
+
+  @override
+  void dispose() {
+    _responseController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _fetchDisputeDetails() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final result = await _disputeService.fetchDisputeById(widget.disputeId);
+
+      // Print the API response for debugging
+      print('=== DISPUTE DETAILS API RESPONSE ===');
+      print('Dispute ID: ${widget.disputeId}');
+      print('Success: ${result['success']}');
+      print('Message: ${result['message']}');
+      print('Data: ${result['data']}');
+      print('Raw response: $result');
+      print('====================================');
+
+      if (result['success'] == true) {
+        setState(() {
+          dispute = result['data'] as Map<String, dynamic>;
+          isLoading = false;
+        });
+
+        // Print the dispute details for debugging
+        print('=== DISPUTE DETAILS ===');
+        print('Dispute: $dispute');
+        print('=======================');
+      } else {
+        setState(() {
+          isLoading = false;
+          errorMessage = result['message'] ?? 'Failed to fetch dispute details';
+        });
+      }
+    } catch (e) {
+      print('=== ERROR FETCHING DISPUTE DETAILS ===');
+      print('Error: $e');
+      print('======================================');
+
+      setState(() {
+        isLoading = false;
+        errorMessage = 'An error occurred: $e';
+      });
+    }
+  }
+
+  // Helper method to get dispute field with API field mapping
+  String _getDisputeField(String field, [String defaultValue = '']) {
+    if (dispute == null) return defaultValue;
+
+    switch (field) {
+      case 'disputeId':
+        final id = dispute!['id']?.toString();
+        if (id != null && id.length > 6) {
+          return '#${id.substring(id.length - 6)}';
+        }
+        return id != null ? '#$id' : defaultValue;
+      case 'appointmentNo':
+        final appointment = dispute!['appointment'];
+        if (appointment is Map) {
+          final appointmentId = appointment['id']?.toString();
+          if (appointmentId != null && appointmentId.length > 6) {
+            return '#${appointmentId.substring(appointmentId.length - 6)}';
+          }
+          return appointmentId != null ? '#$appointmentId' : '#N/A';
+        }
+        return defaultValue;
+      case 'title':
+        return dispute!['title']?.toString() ?? defaultValue;
+      case 'reason':
+        return dispute!['description']?.toString() ?? defaultValue;
+      case 'status':
+        return dispute!['status']?.toString() ?? defaultValue;
+      case 'submittedDate':
+        final createdAt = dispute!['createdAt']?.toString();
+        if (createdAt != null) {
+          try {
+            final dateTime = DateTime.parse(createdAt);
+            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}';
+          } catch (e) {
+            return createdAt;
+          }
+        }
+        return defaultValue;
+      case 'sitterName':
+        final against = dispute!['against'];
+        if (against is Map) {
+          return against['fullName']?.toString() ??
+              '${against['firstName'] ?? ''} ${against['lastName'] ?? ''}'
+                  .trim();
+        }
+        return defaultValue;
+      case 'parentName':
+        final raisedBy = dispute!['raisedBy'];
+        if (raisedBy is Map) {
+          return raisedBy['fullName']?.toString() ??
+              '${raisedBy['firstName'] ?? ''} ${raisedBy['lastName'] ?? ''}'
+                  .trim();
+        }
+        return defaultValue;
+      case 'response':
+        return dispute!['response']?.toString() ?? '';
+      case 'resolutionNote':
+        return dispute!['resolutionNote']?.toString() ??
+            dispute!['resolution']?.toString() ??
+            '';
+      default:
+        return dispute![field]?.toString() ?? defaultValue;
+    }
+  }
+
+  int _getImagesCount() {
+    if (dispute == null) return 0;
+    final images = dispute!['images'] ?? [];
+    if (images is List) return images.length;
+    if (images is int) return images;
+    return 0;
+  }
+
+  List<Map<String, dynamic>> _getAttachmentImages() {
+    if (dispute == null) return [];
+    final images = dispute!['images'] ?? [];
+    if (images is List) {
+      return List<Map<String, dynamic>>.from(images);
+    }
+    return [];
+  }
+
+  List<Map<String, dynamic>> _formatImagesForGallery() {
+    final attachments = _getAttachmentImages();
+    return attachments.map((attachment) {
+      final imageId = attachment['image_id'];
+      if (imageId is Map) {
+        return {
+          'image_details': {
+            'link': imageId['link']?.toString() ?? '',
+            'name': imageId['name']?.toString() ?? 'Image',
+          },
+        };
+      }
+      return {
+        'image_details': {'link': '', 'name': 'Image'},
+      };
+    }).toList();
+  }
+
+  void _showAttachmentsModal(BuildContext context) {
+    final attachments = _getAttachmentImages();
+    final formattedImages = _formatImagesForGallery();
+
+    // Print attachment data for debugging
+    print('=== ATTACHMENT IMAGES DEBUG ===');
+    print('Number of attachments: ${attachments.length}');
+    for (int i = 0; i < attachments.length; i++) {
+      print('Attachment $i: ${attachments[i]}');
+      final imageId = attachments[i]['image_id'];
+      if (imageId is Map) {
+        final link = imageId['link']?.toString();
+        final baseUrl = apiBaseUrl.replaceAll('/api', '');
+        print('Image URL: $baseUrl$link');
+      }
+    }
+    print('Formatted images: $formattedImages');
+    print('===============================');
+
+    if (formattedImages.isNotEmpty) {
+      _showAttachmentsGridModal(context, formattedImages);
+    } else {
+      // Show a simple dialog if no images
+      showDialog(
+        context: context,
+        builder:
+            (context) => AlertDialog(
+              title: Text(
+                'No Attachments',
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+              content: Text(
+                'No attachments were found for this dispute.',
+                style: TextStyle(fontFamily: 'Outfit', color: Colors.grey[700]),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    'OK',
+                    style: TextStyle(
+                      fontFamily: 'Outfit-Bold',
+                      color: AppColors.primaryButton,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+      );
+    }
+  }
+
+  void _showAttachmentsGridModal(
+    BuildContext context,
+    List<Map<String, dynamic>> formattedImages,
+  ) {
+    final baseUrl = apiBaseUrl.replaceAll('/api', '');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder:
+          (context) => DraggableScrollableSheet(
+            initialChildSize: 0.7,
+            minChildSize: 0.5,
+            maxChildSize: 0.9,
+            builder:
+                (context, scrollController) => Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(20),
+                      topRight: Radius.circular(20),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      // Handle bar
+                      Container(
+                        margin: EdgeInsets.only(top: 12, bottom: 8),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: Colors.grey[300],
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+
+                      // Header
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.attach_file_rounded,
+                              color: AppColors.primaryButton,
+                              size: 24,
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                'Dispute Attachments',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontFamily: 'Outfit-Bold',
+                                  color: AppColors.darkGreen,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.primaryButton.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '${formattedImages.length} ${formattedImages.length == 1 ? 'image' : 'images'}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: AppColors.primaryButton,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      Divider(height: 1, color: Colors.grey[200]),
+
+                      // Images grid
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(20),
+                          child: GridView.builder(
+                            controller: scrollController,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 16,
+                                  mainAxisSpacing: 16,
+                                  childAspectRatio: 1.0,
+                                ),
+                            itemCount: formattedImages.length,
+                            itemBuilder: (context, index) {
+                              final image = formattedImages[index];
+                              final imageLink =
+                                  image['image_details']['link']?.toString() ??
+                                  '';
+                              final imageName =
+                                  image['image_details']['name']?.toString() ??
+                                  'Image ${index + 1}';
+                              final fullImageUrl = '$baseUrl$imageLink';
+
+                              return GestureDetector(
+                                onTap: () {
+                                  // Close the grid modal first
+                                  // Navigator.pop(context);
+
+                                  // Then open the full gallery starting from the selected image
+                                  showImageGallery(
+                                    context: context,
+                                    images: formattedImages,
+                                    baseUrl: baseUrl,
+                                    initialIndex: index,
+                                  );
+                                },
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color: Colors.grey[200]!,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.05),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Stack(
+                                      children: [
+                                        // Image
+                                        Container(
+                                          width: double.infinity,
+                                          height: double.infinity,
+                                          child:
+                                              imageLink.isNotEmpty
+                                                  ? Image.network(
+                                                    fullImageUrl,
+                                                    fit: BoxFit.cover,
+                                                    loadingBuilder: (
+                                                      context,
+                                                      child,
+                                                      loadingProgress,
+                                                    ) {
+                                                      if (loadingProgress ==
+                                                          null)
+                                                        return child;
+                                                      return Container(
+                                                        color: Colors.grey[100],
+                                                        child: Center(
+                                                          child: CircularProgressIndicator(
+                                                            valueColor:
+                                                                AlwaysStoppedAnimation<
+                                                                  Color
+                                                                >(
+                                                                  AppColors
+                                                                      .primaryButton,
+                                                                ),
+                                                            strokeWidth: 2,
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    errorBuilder: (
+                                                      context,
+                                                      error,
+                                                      stackTrace,
+                                                    ) {
+                                                      return Container(
+                                                        color: Colors.grey[100],
+                                                        child: Column(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .center,
+                                                          children: [
+                                                            Icon(
+                                                              Icons
+                                                                  .broken_image_outlined,
+                                                              color:
+                                                                  Colors
+                                                                      .grey[400],
+                                                              size: 32,
+                                                            ),
+                                                            SizedBox(height: 8),
+                                                            Text(
+                                                              'Failed to load',
+                                                              style: TextStyle(
+                                                                fontSize: 12,
+                                                                fontFamily:
+                                                                    'Outfit',
+                                                                color:
+                                                                    Colors
+                                                                        .grey[500],
+                                                              ),
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      );
+                                                    },
+                                                  )
+                                                  : Container(
+                                                    color: Colors.grey[100],
+                                                    child: Column(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Icon(
+                                                          Icons.image_outlined,
+                                                          color:
+                                                              Colors.grey[400],
+                                                          size: 32,
+                                                        ),
+                                                        SizedBox(height: 8),
+                                                        Text(
+                                                          'No image',
+                                                          style: TextStyle(
+                                                            fontSize: 12,
+                                                            fontFamily:
+                                                                'Outfit',
+                                                            color:
+                                                                Colors
+                                                                    .grey[500],
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                        ),
+
+                                        // Overlay with image name and tap indicator
+                                        Positioned(
+                                          bottom: 0,
+                                          left: 0,
+                                          right: 0,
+                                          child: Container(
+                                            padding: EdgeInsets.all(8),
+                                            decoration: BoxDecoration(
+                                              gradient: LinearGradient(
+                                                begin: Alignment.topCenter,
+                                                end: Alignment.bottomCenter,
+                                                colors: [
+                                                  Colors.transparent,
+                                                  Colors.black.withOpacity(0.7),
+                                                ],
+                                              ),
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  imageName,
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    fontFamily: 'Outfit-Medium',
+                                                    color: Colors.white,
+                                                  ),
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                                SizedBox(height: 4),
+                                                Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.zoom_in_rounded,
+                                                      color: Colors.white,
+                                                      size: 14,
+                                                    ),
+                                                    SizedBox(width: 4),
+                                                    Text(
+                                                      'Tap to view',
+                                                      style: TextStyle(
+                                                        fontSize: 10,
+                                                        fontFamily: 'Outfit',
+                                                        color: Colors.white70,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+
+                      // Footer with instruction
+                      Container(
+                        padding: EdgeInsets.only(
+                          left: 20,
+                          right: 20,
+                          bottom: 40,
+                          top: 20,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.cream,
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(20),
+                            bottomRight: Radius.circular(20),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              color: AppColors.primaryButton,
+                              size: 16,
+                            ),
+                            SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Tap on any image to view it in full screen with zoom capabilities',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit',
+                                  color: Colors.grey[600],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+          ),
+    );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return AppColors.coral;
+      case 'resolved':
+        return AppColors.darkGreen;
+      case 'rejected':
+        return AppColors.primaryButton;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _getStatusText(String status) {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'PENDING';
+      case 'resolved':
+        return 'RESOLVED';
+      case 'rejected':
+        return 'REJECTED';
+      default:
+        return 'UNKNOWN';
+    }
+  }
+
+  void _submitResponse() {
+    if (_formKey.currentState!.validate()) {
+      setState(() {
+        isResponding = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Your response has been submitted successfully',
+            style: TextStyle(fontFamily: 'Outfit-Medium'),
+          ),
+          backgroundColor: AppColors.darkGreen,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+
+      _responseController.clear();
+    }
+  }
+
+  Widget _buildStatusTimeline() {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.mediumGreen.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.timeline_rounded,
+                  color: AppColors.mediumGreen,
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                'Timeline',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 20),
+
+          // Timeline items
+          _buildTimelineItem(
+            icon: Icons.flag_rounded,
+            title: 'Dispute Filed',
+            subtitle:
+                isSitter
+                    ? 'Filed by ${_getDisputeField('parentName')}'
+                    : 'You filed this dispute',
+            time: _getDisputeField('submittedDate'),
+            isActive: true,
+            color: AppColors.coral,
+          ),
+
+          if (_getDisputeField('response').isNotEmpty)
+            _buildTimelineItem(
+              icon: Icons.reply_rounded,
+              title: 'Response Submitted',
+              subtitle:
+                  isSitter
+                      ? 'You responded to this dispute'
+                      : 'Sitter provided a response',
+              time: '02/06/2025', // Mock date
+              isActive: true,
+              color: AppColors.lightGreen,
+            ),
+
+          if (_getDisputeField('status') == 'resolved')
+            _buildTimelineItem(
+              icon: Icons.check_circle_rounded,
+              title: 'Dispute Resolved',
+              subtitle: 'Case has been closed',
+              time: '03/06/2025', // Mock date
+              isActive: true,
+              color: AppColors.darkGreen,
+              isLast: true,
+            )
+          else
+            _buildTimelineItem(
+              icon: Icons.pending_rounded,
+              title: 'Under Review',
+              subtitle: 'Our team is reviewing this case',
+              time: 'In progress',
+              isActive: false,
+              color: Colors.grey,
+              isLast: true,
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTimelineItem({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required String time,
+    required bool isActive,
+    required Color color,
+    bool isLast = false,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Column(
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: isActive ? color : Colors.grey[300],
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: Colors.white, size: 20),
+            ),
+            if (!isLast)
+              Container(
+                width: 2,
+                height: 40,
+                color: Colors.grey[300],
+                margin: EdgeInsets.symmetric(vertical: 8),
+              ),
+          ],
+        ),
+        SizedBox(width: 16),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Bold',
+                    color: isActive ? AppColors.darkGreen : Colors.grey[600],
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit',
+                    color: Colors.grey[600],
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  time,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Outfit',
+                    color: Colors.grey[500],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDisputeInfo() {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: _getStatusColor(
+                    _getDisputeField('status'),
+                  ).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.info_outline_rounded,
+                  color: _getStatusColor(_getDisputeField('status')),
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Dispute Information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: _getStatusColor(
+                    _getDisputeField('status'),
+                  ).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: _getStatusColor(
+                      _getDisputeField('status'),
+                    ).withOpacity(0.3),
+                  ),
+                ),
+                child: Text(
+                  _getStatusText(_getDisputeField('status')),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontFamily: 'Outfit-Bold',
+                    color: _getStatusColor(_getDisputeField('status')),
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 20),
+
+          _buildInfoRow('Dispute ID', _getDisputeField('disputeId')),
+          _buildInfoRow('Appointment No.', _getDisputeField('appointmentNo')),
+          _buildInfoRow('Title', _getDisputeField('title')),
+          _buildInfoRow(
+            isSitter ? 'Filed by' : 'Sitter',
+            isSitter
+                ? _getDisputeField('parentName')
+                : _getDisputeField('sitterName'),
+          ),
+          _buildInfoRow('Submitted Date', _getDisputeField('submittedDate')),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 120,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Outfit-Medium',
+                fontSize: 14,
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Outfit',
+                fontSize: 14,
+                color: Colors.grey[700],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildComplaintSection() {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.coral.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.report_problem_outlined,
+                  color: AppColors.coral,
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                isSitter ? 'Parent\'s Complaint' : 'Your Complaint',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.cream,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey[200]!),
+            ),
+            child: Text(
+              _getDisputeField('reason'),
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit',
+                color: Colors.grey[700],
+                height: 1.6,
+              ),
+            ),
+          ),
+
+          if (_getImagesCount() > 0) ...[
+            SizedBox(height: 16),
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primaryButton.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.attach_file_rounded,
+                    color: AppColors.primaryButton,
+                    size: 20,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    '${_getImagesCount()} attachment(s) provided',
+                    style: TextStyle(
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 14,
+                      color: AppColors.primaryButton,
+                    ),
+                  ),
+                  Spacer(),
+                  TextButton(
+                    onPressed: () => _showAttachmentsModal(context),
+                    child: Text(
+                      'View',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 14,
+                        color: AppColors.primaryButton,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResponseSection() {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    if (!isSitter || _getDisputeField('response').isEmpty) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.reply_rounded,
+                  color: AppColors.lightGreen,
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                'Your Response',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.lightGreen.withOpacity(0.3)),
+            ),
+            child: Text(
+              _getDisputeField('response'),
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit',
+                color: AppColors.darkGreen,
+                height: 1.6,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResolutionSection() {
+    if (_getDisputeField('resolutionNote').isEmpty) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: AppColors.darkGreen.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.check_circle_outline_rounded,
+                  color: AppColors.darkGreen,
+                  size: 20,
+                ),
+              ),
+              SizedBox(width: 12),
+              Text(
+                'Resolution',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.darkGreen.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.darkGreen.withOpacity(0.3)),
+            ),
+            child: Text(
+              _getDisputeField('resolutionNote'),
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit',
+                color: AppColors.darkGreen,
+                height: 1.6,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResponseForm() {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+
+    if (!isSitter ||
+        _getDisputeField('status') != 'pending' ||
+        _getDisputeField('response').isNotEmpty ||
+        !isResponding) {
+      return SizedBox.shrink();
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryButton.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    Icons.edit_rounded,
+                    color: AppColors.primaryButton,
+                    size: 20,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'Write Your Response',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+
+            Text(
+              'Please provide a detailed response to address the concerns raised in this dispute:',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit',
+                color: Colors.grey[600],
+                height: 1.5,
+              ),
+            ),
+            SizedBox(height: 16),
+
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: TextFormField(
+                controller: _responseController,
+                maxLines: 6,
+                style: TextStyle(
+                  fontFamily: 'Outfit',
+                  fontSize: 14,
+                  color: Colors.black,
+                ),
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Response cannot be empty';
+                  }
+                  if (value.trim().length < 20) {
+                    return 'Please provide a more detailed response (at least 20 characters)';
+                  }
+                  return null;
+                },
+                decoration: InputDecoration(
+                  hintText: 'Enter your detailed response here...',
+                  hintStyle: TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 14,
+                    color: Colors.grey[500],
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.all(16),
+                  errorStyle: TextStyle(
+                    fontFamily: 'Outfit',
+                    fontSize: 12,
+                    color: AppColors.coral,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 20),
+
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      setState(() {
+                        isResponding = false;
+                      });
+                      _responseController.clear();
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      foregroundColor: Colors.grey[600],
+                      side: BorderSide(color: Colors.grey[300]!),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 16),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _submitResponse,
+                    style: ElevatedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      backgroundColor: AppColors.primaryButton,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(
+                      'Submit Response',
+                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: AppColors.darkGreen,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, size: 20, color: Colors.white),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Dispute Details',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontFamily: 'Outfit-Bold',
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body:
+          isLoading
+              ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Loading dispute details...',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 16,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ],
+                ),
+              )
+              : errorMessage != null
+              ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.error_outline, size: 64, color: AppColors.coral),
+                    SizedBox(height: 16),
+                    Text(
+                      'Error Loading Dispute',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 20,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontFamily: 'Outfit',
+                        fontSize: 16,
+                        color: Colors.grey[600],
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    ElevatedButton(
+                      onPressed: _fetchDisputeDetails,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryButton,
+                        foregroundColor: Colors.white,
+                      ),
+                      child: Text(
+                        'Retry',
+                        style: TextStyle(fontFamily: 'Outfit-Bold'),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+              : SingleChildScrollView(
+                padding: EdgeInsets.all(screenWidth * 0.05),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildDisputeInfo(),
+                    _buildComplaintSection(),
+                    _buildResponseSection(),
+                    _buildResponseForm(),
+                    _buildResolutionSection(),
+                    _buildStatusTimeline(),
+                  ],
+                ),
+              ),
+      bottomNavigationBar:
+          !isLoading &&
+                  errorMessage == null &&
+                  dispute != null &&
+                  isSitter &&
+                  _getDisputeField('status') == 'pending' &&
+                  _getDisputeField('response').isEmpty &&
+                  !isResponding
+              ? Container(
+                padding: EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        setState(() {
+                          isResponding = true;
+                        });
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryButton,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.reply_rounded, size: 20),
+                          SizedBox(width: 8),
+                          Text(
+                            'Respond to Dispute',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Bold',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              )
+              : null,
+    );
+  }
+}

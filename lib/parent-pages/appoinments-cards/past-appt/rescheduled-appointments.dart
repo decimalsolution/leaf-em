@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
-import 'package:leaf_em/sitter-pages/sitter-rescheduling.dart';
+import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_card_widget.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
@@ -146,63 +147,104 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                   final appointment = rescheduledAppointments[index];
                   return Column(
                     children: [
-                      AppointmentCardWidget(
-                        appointment: appointment,
-                        statusText: 'RESCHEDULED',
-                        statusColor: Colors.blue[700],
-                        statusBackgroundColor: Colors.blue[100],
-                        statusBorderColor: Colors.transparent,
-                        primaryButtonText: 'RESCHEDULE',
-                        secondaryButtonText: 'VIEW DETAILS',
-                        showChatButton: true,
-                        showMoreMenu: true,
-                        isPrimaryButtonEnabled: true,
-                        moreMenuWidget: _buildPopupMenu(
-                          appointment['_id'] ?? '',
-                          index,
-                        ),
-                        popupController:
-                            index < _controllers.length
-                                ? _controllers[index]
-                                : null,
-                        onPrimaryButtonPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => ReschedulingScreen(
-                                    appointmentId: appointment['_id'] ?? '',
-                                    appointmentDate:
-                                        appointment['appointment_start_date'] ??
-                                        '',
-                                    appointmentStartTime:
-                                        appointment['appointment_start_date'] ??
-                                        '',
-                                    appointmentEndTime:
-                                        appointment['appointment_end_date'] ??
-                                        '',
-                                    userType: 'parent',
+                      Builder(
+                        builder: (context) {
+                          // Check who rescheduled the appointment
+                          bool rescheduledByParent =
+                              appointment['appointment_slots']['rescheduled_by'] ==
+                              'plant_parent';
+
+                          return AppointmentCardWidget(
+                            appointment: appointment,
+                            statusText: 'RESCHEDULED',
+                            statusColor: Colors.blue[700],
+                            statusBackgroundColor: Colors.blue[100],
+                            statusBorderColor: Colors.transparent,
+                            primaryButtonText:
+                                rescheduledByParent
+                                    ? 'RESCHEDULE'
+                                    : 'VIEW DETAILS',
+                            secondaryButtonText:
+                                rescheduledByParent ? 'VIEW DETAILS' : null,
+                            showChatButton: true,
+                            showMoreMenu: rescheduledByParent,
+                            isPrimaryButtonEnabled: true,
+                            moreMenuWidget:
+                                rescheduledByParent
+                                    ? _buildPopupMenu(
+                                      appointment['_id'] ?? '',
+                                      index,
+                                    )
+                                    : null,
+                            popupController:
+                                rescheduledByParent &&
+                                        index < _controllers.length
+                                    ? _controllers[index]
+                                    : null,
+                            onPrimaryButtonPressed: () {
+                              if (rescheduledByParent) {
+                                // Show reschedule screen if rescheduled by parent
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => ReschedulingScreen(
+                                          appointmentId:
+                                              appointment['_id'] ?? '',
+                                          appointmentDate:
+                                              appointment['appointment_start_date'] ??
+                                              '',
+                                          appointmentStartTime:
+                                              appointment['appointment_start_date'] ??
+                                              '',
+                                          appointmentEndTime:
+                                              appointment['appointment_end_date'] ??
+                                              '',
+                                          userType: 'parent',
+                                        ),
                                   ),
-                            ),
-                          );
-                        },
-                        onSecondaryButtonPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder:
-                                  (context) => AppointmentOverview(
-                                    appointmentId: appointment['_id'] ?? '',
+                                );
+                              } else {
+                                // Show appointment details if rescheduled by sitter
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => SitterAppointmentOverview(
+                                          appointmentId:
+                                              appointment['_id'] ?? '',
+                                          userType: 'plant_parent',
+                                          showAcceptRejectButtons: false,
+                                        ),
                                   ),
-                            ),
-                          );
-                        },
-                        onChatButtonPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder:
-                                  (context) =>
-                                      MainScreen(userType: '', initialIndex: 3),
-                            ),
+                                );
+                              }
+                            },
+                            onSecondaryButtonPressed:
+                                rescheduledByParent
+                                    ? () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) => AppointmentOverview(
+                                                appointmentId:
+                                                    appointment['_id'] ?? '',
+                                              ),
+                                        ),
+                                      );
+                                    }
+                                    : null,
+                            onChatButtonPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => MainScreen(
+                                        userType: '',
+                                        initialIndex: 3,
+                                      ),
+                                ),
+                              );
+                            },
                           );
                         },
                       ),

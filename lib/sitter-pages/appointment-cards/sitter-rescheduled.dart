@@ -41,6 +41,7 @@ class _SitterRescheduledAppointmentsState
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
+      print(data);
       setState(() {
         rescheduledAppointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
@@ -108,35 +109,81 @@ class _SitterRescheduledAppointmentsState
                         appointment['plant_parent'];
                   }
 
-                  return AppointmentCardWidget(
-                    appointment: cardAppointment,
-                    statusText: 'RESCHEDULED',
-                    statusColor: Colors.blue[700],
-                    statusBackgroundColor: Colors.blue[100],
-                    statusBorderColor: Colors.blue[300],
-                    primaryButtonText: 'VIEW DETAILS',
-                    showChatButton: true,
-                    showMoreMenu: false,
-                    isPrimaryButtonEnabled: true,
-                    onPrimaryButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => SitterAppointmentOverview(
-                                showAcceptRejectButtons: true,
-                                appointmentId: appointment['_id'],
-                                userType: 'plant_sitter',
+                  return Builder(
+                    builder: (context) {
+                      // Check who rescheduled the appointment
+                      bool rescheduledBySitter =
+                          appointment['appointment_slots']['rescheduled_by'] ==
+                          'plant_sitter';
+
+                      return AppointmentCardWidget(
+                        appointment: cardAppointment,
+                        statusText: 'RESCHEDULED',
+                        statusColor: Colors.blue[700],
+                        statusBackgroundColor: Colors.blue[100],
+                        statusBorderColor: Colors.blue[300],
+                        primaryButtonText:
+                            rescheduledBySitter ? 'RESCHEDULE' : 'VIEW DETAILS',
+                        secondaryButtonText:
+                            rescheduledBySitter ? 'VIEW DETAILS' : null,
+                        showChatButton: true,
+                        showMoreMenu: false,
+                        isPrimaryButtonEnabled: true,
+                        onPrimaryButtonPressed: () {
+                          if (rescheduledBySitter) {
+                            // Show reschedule screen if rescheduled by sitter
+                            // Note: You may need to create a sitter version of ReschedulingScreen
+                            // For now, navigating to appointment overview
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => SitterAppointmentOverview(
+                                      showAcceptRejectButtons: true,
+                                      appointmentId: appointment['_id'],
+                                      userType: 'plant_sitter',
+                                    ),
                               ),
-                        ),
-                      );
-                    },
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  MainScreen(userType: '', initialIndex: 3),
-                        ),
+                            );
+                          } else {
+                            // Show appointment details if rescheduled by parent
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder:
+                                    (context) => SitterAppointmentOverview(
+                                      showAcceptRejectButtons: true,
+                                      appointmentId: appointment['_id'],
+                                      userType: 'plant_sitter',
+                                    ),
+                              ),
+                            );
+                          }
+                        },
+                        onSecondaryButtonPressed:
+                            rescheduledBySitter
+                                ? () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              SitterAppointmentOverview(
+                                                showAcceptRejectButtons: true,
+                                                appointmentId:
+                                                    appointment['_id'],
+                                                userType: 'plant_sitter',
+                                              ),
+                                    ),
+                                  );
+                                }
+                                : null,
+                        onChatButtonPressed: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      MainScreen(userType: '', initialIndex: 3),
+                            ),
+                          );
+                        },
                       );
                     },
                   );

@@ -134,7 +134,10 @@ class _SitterCompletedAppointmentState
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => DisputeScreen(),
+                                  builder:
+                                      (context) => DisputeScreen(
+                                        appointmentId: appointment['_id'],
+                                      ),
                                 ),
                               );
                             },

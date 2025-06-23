@@ -431,7 +431,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                           ? DateFormat('MMM d, yyyy').format(
                             DateTime.parse(
                               _appointmentData?['schedule']['startDate'],
-                            ),
+                            ).toLocal(),
                           )
                           : '',
                     ),
@@ -443,7 +443,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                       'Time',
                       _appointmentData?['schedule']['startDate'] != null &&
                               _appointmentData?['schedule']['endDate'] != null
-                          ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['endDate']))}"
+                          ? "${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['startDate']).toLocal())} - ${DateFormat('h:mm a').format(DateTime.parse(_appointmentData?['schedule']['endDate']).toLocal())}"
                           : '',
                     ),
                   ),

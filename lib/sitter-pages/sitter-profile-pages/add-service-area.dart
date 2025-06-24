@@ -30,6 +30,18 @@ class _AddServiceAreaState extends State<AddServiceArea>
   TextEditingController street2Controller = TextEditingController();
   TextEditingController addnewaddressController = TextEditingController();
 
+  // Focus nodes
+  FocusNode _addressNameFocus = FocusNode();
+  FocusNode _stateFocus = FocusNode();
+  FocusNode _cityFocus = FocusNode();
+  FocusNode _zipCodeFocus = FocusNode();
+  FocusNode _street1Focus = FocusNode();
+  FocusNode _street2Focus = FocusNode();
+  FocusNode _searchAddressFocus = FocusNode();
+
+  // Bottom sheet controller
+  late DraggableScrollableController _sheetController;
+
   // Animation Controllers
   late AnimationController _fadeController;
   late AnimationController _slideController;
@@ -149,6 +161,9 @@ class _AddServiceAreaState extends State<AddServiceArea>
   void initState() {
     super.initState();
 
+    // Initialize bottom sheet controller
+    _sheetController = DraggableScrollableController();
+
     // Initialize animations
     _fadeController = AnimationController(
       duration: Duration(milliseconds: 800),
@@ -170,6 +185,9 @@ class _AddServiceAreaState extends State<AddServiceArea>
       CurvedAnimation(parent: _slideController, curve: Curves.easeOutBack),
     );
 
+    // Setup focus listeners
+    _setupFocusListeners();
+
     if (widget.serviceAreaId != null) {
       _loadServiceArea(widget.serviceAreaId!);
     } else {
@@ -183,6 +201,31 @@ class _AddServiceAreaState extends State<AddServiceArea>
     });
   }
 
+  void _setupFocusListeners() {
+    List<FocusNode> focusNodes = [
+      _addressNameFocus,
+      _stateFocus,
+      _cityFocus,
+      _zipCodeFocus,
+      _street1Focus,
+      _street2Focus,
+      _searchAddressFocus,
+    ];
+
+    for (FocusNode focusNode in focusNodes) {
+      focusNode.addListener(() {
+        if (focusNode.hasFocus) {
+          // Expand bottom sheet when any input is focused
+          _sheetController.animateTo(
+            0.95,
+            duration: Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     _fadeController.dispose();
@@ -194,6 +237,16 @@ class _AddServiceAreaState extends State<AddServiceArea>
     zipCodeController.dispose();
     street1Controller.dispose();
     street2Controller.dispose();
+
+    // Dispose focus nodes
+    _addressNameFocus.dispose();
+    _stateFocus.dispose();
+    _cityFocus.dispose();
+    _zipCodeFocus.dispose();
+    _street1Focus.dispose();
+    _street2Focus.dispose();
+    _searchAddressFocus.dispose();
+
     super.dispose();
   }
 
@@ -717,6 +770,7 @@ class _AddServiceAreaState extends State<AddServiceArea>
                       maxChildSize: 0.95,
                       snap: true,
                       snapSizes: [0.35, 0.55, 0.95],
+                      controller: _sheetController,
                       builder: (context, scrollController) {
                         return SlideTransition(
                           position: _slideAnimation,
@@ -735,283 +789,327 @@ class _AddServiceAreaState extends State<AddServiceArea>
                                 ),
                               ],
                             ),
-                            child: Column(
-                              children: [
-                                // Handle bar - make it more prominent and draggable
-                                Container(
-                                  width: double.infinity,
-                                  padding: EdgeInsets.symmetric(vertical: 16),
-                                  child: Center(
-                                    child: Container(
-                                      width: 50,
-                                      height: 4,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.gray,
-                                        borderRadius: BorderRadius.circular(2),
+                            child: NotificationListener<ScrollNotification>(
+                              onNotification: (notification) {
+                                return false; // Allow the scroll to bubble up
+                              },
+                              child: CustomScrollView(
+                                controller: scrollController,
+                                slivers: [
+                                  // Handle bar - make it draggable
+                                  SliverToBoxAdapter(
+                                    child: GestureDetector(
+                                      onPanUpdate: (details) {
+                                        // Allow drag gestures to pass through to DraggableScrollableSheet
+                                      },
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 16,
+                                        ),
+                                        child: Center(
+                                          child: Container(
+                                            width: 50,
+                                            height: 4,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.gray,
+                                              borderRadius:
+                                                  BorderRadius.circular(2),
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                                // Header
-                                Container(
-                                  padding: EdgeInsets.fromLTRB(24, 20, 24, 16),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.all(10),
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              AppColors.lightGreen,
-                                              AppColors.mediumGreen,
+                                  // Header - make it draggable
+                                  SliverToBoxAdapter(
+                                    child: GestureDetector(
+                                      onPanUpdate: (details) {
+                                        // Allow drag gestures to pass through to DraggableScrollableSheet
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.fromLTRB(
+                                          24,
+                                          20,
+                                          24,
+                                          16,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding: EdgeInsets.all(10),
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  colors: [
+                                                    AppColors.lightGreen,
+                                                    AppColors.mediumGreen,
+                                                  ],
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: AppColors.lightGreen
+                                                        .withOpacity(0.3),
+                                                    blurRadius: 8,
+                                                    offset: Offset(0, 3),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Icon(
+                                                widget.serviceAreaId != null
+                                                    ? Icons.edit_location
+                                                    : Icons.add_location,
+                                                color: Colors.white,
+                                                size: 22,
+                                              ),
+                                            ),
+                                            SizedBox(width: 16),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    widget.serviceAreaId != null
+                                                        ? "Edit Service Area"
+                                                        : "Add Service Area",
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                      fontFamily:
+                                                          'Unbounded-Bold',
+                                                      color:
+                                                          AppColors.darkGreen,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 4),
+                                                  Text(
+                                                    "Configure your service location and coverage area",
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      fontFamily:
+                                                          'Outfit-Regular',
+                                                      color: AppColors.gray,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // Content
+                                  SliverToBoxAdapter(
+                                    child: Padding(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.06,
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildFieldLabel(
+                                            'Service Area Name',
+                                            true,
+                                          ),
+                                          SizedBox(height: 8),
+                                          CustomTextInput(
+                                            controller: addressnameController,
+                                            focusNode: _addressNameFocus,
+                                            placeholder:
+                                                'Enter service area name (e.g. Home, Office)',
+                                            maxLines: 1,
+                                            keyboardType: TextInputType.text,
+                                            hasError: _addressNameError != null,
+                                            errorText: _addressNameError,
+                                            onChanged: (value) {
+                                              _validateAddressName(value);
+                                            },
+                                          ),
+                                          SizedBox(height: screenHeight * 0.02),
+                                          Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    _buildFieldLabel(
+                                                      'State',
+                                                      true,
+                                                    ),
+                                                    SizedBox(height: 8),
+                                                    CustomTextInput(
+                                                      controller:
+                                                          stateController,
+                                                      focusNode: _stateFocus,
+                                                      placeholder:
+                                                          'Enter state',
+                                                      maxLines: 1,
+                                                      keyboardType:
+                                                          TextInputType.text,
+                                                      hasError:
+                                                          _stateError != null,
+                                                      errorText: _stateError,
+                                                      onChanged: (value) {
+                                                        _validateState(value);
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              SizedBox(
+                                                width: screenWidth * 0.03,
+                                              ),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    _buildFieldLabel(
+                                                      'City',
+                                                      true,
+                                                    ),
+                                                    SizedBox(height: 8),
+                                                    CustomTextInput(
+                                                      controller:
+                                                          cityController,
+                                                      focusNode: _cityFocus,
+                                                      placeholder: 'Enter city',
+                                                      maxLines: 1,
+                                                      keyboardType:
+                                                          TextInputType.text,
+                                                      hasError:
+                                                          _cityError != null,
+                                                      errorText: _cityError,
+                                                      onChanged: (value) {
+                                                        _validateCity(value);
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
                                             ],
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            12,
+                                          SizedBox(height: screenHeight * 0.02),
+                                          _buildFieldLabel('Zip Code', true),
+                                          SizedBox(height: 8),
+                                          CustomTextInput(
+                                            controller: zipCodeController,
+                                            focusNode: _zipCodeFocus,
+                                            placeholder: 'Enter zip code',
+                                            maxLines: 1,
+                                            keyboardType: TextInputType.number,
+                                            inputFormatters: [
+                                              LengthLimitingTextInputFormatter(
+                                                5,
+                                              ),
+                                            ],
+                                            hasError: _zipCodeError != null,
+                                            errorText: _zipCodeError,
+                                            onChanged: (value) {
+                                              _validateZipCode(value);
+                                            },
                                           ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: AppColors.lightGreen
-                                                  .withOpacity(0.3),
-                                              blurRadius: 8,
-                                              offset: Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Icon(
-                                          widget.serviceAreaId != null
-                                              ? Icons.edit_location
-                                              : Icons.add_location,
-                                          color: Colors.white,
-                                          size: 22,
-                                        ),
-                                      ),
-                                      SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              widget.serviceAreaId != null
-                                                  ? "Edit Service Area"
-                                                  : "Add Service Area",
-                                              style: TextStyle(
-                                                fontSize: 18,
-                                                fontFamily: 'Unbounded-Bold',
-                                                color: AppColors.darkGreen,
-                                              ),
-                                            ),
-                                            SizedBox(height: 4),
-                                            Text(
-                                              "Configure your service location and coverage area",
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                fontFamily: 'Outfit-Regular',
-                                                color: AppColors.gray,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Content
-                                Expanded(
-                                  child: SingleChildScrollView(
-                                    controller: scrollController,
-                                    physics: ClampingScrollPhysics(),
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.06,
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        _buildFieldLabel(
-                                          'Service Area Name',
-                                          true,
-                                        ),
-                                        SizedBox(height: 8),
-                                        CustomTextInput(
-                                          controller: addressnameController,
-                                          placeholder:
-                                              'Enter service area name (e.g. Home, Office)',
-                                          maxLines: 1,
-                                          keyboardType: TextInputType.text,
-                                          hasError: _addressNameError != null,
-                                          errorText: _addressNameError,
-                                          onChanged: (value) {
-                                            _validateAddressName(value);
-                                          },
-                                        ),
-                                        SizedBox(height: screenHeight * 0.02),
-                                        Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  _buildFieldLabel(
-                                                    'State',
-                                                    true,
-                                                  ),
-                                                  SizedBox(height: 8),
-                                                  CustomTextInput(
-                                                    controller: stateController,
-                                                    placeholder: 'Enter state',
-                                                    maxLines: 1,
-                                                    keyboardType:
-                                                        TextInputType.text,
-                                                    hasError:
-                                                        _stateError != null,
-                                                    errorText: _stateError,
-                                                    onChanged: (value) {
-                                                      _validateState(value);
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                            SizedBox(width: screenWidth * 0.03),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  _buildFieldLabel(
-                                                    'City',
-                                                    true,
-                                                  ),
-                                                  SizedBox(height: 8),
-                                                  CustomTextInput(
-                                                    controller: cityController,
-                                                    placeholder: 'Enter city',
-                                                    maxLines: 1,
-                                                    keyboardType:
-                                                        TextInputType.text,
-                                                    hasError:
-                                                        _cityError != null,
-                                                    errorText: _cityError,
-                                                    onChanged: (value) {
-                                                      _validateCity(value);
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        SizedBox(height: screenHeight * 0.02),
-                                        _buildFieldLabel('Zip Code', true),
-                                        SizedBox(height: 8),
-                                        CustomTextInput(
-                                          controller: zipCodeController,
-                                          placeholder: 'Enter zip code',
-                                          maxLines: 1,
-                                          keyboardType: TextInputType.number,
-                                          inputFormatters: [
-                                            LengthLimitingTextInputFormatter(5),
-                                          ],
-                                          hasError: _zipCodeError != null,
-                                          errorText: _zipCodeError,
-                                          onChanged: (value) {
-                                            _validateZipCode(value);
-                                          },
-                                        ),
-                                        SizedBox(height: screenHeight * 0.02),
-                                        _buildFieldLabel(
-                                          'Street Address 1',
-                                          true,
-                                        ),
-                                        SizedBox(height: 8),
-                                        CustomTextInput(
-                                          controller: street1Controller,
-                                          placeholder: 'Enter street address',
-                                          maxLines: 1,
-                                          keyboardType: TextInputType.text,
-                                          hasError: _street1Error != null,
-                                          errorText: _street1Error,
-                                          onChanged: (value) {
-                                            _validateStreet1(value);
-                                          },
-                                        ),
-                                        SizedBox(height: screenHeight * 0.02),
-                                        _buildFieldLabel(
-                                          'Street Address 2',
-                                          false,
-                                        ),
-                                        SizedBox(height: 8),
-                                        CustomTextInput(
-                                          controller: street2Controller,
-                                          placeholder:
-                                              'Enter additional address info (optional)',
-                                          maxLines: 1,
-                                          keyboardType: TextInputType.text,
-                                        ),
-                                        SizedBox(height: screenHeight * 0.02),
-                                        _buildFieldLabel(
-                                          'Search Address',
-                                          true,
-                                        ),
-                                        SizedBox(height: 8),
-                                        CustomTextInput(
-                                          controller: addnewaddressController,
-                                          placeholder:
-                                              'Search and select service area address',
-                                          maxLines: 1,
-                                          keyboardType:
-                                              TextInputType.streetAddress,
-                                          hasError:
-                                              addnewaddressController
-                                                  .text
-                                                  .isEmpty,
-                                          errorText:
-                                              addnewaddressController
-                                                      .text
-                                                      .isEmpty
-                                                  ? 'Address is required'
-                                                  : null,
-                                          onChanged: (value) {
-                                            _searchAddress(value);
-                                          },
-                                        ),
-                                        SizedBox(height: screenHeight * 0.025),
-                                        _buildRadiusSlider(
-                                          screenWidth,
-                                          screenHeight,
-                                        ),
-                                        SizedBox(height: screenHeight * 0.03),
-                                        CustomButton(
-                                          text:
-                                              widget.serviceAreaId != null
-                                                  ? 'UPDATE SERVICE AREA'
-                                                  : 'ADD SERVICE AREA',
-                                          isLoading: _isLoading,
-                                          onPressed: () async {
-                                            if (_validateAllFields() &&
+                                          SizedBox(height: screenHeight * 0.02),
+                                          _buildFieldLabel(
+                                            'Street Address 1',
+                                            true,
+                                          ),
+                                          SizedBox(height: 8),
+                                          CustomTextInput(
+                                            controller: street1Controller,
+                                            focusNode: _street1Focus,
+                                            placeholder: 'Enter street address',
+                                            maxLines: 1,
+                                            keyboardType: TextInputType.text,
+                                            hasError: _street1Error != null,
+                                            errorText: _street1Error,
+                                            onChanged: (value) {
+                                              _validateStreet1(value);
+                                            },
+                                          ),
+                                          SizedBox(height: screenHeight * 0.02),
+                                          _buildFieldLabel(
+                                            'Street Address 2',
+                                            false,
+                                          ),
+                                          SizedBox(height: 8),
+                                          CustomTextInput(
+                                            controller: street2Controller,
+                                            focusNode: _street2Focus,
+                                            placeholder:
+                                                'Enter additional address info (optional)',
+                                            maxLines: 1,
+                                            keyboardType: TextInputType.text,
+                                          ),
+                                          SizedBox(height: screenHeight * 0.02),
+                                          _buildFieldLabel(
+                                            'Search Address',
+                                            true,
+                                          ),
+                                          SizedBox(height: 8),
+                                          CustomTextInput(
+                                            controller: addnewaddressController,
+                                            focusNode: _searchAddressFocus,
+                                            placeholder:
+                                                'Search and select service area address',
+                                            maxLines: 1,
+                                            keyboardType:
+                                                TextInputType.streetAddress,
+                                            hasError:
                                                 addnewaddressController
                                                     .text
-                                                    .isNotEmpty &&
-                                                _selectedPosition != null) {
-                                              await _saveServiceArea();
-                                            } else {
-                                              _showErrorSnackBar(
-                                                'Please fill all required fields correctly.',
-                                              );
-                                            }
-                                          },
-                                        ),
-                                        SizedBox(height: screenHeight * 0.03),
-                                      ],
+                                                    .isEmpty,
+                                            errorText:
+                                                addnewaddressController
+                                                        .text
+                                                        .isEmpty
+                                                    ? 'Address is required'
+                                                    : null,
+                                            onChanged: (value) {
+                                              _searchAddress(value);
+                                            },
+                                          ),
+                                          SizedBox(
+                                            height: screenHeight * 0.025,
+                                          ),
+                                          _buildRadiusSlider(
+                                            screenWidth,
+                                            screenHeight,
+                                          ),
+                                          SizedBox(height: screenHeight * 0.03),
+                                          CustomButton(
+                                            text:
+                                                widget.serviceAreaId != null
+                                                    ? 'UPDATE SERVICE AREA'
+                                                    : 'ADD SERVICE AREA',
+                                            isLoading: _isLoading,
+                                            onPressed: () async {
+                                              if (_validateAllFields() &&
+                                                  addnewaddressController
+                                                      .text
+                                                      .isNotEmpty &&
+                                                  _selectedPosition != null) {
+                                                await _saveServiceArea();
+                                              } else {
+                                                _showErrorSnackBar(
+                                                  'Please fill all required fields correctly.',
+                                                );
+                                              }
+                                            },
+                                          ),
+                                          SizedBox(height: screenHeight * 0.03),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         );

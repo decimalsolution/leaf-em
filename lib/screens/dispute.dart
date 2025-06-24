@@ -831,7 +831,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        Icons.cloud_upload_outlined,
+                        Icons.file_upload_rounded,
                         size: 28,
                         color: AppColors.primaryButton,
                       ),
@@ -920,7 +920,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
           Row(
             children: [
               Icon(
-                Icons.image_outlined,
+                Icons.photo_library_rounded,
                 color: AppColors.primaryButton,
                 size: 20,
               ),
@@ -1093,7 +1093,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
           Row(
             children: [
               Icon(
-                Icons.lightbulb_outline,
+                Icons.tips_and_updates_rounded,
                 color: AppColors.primaryButton,
                 size: 20,
               ),
@@ -1122,7 +1122,11 @@ class _DisputeScreenState extends State<DisputeScreen> {
             ),
             child: Row(
               children: [
-                Icon(Icons.schedule, color: AppColors.gray, size: 16),
+                Icon(
+                  Icons.access_time_rounded,
+                  color: AppColors.gray,
+                  size: 16,
+                ),
                 SizedBox(width: 6),
                 Text(
                   'Expected response time: 2-3 business days',
@@ -1203,196 +1207,425 @@ class _DisputeScreenState extends State<DisputeScreen> {
         shadowColor: Colors.black12,
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Tips Section
-                    _buildTipsSection(),
-                    SizedBox(height: screenHeight * 0.024),
-
-                    // Category Section
-                    _buildSectionTitle('DISPUTE CATEGORY', isRequired: true),
-                    _buildHelpText(
-                      'Select the category that best describes your issue',
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    _buildCategoryDropdown(),
-                    SizedBox(height: screenHeight * 0.024),
-
-                    // Title Section
-                    _buildSectionTitle('DISPUTE TITLE', isRequired: true),
-                    _buildHelpText(
-                      'Brief summary of the issue (e.g., "Plant damage during service")',
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    CustomTextInput(
-                      placeholder: 'Brief summary of your issue',
-                      keyboardType: TextInputType.text,
-                      maxLines: 1,
-                      controller: _titleController,
-                      hasError: _titleError != null,
-                      errorText: _titleError,
-                    ),
-                    SizedBox(height: screenHeight * 0.024),
-
-                    // Reason Section
-                    _buildSectionTitle(
-                      'DETAILED DESCRIPTION',
-                      isRequired: true,
-                    ),
-                    _buildHelpText(
-                      'Provide a thorough explanation of what happened',
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    _buildReasonField(),
-                    SizedBox(height: screenHeight * 0.024),
-
-                    // Upload Section
-                    _buildSectionTitle('EVIDENCE/PHOTOS', isRequired: true),
-                    _buildHelpText(
-                      'Upload photos, screenshots, or documents that support your dispute',
-                    ),
-                    SizedBox(height: screenHeight * 0.01),
-                    _buildUploadSection(),
-
-                    // Uploaded Images Section
-                    if (_images.isNotEmpty) ...[
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(screenWidth * 0.04),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Tips Section
+                      _buildTipsSection(),
                       SizedBox(height: screenHeight * 0.024),
-                      _buildUploadedImages(),
-                    ],
 
-                    SizedBox(height: screenHeight * 0.024),
+                      // Category Section
+                      _buildSectionTitle('DISPUTE CATEGORY', isRequired: true),
+                      _buildHelpText(
+                        'Select the category that best describes your issue',
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      _buildCategoryDropdown(),
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Title Section
+                      _buildSectionTitle('DISPUTE TITLE', isRequired: true),
+                      _buildHelpText(
+                        'Brief summary of the issue (e.g., "Plant damage during service")',
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      CustomTextInput(
+                        placeholder: 'Brief summary of your issue',
+                        keyboardType: TextInputType.text,
+                        maxLines: 1,
+                        controller: _titleController,
+                        hasError: _titleError != null,
+                        errorText: _titleError,
+                        applyConstraints: false,
+                      ),
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Reason Section
+                      _buildSectionTitle(
+                        'DETAILED DESCRIPTION',
+                        isRequired: true,
+                      ),
+                      _buildHelpText(
+                        'Provide a thorough explanation of what happened',
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      _buildReasonField(),
+                      SizedBox(height: screenHeight * 0.024),
+
+                      // Upload Section
+                      _buildSectionTitle('EVIDENCE/PHOTOS', isRequired: true),
+                      _buildHelpText(
+                        'Upload photos, screenshots, or documents that support your dispute',
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      _buildUploadSection(),
+
+                      // Uploaded Images Section
+                      if (_images.isNotEmpty) ...[
+                        SizedBox(height: screenHeight * 0.024),
+                        _buildUploadedImages(),
+                      ],
+
+                      SizedBox(height: screenHeight * 0.024),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Bottom Section
+              Container(
+                padding: EdgeInsets.all(screenWidth * 0.04),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 4,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.info_rounded,
+                          size: 16,
+                          color: AppColors.gray,
+                        ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'All fields marked with * are required',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.gray,
+                              fontFamily: 'Outfit-Regular',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 12),
+                    CustomButton(
+                      text: _isSubmitting ? 'SUBMITTING...' : 'SUBMIT DISPUTE',
+                      onPressed:
+                          _isSubmitting
+                              ? null
+                              : () {
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (BuildContext context) {
+                                    return Dialog(
+                                      backgroundColor: Colors.transparent,
+                                      child: Container(
+                                        width: screenWidth * 0.85,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(
+                                            20,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withOpacity(
+                                                0.2,
+                                              ),
+                                              blurRadius: 20,
+                                              offset: Offset(0, 10),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            // Header with icon
+                                            Container(
+                                              padding: EdgeInsets.all(24),
+                                              child: Column(
+                                                children: [
+                                                  Container(
+                                                    width: 64,
+                                                    height: 64,
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors
+                                                          .primaryButton
+                                                          .withOpacity(0.1),
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    child: Icon(
+                                                      Icons.gavel_rounded,
+                                                      color:
+                                                          AppColors
+                                                              .primaryButton,
+                                                      size: 32,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 16),
+                                                  Text(
+                                                    'Submit Dispute',
+                                                    style: TextStyle(
+                                                      color:
+                                                          AppColors.darkGreen,
+                                                      fontSize: 22,
+                                                      fontFamily:
+                                                          'Outfit-SemiBold',
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+
+                                            // Content
+                                            Container(
+                                              padding: EdgeInsets.symmetric(
+                                                horizontal: 24,
+                                              ),
+                                              child: Column(
+                                                children: [
+                                                  Text(
+                                                    'Are you ready to submit your dispute?',
+                                                    style: TextStyle(
+                                                      fontFamily:
+                                                          'Outfit-Medium',
+                                                      fontSize: 16,
+                                                      color:
+                                                          AppColors.darkGreen,
+                                                    ),
+                                                    textAlign: TextAlign.center,
+                                                  ),
+                                                  SizedBox(height: 16),
+                                                  Container(
+                                                    padding: EdgeInsets.all(16),
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors
+                                                          .lightGreen
+                                                          .withOpacity(0.1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: AppColors
+                                                            .lightGreen
+                                                            .withOpacity(0.3),
+                                                        width: 1,
+                                                      ),
+                                                    ),
+                                                    child: Column(
+                                                      children: [
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              Icons
+                                                                  .mark_email_read_rounded,
+                                                              color:
+                                                                  AppColors
+                                                                      .primaryButton,
+                                                              size: 20,
+                                                            ),
+                                                            SizedBox(width: 8),
+                                                            Expanded(
+                                                              child: Text(
+                                                                'Confirmation email will be sent',
+                                                                style: TextStyle(
+                                                                  fontSize: 12,
+                                                                  color:
+                                                                      AppColors
+                                                                          .darkGreen,
+                                                                  fontFamily:
+                                                                      'Outfit-Regular',
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        SizedBox(height: 8),
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              Icons
+                                                                  .timeline_rounded,
+                                                              color:
+                                                                  AppColors
+                                                                      .primaryButton,
+                                                              size: 20,
+                                                            ),
+                                                            SizedBox(width: 8),
+                                                            Expanded(
+                                                              child: Text(
+                                                                'Track progress in your account',
+                                                                style: TextStyle(
+                                                                  fontSize: 12,
+                                                                  color:
+                                                                      AppColors
+                                                                          .darkGreen,
+                                                                  fontFamily:
+                                                                      'Outfit-Regular',
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        SizedBox(height: 8),
+                                                        Row(
+                                                          children: [
+                                                            Icon(
+                                                              Icons
+                                                                  .access_time_rounded,
+                                                              color:
+                                                                  AppColors
+                                                                      .primaryButton,
+                                                              size: 20,
+                                                            ),
+                                                            SizedBox(width: 8),
+                                                            Expanded(
+                                                              child: Text(
+                                                                'Response within 2-3 business days',
+                                                                style: TextStyle(
+                                                                  fontSize: 12,
+                                                                  color:
+                                                                      AppColors
+                                                                          .darkGreen,
+                                                                  fontFamily:
+                                                                      'Outfit-Regular',
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+
+                                            // Action buttons
+                                            Container(
+                                              padding: EdgeInsets.only(
+                                                left: 20,
+                                                right: 20,
+                                                bottom: 24,
+                                                top: 16,
+                                              ),
+                                              child: Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: SizedBox(
+                                                      height: 48,
+                                                      child: OutlinedButton(
+                                                        onPressed:
+                                                            () =>
+                                                                Navigator.of(
+                                                                  context,
+                                                                ).pop(),
+                                                        style: OutlinedButton.styleFrom(
+                                                          side: BorderSide(
+                                                            color: AppColors
+                                                                .gray
+                                                                .withOpacity(
+                                                                  0.3,
+                                                                ),
+                                                            width: 1.5,
+                                                          ),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          'Review',
+                                                          style: TextStyle(
+                                                            color:
+                                                                AppColors.gray,
+                                                            fontFamily:
+                                                                'Outfit-Medium',
+                                                            fontSize: 15,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: SizedBox(
+                                                      height: 48,
+                                                      child: ElevatedButton(
+                                                        onPressed: () {
+                                                          Navigator.of(
+                                                            context,
+                                                          ).pop();
+                                                          _submitDispute();
+                                                        },
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              AppColors
+                                                                  .primaryButton,
+                                                          foregroundColor:
+                                                              Colors.white,
+                                                          elevation: 0,
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: FittedBox(
+                                                          child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              Icon(
+                                                                Icons
+                                                                    .check_rounded,
+                                                                size: 16,
+                                                              ),
+                                                              SizedBox(
+                                                                width: 4,
+                                                              ),
+                                                              Text(
+                                                                'Submit',
+                                                                style: TextStyle(
+                                                                  fontFamily:
+                                                                      'Outfit-Medium',
+                                                                  fontSize: 15,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                    ),
                   ],
                 ),
               ),
-            ),
-
-            // Bottom Section
-            Container(
-              padding: EdgeInsets.all(screenWidth * 0.04),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 4,
-                    offset: Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.info_outline, size: 16, color: AppColors.gray),
-                      SizedBox(width: 6),
-                      Expanded(
-                        child: Text(
-                          'All fields marked with * are required',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.gray,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 12),
-                  CustomButton(
-                    text: _isSubmitting ? 'SUBMITTING...' : 'SUBMIT DISPUTE',
-                    onPressed:
-                        _isSubmitting
-                            ? null
-                            : () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    title: Text(
-                                      'Confirm Submission',
-                                      style: TextStyle(
-                                        color: AppColors.darkGreen,
-                                        fontSize: 20,
-                                        fontFamily: 'Outfit-Medium',
-                                      ),
-                                    ),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Are you sure you want to submit this dispute?',
-                                          style: TextStyle(
-                                            fontFamily: 'Outfit-Regular',
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                        SizedBox(height: 12),
-                                        Container(
-                                          padding: EdgeInsets.all(8),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.neutralBeige
-                                                .withOpacity(0.5),
-                                            borderRadius: BorderRadius.circular(
-                                              8,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            'You will receive a confirmation email and can track the status in your account.',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: AppColors.gray,
-                                              fontFamily: 'Outfit-Regular',
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed:
-                                            () => Navigator.of(context).pop(),
-                                        child: Text(
-                                          'Cancel',
-                                          style: TextStyle(
-                                            color: AppColors.gray,
-                                            fontFamily: 'Outfit-Medium',
-                                          ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Navigator.of(context).pop();
-                                          _submitDispute();
-                                        },
-                                        child: Text(
-                                          'Submit',
-                                          style: TextStyle(
-                                            color: AppColors.darkGreen,
-                                            fontFamily: 'Outfit-Medium',
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
-                              );
-                            },
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

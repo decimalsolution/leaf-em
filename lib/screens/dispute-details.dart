@@ -3,15 +3,19 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/dispute_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/image_gallery_modal.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class DisputeDetails extends StatefulWidget {
   final String disputeId;
   final String userType;
+  final String userId;
 
   const DisputeDetails({
     super.key,
     required this.disputeId,
     required this.userType,
+    required this.userId,
   });
 
   @override
@@ -26,6 +30,11 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   final DisputeService _disputeService = DisputeService();
   final TextEditingController _responseController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final ScrollController _scrollController = ScrollController();
+  final GlobalKey _responseFormKey = GlobalKey();
+  final FocusNode _responseFocusNode = FocusNode();
+  final ImagePicker _imagePicker = ImagePicker();
+  List<XFile> _selectedImages = [];
 
   @override
   void initState() {
@@ -36,6 +45,8 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   @override
   void dispose() {
     _responseController.dispose();
+    _scrollController.dispose();
+    _responseFocusNode.dispose();
     super.dispose();
   }
 
@@ -47,15 +58,6 @@ class _DisputeDetailsState extends State<DisputeDetails> {
 
     try {
       final result = await _disputeService.fetchDisputeById(widget.disputeId);
-
-      // Print the API response for debugging
-      print('=== DISPUTE DETAILS API RESPONSE ===');
-      print('Dispute ID: ${widget.disputeId}');
-      print('Success: ${result['success']}');
-      print('Message: ${result['message']}');
-      print('Data: ${result['data']}');
-      print('Raw response: $result');
-      print('====================================');
 
       if (result['success'] == true) {
         setState(() {
@@ -619,16 +621,105 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     }
   }
 
+  void _scrollToResponseForm() async {
+    setState(() {
+      isResponding = true;
+    });
+
+    // Wait for the widget to be built
+    await Future.delayed(Duration(milliseconds: 100));
+
+    // Find the render object of the response form
+    final context = _responseFormKey.currentContext;
+    if (context != null) {
+      // Get the render object
+      final RenderBox renderBox = context.findRenderObject() as RenderBox;
+      final position = renderBox.localToGlobal(Offset.zero);
+
+      // Calculate the scroll position (subtract some padding to show the form title)
+      final scrollPosition = _scrollController.offset + position.dy - 100;
+
+      // Animate to the position
+      await _scrollController.animateTo(
+        scrollPosition,
+        duration: Duration(milliseconds: 500),
+        curve: Curves.easeInOut,
+      );
+
+      // Focus the text field after scrolling
+      await Future.delayed(Duration(milliseconds: 100));
+      _responseFocusNode.requestFocus();
+    }
+  }
+
+  Future<void> _pickImages() async {
+    try {
+      final List<XFile> images = await _imagePicker.pickMultiImage(
+        imageQuality: 80,
+        maxWidth: 1200,
+        maxHeight: 1200,
+        limit: 5,
+      );
+
+      setState(() {
+        // Limit to 5 images total
+        if (_selectedImages.length + images.length <= 5) {
+          _selectedImages.addAll(images);
+        } else {
+          int remaining = 5 - _selectedImages.length;
+          if (remaining > 0) {
+            _selectedImages.addAll(images.take(remaining));
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Maximum 5 images allowed. Only first $remaining images were added.',
+                  style: TextStyle(fontFamily: 'Outfit-Medium'),
+                ),
+                backgroundColor: AppColors.coral,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            );
+          }
+        }
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Failed to pick images: $e',
+            style: TextStyle(fontFamily: 'Outfit-Medium'),
+          ),
+          backgroundColor: AppColors.coral,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
+  }
+
+  void _removeImage(int index) {
+    setState(() {
+      _selectedImages.removeAt(index);
+    });
+  }
+
   void _submitResponse() {
     if (_formKey.currentState!.validate()) {
       setState(() {
         isResponding = false;
       });
 
+      // Here you would typically upload the images and submit the response
+      // For now, we'll just show a success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Your response has been submitted successfully',
+            'Your response${_selectedImages.isNotEmpty ? ' with ${_selectedImages.length} attachment(s)' : ''} has been submitted successfully',
             style: TextStyle(fontFamily: 'Outfit-Medium'),
           ),
           backgroundColor: AppColors.darkGreen,
@@ -640,6 +731,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
       );
 
       _responseController.clear();
+      _selectedImages.clear();
     }
   }
 
@@ -939,7 +1031,12 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildComplaintSection() {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    // final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final String role =
+        isFiledAgainstMe
+            ? dispute?['raisedBy']?['role']
+            : dispute?['against']?['role'];
 
     return Container(
       margin: EdgeInsets.only(bottom: 20),
@@ -974,7 +1071,9 @@ class _DisputeDetailsState extends State<DisputeDetails> {
               ),
               SizedBox(width: 12),
               Text(
-                isSitter ? 'Parent\'s Complaint' : 'Your Complaint',
+                role == 'parent'
+                    ? 'Parent\'s Complaint'
+                    : 'Sitter\'s Complaint',
                 style: TextStyle(
                   fontSize: 18,
                   fontFamily: 'Outfit-Bold',
@@ -1198,6 +1297,155 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     );
   }
 
+  Widget _buildImageAttachmentSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Attachments',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            Text(
+              ' (Optional)',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit',
+                color: Colors.grey[500],
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8),
+        Text(
+          'Add images to support your response (max 5 images)',
+          style: TextStyle(
+            fontSize: 12,
+            fontFamily: 'Outfit',
+            color: Colors.grey[600],
+          ),
+        ),
+        SizedBox(height: 12),
+
+        // Add images button
+        GestureDetector(
+          onTap: _selectedImages.length < 5 ? _pickImages : null,
+          child: Container(
+            width: double.infinity,
+            height: 50,
+            decoration: BoxDecoration(
+              border: Border.all(
+                color:
+                    _selectedImages.length < 5
+                        ? AppColors.primaryButton.withOpacity(0.3)
+                        : Colors.grey[300]!,
+                style: BorderStyle.solid,
+              ),
+              borderRadius: BorderRadius.circular(12),
+              color:
+                  _selectedImages.length < 5
+                      ? AppColors.primaryButton.withOpacity(0.05)
+                      : Colors.grey[100],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color:
+                      _selectedImages.length < 5
+                          ? AppColors.primaryButton
+                          : Colors.grey[400],
+                  size: 20,
+                ),
+                SizedBox(width: 8),
+                Text(
+                  _selectedImages.length < 5
+                      ? 'Add Images (${_selectedImages.length}/5)'
+                      : 'Maximum images reached (5/5)',
+                  style: TextStyle(
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 14,
+                    color:
+                        _selectedImages.length < 5
+                            ? AppColors.primaryButton
+                            : Colors.grey[500],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Display selected images
+        if (_selectedImages.isNotEmpty) ...[
+          SizedBox(height: 16),
+          Container(
+            height: 100,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: _selectedImages.length,
+              itemBuilder: (context, index) {
+                final image = _selectedImages[index];
+                return Container(
+                  margin: EdgeInsets.only(right: 12),
+                  width: 100,
+                  height: 100,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.grey[300]!),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Stack(
+                      children: [
+                        // Image
+                        Container(
+                          width: double.infinity,
+                          height: double.infinity,
+                          child: Image.file(
+                            File(image.path),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        // Remove button
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: GestureDetector(
+                            onTap: () => _removeImage(index),
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: AppColors.coral,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.close,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildResponseForm() {
     final bool isSitter = widget.userType.toLowerCase().contains('sitter');
 
@@ -1209,6 +1457,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     }
 
     return Container(
+      key: _responseFormKey,
       margin: EdgeInsets.only(bottom: 20),
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -1273,6 +1522,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
               ),
               child: TextFormField(
                 controller: _responseController,
+                focusNode: _responseFocusNode,
                 maxLines: 6,
                 style: TextStyle(
                   fontFamily: 'Outfit',
@@ -1307,6 +1557,10 @@ class _DisputeDetailsState extends State<DisputeDetails> {
             ),
             SizedBox(height: 20),
 
+            // Image attachment section
+            _buildImageAttachmentSection(),
+            SizedBox(height: 20),
+
             Row(
               children: [
                 Expanded(
@@ -1316,6 +1570,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                         isResponding = false;
                       });
                       _responseController.clear();
+                      _selectedImages.clear();
                     },
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 16),
@@ -1360,7 +1615,8 @@ class _DisputeDetailsState extends State<DisputeDetails> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    // final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -1377,11 +1633,11 @@ class _DisputeDetailsState extends State<DisputeDetails> {
           style: TextStyle(
             color: Colors.white,
             fontSize: 20,
-            fontFamily: 'Outfit-Bold',
+            fontFamily: 'Unbounded-Bold',
             fontWeight: FontWeight.w700,
           ),
         ),
-        centerTitle: false,
+        centerTitle: true,
       ),
       body:
           isLoading
@@ -1447,6 +1703,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                 ),
               )
               : SingleChildScrollView(
+                controller: _scrollController,
                 padding: EdgeInsets.all(screenWidth * 0.05),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1464,7 +1721,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
           !isLoading &&
                   errorMessage == null &&
                   dispute != null &&
-                  isSitter &&
+                  isFiledAgainstMe &&
                   _getDisputeField('status') == 'pending' &&
                   _getDisputeField('response').isEmpty &&
                   !isResponding
@@ -1485,11 +1742,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: () {
-                        setState(() {
-                          isResponding = true;
-                        });
-                      },
+                      onPressed: _scrollToResponseForm,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primaryButton,
                         foregroundColor: Colors.white,

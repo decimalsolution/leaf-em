@@ -376,7 +376,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
             ),
             const SizedBox(width: 12),
             Text(
-              'Required Equipment',
+              'Parent Owned Equipment',
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Unbounded-Medium',
@@ -451,7 +451,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
         ),
         const SizedBox(height: 16),
         Text(
-          'No Additional Equipment Needed',
+          'Sitter Will Bring All Equipment',
           style: TextStyle(
             fontSize: 16,
             fontFamily: 'Outfit-SemiBold',
@@ -460,7 +460,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          'Your plant sitter has all the necessary tools and supplies for this service.',
+          'Since you don\'t have equipment available, your plant sitter will bring all the necessary tools and supplies for this service.',
           style: TextStyle(
             fontSize: 14,
             fontFamily: 'Outfit',

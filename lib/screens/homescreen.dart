@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 // ignore: depend_on_referenced_packages
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/notifications.dart';
-import 'package:leaf_em/tab-pages/plant-parent-section.dart';
-import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:leaf_em/utils/global_variables.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
-import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
-import 'package:leaf_em/bloc/user/user_event.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/tab-pages/plant-parent-section.dart';
+import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -38,12 +34,39 @@ class _HomescreenState extends State<Homescreen> {
   double _quizScore = 0.0;
   bool isPlantSitter = true;
   bool wasInitiallyParent = true;
+  bool _hasInitializedSetupProgress = false;
 
   @override
   void initState() {
     super.initState();
     isPlantSitter = widget.initialIsPlantSitter;
     wasInitiallyParent = !widget.initialIsPlantSitter;
+    // Fetch setup progress on initialization
+    _fetchSetupProgressOnInit();
+  }
+
+  Future<void> _fetchSetupProgressOnInit() async {
+    await _fetchAndStoreSetupProgress();
+  }
+
+  Future<void> _fetchAndStoreSetupProgress() async {
+    try {
+      final authService = AuthService();
+      final setupProgress = await authService.fetchSetupProgress();
+      print('Setup Progress: \n$setupProgress');
+
+      if (setupProgress['success'] == true && setupProgress['data'] != null) {
+        final steps = List<String>.from(
+          setupProgress['data']['completedSteps'] ?? setupProgress['data'],
+        );
+        if (mounted) {
+          context.read<SetupProgressCubit>().setCompletedSteps(steps);
+        }
+      }
+    } catch (e) {
+      print('Error fetching setup progress: $e');
+      // Continue without setup progress if there's an error
+    }
   }
 
   @override
@@ -59,6 +82,15 @@ class _HomescreenState extends State<Homescreen> {
           child: BlocBuilder<UserBloc, UserState>(
             builder: (context, state) {
               final user = state is UserLoaded ? state.user : null;
+
+              // Fetch setup progress when user is loaded (for app startup/login scenarios)
+              if (user != null && !_hasInitializedSetupProgress) {
+                _hasInitializedSetupProgress = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _fetchAndStoreSetupProgress();
+                });
+              }
+
               return SingleChildScrollView(
                 padding: EdgeInsets.all(screenWidth * 0.05),
                 child: Column(
@@ -299,20 +331,9 @@ class _HomescreenState extends State<Homescreen> {
         if (mounted) {
           context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
         }
-        // If new role is plant_sitter, fetch setup progress
-        // if (selectSitter) {
-        final setupProgress = await authService.fetchSetupProgress();
-        print('Setup Progress: \n$setupProgress');
-        // Store completed steps in global state
-        if (setupProgress['success'] == true && setupProgress['data'] != null) {
-          final steps = List<String>.from(
-            setupProgress['data']['completedSteps'] ?? setupProgress['data'],
-          );
-          if (mounted) {
-            context.read<SetupProgressCubit>().setCompletedSteps(steps);
-          }
-          // }
-        }
+
+        // Fetch setup progress after role switch
+        await _fetchAndStoreSetupProgress();
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

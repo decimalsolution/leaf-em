@@ -1,17 +1,13 @@
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/widgets/empty-state.dart';
-import 'package:intl/intl.dart';
 import 'package:leaf_em/widgets/appointment_card_widget.dart';
-import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -135,9 +131,10 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (_) => DisputeScreen(
-                                    appointmentId: appointment['_id'],
-                                  ),
+                                  builder:
+                                      (_) => DisputeScreen(
+                                        appointmentId: appointment['_id'],
+                                      ),
                                 ),
                               );
                             },

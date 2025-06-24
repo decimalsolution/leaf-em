@@ -4,6 +4,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class AddNewPlant extends StatefulWidget {
   const AddNewPlant({super.key});
@@ -179,15 +180,18 @@ class _AddNewPlantState extends State<AddNewPlant> {
               showWhenUnlinked: false,
               offset: Offset(0, size.height * 0.06),
               child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(size.width * 0.03),
+                elevation: 8,
+                borderRadius: BorderRadius.circular(16),
+                shadowColor: AppColors.darkGreen.withOpacity(0.3),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(size.width * 0.03),
-                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.darkGreen.withOpacity(0.1),
+                    ),
                   ),
-                  constraints: BoxConstraints(maxHeight: size.height * 0.2),
+                  constraints: BoxConstraints(maxHeight: size.height * 0.25),
                   child: ListView(
                     shrinkWrap: true,
                     padding: EdgeInsets.zero,
@@ -205,21 +209,22 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: size.width * 0.03,
-                                    vertical: size.height * 0.015,
+                                    horizontal: 20,
+                                    vertical: 16,
                                   ),
                                   decoration: BoxDecoration(
                                     color:
                                         selectedCategory == category
-                                            ? AppColors.mediumGreen.withOpacity(
+                                            ? AppColors.lightGreen.withOpacity(
                                               0.1,
                                             )
                                             : Colors.white,
                                     border: Border(
                                       bottom: BorderSide(
                                         color: AppColors.darkGreen.withOpacity(
-                                          0.2,
+                                          0.1,
                                         ),
+                                        width: 0.5,
                                       ),
                                     ),
                                   ),
@@ -229,9 +234,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                       color:
                                           selectedCategory == category
                                               ? AppColors.darkGreen
-                                              : Colors.black,
+                                              : AppColors.neutralGray,
                                       fontSize: 16,
                                       fontFamily: 'Outfit',
+                                      fontWeight:
+                                          selectedCategory == category
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
                                     ),
                                   ),
                                 ),
@@ -262,13 +271,16 @@ class _AddNewPlantState extends State<AddNewPlant> {
               showWhenUnlinked: false,
               offset: Offset(0, size.height * 0.06),
               child: Material(
-                elevation: 4,
-                borderRadius: BorderRadius.circular(size.width * 0.03),
+                elevation: 8,
+                borderRadius: BorderRadius.circular(16),
+                shadowColor: AppColors.darkGreen.withOpacity(0.3),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(size.width * 0.03),
-                    border: Border.all(color: AppColors.darkGreen),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.darkGreen.withOpacity(0.1),
+                    ),
                   ),
                   constraints: BoxConstraints(maxHeight: size.height * 0.2),
                   child: ListView(
@@ -288,21 +300,22 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: size.width * 0.03,
-                                    vertical: size.height * 0.015,
+                                    horizontal: 20,
+                                    vertical: 16,
                                   ),
                                   decoration: BoxDecoration(
                                     color:
                                         selectedAddress == address
-                                            ? AppColors.mediumGreen.withOpacity(
+                                            ? AppColors.lightGreen.withOpacity(
                                               0.1,
                                             )
                                             : Colors.white,
                                     border: Border(
                                       bottom: BorderSide(
                                         color: AppColors.darkGreen.withOpacity(
-                                          0.2,
+                                          0.1,
                                         ),
+                                        width: 0.5,
                                       ),
                                     ),
                                   ),
@@ -312,9 +325,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
                                       color:
                                           selectedAddress == address
                                               ? AppColors.darkGreen
-                                              : Colors.black,
+                                              : AppColors.neutralGray,
                                       fontSize: 16,
                                       fontFamily: 'Outfit',
+                                      fontWeight:
+                                          selectedAddress == address
+                                              ? FontWeight.w600
+                                              : FontWeight.w500,
                                     ),
                                   ),
                                 ),
@@ -334,7 +351,6 @@ class _AddNewPlantState extends State<AddNewPlant> {
   @override
   void dispose() {
     _removeOverlay();
-    // Remove listeners
     plantNameController.removeListener(() {});
     descriptionController.removeListener(() {});
     locationController.removeListener(() {});
@@ -353,27 +369,135 @@ class _AddNewPlantState extends State<AddNewPlant> {
     }
   }
 
+  void _showImagePicker() {
+    final size = MediaQuery.of(context).size;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: size.width * 0.05,
+                vertical: size.height * 0.03,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.gray.withOpacity(0.3),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.02),
+                  Text(
+                    'Select Image Source',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontFamily: 'Outfit-Bold',
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.03),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _buildImageSourceOption(
+                        'Camera',
+                        Icons.camera_alt,
+                        () => _pickImage(ImageSource.camera),
+                        size,
+                      ),
+                      _buildImageSourceOption(
+                        'Gallery',
+                        Icons.photo_library,
+                        () => _pickImage(ImageSource.gallery),
+                        size,
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: size.height * 0.02),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildImageSourceOption(
+    String title,
+    IconData icon,
+    VoidCallback onTap,
+    Size size,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: size.width * 0.35,
+        padding: EdgeInsets.symmetric(vertical: size.height * 0.025),
+        decoration: BoxDecoration(
+          color: AppColors.lightGreen.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.mediumGreen.withOpacity(0.3),
+            width: 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.mediumGreen,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: 28, color: Colors.white),
+            ),
+            SizedBox(height: 12),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.darkGreen,
         elevation: 0,
         title: Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () => Navigator.of(context).pop(),
             ),
             Text(
               'Add New Plant',
               style: TextStyle(
-                color: AppColors.mediumGreen,
+                color: Colors.white,
                 fontSize: 24,
                 fontFamily: 'Unbounded-Bold',
               ),
@@ -383,589 +507,24 @@ class _AddNewPlantState extends State<AddNewPlant> {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+          padding: EdgeInsets.all(size.width * 0.05),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: () {
-                  showModalBottomSheet<void>(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return SizedBox(
-                        height: size.height * 0.2,
-                        child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: IconButton(
-                                      onPressed:
-                                          () => _pickImage(ImageSource.camera),
-                                      icon: Icon(
-                                        Icons.camera,
-                                        size: size.width * 0.1,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: size.height * 0.01),
-                                  const Text(
-                                    'Camera',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black,
-                                      fontFamily: 'Outfit',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: IconButton(
-                                      onPressed:
-                                          () => _pickImage(ImageSource.gallery),
-                                      icon: Icon(
-                                        Icons.image,
-                                        size: size.width * 0.1,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: size.height * 0.01),
-                                  const Text(
-                                    'Gallery',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit',
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _image == null
-                        ? DottedBorder(
-                          borderType: BorderType.RRect,
-                          radius: const Radius.circular(12),
-                          dashPattern: const [8, 4],
-                          color: Colors.grey,
-                          strokeWidth: 2,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: size.height * 0.02,
-                              horizontal: size.width * 0.05,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(size.width * 0.03),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.grey[300],
-                                  ),
-                                  child: const Icon(
-                                    Icons.file_upload_outlined,
-                                    size: 28,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                SizedBox(width: size.width * 0.05),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text(
-                                      'Upload Plant Photo',
-                                      style: TextStyle(
-                                        fontSize: 18,
-                                        fontFamily: 'Outfit',
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    Row(
-                                      children: [
-                                        const Text(
-                                          "Choose from ",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            fontFamily: 'Outfit',
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                        const Text(
-                                          "gallery",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            decoration:
-                                                TextDecoration.underline,
-                                            fontFamily: 'Outfit',
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        )
-                        : Container(
-                          height: size.height * 0.2,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.mediumGreen,
-                              width: 2,
-                            ),
-                          ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
-                            child: Stack(
-                              children: [
-                                Image.file(
-                                  _image!,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.cover,
-                                ),
-                                Positioned(
-                                  right: 10,
-                                  top: 10,
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withOpacity(0.6),
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: IconButton(
-                                      icon: const Icon(
-                                        Icons.edit,
-                                        color: Colors.white,
-                                      ),
-                                      onPressed: () {
-                                        showModalBottomSheet<void>(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return SizedBox(
-                                              height: size.height * 0.2,
-                                              child: Center(
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceEvenly,
-                                                  children: [
-                                                    Column(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        Container(
-                                                          decoration:
-                                                              BoxDecoration(
-                                                                color:
-                                                                    Colors.red,
-                                                                shape:
-                                                                    BoxShape
-                                                                        .circle,
-                                                              ),
-                                                          child: IconButton(
-                                                            onPressed:
-                                                                () => _pickImage(
-                                                                  ImageSource
-                                                                      .camera,
-                                                                ),
-                                                            icon: Icon(
-                                                              Icons.camera,
-                                                              size:
-                                                                  size.width *
-                                                                  0.1,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          height:
-                                                              size.height *
-                                                              0.01,
-                                                        ),
-                                                        const Text(
-                                                          'Camera',
-                                                          style: TextStyle(
-                                                            fontSize: 18,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            color: Colors.black,
-                                                            fontFamily:
-                                                                'Outfit',
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    Column(
-                                                      mainAxisAlignment:
-                                                          MainAxisAlignment
-                                                              .center,
-                                                      children: [
-                                                        Container(
-                                                          decoration:
-                                                              BoxDecoration(
-                                                                color:
-                                                                    Colors.red,
-                                                                shape:
-                                                                    BoxShape
-                                                                        .circle,
-                                                              ),
-                                                          child: IconButton(
-                                                            onPressed:
-                                                                () => _pickImage(
-                                                                  ImageSource
-                                                                      .gallery,
-                                                                ),
-                                                            icon: Icon(
-                                                              Icons.image,
-                                                              size:
-                                                                  size.width *
-                                                                  0.1,
-                                                              color:
-                                                                  Colors.white,
-                                                            ),
-                                                          ),
-                                                        ),
-                                                        SizedBox(
-                                                          height:
-                                                              size.height *
-                                                              0.01,
-                                                        ),
-                                                        const Text(
-                                                          'Gallery',
-                                                          style: TextStyle(
-                                                            fontSize: 18,
-                                                            fontFamily:
-                                                                'Outfit',
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    if (imageError != null)
-                      Padding(
-                        padding: EdgeInsets.only(top: size.height * 0.005),
-                        child: Text(
-                          imageError!,
-                          style: TextStyle(
-                            color: AppColors.coral,
-                            fontSize: 14,
-                            fontFamily: 'Outfit',
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              SizedBox(height: size.height * 0.02),
-              buildTextField(
-                "Enter your Plant Name",
-                "e.g. Snake Plant",
-                plantNameController,
-              ),
-              Text(
-                'Select Plant Category',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'Outfit',
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              CompositedTransformTarget(
-                link: _categoryLayerLink,
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color:
-                          categoryError != null
-                              ? AppColors.coral
-                              : AppColors.darkGreen,
-                    ),
-                    borderRadius: BorderRadius.circular(size.width * 0.03),
-                    color: Colors.white,
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        isCategoryDropdownOpen = !isCategoryDropdownOpen;
-                        if (isCategoryDropdownOpen) {
-                          _showCategoryDropdown();
-                        } else {
-                          _removeOverlay();
-                        }
-                      });
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: size.width * 0.03,
-                        vertical: size.height * 0.015,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                selectedCategory ?? 'Select a Category',
-                                style: TextStyle(
-                                  color:
-                                      selectedCategory == null
-                                          ? AppColors.gray
-                                          : Colors.black,
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                              Icon(
-                                isCategoryDropdownOpen
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                color:
-                                    categoryError != null
-                                        ? AppColors.coral
-                                        : AppColors.darkGreen,
-                              ),
-                            ],
-                          ),
-                          if (categoryError != null)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: size.height * 0.005,
-                              ),
-                              child: Text(
-                                categoryError!,
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              buildTextArea(
-                "Description",
-                "Type your text here...",
-                descriptionController,
-              ),
-              Text(
-                'Add Plant Address',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'Outfit',
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              CompositedTransformTarget(
-                link: _addressLayerLink,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(
-                      color:
-                          addressError != null
-                              ? AppColors.coral
-                              : AppColors.darkGreen,
-                    ),
-                    borderRadius: BorderRadius.circular(size.width * 0.03),
-                  ),
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        isAddressDropdownOpen = !isAddressDropdownOpen;
-                        if (isAddressDropdownOpen) {
-                          _showAddressDropdown();
-                        } else {
-                          _removeOverlay();
-                        }
-                      });
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: size.width * 0.03,
-                        vertical: size.height * 0.015,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                selectedAddress ?? 'Select an Address',
-                                style: TextStyle(
-                                  color:
-                                      selectedAddress == null
-                                          ? AppColors.gray
-                                          : Colors.black,
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                              Icon(
-                                isAddressDropdownOpen
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                color:
-                                    addressError != null
-                                        ? AppColors.coral
-                                        : AppColors.darkGreen,
-                              ),
-                            ],
-                          ),
-                          if (addressError != null)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: size.height * 0.005,
-                              ),
-                              child: Text(
-                                addressError!,
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit',
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              buildTextField(
-                "Enter your Plant Location",
-                "e.g. Living Room",
-                locationController,
-              ),
-              buildTextArea(
-                "Enter Care Instructions",
-                "List your care instructions here...",
-                careInstructionsController,
-              ),
-              SizedBox(height: size.height * 0.01),
-              Row(
-                children: [
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        side: BorderSide(color: AppColors.mediumGreen),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            size.width * 0.03,
-                          ),
-                        ),
-                      ),
-                      child: Text(
-                        "CANCEL",
-                        style: TextStyle(
-                          color: AppColors.darkGreen,
-                          fontFamily: 'Outfit-Bold',
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: size.width * 0.05),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () {
-                        if (_validateForm()) {
-                          final newPlant = Plant(
-                            name:
-                                plantNameController.text.isNotEmpty
-                                    ? plantNameController.text
-                                    : "Unnamed Plant",
-                            description: descriptionController.text,
-                            location: locationController.text,
-                            address: selectedAddress ?? "Home",
-                            careInstructions: careInstructionsController.text,
-                            imagePath: _image?.path,
-                            category: selectedCategory,
-                          );
-                          Navigator.pop(context, newPlant);
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryButton,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            size.width * 0.03,
-                          ),
-                        ),
-                      ),
-                      child: const Text(
-                        "ADD PLANT",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontFamily: 'Outfit-Bold',
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // Image Upload Section
+              _buildImageUploadSection(size),
+              SizedBox(height: size.height * 0.025),
+
+              // Plant Information Card
+              _buildPlantInfoCard(size),
+              SizedBox(height: size.height * 0.025),
+
+              // Care Instructions Card
+              _buildCareInstructionsCard(size),
+              SizedBox(height: size.height * 0.04),
+
+              // Action Buttons
+              _buildActionButtons(size),
               SizedBox(height: size.height * 0.02),
             ],
           ),
@@ -974,189 +533,516 @@ class _AddNewPlantState extends State<AddNewPlant> {
     );
   }
 
-  Widget buildTextField(
-    String label,
-    String hint,
-    TextEditingController controller,
-  ) {
-    final size = MediaQuery.of(context).size;
-    String? errorText;
-    if (label == "Enter your Plant Name") {
-      errorText = plantNameError;
-    } else if (label == "Enter your Plant Location") {
-      errorText = locationError;
-    }
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: size.height * 0.015),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          SizedBox(height: size.height * 0.01),
-          TextField(
-            controller: controller,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      errorText != null ? AppColors.coral : AppColors.darkGreen,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              disabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      errorText != null ? AppColors.coral : AppColors.darkGreen,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      errorText != null ? AppColors.coral : AppColors.darkGreen,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.coral),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.coral),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              hintText: hint,
-              hintStyle: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit-Light',
-              ),
-              errorText: errorText,
-              errorStyle: TextStyle(
-                color: AppColors.coral,
-                fontSize: 14,
-                fontFamily: 'Outfit',
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                vertical: size.height * 0.02,
-                horizontal: size.width * 0.04,
-              ),
-            ),
-            onChanged: (value) {
-              if (label == "Enter your Plant Name") {
-                _validatePlantName();
-              } else if (label == "Enter your Plant Location") {
-                _validateLocation();
-              }
-            },
+  Widget _buildImageUploadSection(Size size) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.1),
+            blurRadius: 15,
+            offset: Offset(0, 8),
           ),
         ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.local_florist,
+                    color: AppColors.mediumGreen,
+                    size: 20,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'Plant Photo',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            GestureDetector(
+              onTap: _showImagePicker,
+              child:
+                  _image == null
+                      ? DottedBorder(
+                        borderType: BorderType.RRect,
+                        radius: const Radius.circular(16),
+                        dashPattern: const [12, 6],
+                        color: AppColors.mediumGreen,
+                        strokeWidth: 2,
+                        child: Container(
+                          width: double.infinity,
+                          height: size.height * 0.2,
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGreen.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.mediumGreen.withOpacity(0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.add_a_photo,
+                                  size: 32,
+                                  color: AppColors.mediumGreen,
+                                ),
+                              ),
+                              SizedBox(height: 12),
+                              Text(
+                                'Add Plant Photo',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: AppColors.darkGreen,
+                                ),
+                              ),
+                              SizedBox(height: 4),
+                              Text(
+                                'Tap to choose from camera or gallery',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                      : Container(
+                        height: size.height * 0.2,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: AppColors.mediumGreen,
+                            width: 2,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Stack(
+                            children: [
+                              Image.file(
+                                _image!,
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                              Positioned(
+                                right: 12,
+                                top: 12,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withOpacity(0.6),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(
+                                      Icons.edit,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                    onPressed: _showImagePicker,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+            ),
+            if (imageError != null)
+              Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  imageError!,
+                  style: TextStyle(
+                    color: AppColors.coral,
+                    fontSize: 14,
+                    fontFamily: 'Outfit',
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget buildTextArea(
-    String label,
-    String hint,
-    TextEditingController controller,
-  ) {
-    final size = MediaQuery.of(context).size;
-    String? errorText;
-    if (label == "Description") {
-      errorText = descriptionError;
-    } else if (label == "Enter Care Instructions") {
-      errorText = careInstructionsError;
-    }
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: size.height * 0.015),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          SizedBox(height: size.height * 0.01),
-          TextField(
-            controller: controller,
-            maxLines: 3,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 18,
-              fontFamily: 'Outfit',
-            ),
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: Colors.white,
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      errorText != null ? AppColors.coral : AppColors.darkGreen,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color:
-                      errorText != null ? AppColors.coral : AppColors.darkGreen,
-                ),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              errorBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.coral),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              focusedErrorBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.coral),
-                borderRadius: BorderRadius.circular(size.width * 0.03),
-              ),
-              hintText: hint,
-              hintStyle: TextStyle(
-                color: AppColors.gray,
-                fontSize: 18,
-                fontFamily: 'Outfit-Light',
-              ),
-              errorText: errorText,
-              errorStyle: TextStyle(
-                color: AppColors.coral,
-                fontSize: 14,
-                fontFamily: 'Outfit',
-              ),
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.03,
-                vertical: size.height * 0.01,
-              ),
-            ),
-            onChanged: (value) {
-              if (label == "Description") {
-                _validateDescription();
-              } else if (label == "Enter Care Instructions") {
-                _validateCareInstructions();
-              }
-            },
+  Widget _buildPlantInfoCard(Size size) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.1),
+            blurRadius: 15,
+            offset: Offset(0, 8),
           ),
         ],
       ),
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.info_outline,
+                    color: AppColors.mediumGreen,
+                    size: 20,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'Plant Information',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 20),
+
+            // Plant Name
+            CustomTextInput(
+              placeholder: 'Plant Name *',
+              controller: plantNameController,
+              keyboardType: TextInputType.text,
+              maxLines: 1,
+              hasError: plantNameError != null,
+              errorText: plantNameError,
+            ),
+            SizedBox(height: 16),
+
+            // Category Dropdown
+            _buildSectionLabel('Plant Category'),
+            SizedBox(height: 8),
+            CompositedTransformTarget(
+              link: _categoryLayerLink,
+              child: _buildDropdown(
+                selectedValue: selectedCategory,
+                placeholder: 'Select Category',
+                errorText: categoryError,
+                onTap: () {
+                  setState(() {
+                    isCategoryDropdownOpen = !isCategoryDropdownOpen;
+                    if (isCategoryDropdownOpen) {
+                      _showCategoryDropdown();
+                    } else {
+                      _removeOverlay();
+                    }
+                  });
+                },
+                isOpen: isCategoryDropdownOpen,
+              ),
+            ),
+            SizedBox(height: 16),
+
+            // Description
+            _buildSectionLabel('Description'),
+            SizedBox(height: 8),
+            CustomTextInput(
+              placeholder: 'Describe your plant...',
+              controller: descriptionController,
+              keyboardType: TextInputType.multiline,
+              maxLines: 3,
+              hasError: descriptionError != null,
+              errorText: descriptionError,
+            ),
+            SizedBox(height: 16),
+
+            // Address Dropdown
+            _buildSectionLabel('Plant Address'),
+            SizedBox(height: 8),
+            CompositedTransformTarget(
+              link: _addressLayerLink,
+              child: _buildDropdown(
+                selectedValue: selectedAddress,
+                placeholder: 'Select Address',
+                errorText: addressError,
+                onTap: () {
+                  setState(() {
+                    isAddressDropdownOpen = !isAddressDropdownOpen;
+                    if (isAddressDropdownOpen) {
+                      _showAddressDropdown();
+                    } else {
+                      _removeOverlay();
+                    }
+                  });
+                },
+                isOpen: isAddressDropdownOpen,
+              ),
+            ),
+            SizedBox(height: 16),
+
+            // Location
+            CustomTextInput(
+              placeholder: 'Plant Location (e.g., Living Room)',
+              controller: locationController,
+              keyboardType: TextInputType.text,
+              maxLines: 1,
+              hasError: locationError != null,
+              errorText: locationError,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCareInstructionsCard(Size size) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.1),
+            blurRadius: 15,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.eco,
+                    color: AppColors.mediumGreen,
+                    size: 20,
+                  ),
+                ),
+                SizedBox(width: 12),
+                Text(
+                  'Care Instructions',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            CustomTextInput(
+              placeholder: 'Enter detailed care instructions...',
+              controller: careInstructionsController,
+              keyboardType: TextInputType.multiline,
+              maxLines: 4,
+              hasError: careInstructionsError != null,
+              errorText: careInstructionsError,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSectionLabel(String label) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontSize: 16,
+        fontFamily: 'Outfit-Medium',
+        color: AppColors.darkGreen,
+      ),
+    );
+  }
+
+  Widget _buildDropdown({
+    required String? selectedValue,
+    required String placeholder,
+    required String? errorText,
+    required VoidCallback onTap,
+    required bool isOpen,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(
+            color: errorText != null ? AppColors.coral : AppColors.darkGreen,
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  selectedValue ?? placeholder,
+                  style: TextStyle(
+                    color:
+                        selectedValue == null
+                            ? AppColors.gray
+                            : AppColors.neutralGray,
+                    fontSize: 16,
+                    fontFamily: 'Outfit',
+                  ),
+                ),
+                Icon(
+                  isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                  color:
+                      errorText != null ? AppColors.coral : AppColors.darkGreen,
+                ),
+              ],
+            ),
+            if (errorText != null)
+              Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  errorText,
+                  style: TextStyle(
+                    color: AppColors.coral,
+                    fontSize: 14,
+                    fontFamily: 'Outfit',
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(Size size) {
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.gray.withOpacity(0.2),
+                  blurRadius: 8,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              onPressed: () => Navigator.pop(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.darkGreen,
+                padding: EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: BorderSide(color: AppColors.mediumGreen, width: 1.5),
+                ),
+                elevation: 0,
+              ),
+              child: Text(
+                "CANCEL",
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  fontSize: 16,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: size.width * 0.04),
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.mediumGreen.withOpacity(0.4),
+                  blurRadius: 15,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: ElevatedButton(
+              onPressed: () {
+                if (_validateForm()) {
+                  final newPlant = Plant(
+                    name:
+                        plantNameController.text.isNotEmpty
+                            ? plantNameController.text
+                            : "Unnamed Plant",
+                    description: descriptionController.text,
+                    location: locationController.text,
+                    address: selectedAddress ?? "Home",
+                    careInstructions: careInstructionsController.text,
+                    imagePath: _image?.path,
+                    category: selectedCategory,
+                  );
+                  Navigator.pop(context, newPlant);
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.mediumGreen,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 0,
+              ),
+              child: Text(
+                "ADD PLANT",
+                style: TextStyle(
+                  fontFamily: 'Outfit-Bold',
+                  fontSize: 16,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

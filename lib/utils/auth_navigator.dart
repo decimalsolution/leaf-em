@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
@@ -41,6 +42,26 @@ Future<void> checkAuthAndNavigate(
 
   if (currentUser != null) {
     context.read<UserBloc>().add(SetUser(currentUser));
+
+    // Fetch setup progress for authenticated users
+    try {
+      final authService = AuthService();
+      final setupProgress = await authService.fetchSetupProgress();
+      print('Setup Progress in auth navigator: \n$setupProgress');
+
+      if (setupProgress['success'] == true && setupProgress['data'] != null) {
+        final steps = List<String>.from(
+          setupProgress['data']['completedSteps'] ?? setupProgress['data'],
+        );
+        if (context.mounted) {
+          context.read<SetupProgressCubit>().setCompletedSteps(steps);
+        }
+      }
+    } catch (e) {
+      print('Error fetching setup progress in auth navigator: $e');
+      // Continue without setup progress if there's an error
+    }
+
     final String userType =
         currentUser.role == 'plant_sitter' ? 'sitter' : 'parent';
     if (currentUser.isOnboarded) {

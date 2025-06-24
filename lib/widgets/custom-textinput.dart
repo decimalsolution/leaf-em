@@ -20,6 +20,7 @@ class CustomTextInput extends StatefulWidget {
   final bool? enabled;
   final bool readOnly;
   final int? errorTextSize;
+  final bool? applyConstraints;
 
   const CustomTextInput({
     super.key,
@@ -38,6 +39,7 @@ class CustomTextInput extends StatefulWidget {
     this.enabled = true,
     this.readOnly = false,
     this.errorTextSize = 14,
+    this.applyConstraints = true,
   });
 
   @override
@@ -123,15 +125,17 @@ class _CustomTextInputState extends State<CustomTextInput> {
               ),
             ),
             constraints:
-                widget.maxLines == 1
-                    ? BoxConstraints(
-                      maxHeight: screenHeight * 0.06,
-                      maxWidth: screenWidth * 0.88,
-                    )
-                    : BoxConstraints(
-                      minHeight: screenHeight * 0.06,
-                      maxWidth: screenWidth * 0.88,
-                    ),
+                widget.applyConstraints == true
+                    ? widget.maxLines == 1
+                        ? BoxConstraints(
+                          maxHeight: screenHeight * 0.06,
+                          maxWidth: screenWidth * 0.88,
+                        )
+                        : BoxConstraints(
+                          minHeight: screenHeight * 0.06,
+                          maxWidth: screenWidth * 0.88,
+                        )
+                    : null,
             filled: true,
             fillColor:
                 widget.enabled == false ? Colors.grey[100] : Colors.white,

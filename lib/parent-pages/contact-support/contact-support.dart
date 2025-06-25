@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
+import 'package:leaf_em/widgets/profile_components.dart';
 
 class ContactSupport extends StatefulWidget {
   const ContactSupport({super.key});
@@ -10,260 +11,63 @@ class ContactSupport extends StatefulWidget {
   State<ContactSupport> createState() => _ContactSupportState();
 }
 
-class _ContactSupportState extends State<ContactSupport>
-    with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
-  late Animation<Offset> _slideAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeOutCubic),
-    );
-    _animationController.forward();
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
-
+class _ContactSupportState extends State<ContactSupport> {
   @override
   Widget build(BuildContext context) {
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.green.shade900,
-              Colors.green.shade700,
-              Colors.white,
-            ],
-            stops: const [0.0, 0.3, 1.0],
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: AppColors.darkGreen,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Contact Support',
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.white,
+            fontFamily: 'Unbounded-Bold',
           ),
         ),
-        child: SafeArea(
+      ),
+      body: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.04),
           child: Column(
             children: [
-              // Custom App Bar
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.04,
-                  vertical: screenHeight * 0.02,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      child: IconButton(
-                        icon: const Icon(
-                          Icons.arrow_back_ios_new,
-                          color: Colors.white,
-                          size: 20,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                      ),
-                    ),
-                    SizedBox(width: screenWidth * 0.04),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "How can we help?",
-                            style: TextStyle(
-                              color: Colors.white.withOpacity(0.9),
-                              fontSize: 16,
-                              fontFamily: 'Outfit-Regular',
-                            ),
-                          ),
-                          const Text(
-                            "Contact Support",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 24,
-                              fontFamily: 'Unbounded-Bold',
-                              height: 1.2,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              SizedBox(height: screenHeight * 0.01),
 
-              // Main Content
-              Expanded(
-                child: Container(
-                  margin: EdgeInsets.only(top: screenHeight * 0.02),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(30),
-                      topRight: Radius.circular(30),
-                    ),
-                  ),
-                  child: FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: SlideTransition(
-                      position: _slideAnimation,
-                      child: Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.06),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(height: screenHeight * 0.02),
+              // Welcome Header Card
+              _buildWelcomeCard(context, screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.02),
 
-                            // Quick Help Section
-                            _buildSectionHeader(
-                              "Quick Help",
-                              "Find answers instantly",
-                              Icons.flash_on,
-                            ),
-                            SizedBox(height: screenHeight * 0.02),
+              // Quick Help Section
+              ProfileComponents.buildSectionHeader('Quick Help'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildQuickHelpCard(context),
+              SizedBox(height: screenHeight * 0.02),
 
-                            _buildAnimatedSupportCard(
-                              icon: Icons.quiz_outlined,
-                              title: "Leaf'Em FAQs",
-                              subtitle: "Common questions & answers",
-                              gradientColors: [
-                                Colors.blue.shade400,
-                                Colors.blue.shade600,
-                              ],
-                              delay: 100,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  PageRouteBuilder(
-                                    pageBuilder:
-                                        (
-                                          context,
-                                          animation,
-                                          secondaryAnimation,
-                                        ) => FAQsScreen(),
-                                    transitionsBuilder: (
-                                      context,
-                                      animation,
-                                      secondaryAnimation,
-                                      child,
-                                    ) {
-                                      return SlideTransition(
-                                        position: animation.drive(
-                                          Tween(
-                                            begin: const Offset(1.0, 0.0),
-                                            end: Offset.zero,
-                                          ).chain(
-                                            CurveTween(curve: Curves.easeInOut),
-                                          ),
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
+              // Direct Contact Section
+              ProfileComponents.buildSectionHeader('Need More Help?'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildContactCard(context),
+              SizedBox(height: screenHeight * 0.02),
 
-                            SizedBox(height: screenHeight * 0.04),
-
-                            // Direct Contact Section
-                            _buildSectionHeader(
-                              "Still need help?",
-                              "We're here for you",
-                              Icons.support_agent,
-                            ),
-                            SizedBox(height: screenHeight * 0.02),
-
-                            _buildAnimatedSupportCard(
-                              icon: Icons.email_outlined,
-                              title: "Send Us an Email",
-                              subtitle: "Get personalized support",
-                              gradientColors: [
-                                Colors.purple.shade400,
-                                Colors.purple.shade600,
-                              ],
-                              delay: 200,
-                              onTap: () {
-                                // Add email functionality
-                              },
-                            ),
-
-                            SizedBox(height: screenHeight * 0.04),
-
-                            // Feedback Section
-                            _buildSectionHeader(
-                              "Love our app?",
-                              "Share your experience",
-                              Icons.favorite,
-                            ),
-                            SizedBox(height: screenHeight * 0.02),
-
-                            _buildAnimatedSupportCard(
-                              icon: Icons.rate_review_outlined,
-                              title: "Leave Feedback",
-                              subtitle: "Help us improve",
-                              gradientColors: [
-                                Colors.orange.shade400,
-                                Colors.orange.shade600,
-                              ],
-                              delay: 300,
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  PageRouteBuilder(
-                                    pageBuilder:
-                                        (
-                                          context,
-                                          animation,
-                                          secondaryAnimation,
-                                        ) => FeedbackScreen(),
-                                    transitionsBuilder: (
-                                      context,
-                                      animation,
-                                      secondaryAnimation,
-                                      child,
-                                    ) {
-                                      return SlideTransition(
-                                        position: animation.drive(
-                                          Tween(
-                                            begin: const Offset(1.0, 0.0),
-                                            end: Offset.zero,
-                                          ).chain(
-                                            CurveTween(curve: Curves.easeInOut),
-                                          ),
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              // Feedback Section
+              ProfileComponents.buildSectionHeader('Share Your Experience'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildFeedbackCard(context),
+              SizedBox(height: screenHeight * 0.03),
             ],
           ),
         ),
@@ -271,150 +75,239 @@ class _ContactSupportState extends State<ContactSupport>
     );
   }
 
-  Widget _buildSectionHeader(String title, String subtitle, IconData icon) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Colors.green.shade100,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(icon, color: Colors.green.shade700, size: 20),
+  Widget _buildWelcomeCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(screenWidth * 0.05),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.darkGreen, AppColors.mediumGreen],
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Outfit-Bold',
-                  color: Colors.black87,
-                ),
-              ),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontFamily: 'Outfit-Regular',
-                  color: Colors.grey.shade600,
-                ),
-              ),
-            ],
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(50),
+            ),
+            child: Icon(Icons.support_agent, size: 40, color: Colors.white),
           ),
+          SizedBox(height: screenHeight * 0.02),
+          Text(
+            'How can we help you?',
+            style: TextStyle(
+              fontSize: 22,
+              fontFamily: 'Unbounded-Bold',
+              color: Colors.white,
+            ),
+          ),
+          SizedBox(height: screenHeight * 0.005),
+          Text(
+            'We\'re here to support you every step of the way',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-Regular',
+              color: Colors.white.withOpacity(0.9),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickHelpCard(BuildContext context) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        _buildEnhancedMenuTile(
+          context: context,
+          title: 'Leaf\'Em FAQs',
+          subtitle: 'Find answers to common questions',
+          icon: Icons.quiz_outlined,
+          iconColor: AppColors.lightGreen,
+          gradientColors: [
+            AppColors.lightGreen.withOpacity(0.1),
+            AppColors.sage.withOpacity(0.1),
+          ],
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => FAQsScreen()),
+            );
+          },
         ),
       ],
     );
   }
 
-  Widget _buildAnimatedSupportCard({
-    required IconData icon,
+  Widget _buildContactCard(BuildContext context) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        _buildEnhancedActionTile(
+          context: context,
+          title: 'Send Us an Email',
+          subtitle: 'Get personalized support via email',
+          icon: Icons.email_outlined,
+          iconColor: AppColors.sage,
+          gradientColors: [
+            AppColors.sage.withOpacity(0.1),
+            AppColors.mediumGreen.withOpacity(0.1),
+          ],
+          onTap: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Row(
+                  children: [
+                    Icon(Icons.email, color: Colors.white),
+                    SizedBox(width: 8),
+                    Text('Email support feature coming soon!'),
+                  ],
+                ),
+                backgroundColor: AppColors.darkGreen,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFeedbackCard(BuildContext context) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        _buildEnhancedMenuTile(
+          context: context,
+          title: 'Leave Feedback',
+          subtitle: 'Help us improve the app',
+          icon: Icons.rate_review_outlined,
+          iconColor: AppColors.yellow,
+          gradientColors: [
+            AppColors.yellow.withOpacity(0.1),
+            Colors.orange.withOpacity(0.1),
+          ],
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => FeedbackScreen()),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEnhancedMenuTile({
+    required BuildContext context,
     required String title,
     required String subtitle,
+    required IconData icon,
+    required Color iconColor,
     required List<Color> gradientColors,
     required VoidCallback onTap,
-    required int delay,
   }) {
-    return TweenAnimationBuilder(
-      duration: Duration(milliseconds: 600 + delay),
-      tween: Tween<double>(begin: 0, end: 1),
-      builder: (context, double value, child) {
-        return Transform.translate(
-          offset: Offset(0, 30 * (1 - value)),
-          child: Opacity(opacity: value, child: child),
-        );
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        child: Material(
-          elevation: 0,
-          borderRadius: BorderRadius.circular(20),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.grey.shade200, width: 1),
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: gradientColors,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: gradientColors.first.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Icon(icon, color: Colors.white, size: 28),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            fontFamily: 'Outfit-SemiBold',
-                            color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Regular',
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                      color: Colors.grey.shade600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+    final screenWidth = MediaQuery.of(context).size.width;
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenWidth * 0.02,
+      ),
+      leading: Container(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradientColors,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: iconColor, size: 24),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontFamily: 'Outfit-SemiBold',
+          color: AppColors.darkGreen,
         ),
       ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 13,
+          fontFamily: 'Outfit-Regular',
+          color: AppColors.gray,
+        ),
+      ),
+      trailing: Container(
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade100,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(Icons.arrow_forward_ios, color: AppColors.gray, size: 16),
+      ),
+      onTap: onTap,
+    );
+  }
+
+  Widget _buildEnhancedActionTile({
+    required BuildContext context,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color iconColor,
+    required List<Color> gradientColors,
+    required VoidCallback onTap,
+  }) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenWidth * 0.02,
+      ),
+      leading: Container(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: gradientColors,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: iconColor, size: 24),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontFamily: 'Outfit-SemiBold',
+          color: iconColor,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 13,
+          fontFamily: 'Outfit-Regular',
+          color: AppColors.gray,
+        ),
+      ),
+      onTap: onTap,
     );
   }
 }

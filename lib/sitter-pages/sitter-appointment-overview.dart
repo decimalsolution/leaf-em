@@ -2413,8 +2413,19 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         _appointmentData?['appointmentSlot']['rescheduledBy'] ==
             widget.userType;
 
+    print('summary: ${_appointmentData?['summary']}');
+
+    final isRenegotiated =
+        _appointmentData?['summary'] != null &&
+        _appointmentData?['summary']['status'] == 'negotiated' &&
+        _appointmentData?['summary']['approvalStatus'] == 'pending' &&
+        widget.userType == 'plant_parent';
+
     final showButtons =
-        isRequestedAppointment || isRescheduledAppointment || isRescheduledByMe;
+        isRequestedAppointment ||
+        isRescheduledAppointment ||
+        isRescheduledByMe ||
+        isRenegotiated;
 
     if (_isAccepted) {
       return Container(
@@ -2472,23 +2483,70 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
             children: [
               // Header text
               Text(
-                'Review this appointment request',
+                isRenegotiated
+                    ? 'Review this renegotiation request'
+                    : 'Review this appointment request',
                 style: TextStyle(
                   fontSize: 16,
                   fontFamily: 'Outfit-SemiBold',
                   color: AppColors.darkGreen,
                 ),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               Text(
-                'You can accept as is or negotiate the pricing',
+                isRenegotiated
+                    ? 'Sitter has requested a price change. Please review the request and accept or reject.'
+                    : 'You can accept as is or negotiate the pricing',
                 style: TextStyle(
                   fontSize: 14,
                   fontFamily: 'Outfit',
                   color: Colors.grey[600],
                 ),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
+
+              // Add that if rejected, the appointment will be cancelled
+              if (isRenegotiated && !_isAccepted) ...[
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.red[100]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.red[100],
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          Icons.warning_rounded,
+                          color: Colors.red[700],
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'If you reject this renegotiation request, the appointment will be cancelled.',
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            fontSize: 14,
+                            color: Colors.red[800],
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
 
               // Action buttons
               Row(

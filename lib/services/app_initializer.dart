@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_event.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/services/auth_storage.dart';
+
+class AppInitializer {
+  static final AppInitializer _instance = AppInitializer._internal();
+  factory AppInitializer() => _instance;
+  AppInitializer._internal();
+
+  bool _hasInitialized = false;
+
+  /// Initialize app data when user is authenticated
+  Future<void> initializeApp(BuildContext context) async {
+    if (_hasInitialized) return;
+
+    final authStorage = AuthStorage();
+    if (authStorage.accessToken != null) {
+      // User is authenticated, fetch global data
+      await _fetchGlobalData(context);
+      _hasInitialized = true;
+    }
+  }
+
+  /// Fetch global data that should be available throughout the app
+  Future<void> _fetchGlobalData(BuildContext context) async {
+    try {
+      // Get user state to ensure user is loaded
+      final userState = context.read<UserBloc>().state;
+      if (userState is UserLoaded) {
+        // Initialize global socket listener
+        context.read<ChatBloc>().add(
+          InitializeGlobalSocketListener(currentUserId: userState.user.id),
+        );
+
+        // Fetch chat list
+        context.read<ChatBloc>().add(FetchChatList());
+      }
+    } catch (e) {
+      print('Error initializing app data: $e');
+    }
+  }
+
+  /// Reset initialization state (useful when user logs out)
+  void reset() {
+    _hasInitialized = false;
+  }
+
+  /// Refresh all global data
+  Future<void> refreshGlobalData(BuildContext context) async {
+    try {
+      final userState = context.read<UserBloc>().state;
+      if (userState is UserLoaded) {
+        // Refresh chat list
+        context.read<ChatBloc>().add(RefreshChatList());
+      }
+    } catch (e) {
+      print('Error refreshing global data: $e');
+    }
+  }
+}

@@ -5,6 +5,7 @@ import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/privacy-policy-screen.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/terms-conditions.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/aboutus-screens/our-story.dart';
+import 'package:leaf_em/widgets/profile_components.dart';
 
 class AboutUsScreen extends StatelessWidget {
   const AboutUsScreen({super.key});
@@ -12,7 +13,10 @@ class AboutUsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         backgroundColor: AppColors.darkGreen,
         titleSpacing: -15,
@@ -34,103 +38,98 @@ class AboutUsScreen extends StatelessWidget {
         ),
         elevation: 0,
       ),
-      body: ListView(
-        children: [
-          _buildWebViewTile(
-            context,
-            'Our Story',
-            'https://leafemapp.com/#story',
+      body: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          child: Column(
+            children: [
+              SizedBox(height: screenHeight * 0.01),
+
+              // Company Information Section
+              ProfileComponents.buildSectionHeader('Company Information'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildCompanyCard(context),
+              SizedBox(height: screenHeight * 0.02),
+
+              // Support & Feedback Section
+              ProfileComponents.buildSectionHeader('Support & Feedback'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildSupportCard(context),
+              SizedBox(height: screenHeight * 0.03),
+
+              // Version info
+              ProfileComponents.buildVersionInfo(context),
+              SizedBox(height: screenHeight * 0.02),
+            ],
           ),
-          _buildWebViewTile(
-            context,
-            'Terms & Conditions',
-            'https://leafemapp.com/terms-conditions/',
-          ),
-          _buildWebViewTile(
-            context,
-            'Privacy Policy',
-            'https://leafemapp.com/privacy-policy/',
-          ),
-          _buildListTile(context, 'Feedback Form', FeedbackScreen()),
-          _buildListTile(context, 'FAQs', FAQsScreen()),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildWebViewTile(BuildContext context, String title, String url) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
+  Widget _buildCompanyCard(BuildContext context) {
+    return ProfileComponents.buildProfileCard(
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.only(
-            left: screenWidth * 0.04,
-            top: screenHeight * 0.005,
-            bottom: screenHeight * 0.005,
-            right: screenWidth * 0.04,
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Our Story',
+          subtitle: 'Learn about our mission and vision',
+          icon: Icons.auto_stories,
+          iconColor: AppColors.lightGreen,
+          screen: OurStory(
+            title: 'Our Story',
+            url: 'https://leafemapp.com/#story',
           ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.black,
-              fontFamily: 'Oufit-Bold',
-            ),
-          ),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
-          onTap: () {
-            Widget screen;
-            if (title == 'Our Story') {
-              screen = OurStory(title: title, url: url);
-            } else if (title == 'Privacy Policy') {
-              screen = PrivacyPolicyScreen(title: title, url: url);
-            } else if (title == 'Terms & Conditions') {
-              screen = TermsScreen(title: title, url: url);
-            } else {
-              screen = OurStory(title: title, url: url);
-            }
-
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => screen),
-            );
-          },
         ),
-        Divider(height: 1, color: Colors.grey.shade300),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Terms & Conditions',
+          subtitle: 'Read our terms of service',
+          icon: Icons.description,
+          iconColor: AppColors.mediumGreen,
+          screen: TermsScreen(
+            title: 'Terms & Conditions',
+            url: 'https://leafemapp.com/terms-conditions/',
+          ),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Privacy Policy',
+          subtitle: 'Learn how we protect your data',
+          icon: Icons.privacy_tip,
+          iconColor: AppColors.turquoise,
+          screen: PrivacyPolicyScreen(
+            title: 'Privacy Policy',
+            url: 'https://leafemapp.com/privacy-policy/',
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildListTile(BuildContext context, String title, Widget screen) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
+  Widget _buildSupportCard(BuildContext context) {
+    return ProfileComponents.buildProfileCard(
       children: [
-        ListTile(
-          contentPadding: EdgeInsets.only(
-            left: screenWidth * 0.04,
-            right: screenWidth * 0.04,
-            top: screenHeight * 0.005,
-            bottom: screenHeight * 0.005,
-          ),
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              color: Colors.black,
-              fontFamily: 'Oufit-Bold',
-            ),
-          ),
-          trailing: Icon(Icons.arrow_forward_ios, size: 16),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => screen),
-            );
-          },
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Feedback Form',
+          subtitle: 'Share your thoughts with us',
+          icon: Icons.feedback,
+          iconColor: AppColors.primaryButton,
+          screen: FeedbackScreen(),
         ),
-        Divider(height: 1, color: Colors.grey.shade300),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'FAQs',
+          subtitle: 'Find answers to common questions',
+          icon: Icons.help,
+          iconColor: AppColors.sage,
+          screen: FAQsScreen(),
+        ),
       ],
     );
   }

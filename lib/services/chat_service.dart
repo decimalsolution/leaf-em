@@ -79,4 +79,138 @@ class ChatService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Fetches the chat list from the /chats/chat-list endpoint
+  Future<Map<String, dynamic>> fetchChatList() async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/chats/chat-list',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        final data = response.data['data'] ?? response.data;
+
+        // Process chat list to ensure proper last message handling
+        if (data is List) {
+          print('Raw chat data length: ${data.length}');
+          print(
+            'First chat sample: ${data.isNotEmpty ? data.first : 'No chats'}',
+          );
+          final processedData = _processChatListData(
+            data.cast<Map<String, dynamic>>(),
+          );
+          print('Processed chat data length: ${processedData.length}');
+          return {
+            'success': true,
+            'data': processedData,
+            'message': response.data['message'] ?? 'Chat list fetched',
+          };
+        }
+
+        return {
+          'success': true,
+          'data': data,
+          'message': response.data['message'] ?? 'Chat list fetched',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch chat list',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Processes chat list data to ensure proper last message handling
+  List<Map<String, dynamic>> _processChatListData(
+    List<Map<String, dynamic>> chatList,
+  ) {
+    for (var chat in chatList) {
+      try {
+        // Extract lastMessage data if it exists
+        final lastMessage = chat['lastMessage'];
+        final chatContext = chat['chatContext'];
+
+        if (lastMessage != null && lastMessage is Map<String, dynamic>) {
+          // Store the complete lastMessage object in global context
+          chat['lastMessageData'] = {
+            'id': lastMessage['id'],
+            'message': lastMessage['message'],
+            'senderId': lastMessage['senderId'],
+            'receiverId': lastMessage['receiverId'],
+            'isRead': lastMessage['isRead'] ?? false,
+            'createdAt': lastMessage['createdAt'],
+            'sender': lastMessage['sender'],
+            'isSentByCurrentUser': lastMessage['isSentByCurrentUser'] ?? false,
+            'isUnread': lastMessage['isUnread'] ?? true,
+          };
+
+          // Set simplified fields for UI display
+          chat['lastMessageText'] =
+              lastMessage['message'] ?? 'No message content';
+          chat['lastMessageTime'] =
+              lastMessage['createdAt'] ??
+              chatContext?['lastActivityDate'] ??
+              DateTime.now().toIso8601String();
+          chat['hasUnreadMessage'] = lastMessage['isUnread'] ?? false;
+          chat['lastMessageSender'] = lastMessage['sender'];
+        } else {
+          // No last message available
+          chat['lastMessageData'] = null;
+          chat['lastMessageText'] =
+              chatContext?['canChat'] == true
+                  ? 'Tap to start chatting'
+                  : 'Chat not available';
+          chat['lastMessageTime'] =
+              chatContext?['lastActivityDate'] ??
+              DateTime.now().toIso8601String();
+          chat['hasUnreadMessage'] = false;
+          chat['lastMessageSender'] = null;
+        }
+
+        // Ensure chatContext has hasMessages flag
+        if (chatContext != null) {
+          chat['chatContext']['hasMessages'] = lastMessage != null;
+        }
+
+        print(
+          'Processed chat ${chat['appointmentId']}: lastMessage = ${chat['lastMessageText']}',
+        );
+      } catch (e) {
+        print('Error processing chat ${chat['appointmentId']}: $e');
+        // If there's an error processing this chat, set default values
+        chat['lastMessageData'] = null;
+        chat['lastMessageText'] = 'Tap to start chatting';
+        chat['lastMessageTime'] =
+            chat['chatContext']?['lastActivityDate'] ??
+            DateTime.now().toIso8601String();
+        chat['hasUnreadMessage'] = false;
+        chat['lastMessageSender'] = null;
+      }
+    }
+
+    // Sort chats by last activity time (most recent first)
+    chatList.sort((a, b) {
+      final timeA =
+          DateTime.tryParse(a['lastMessageTime'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final timeB =
+          DateTime.tryParse(b['lastMessageTime'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      return timeB.compareTo(timeA);
+    });
+
+    return chatList;
+  }
 }

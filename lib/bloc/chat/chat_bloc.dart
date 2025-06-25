@@ -1,0 +1,466 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/services/chat_service.dart';
+import 'package:leaf_em/services/socket_service.dart';
+import 'chat_event.dart';
+import 'chat_state.dart';
+
+class ChatBloc extends Bloc<ChatEvent, ChatState> {
+  final ChatService _chatService = ChatService();
+  final SocketService _socketService = SocketService();
+  String? _currentUserId;
+  bool _socketListenerInitialized = false;
+
+  ChatBloc() : super(ChatInitial()) {
+    on<FetchChatList>(_onFetchChatList);
+    on<RefreshChatList>(_onRefreshChatList);
+    on<UpdateLastMessage>(_onUpdateLastMessage);
+    on<AddNewMessage>(_onAddNewMessage);
+    on<LoadChatMessages>(_onLoadChatMessages);
+    on<AddChatMessage>(_onAddChatMessage);
+    on<InitializeGlobalSocketListener>(_onInitializeGlobalSocketListener);
+    on<ReceivedSocketMessage>(_onReceivedSocketMessage);
+    on<MarkMessagesAsRead>(_onMarkMessagesAsRead);
+    on<UpdateUnreadStatus>(_onUpdateUnreadStatus);
+    on<ClearChatList>(_onClearChatList);
+  }
+
+  void _onInitializeGlobalSocketListener(
+    InitializeGlobalSocketListener event,
+    Emitter<ChatState> emit,
+  ) {
+    if (_socketListenerInitialized) return;
+
+    _currentUserId = event.currentUserId;
+    _socketService.connect();
+
+    if (_socketService.socket != null) {
+      _socketService.socket!.on('message', (data) {
+        print('Global socket received message: $data');
+        add(ReceivedSocketMessage(messageData: data));
+      });
+      _socketListenerInitialized = true;
+      print(
+        'Global socket listener initialized for user: ${event.currentUserId}',
+      );
+    }
+  }
+
+  void _onReceivedSocketMessage(
+    ReceivedSocketMessage event,
+    Emitter<ChatState> emit,
+  ) {
+    final data = event.messageData;
+    final appointmentId = data['appointmentId'];
+    final receiverId = data['receiverId'];
+    final message = data['message'] ?? '';
+    final timestamp = data['timestamp'];
+    final senderId = data['senderId'];
+
+    // Check if this message is for the current user
+    if (receiverId == _currentUserId && appointmentId != null) {
+      // Format the timestamp
+      String formattedTime = '';
+      if (timestamp != null) {
+        try {
+          final dt = DateTime.parse(timestamp).toLocal();
+          final hour = dt.hour > 12 ? dt.hour - 12 : dt.hour;
+          final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+          final min = dt.minute.toString().padLeft(2, '0');
+          formattedTime = '${hour == 0 ? 12 : hour}:$min $ampm';
+        } catch (_) {
+          formattedTime = DateTime.now().toString();
+        }
+      } else {
+        formattedTime = DateTime.now().toString();
+      }
+
+      // Create message object
+      final newMessage = {
+        'sender': _getSenderNameFromChatList(appointmentId, senderId),
+        'text': message,
+        'time': formattedTime,
+        'isMe': false,
+        'sender_id': senderId,
+        'receiver_id': receiverId,
+        'created_at': timestamp ?? DateTime.now().toIso8601String(),
+      };
+
+      // Add message to the specific chat
+      add(AddChatMessage(appointmentId: appointmentId, message: newMessage));
+
+      // Update last message in chat list
+      add(
+        UpdateLastMessage(
+          appointmentId: appointmentId,
+          lastMessage: message,
+          timestamp: DateTime.now(),
+        ),
+      );
+    }
+  }
+
+  String _getSenderNameFromChatList(String appointmentId, String senderId) {
+    if (state is ChatLoaded) {
+      final currentState = state as ChatLoaded;
+      final chat = currentState.chatList.firstWhere(
+        (chat) => chat['appointmentId'] == appointmentId,
+        orElse: () => {},
+      );
+
+      if (chat.isNotEmpty) {
+        final chatPartner = chat['chatPartner'];
+        if (chatPartner != null && chatPartner['id'] == senderId) {
+          return chatPartner['firstName'] ?? 'Unknown';
+        }
+      }
+    }
+    return 'Unknown';
+  }
+
+  Future<void> _onLoadChatMessages(
+    LoadChatMessages event,
+    Emitter<ChatState> emit,
+  ) async {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    // Check if messages are already loaded for this chat
+    if (currentState.messages.containsKey(event.appointmentId)) {
+      return; // Messages already loaded
+    }
+
+    final result = await _chatService.fetchMessages(
+      senderId: event.senderId,
+      receiverId: event.receiverId,
+    );
+
+    if (result['success'] == true && result['data'] is List) {
+      final List<Map<String, dynamic>> messages = [];
+      for (final msg in result['data']) {
+        messages.add({
+          'sender':
+              msg['sender_id'] == event.senderId
+                  ? 'Me'
+                  : _getSenderNameFromChatList(
+                    event.appointmentId,
+                    msg['sender_id'],
+                  ),
+          'text': msg['message'],
+          'time':
+              msg['created_at'] != null ? _formatTime(msg['created_at']) : '',
+          'isMe': msg['sender_id'] == event.senderId,
+          'sender_id': msg['sender_id'],
+          'receiver_id': msg['receiver_id'],
+          'created_at': msg['created_at'],
+        });
+      }
+
+      final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+        currentState.messages,
+      );
+      updatedMessages[event.appointmentId] = messages;
+
+      emit(currentState.copyWith(messages: updatedMessages));
+    }
+  }
+
+  void _onAddChatMessage(AddChatMessage event, Emitter<ChatState> emit) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+    final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+      currentState.messages,
+    );
+
+    // Get existing messages or create new list
+    final existingMessages = List<Map<String, dynamic>>.from(
+      updatedMessages[event.appointmentId] ?? [],
+    );
+
+    // Add new message
+    existingMessages.add(event.message);
+    updatedMessages[event.appointmentId] = existingMessages;
+
+    emit(currentState.copyWith(messages: updatedMessages));
+  }
+
+  String _formatTime(String isoString) {
+    try {
+      final dt = DateTime.parse(isoString).toLocal();
+      final hour = dt.hour > 12 ? dt.hour - 12 : dt.hour;
+      final ampm = dt.hour >= 12 ? 'PM' : 'AM';
+      final min = dt.minute.toString().padLeft(2, '0');
+      return '${hour == 0 ? 12 : hour}:$min $ampm';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  Future<void> _onFetchChatList(
+    FetchChatList event,
+    Emitter<ChatState> emit,
+  ) async {
+    emit(ChatLoading());
+    try {
+      final result = await _chatService.fetchChatList();
+      if (result['success'] == true && result['data'] != null) {
+        final List<dynamic> data = result['data'];
+        final chatList = data.cast<Map<String, dynamic>>();
+
+        // The chat service already processes lastMessage data properly
+        // Just ensure each chat has the required fields for global context
+        final processedChatList =
+            chatList.map((chat) {
+              // Add any missing fields for backwards compatibility
+              if (!chat.containsKey('lastMessageText')) {
+                chat['lastMessageText'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['message'] ?? 'No message content'
+                        : 'Tap to start chatting';
+              }
+              if (!chat.containsKey('lastMessageTime')) {
+                chat['lastMessageTime'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['createdAt'] ??
+                            DateTime.now().toIso8601String()
+                        : chat['chatContext']?['lastActivityDate'] ??
+                            DateTime.now().toIso8601String();
+              }
+              if (!chat.containsKey('hasUnreadMessage')) {
+                chat['hasUnreadMessage'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['isUnread'] ?? false
+                        : false;
+              }
+
+              return chat;
+            }).toList();
+
+        emit(ChatLoaded(chatList: processedChatList));
+      } else {
+        emit(ChatError(result['message'] ?? 'Failed to fetch chat list'));
+      }
+    } catch (e) {
+      emit(ChatError(e.toString()));
+    }
+  }
+
+  Future<void> _onRefreshChatList(
+    RefreshChatList event,
+    Emitter<ChatState> emit,
+  ) async {
+    // Don't show loading for refresh, just update the data
+    try {
+      final result = await _chatService.fetchChatList();
+      if (result['success'] == true && result['data'] != null) {
+        final List<dynamic> data = result['data'];
+        final chatList = data.cast<Map<String, dynamic>>();
+
+        // The chat service already processes lastMessage data properly
+        final processedChatList =
+            chatList.map((chat) {
+              // Add any missing fields for backwards compatibility
+              if (!chat.containsKey('lastMessageText')) {
+                chat['lastMessageText'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['message'] ?? 'No message content'
+                        : 'Tap to start chatting';
+              }
+              if (!chat.containsKey('lastMessageTime')) {
+                chat['lastMessageTime'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['createdAt'] ??
+                            DateTime.now().toIso8601String()
+                        : chat['chatContext']?['lastActivityDate'] ??
+                            DateTime.now().toIso8601String();
+              }
+              if (!chat.containsKey('hasUnreadMessage')) {
+                chat['hasUnreadMessage'] =
+                    chat['lastMessage'] is Map
+                        ? chat['lastMessage']['isUnread'] ?? false
+                        : false;
+              }
+
+              return chat;
+            }).toList();
+
+        if (state is ChatLoaded) {
+          final currentState = state as ChatLoaded;
+          emit(currentState.copyWith(chatList: processedChatList));
+        } else {
+          emit(ChatLoaded(chatList: processedChatList));
+        }
+      }
+    } catch (e) {
+      // Silent fail for refresh, don't emit error state
+      print('Error refreshing chat list: $e');
+    }
+  }
+
+  void _onUpdateLastMessage(UpdateLastMessage event, Emitter<ChatState> emit) {
+    if (state is ChatLoaded) {
+      final currentState = state as ChatLoaded;
+      final updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              // Update both the legacy lastMessage format and new structure
+              final newLastMessage = {
+                'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                'message': event.lastMessage,
+                'senderId': chat['currentUser']['id'],
+                'receiverId': chat['chatPartner']['id'],
+                'isRead': false,
+                'createdAt': event.timestamp.toIso8601String(),
+                'sender': chat['currentUser'],
+                'isSentByCurrentUser': true,
+                'isUnread': false,
+              };
+
+              return {
+                ...chat,
+                'lastMessage': newLastMessage,
+                'lastMessageData': newLastMessage,
+                'lastMessageText': event.lastMessage,
+                'lastMessageTime': event.timestamp.toIso8601String(),
+                'hasUnreadMessage': false,
+                'lastMessageSender': chat['currentUser'],
+                'chatContext': {
+                  ...chat['chatContext'],
+                  'lastActivityDate': event.timestamp.toIso8601String(),
+                  'hasMessages': true,
+                },
+              };
+            }
+            return chat;
+          }).toList();
+
+      // Sort chats by last activity time (most recent first)
+      updatedChatList.sort((a, b) {
+        final timeA =
+            DateTime.tryParse(a['lastMessageTime'] ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final timeB =
+            DateTime.tryParse(b['lastMessageTime'] ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return timeB.compareTo(timeA);
+      });
+
+      emit(currentState.copyWith(chatList: updatedChatList));
+    }
+  }
+
+  void _onAddNewMessage(AddNewMessage event, Emitter<ChatState> emit) {
+    if (state is ChatLoaded) {
+      final currentState = state as ChatLoaded;
+      final updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              // Create new message object with full structure
+              final newLastMessage = {
+                'id': DateTime.now().millisecondsSinceEpoch.toString(),
+                'message': event.message,
+                'senderId': event.senderId,
+                'receiverId':
+                    event.senderId == chat['currentUser']['id']
+                        ? chat['chatPartner']['id']
+                        : chat['currentUser']['id'],
+                'isRead': false,
+                'createdAt': event.timestamp.toIso8601String(),
+                'sender':
+                    event.senderId == chat['currentUser']['id']
+                        ? chat['currentUser']
+                        : chat['chatPartner'],
+                'isSentByCurrentUser':
+                    event.senderId == chat['currentUser']['id'],
+                'isUnread': event.senderId != chat['currentUser']['id'],
+              };
+
+              return {
+                ...chat,
+                'lastMessage': newLastMessage,
+                'lastMessageData': newLastMessage,
+                'lastMessageText': event.message,
+                'lastMessageTime': event.timestamp.toIso8601String(),
+                'hasUnreadMessage': event.senderId != chat['currentUser']['id'],
+                'lastMessageSender': newLastMessage['sender'],
+                'chatContext': {
+                  ...chat['chatContext'],
+                  'lastActivityDate': event.timestamp.toIso8601String(),
+                  'hasMessages': true,
+                },
+              };
+            }
+            return chat;
+          }).toList();
+
+      // Sort chats by last activity time (most recent first)
+      updatedChatList.sort((a, b) {
+        final timeA =
+            DateTime.tryParse(a['lastMessageTime'] ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        final timeB =
+            DateTime.tryParse(b['lastMessageTime'] ?? '') ??
+            DateTime.fromMillisecondsSinceEpoch(0);
+        return timeB.compareTo(timeA);
+      });
+
+      emit(currentState.copyWith(chatList: updatedChatList));
+    }
+  }
+
+  void _onMarkMessagesAsRead(
+    MarkMessagesAsRead event,
+    Emitter<ChatState> emit,
+  ) {
+    if (state is ChatLoaded) {
+      final currentState = state as ChatLoaded;
+      final updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              // Mark all messages as read for this chat
+              final updatedLastMessage =
+                  chat['lastMessageData'] != null
+                      ? {
+                        ...chat['lastMessageData'],
+                        'isRead': true,
+                        'isUnread': false,
+                      }
+                      : null;
+
+              return {
+                ...chat,
+                'lastMessage': updatedLastMessage,
+                'lastMessageData': updatedLastMessage,
+                'hasUnreadMessage': false,
+              };
+            }
+            return chat;
+          }).toList();
+
+      emit(currentState.copyWith(chatList: updatedChatList));
+    }
+  }
+
+  void _onUpdateUnreadStatus(
+    UpdateUnreadStatus event,
+    Emitter<ChatState> emit,
+  ) {
+    if (state is ChatLoaded) {
+      final currentState = state as ChatLoaded;
+      final updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              return {...chat, 'hasUnreadMessage': event.hasUnreadMessages};
+            }
+            return chat;
+          }).toList();
+
+      emit(currentState.copyWith(chatList: updatedChatList));
+    }
+  }
+
+  void _onClearChatList(ClearChatList event, Emitter<ChatState> emit) {
+    emit(ChatInitial());
+  }
+}

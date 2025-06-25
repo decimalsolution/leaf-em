@@ -11,6 +11,7 @@ import 'package:leaf_em/parent-pages/payment/payment-methods.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/widgets/profile_components.dart';
 
 class Parentprofile extends StatefulWidget {
   final String userType;
@@ -28,435 +29,253 @@ class Parentprofile extends StatefulWidget {
 class _ParentprofileState extends State<Parentprofile> {
   @override
   Widget build(BuildContext context) {
-    final double screenHeight = MediaQuery.of(context).size.height;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: AppColors.darkGreen,
-        title: const Text(
+        elevation: 0,
+        title: Text(
           'My Account',
           style: TextStyle(
-            color: Colors.white,
             fontSize: 24,
+            color: Colors.white,
             fontFamily: 'Unbounded-Bold',
           ),
         ),
       ),
       body: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            // ListTile(
-            //   title: Text(
-            //     'Profile Status: ${_isOnline ? "Online" : "Offline"}',
-            //     style: const TextStyle(
-            //       fontSize: 16,
-            //       color: Colors.black,
-            //       fontWeight: FontWeight.w500,
-            //       fontFamily: 'Outfit',
-            //     ),
-            //   ),
-            //   trailing: Switch(
-            //     value: _isOnline,
-            //     activeColor: AppColors.lightGreen,
-            //     inactiveTrackColor: Colors.grey[300],
-            //     onChanged: (value) {
-            //       setState(() {
-            //         _isOnline = value;
-            //       });
-            //     },
-            //   ),
-            // ),
-            // Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
-            _buildListTile(context, 'Profile', const ParentProfileInfo()),
-            if (!widget.isLimitedView) ...[
-              _buildListTile(context, 'Manage Addresses', ManageAddress()),
-              _buildListTile(context, 'View Coupon Code', const CouponCode()),
-              _buildListTile(context, 'Payment Methods', PaymentMethods()),
-              _buildListTile(context, 'View Payments', ViewPayments()),
-              _buildListTile(
-                context,
-                'Dispute Status',
-                DisputeStatus(userType: 'Plant Parent'),
-              ),
-              _buildListTile(
-                context,
-                'Reviews & Ratings',
-                ViewEditReviews(isParent: true),
-              ),
-              _buildListTile(context, 'Contact Support', ContactSupport()),
-              _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          child: Column(
+            children: [
+              SizedBox(height: screenHeight * 0.01),
+
+              if (!widget.isLimitedView) ...[
+                // Profile & Reviews Section
+                ProfileComponents.buildSectionHeader('Profile & Reviews'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildProfileCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Home & Location Section
+                ProfileComponents.buildSectionHeader('Home & Location'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildLocationCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Payment & Financial Section
+                ProfileComponents.buildSectionHeader('Payment & Financial'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildPaymentCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Support & Information Section
+                ProfileComponents.buildSectionHeader('Support & Information'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildSupportCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+              ] else ...[
+                // Limited view - just profile
+                ProfileComponents.buildSectionHeader('Profile'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildLimitedCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+              ],
+
+              // Account Actions Section
+              ProfileComponents.buildSectionHeader('Account Actions'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildAccountCard(context, screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.03),
+
+              // Version info
+              ProfileComponents.buildVersionInfo(context),
+              SizedBox(height: screenHeight * 0.02),
             ],
-            _buildLogoutListTile(context, 'Logout', const SignIn(userType: '')),
-            _buildDeleteAccountListTile(context),
-            SizedBox(height: screenHeight * 0.02),
-            const Text(
-              'Version: 1.3.19',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black,
-                fontFamily: 'Outfit',
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildListTile(BuildContext context, String title, Widget screen) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double screenHeight = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        ListTile(
-          title: Text(
-            title,
-            style: const TextStyle(
-              fontSize: 16,
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          trailing: Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => screen),
-            );
-          },
-        ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
-      ],
-    );
-  }
-
-  Widget _buildLogoutListTile(
+  Widget _buildProfileCard(
     BuildContext context,
-    String title,
-    Widget screen,
+    double screenWidth,
+    double screenHeight,
   ) {
-    final double screenHeight = MediaQuery.of(context).size.height;
-    return Column(
+    return ProfileComponents.buildProfileCard(
       children: [
-        ListTile(
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.coral,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          onTap: () {
-            _showLogoutDialog(context);
-          },
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Profile Information',
+          subtitle: 'Edit your personal details',
+          icon: Icons.person,
+          iconColor: AppColors.lightGreen,
+          screen: const ParentProfileInfo(),
         ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Reviews & Ratings',
+          subtitle: 'See your ratings and feedback',
+          icon: Icons.star,
+          iconColor: AppColors.yellow,
+          screen: ViewEditReviews(isParent: true),
+        ),
       ],
     );
   }
 
-  Widget _buildDeleteAccountListTile(BuildContext context) {
-    final double screenHeight = MediaQuery.of(context).size.height;
-    return Column(
+  Widget _buildLocationCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return ProfileComponents.buildProfileCard(
       children: [
-        ListTile(
-          title: Text(
-            'Delete Account',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.coral,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          onTap: () {
-            _showDeleteDialog(context);
-          },
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Manage Addresses',
+          subtitle: 'Edit your home and service locations',
+          icon: Icons.location_on,
+          iconColor: AppColors.sage,
+          screen: ManageAddress(),
         ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
       ],
     );
   }
 
-  void _showLogoutDialog(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Text(
-                "Logout",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
-                ),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              const Text(
-                "Are you sure you want to logout?",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.darkGreen),
-                    ),
-                    child: const Text(
-                      "No",
-                      style: TextStyle(color: Colors.green),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      await AuthStorage().clear();
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                    ),
-                    child: const Text(
-                      "Yes",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+  Widget _buildPaymentCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Payment Methods',
+          subtitle: 'Manage your payment cards',
+          icon: Icons.payment,
+          iconColor: AppColors.darkGreen,
+          screen: PaymentMethods(),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'View Payments',
+          subtitle: 'Check your payment history',
+          icon: Icons.account_balance_wallet,
+          iconColor: AppColors.lightGreen,
+          screen: ViewPayments(),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Dispute Status',
+          subtitle: 'Check payment disputes',
+          icon: Icons.gavel,
+          iconColor: AppColors.coral,
+          screen: DisputeStatus(userType: 'Plant Parent'),
+        ),
+      ],
     );
   }
 
-  void _showDeleteDialog(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Text(
-                "Delete Account",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
-                ),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              const Text(
-                "Are you sure you want to delete your account?",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.darkGreen),
-                    ),
-                    child: const Text(
-                      "No",
-                      style: TextStyle(color: Colors.green),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showReasonDialog(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
-                      ),
-                    ),
-                    child: const Text(
-                      "Yes",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+  Widget _buildSupportCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'View Coupon Code',
+          subtitle: 'Check available discounts',
+          icon: Icons.local_offer,
+          iconColor: AppColors.primaryButton,
+          screen: const CouponCode(),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Contact Support',
+          subtitle: 'Get help when you need it',
+          icon: Icons.support_agent,
+          iconColor: AppColors.turquoise,
+          screen: ContactSupport(),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: "About Leaf'Em",
+          subtitle: 'Learn more about our mission',
+          icon: Icons.info,
+          iconColor: AppColors.mediumGreen,
+          screen: AboutUsScreen(),
+        ),
+      ],
     );
   }
 
-  void _showReasonDialog(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final TextEditingController reasonController = TextEditingController();
+  Widget _buildLimitedCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        ProfileComponents.buildMenuTile(
+          context: context,
+          title: 'Profile Information',
+          subtitle: 'Edit your personal details',
+          icon: Icons.person,
+          iconColor: AppColors.lightGreen,
+          screen: const ParentProfileInfo(),
+        ),
+      ],
+    );
+  }
 
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
+  Widget _buildAccountCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return ProfileComponents.buildProfileCard(
+      children: [
+        ProfileComponents.buildActionTile(
+          context: context,
+          title: 'Logout',
+          subtitle: 'Sign out of your account',
+          icon: Icons.exit_to_app,
+          iconColor: AppColors.coral,
+          onTap:
+              () => ProfileComponents.showLogoutDialog(
+                context: context,
+                isParent: true,
               ),
-              SizedBox(height: screenHeight * 0.02),
-              Text(
-                "Reason for Deletion",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
-                ),
+        ),
+        ProfileComponents.buildDivider(context),
+        ProfileComponents.buildActionTile(
+          context: context,
+          title: 'Delete Account',
+          subtitle: 'Permanently remove your account',
+          icon: Icons.delete,
+          iconColor: AppColors.coral,
+          onTap:
+              () => ProfileComponents.showDeleteDialog(
+                context: context,
+                isParent: true,
               ),
-              SizedBox(height: screenHeight * 0.02),
-              Text(
-                "If you'd like, please tell us why you're deleting your account. This is optional.",
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.gray),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              TextField(
-                controller: reasonController,
-                maxLines: 3,
-                style: TextStyle(
-                  color: AppColors.darkGreen,
-                  fontSize: 14,
-                  fontFamily: 'Outfit',
-                ),
-                decoration: InputDecoration(
-                  hintText: "Enter your reason",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(color: AppColors.darkGreen),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(color: AppColors.darkGreen),
-                  ),
-                  hintStyle: TextStyle(
-                    color: AppColors.gray,
-                    fontSize: 14,
-                    fontFamily: 'Outfit',
-                  ),
-                ),
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.green),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
-                      ),
-                    ),
-                    child: const Text(
-                      "Skip",
-                      style: TextStyle(color: Colors.green),
-                    ),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      // ignore: unused_local_variable
-                      String reason = reasonController.text;
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
-                        ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
-                      ),
-                    ),
-                    child: const Text(
-                      "Submit",
-                      style: TextStyle(color: Colors.white),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
+        ),
+      ],
     );
   }
 }

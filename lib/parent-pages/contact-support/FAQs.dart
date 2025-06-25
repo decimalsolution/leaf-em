@@ -8,9 +8,7 @@ class FAQsScreen extends StatefulWidget {
   _FAQsScreenState createState() => _FAQsScreenState();
 }
 
-class _FAQsScreenState extends State<FAQsScreen> with TickerProviderStateMixin {
-  late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
+class _FAQsScreenState extends State<FAQsScreen> {
   final TextEditingController _searchController = TextEditingController();
   List<Map<String, dynamic>> filteredFaqs = [];
 
@@ -77,20 +75,11 @@ class _FAQsScreenState extends State<FAQsScreen> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     filteredFaqs = faqs;
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 800),
-      vsync: this,
-    );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
-    _animationController.forward();
     _searchController.addListener(_filterFAQs);
   }
 
   @override
   void dispose() {
-    _animationController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -126,170 +115,148 @@ class _FAQsScreenState extends State<FAQsScreen> with TickerProviderStateMixin {
     final groupedFAQs = _groupFAQsByCategory();
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: screenHeight * 0.25,
-            floating: false,
-            pinned: true,
-            elevation: 0,
-            backgroundColor: AppColors.mediumGreen,
-            leading: IconButton(
-              icon: Container(
-                padding: EdgeInsets.all(8),
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color: Colors.white,
-                  size: 20,
-                ),
-              ),
-              onPressed: () => Navigator.pop(context),
-            ),
-            flexibleSpace: FlexibleSpaceBar(
-              background: Container(
+      backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        backgroundColor: AppColors.darkGreen,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'FAQs',
+          style: TextStyle(
+            fontSize: 24,
+            color: Colors.white,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          child: Column(
+            children: [
+              SizedBox(height: screenHeight * 0.01),
+
+              // Header Card
+              Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(screenWidth * 0.04),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [AppColors.mediumGreen, AppColors.darkGreen],
                   ),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.05,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(height: screenHeight * 0.05),
-                        FadeTransition(
-                          opacity: _fadeAnimation,
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.2),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Icon(
-                                  Icons.help_outline,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
-                              ),
-                              SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      "FAQs",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 32,
-                                        fontWeight: FontWeight.bold,
-                                        fontFamily: 'Outfit-Bold',
-                                      ),
-                                    ),
-                                    Text(
-                                      "Find answers to common questions",
-                                      style: TextStyle(
-                                        color: Colors.white.withOpacity(0.9),
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit-Light',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.all(screenWidth * 0.05),
-              child: Column(
-                children: [
-                  // Search Bar
-                  FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: Container(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(12),
                       decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.help_outline,
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: Offset(0, 4),
+                        size: 28,
+                      ),
+                    ),
+                    SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Frequently Asked Questions",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontFamily: 'Unbounded-Bold',
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            "Find answers to common questions",
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.9),
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Regular',
+                            ),
                           ),
                         ],
                       ),
-                      child: TextField(
-                        controller: _searchController,
-                        decoration: InputDecoration(
-                          hintText: "Search FAQs...",
-                          hintStyle: TextStyle(
-                            color: Colors.grey[500],
-                            fontFamily: 'Outfit-Light',
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: AppColors.mediumGreen,
-                          ),
-                          suffixIcon:
-                              _searchController.text.isNotEmpty
-                                  ? IconButton(
-                                    icon: Icon(Icons.clear, color: Colors.grey),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                    },
-                                  )
-                                  : null,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
-                          ),
-                          filled: true,
-                          fillColor: Colors.white,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 16,
-                          ),
-                        ),
-                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.02),
+
+              // Search Bar
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  decoration: InputDecoration(
+                    hintText: "Search FAQs...",
+                    hintStyle: TextStyle(
+                      color: Colors.grey[500],
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      color: AppColors.mediumGreen,
+                    ),
+                    suffixIcon:
+                        _searchController.text.isNotEmpty
+                            ? IconButton(
+                              icon: Icon(Icons.clear, color: Colors.grey),
+                              onPressed: () {
+                                _searchController.clear();
+                              },
+                            )
+                            : null,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
                     ),
                   ),
-                  SizedBox(height: screenHeight * 0.03),
-
-                  // FAQ Categories
-                  if (filteredFaqs.isEmpty)
-                    _buildNoResultsWidget()
-                  else
-                    ...groupedFAQs.entries.map((entry) {
-                      return _buildCategorySection(
-                        entry.key,
-                        entry.value,
-                        screenWidth,
-                        screenHeight,
-                      );
-                    }).toList(),
-                ],
+                ),
               ),
-            ),
+              SizedBox(height: screenHeight * 0.02),
+
+              // FAQ Categories
+              if (filteredFaqs.isEmpty)
+                _buildNoResultsWidget()
+              else
+                ...groupedFAQs.entries.map((entry) {
+                  return _buildCategorySection(
+                    entry.key,
+                    entry.value,
+                    screenWidth,
+                    screenHeight,
+                  );
+                }).toList(),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -299,24 +266,23 @@ class _FAQsScreenState extends State<FAQsScreen> with TickerProviderStateMixin {
       padding: EdgeInsets.all(40),
       child: Column(
         children: [
-          Icon(Icons.search_off, size: 80, color: Colors.grey[400]),
+          Icon(Icons.search_off, size: 60, color: Colors.grey[400]),
           SizedBox(height: 16),
           Text(
             "No FAQs found",
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
+              fontSize: 18,
+              fontFamily: 'Outfit-SemiBold',
               color: Colors.grey[600],
-              fontFamily: 'Outfit-Medium',
             ),
           ),
           SizedBox(height: 8),
           Text(
             "Try searching with different keywords",
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               color: Colors.grey[500],
-              fontFamily: 'Outfit-Light',
+              fontFamily: 'Outfit-Regular',
             ),
             textAlign: TextAlign.center,
           ),
@@ -331,44 +297,34 @@ class _FAQsScreenState extends State<FAQsScreen> with TickerProviderStateMixin {
     double screenWidth,
     double screenHeight,
   ) {
-    return FadeTransition(
-      opacity: _fadeAnimation,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.mediumGreen.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              category,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.darkGreen,
-                fontFamily: 'Outfit-SemiBold',
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.mediumGreen.withOpacity(0.1),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Text(
+            category,
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.darkGreen,
             ),
           ),
-          SizedBox(height: 16),
-          ...faqs.asMap().entries.map((entry) {
-            int index = entry.key;
-            Map<String, dynamic> faq = entry.value;
-            return AnimatedContainer(
-              duration: Duration(milliseconds: 300 + (index * 100)),
-              child: FAQItem(
-                question: faq["question"],
-                answer: faq["answer"],
-                icon: faq["icon"],
-                index: index,
-              ),
-            );
-          }).toList(),
-          SizedBox(height: screenHeight * 0.03),
-        ],
-      ),
+        ),
+        SizedBox(height: 12),
+        ...faqs.map((faq) {
+          return FAQItem(
+            question: faq["question"],
+            answer: faq["answer"],
+            icon: faq["icon"],
+          );
+        }).toList(),
+        SizedBox(height: screenHeight * 0.02),
+      ],
     );
   }
 }
@@ -377,153 +333,103 @@ class FAQItem extends StatefulWidget {
   final String question;
   final String answer;
   final IconData icon;
-  final int index;
 
   const FAQItem({
     super.key,
     required this.question,
     required this.answer,
     required this.icon,
-    required this.index,
   });
 
   @override
   _FAQItemState createState() => _FAQItemState();
 }
 
-class _FAQItemState extends State<FAQItem> with SingleTickerProviderStateMixin {
+class _FAQItemState extends State<FAQItem> {
   bool isExpanded = false;
-  late AnimationController _controller;
-  late Animation<double> _expandAnimation;
-  late Animation<double> _iconRotation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _expandAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    );
-    _iconRotation = Tween<double>(
-      begin: 0.0,
-      end: 0.5,
-    ).animate(_expandAnimation);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   void _toggleExpansion() {
     setState(() {
       isExpanded = !isExpanded;
-      if (isExpanded) {
-        _controller.forward();
-      } else {
-        _controller.reverse();
-      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
+      margin: EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Column(
-          children: [
-            InkWell(
-              onTap: _toggleExpansion,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: EdgeInsets.all(20),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: AppColors.mediumGreen.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        widget.icon,
-                        color: AppColors.mediumGreen,
-                        size: 24,
-                      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: _toggleExpansion,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.mediumGreen.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        widget.question,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.black87,
-                          fontFamily: 'Outfit-SemiBold',
-                        ),
-                      ),
+                    child: Icon(
+                      widget.icon,
+                      color: AppColors.mediumGreen,
+                      size: 20,
                     ),
-                    RotationTransition(
-                      turns: _iconRotation,
-                      child: Icon(
-                        Icons.keyboard_arrow_down,
-                        color: AppColors.mediumGreen,
-                        size: 28,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SizeTransition(
-              sizeFactor: _expandAnimation,
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 20),
-                decoration: BoxDecoration(color: Colors.grey[50]),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 1,
-                      color: Colors.grey[200],
-                      margin: EdgeInsets.only(bottom: 16),
-                    ),
-                    Text(
-                      widget.answer,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      widget.question,
                       style: TextStyle(
                         fontSize: 15,
-                        color: Colors.grey[700],
-                        fontFamily: 'Outfit-Regular',
-                        height: 1.5,
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.darkGreen,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  Icon(
+                    isExpanded
+                        ? Icons.keyboard_arrow_up
+                        : Icons.keyboard_arrow_down,
+                    color: AppColors.mediumGreen,
+                    size: 24,
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+          if (isExpanded)
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    height: 1,
+                    color: Colors.grey[200],
+                    margin: EdgeInsets.only(bottom: 12),
+                  ),
+                  Text(
+                    widget.answer,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: AppColors.gray,
+                      fontFamily: 'Outfit-Regular',
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

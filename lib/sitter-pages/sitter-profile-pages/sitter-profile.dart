@@ -13,6 +13,7 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/servicearea.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/set-my-rate.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile-info.dart';
 import 'package:leaf_em/sitter-pages/wallet.dart';
+import 'package:leaf_em/widgets/profile_components.dart';
 
 // ignore: must_be_immutable
 class SitterProfile extends StatefulWidget {
@@ -32,10 +33,14 @@ class _SitterProfileState extends State<SitterProfile> {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
+    final screenWidth = MediaQuery.of(context).size.width;
+
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         automaticallyImplyLeading: false,
         backgroundColor: AppColors.darkGreen,
+        elevation: 0,
         title: Text(
           'My Account',
           style: TextStyle(
@@ -44,148 +49,435 @@ class _SitterProfileState extends State<SitterProfile> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
-        elevation: 0,
       ),
-      body: ListView(
+      body: SingleChildScrollView(
+        physics: BouncingScrollPhysics(),
+        child: Padding(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          child: Column(
+            children: [
+              SizedBox(height: screenHeight * 0.01),
+
+              if (!widget.isLimitedView) ...[
+                // Profile & Settings Section
+                ProfileComponents.buildSectionHeader('Profile & Settings'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildProfileCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Business Settings Section
+                ProfileComponents.buildSectionHeader('Business Settings'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildBusinessCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Financial Section
+                ProfileComponents.buildSectionHeader('Financial'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildFinancialCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+
+                // Support & Information Section
+                ProfileComponents.buildSectionHeader('Support & Information'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildSupportCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+              ] else ...[
+                // Limited view - just profile
+                ProfileComponents.buildSectionHeader('Profile'),
+                SizedBox(height: screenHeight * 0.01),
+                _buildLimitedCard(context, screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+              ],
+
+              // Account Actions Section
+              ProfileComponents.buildSectionHeader('Account Actions'),
+              SizedBox(height: screenHeight * 0.01),
+              _buildAccountCard(context, screenWidth, screenHeight),
+              SizedBox(height: screenHeight * 0.03),
+
+              // Version info
+              ProfileComponents.buildVersionInfo(context),
+              SizedBox(height: screenHeight * 0.02),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProfileCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
         children: [
-          if (!widget.isLimitedView) ...[
-            _buildListTile(context, 'Profile', SitterProfileInfo()),
-            _buildListTile(context, 'Service Area', ServiceArea()),
-            _buildListTile(context, 'Set My Rate', SetMyRate()),
-            _buildListTile(context, 'Availability', Availability()),
-            _buildListTile(
-              context,
-              'View Reviews',
-              ViewEditReviews(isParent: false),
-            ),
-            _buildListTile(context, 'View Coupon Code', CouponCode()),
-            _buildListTile(context, 'Connect Stripe', StripeAccount()),
-            _buildListTile(context, 'Background Checkr', Backgroundcheck()),
-            _buildListTile(
-              context,
-              'Dispute Status',
-              DisputeStatus(userType: 'Sitter'),
-            ),
-            _buildListTile(context, 'Earnings', Wallet()),
-            _buildListTile(context, 'Contact Support', ContactSupport()),
-            _buildListTile(context, "About Leaf'Em", AboutUsScreen()),
-            _buildLogoutListTile(context, 'Logout', const SignIn(userType: '')),
-            _buildDeleteAccountListTile(context),
-            SizedBox(height: screenHeight * 0.02),
-            Center(
-              child: const Text(
-                'Version: 1.3.19',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                  fontFamily: 'Outfit',
-                ),
-              ),
-            ),
-          ] else ...[
-            _buildListTile(context, 'Profile', SitterProfileInfo()),
-            _buildLogoutListTile(context, 'Logout', const SignIn(userType: '')),
-            _buildDeleteAccountListTile(context),
-            SizedBox(height: screenHeight * 0.02),
-            Center(
-              child: const Text(
-                'Version: 1.3.19',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black,
-                  fontFamily: 'Outfit',
-                ),
-              ),
-            ),
-          ],
+          _buildSimpleMenuTile(
+            context,
+            'Profile Information',
+            'Edit your personal details',
+            Icons.person,
+            AppColors.lightGreen,
+            SitterProfileInfo(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'View Reviews',
+            'See your ratings and feedback',
+            Icons.star,
+            AppColors.yellow,
+            ViewEditReviews(isParent: false),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildListTile(BuildContext context, String title, Widget screen) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        ListTile(
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-              fontFamily: 'Outfit',
-            ),
+  Widget _buildBusinessCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
           ),
-          trailing: Icon(Icons.arrow_forward_ios, size: screenWidth * 0.04),
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => screen),
-            );
-          },
-        ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
-      ],
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildSimpleMenuTile(
+            context,
+            'Service Area',
+            'Manage your service locations',
+            Icons.location_on,
+            AppColors.sage,
+            ServiceArea(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Set My Rate',
+            'Configure your pricing',
+            Icons.attach_money,
+            AppColors.mediumGreen,
+            SetMyRate(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Availability',
+            'Set your working hours',
+            Icons.schedule,
+            AppColors.turquoise,
+            Availability(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Background Check',
+            'Verify your credentials',
+            Icons.verified_user,
+            AppColors.navy,
+            Backgroundcheck(),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildLogoutListTile(
+  Widget _buildFinancialCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildSimpleMenuTile(
+            context,
+            'Connect Stripe',
+            'Link your payment account',
+            Icons.payment,
+            AppColors.darkGreen,
+            StripeAccount(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Earnings',
+            'View your income and history',
+            Icons.account_balance_wallet,
+            AppColors.lightGreen,
+            Wallet(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Dispute Status',
+            'Check payment disputes',
+            Icons.gavel,
+            AppColors.coral,
+            DisputeStatus(userType: 'Sitter'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSupportCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          _buildSimpleMenuTile(
+            context,
+            'View Coupon Code',
+            'Check available discounts',
+            Icons.local_offer,
+            AppColors.primaryButton,
+            CouponCode(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            'Contact Support',
+            'Get help when you need it',
+            Icons.support_agent,
+            AppColors.turquoise,
+            ContactSupport(),
+          ),
+          _buildDivider(),
+          _buildSimpleMenuTile(
+            context,
+            "About Leaf'Em",
+            'Learn more about our mission',
+            Icons.info,
+            AppColors.mediumGreen,
+            AboutUsScreen(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLimitedCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: _buildSimpleMenuTile(
+        context,
+        'Profile Information',
+        'Edit your personal details',
+        Icons.person,
+        AppColors.lightGreen,
+        SitterProfileInfo(),
+      ),
+    );
+  }
+
+  Widget _buildAccountCard(
+    BuildContext context,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          ProfileComponents.buildActionTile(
+            context: context,
+            title: 'Logout',
+            subtitle: 'Sign out of your account',
+            icon: Icons.exit_to_app,
+            iconColor: AppColors.coral,
+            onTap: () => ProfileComponents.showLogoutDialog(context: context),
+          ),
+          ProfileComponents.buildDivider(context),
+          ProfileComponents.buildActionTile(
+            context: context,
+            title: 'Delete Account',
+            subtitle: 'Permanently remove your account',
+            icon: Icons.delete,
+            iconColor: AppColors.coral,
+            onTap: () => ProfileComponents.showDeleteDialog(context: context),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSimpleMenuTile(
     BuildContext context,
     String title,
+    String subtitle,
+    IconData icon,
+    Color iconColor,
     Widget screen,
   ) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        ListTile(
-          title: Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.coral,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          onTap: () {
-            _showLogoutDialog(context);
-          },
+    final screenWidth = MediaQuery.of(context).size.width;
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenWidth * 0.015,
+      ),
+      leading: Container(
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: iconColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
         ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
-      ],
+        child: Icon(icon, color: iconColor, size: 20),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontFamily: 'Outfit-SemiBold',
+          color: AppColors.darkGreen,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 13,
+          fontFamily: 'Outfit-Regular',
+          color: AppColors.gray,
+        ),
+      ),
+      trailing: Icon(Icons.arrow_forward_ios, color: AppColors.gray, size: 16),
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => screen),
+        );
+      },
     );
   }
 
-  Widget _buildDeleteAccountListTile(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    return Column(
-      children: [
-        ListTile(
-          title: Text(
-            'Delete Account',
-            style: TextStyle(
-              fontSize: 16,
-              color: AppColors.coral,
-              fontWeight: FontWeight.w600,
-              fontFamily: 'Outfit',
-            ),
-          ),
-          onTap: () {
-            _showDeleteDialog(context);
-          },
+  Widget _buildActionTile(
+    BuildContext context,
+    String title,
+    String subtitle,
+    IconData icon,
+    Color iconColor,
+    VoidCallback onTap,
+  ) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    return ListTile(
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenWidth * 0.015,
+      ),
+      leading: Container(
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: iconColor.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
         ),
-        Divider(height: screenHeight * 0.01, color: Colors.grey.shade300),
-      ],
+        child: Icon(icon, color: iconColor, size: 20),
+      ),
+      title: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontFamily: 'Outfit-SemiBold',
+          color: iconColor,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 13,
+          fontFamily: 'Outfit-Regular',
+          color: AppColors.gray,
+        ),
+      ),
+      onTap: onTap,
+    );
+  }
+
+  Widget _buildDivider() {
+    final screenWidth = MediaQuery.of(context).size.width;
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+      height: 1,
+      color: Colors.grey.shade100,
     );
   }
 
   void _showLogoutDialog(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -196,62 +488,67 @@ class _SitterProfileState extends State<SitterProfile> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
-              ),
+              Icon(Icons.exit_to_app, color: AppColors.coral, size: 48),
               SizedBox(height: screenHeight * 0.02),
               Text(
                 "Logout",
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
-              const Text(
+              SizedBox(height: screenHeight * 0.015),
+              Text(
                 "Are you sure you want to logout?",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.gray,
+                ),
               ),
-              SizedBox(height: screenHeight * 0.02),
+              SizedBox(height: screenHeight * 0.03),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.gray,
+                        ),
                       ),
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.darkGreen),
-                    ),
-                    child: const Text(
-                      "No",
-                      style: TextStyle(color: Colors.green),
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignIn(userType: ''),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.coral,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
                       ),
-                    ),
-                    child: const Text(
-                      "Yes",
-                      style: TextStyle(color: Colors.white),
+                      child: Text(
+                        "Logout",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -266,6 +563,7 @@ class _SitterProfileState extends State<SitterProfile> {
   void _showDeleteDialog(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -276,57 +574,62 @@ class _SitterProfileState extends State<SitterProfile> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
-              ),
+              Icon(Icons.delete, color: AppColors.coral, size: 48),
               SizedBox(height: screenHeight * 0.02),
               Text(
                 "Delete Account",
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
-              const Text(
-                "Are you sure you want to delete your account?",
+              SizedBox(height: screenHeight * 0.015),
+              Text(
+                "This action cannot be undone. All your data will be permanently deleted.",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.gray,
+                ),
               ),
-              SizedBox(height: screenHeight * 0.02),
+              SizedBox(height: screenHeight * 0.03),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  ElevatedButton(
-                    onPressed: () => Navigator.pop(context),
-                    style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.gray,
+                        ),
                       ),
-                      backgroundColor: Colors.white,
-                      side: BorderSide(color: AppColors.darkGreen),
-                    ),
-                    child: const Text(
-                      "No",
-                      style: TextStyle(color: Colors.green),
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      _showReasonDialog(context);
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        _showReasonDialog(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.coral,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                    ),
-                    child: const Text(
-                      "Yes",
-                      style: TextStyle(color: Colors.white),
+                      child: Text(
+                        "Delete",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -353,24 +656,25 @@ class _SitterProfileState extends State<SitterProfile> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(
-                "assets/images/plants.png",
-                height: screenHeight * 0.2,
-              ),
+              Icon(Icons.feedback, color: AppColors.lightGreen, size: 48),
               SizedBox(height: screenHeight * 0.02),
               Text(
-                "Reason for Deletion",
+                "Help Us Improve",
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.lightGreen,
+                  fontSize: 18,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
+              SizedBox(height: screenHeight * 0.015),
               Text(
-                "If you'd like, please tell us why you're deleting your account. This is optional.",
+                "Tell us why you're leaving (optional)",
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.gray),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.gray,
+                ),
               ),
               SizedBox(height: screenHeight * 0.02),
               TextField(
@@ -379,75 +683,77 @@ class _SitterProfileState extends State<SitterProfile> {
                 style: TextStyle(
                   color: AppColors.darkGreen,
                   fontSize: 14,
-                  fontFamily: 'Outfit',
+                  fontFamily: 'Outfit-Regular',
                 ),
                 decoration: InputDecoration(
-                  hintText: "Enter your reason",
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(color: AppColors.darkGreen),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    borderSide: BorderSide(color: AppColors.darkGreen),
-                  ),
+                  hintText: "Your feedback...",
                   hintStyle: TextStyle(
                     color: AppColors.gray,
                     fontSize: 14,
-                    fontFamily: 'Outfit',
+                    fontFamily: 'Outfit-Regular',
                   ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: AppColors.lightGreen),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: AppColors.darkGreen),
+                  ),
+                  contentPadding: EdgeInsets.all(12),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
+              SizedBox(height: screenHeight * 0.03),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () {
+                        Navigator.pop(context);
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignIn(userType: ''),
+                          ),
+                        );
+                      },
+                      child: Text(
+                        "Skip",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.gray,
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      side: const BorderSide(color: Colors.green),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
                       ),
-                    ),
-                    child: const Text(
-                      "Skip",
-                      style: TextStyle(color: Colors.green),
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      // ignore: unused_local_variable
-                      String reason = reasonController.text;
-                      Navigator.pop(context);
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const SignIn(userType: ''),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        // Handle feedback submission
+                        String reason = reasonController.text;
+                        Navigator.pop(context);
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignIn(userType: ''),
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.lightGreen,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(screenWidth * 0.01),
                       ),
-                    ),
-                    child: const Text(
-                      "Submit",
-                      style: TextStyle(color: Colors.white),
+                      child: Text(
+                        "Submit",
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
                 ],

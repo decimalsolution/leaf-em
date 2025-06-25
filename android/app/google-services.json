@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "662442964050",
+    "project_id": "leaf-em-flutter",
+    "storage_bucket": "leaf-em-flutter.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:662442964050:android:3f9d1515615679b7c81b8b",
+        "android_client_info": {
+          "package_name": "com.leafem.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2mLNE0b-lK_w0ISQ4FF4SfBCSxNb5fE8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

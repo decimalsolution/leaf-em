@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_event.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/screens/splash.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,15 +10,20 @@ import 'package:provider/provider.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/services/socket_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AuthStorage().loadFromStorage();
+  // Establish a Socket.IO connection for authenticated users as early as
+  // possible in the app life-cycle.
+  SocketService().connect();
   runApp(
     MultiBlocProvider(
       providers: [
         BlocProvider<UserTypeBloc>(create: (_) => UserTypeBloc()),
         BlocProvider<UserBloc>(create: (context) => UserBloc()),
+        BlocProvider<ChatBloc>(create: (context) => ChatBloc()),
         BlocProvider<SetupProgressCubit>(create: (_) => SetupProgressCubit()),
       ],
       child: ChangeNotifierProvider(

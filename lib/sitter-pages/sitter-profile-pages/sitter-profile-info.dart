@@ -15,6 +15,8 @@ import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
+import 'package:leaf_em/widgets/change-password.dart';
 
 class SitterProfileInfo extends StatefulWidget {
   const SitterProfileInfo({super.key});
@@ -27,6 +29,7 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
   bool isOnline = true;
   bool isProfileExpanded = false;
   bool isPasswordExpanded = false;
+  File? _coverImage;
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
   String _currentEditingTarget = '';
@@ -49,75 +52,102 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
     final double screenWidth = MediaQuery.of(context).size.width;
     showModalBottomSheet(
       context: context,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(screenWidth * 0.05),
+        ),
+      ),
       builder:
-          (context) => SizedBox(
-            height: screenHeight * 0.2,
-            child: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          onPressed: () => _pickImage(ImageSource.camera),
-                          icon: Icon(
-                            Icons.camera,
-                            size: screenWidth * 0.1,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const Text(
-                        'Camera',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                          fontFamily: 'Outfit',
-                        ),
-                      ),
-                    ],
+          (context) => Container(
+            height: screenHeight * 0.25,
+            padding: EdgeInsets.all(screenWidth * 0.05),
+            child: Column(
+              children: [
+                Container(
+                  width: screenWidth * 0.1,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(2),
                   ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          onPressed: () => _pickImage(ImageSource.gallery),
-                          icon: Icon(
-                            Icons.image,
-                            size: screenWidth * 0.1,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const Text(
-                        'Gallery',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
+                ),
+                SizedBox(height: screenHeight * 0.02),
+                Text(
+                  target == 'cover'
+                      ? 'Change Cover Photo'
+                      : 'Change Profile Photo',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Unbounded-Bold',
+                    color: AppColors.darkGreen,
                   ),
-                ],
-              ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    _buildImageSourceOption(
+                      Icons.camera_alt,
+                      'Camera',
+                      () => _pickImage(ImageSource.camera),
+                      screenWidth,
+                      screenHeight,
+                    ),
+                    _buildImageSourceOption(
+                      Icons.photo_library,
+                      'Gallery',
+                      () => _pickImage(ImageSource.gallery),
+                      screenWidth,
+                      screenHeight,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
+    );
+  }
+
+  Widget _buildImageSourceOption(
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: screenWidth * 0.3,
+        padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
+        decoration: BoxDecoration(
+          color: AppColors.lightGreen.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          border: Border.all(color: AppColors.lightGreen.withOpacity(0.3)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              padding: EdgeInsets.all(screenWidth * 0.03),
+              decoration: BoxDecoration(
+                color: AppColors.primaryButton,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, size: screenWidth * 0.06, color: Colors.white),
+            ),
+            SizedBox(height: screenHeight * 0.01),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -125,10 +155,13 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
     final XFile? image = await _picker.pickImage(source: source);
     if (image != null) {
       setState(() {
-        if (_currentEditingTarget == 'profile') {
+        if (_currentEditingTarget == 'cover') {
+          _coverImage = File(image.path);
+        } else if (_currentEditingTarget == 'profile') {
           _profileImage = File(image.path);
         }
       });
+
       if (_currentEditingTarget == 'profile') {
         final uploadResult = await _fileService.uploadFiles([File(image.path)]);
         if (uploadResult['success'] == true &&
@@ -152,6 +185,11 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Profile picture updated successfully'),
+                    backgroundColor: AppColors.primaryButton,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 );
               }
@@ -163,6 +201,11 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
                       updateResult['message'] ??
                           'Failed to update profile with new image',
                     ),
+                    backgroundColor: AppColors.coral,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 );
               }
@@ -170,7 +213,14 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
           } else {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Failed to get uploaded image id')),
+                SnackBar(
+                  content: Text('Failed to get uploaded image id'),
+                  backgroundColor: AppColors.coral,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
               );
             }
           }
@@ -180,6 +230,11 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
               SnackBar(
                 content: Text(
                   uploadResult['message'] ?? 'Failed to upload image',
+                ),
+                backgroundColor: AppColors.coral,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             );
@@ -192,6 +247,11 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
 
   @override
   Widget build(BuildContext context) {
+    final blocState = context.read<UserBloc>().state;
+    bool isSitter = false;
+    if (blocState is UserLoaded) {
+      isSitter = blocState.user.role == 'plant_sitter';
+    }
     final double screenHeight = MediaQuery.of(context).size.height;
     final double screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -215,133 +275,287 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
+        elevation: 0,
       ),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    height: screenHeight * 0.25,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/manageAccount.png'),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: 15,
-                    bottom: -35,
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        InkWell(
-                          onTap: () => _showImageSourceActionSheet('profile'),
-                          child: CircleAvatar(
-                            radius: screenWidth * 0.09,
-                            backgroundColor: Colors.white,
-                            backgroundImage:
-                                _profileImage != null
-                                    ? FileImage(_profileImage!)
-                                    : (user.profileImageId != null &&
-                                            user.profileImageId!.link.isNotEmpty
-                                        ? NetworkImage(
-                                          apiBaseUrl.replaceFirst('/api', '') +
-                                              user.profileImageId!.link,
-                                        )
-                                        : const AssetImage(
-                                              'assets/images/profile.png',
-                                            )
-                                            as ImageProvider),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: InkWell(
-                            onTap: () => _showImageSourceActionSheet('profile'),
-                            child: Container(
-                              width: screenWidth * 0.06,
-                              height: screenWidth * 0.06,
-                              decoration: BoxDecoration(
-                                color: AppColors.coral,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.edit,
-                                size: screenWidth * 0.03,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              // Cover and Profile Image Section
+              _buildCoverSection(screenWidth, screenHeight),
+
               SizedBox(height: screenHeight * 0.05),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-                child: BlocBuilder<UserBloc, UserState>(
-                  builder: (context, state) {
-                    String name = "";
-                    String email = "";
-                    if (state is UserLoaded) {
-                      if (state.user.firstName != null ||
-                          state.user.lastName != null) {
-                        name =
-                            "${state.user.firstName ?? ''} ${state.user.lastName ?? ''}"
-                                .trim();
-                      }
-                      email = state.user.email ?? "";
-                    }
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          name.isNotEmpty ? name : "Name",
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontFamily: 'Unbounded-Bold',
-                            color: AppColors.darkGreen,
-                          ),
-                        ),
-                        Text(
-                          email.isNotEmpty ? email : "Email",
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppColors.darkGray,
-                            fontFamily: 'Outfit-Light',
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+
+              // User Info Section
+              _buildUserInfoSection(screenWidth, screenHeight),
+
+              SizedBox(height: screenHeight * 0.02),
+
+              // Online Status Section
+              if (isSitter) ...[
+                _buildStatusSection(screenWidth, screenHeight),
+                SizedBox(height: screenHeight * 0.02),
+              ],
+
+              // Profile Options Section
+              _buildProfileOptionsSection(screenWidth, screenHeight),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCoverSection(double screenWidth, double screenHeight) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Cover Image
+        Container(
+          height: screenHeight * 0.25,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image:
+                  _coverImage != null
+                      ? FileImage(_coverImage!)
+                      : const AssetImage('assets/images/manageAccount.png')
+                          as ImageProvider,
+              fit: BoxFit.cover,
+            ),
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Colors.transparent, Colors.black.withOpacity(0.3)],
+              ),
+            ),
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: EdgeInsets.all(screenWidth * 0.04),
+                child: GestureDetector(
+                  onTap: () => _showImageSourceActionSheet('cover'),
+                  child: Container(
+                    padding: EdgeInsets.all(screenWidth * 0.02),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.camera_alt,
+                      color: Colors.white,
+                      size: screenWidth * 0.05,
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(height: screenHeight * 0.009),
-              Padding(
-                padding: EdgeInsets.all(screenWidth * 0.03),
-                child: Column(
-                  children: [
-                    SitterEditProfile(),
-                    SizedBox(height: screenHeight * 0.01),
-                    SitterChangePassword(),
-                    SizedBox(height: screenHeight * 0.01),
-                    AboutMeExpanded(),
+            ),
+          ),
+        ),
+
+        // Profile Image
+        Positioned(
+          left: screenWidth * 0.05,
+          bottom: -screenHeight * 0.045,
+          child: Stack(
+            alignment: Alignment.bottomRight,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
                   ],
+                ),
+                child: CircleAvatar(
+                  radius: screenWidth * 0.1,
+                  backgroundColor: Colors.white,
+                  backgroundImage:
+                      _profileImage != null
+                          ? FileImage(_profileImage!)
+                          : (user.profileImageId != null &&
+                                  user.profileImageId!.link.isNotEmpty
+                              ? NetworkImage(
+                                apiBaseUrl.replaceFirst('/api', '') +
+                                    user.profileImageId!.link,
+                              )
+                              : const AssetImage('assets/images/profile.png')
+                                  as ImageProvider),
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                right: 0,
+                child: GestureDetector(
+                  onTap: () => _showImageSourceActionSheet('profile'),
+                  child: Container(
+                    width: screenWidth * 0.07,
+                    height: screenWidth * 0.07,
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryButton,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 4,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.edit,
+                      size: screenWidth * 0.035,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _buildUserInfoSection(double screenWidth, double screenHeight) {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+      child: BlocBuilder<UserBloc, UserState>(
+        builder: (context, state) {
+          String name = "";
+          String email = "";
+          if (state is UserLoaded) {
+            if (state.user.firstName != null || state.user.lastName != null) {
+              name =
+                  "${state.user.firstName ?? ''} ${state.user.lastName ?? ''}"
+                      .trim();
+            }
+            email = state.user.email ?? "";
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name.isNotEmpty ? name : "Name",
+                style: TextStyle(
+                  fontSize: 24,
+                  fontFamily: 'Unbounded-Bold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.005),
+              Text(
+                email.isNotEmpty ? email : "Email",
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.darkGray,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildStatusSection(double screenWidth, double screenHeight) {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+      padding: EdgeInsets.all(screenWidth * 0.04),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: EdgeInsets.all(screenWidth * 0.02),
+            decoration: BoxDecoration(
+              color: (isOnline ? Colors.green : Colors.grey).withOpacity(0.1),
+              borderRadius: BorderRadius.circular(screenWidth * 0.02),
+            ),
+            child: Icon(
+              isOnline ? Icons.wifi : Icons.wifi_off,
+              color: isOnline ? Colors.green : Colors.grey,
+              size: screenWidth * 0.05,
+            ),
+          ),
+          SizedBox(width: screenWidth * 0.03),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Availability Status',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                    color: AppColors.darkGray,
+                  ),
+                ),
+                Text(
+                  isOnline ? "Available for bookings" : "Currently unavailable",
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Bold',
+                    color: isOnline ? Colors.green : Colors.grey,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            value: isOnline,
+            onChanged: (val) {
+              setState(() => isOnline = val);
+            },
+            activeColor: AppColors.darkGreen,
+            activeTrackColor: AppColors.lightGreen,
+            inactiveThumbColor: Colors.grey,
+            inactiveTrackColor: Colors.grey.shade300,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildProfileOptionsSection(double screenWidth, double screenHeight) {
+    final blocState = context.read<UserBloc>().state;
+    bool isSitter = false;
+    if (blocState is UserLoaded) {
+      isSitter = blocState.user.role == 'plant_sitter';
+    }
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+      child: Column(
+        children: [
+          SitterEditProfile(),
+          SizedBox(height: screenHeight * 0.015),
+          SitterChangePassword(),
+          SizedBox(height: screenHeight * 0.015),
+          if (isSitter) ...[
+            AboutMeExpanded(),
+            SizedBox(height: screenHeight * 0.05),
+          ],
+        ],
       ),
     );
   }

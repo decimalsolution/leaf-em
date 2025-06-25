@@ -10,6 +10,7 @@ import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
@@ -42,6 +43,11 @@ Future<void> checkAuthAndNavigate(
 
   if (currentUser != null) {
     context.read<UserBloc>().add(SetUser(currentUser));
+
+    // Initialize global app data for authenticated users
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppInitializer().initializeApp(context);
+    });
 
     // Fetch setup progress for authenticated users
     try {

@@ -474,128 +474,251 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
       opacity: _fadeAnimation,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.symmetric(
-          horizontal: size.width * 0.08,
-          vertical: size.height * 0.08,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Stack(
           children: [
-            Container(
-              width: size.width * 0.5,
-              height: size.width * 0.5,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    AppColors.mediumGreen.withOpacity(0.15),
-                    AppColors.mediumGreen.withOpacity(0.05),
-                    Colors.transparent,
-                  ],
-                ),
+            // Subtle decorative floating elements
+            Positioned(
+              top: size.height * 0.2,
+              left: size.width * 0.1,
+              child: _buildFloatingDecoration(
+                size * 0.04,
+                AppColors.lightGreen.withOpacity(0.06),
               ),
-              child: Center(
-                child: Container(
-                  padding: EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.mediumGreen.withOpacity(0.1),
-                        blurRadius: 20,
-                        spreadRadius: 5,
+            ),
+            Positioned(
+              top: size.height * 0.3,
+              right: size.width * 0.15,
+              child: _buildFloatingDecoration(
+                size * 0.03,
+                AppColors.mediumGreen.withOpacity(0.05),
+              ),
+            ),
+            Positioned(
+              bottom: size.height * 0.3,
+              right: size.width * 0.1,
+              child: _buildFloatingDecoration(
+                size * 0.025,
+                AppColors.coral.withOpacity(0.05),
+              ),
+            ),
+
+            // Main content
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: size.width * 0.08,
+                  vertical: size.height * 0.04,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    // Simplified plant illustration
+                    Container(
+                      width: size.width * 0.5,
+                      height: size.width * 0.5,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.lightGreen.withOpacity(0.08),
                       ),
-                    ],
-                  ),
-                  child: Image.asset(
-                    'assets/images/plant.png',
-                    width: size.width * 0.2,
-                    height: size.width * 0.2,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: size.height * 0.04),
-            Text(
-              'Your Plant Garden Awaits!',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 28,
-                fontFamily: 'Unbounded-Bold',
-                color: AppColors.darkGreen,
-                height: 1.2,
-              ),
-            ),
-            SizedBox(height: size.height * 0.015),
-            Text(
-              'Start building your collection of\nbeautiful plants',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: 'Outfit-Regular',
-                color: AppColors.mediumGreen.withOpacity(0.8),
-                height: 1.4,
-              ),
-            ),
-            SizedBox(height: size.height * 0.05),
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25),
-                gradient: LinearGradient(
-                  colors: [AppColors.coral, AppColors.coral.withOpacity(0.9)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.coral.withOpacity(0.3),
-                    blurRadius: 15,
-                    offset: Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: ElevatedButton.icon(
-                onPressed: () async {
-                  final Plant? newPlant = await Navigator.of(context).push(
-                    MaterialPageRoute(builder: (context) => AddNewPlant()),
-                  );
-                  if (newPlant != null) {
-                    _fetchPlants();
-                  }
-                },
-                icon: Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.add_rounded, color: Colors.white, size: 24),
-                ),
-                label: Text(
-                  'Add Your First Plant',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Outfit-SemiBold',
-                    color: Colors.white,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.transparent,
-                  shadowColor: Colors.transparent,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: size.width * 0.08,
-                    vertical: size.height * 0.018,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  elevation: 0,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Main plant container
+                          Container(
+                            width: size.width * 0.32,
+                            height: size.width * 0.32,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.mediumGreen.withOpacity(0.1),
+                                  blurRadius: 20,
+                                  spreadRadius: 3,
+                                  offset: Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Container(
+                              padding: EdgeInsets.all(size.width * 0.06),
+                              child: Image.asset(
+                                'assets/images/plant.png',
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                          // Minimal sparkle effects
+                          Positioned(
+                            top: size.width * 0.1,
+                            right: size.width * 0.1,
+                            child: _buildSparkle(6, AppColors.lightGreen),
+                          ),
+                          Positioned(
+                            bottom: size.width * 0.08,
+                            left: size.width * 0.08,
+                            child: _buildSparkle(4, AppColors.coral),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    SizedBox(height: size.height * 0.04),
+
+                    // Simplified title
+                    Text(
+                      'Your Plant Garden\nAwaits!',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontFamily: 'Unbounded-Bold',
+                        color: AppColors.darkGreen,
+                        height: 1.1,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+
+                    SizedBox(height: size.height * 0.015),
+
+                    // Simplified subtitle
+                    Text(
+                      'Start building your collection of\nbeautiful plants',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.darkGray.withOpacity(0.8),
+                        height: 1.4,
+                      ),
+                    ),
+
+                    SizedBox(height: size.height * 0.04),
+
+                    // Simplified call-to-action button
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(25),
+                        color: AppColors.coral,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.coral.withOpacity(0.3),
+                            blurRadius: 15,
+                            offset: Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: ElevatedButton.icon(
+                        onPressed: () async {
+                          final Plant? newPlant = await Navigator.of(
+                            context,
+                          ).push(
+                            MaterialPageRoute(
+                              builder: (context) => AddNewPlant(),
+                            ),
+                          );
+                          if (newPlant != null) {
+                            _fetchPlants();
+                          }
+                        },
+                        icon: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        label: Text(
+                          'Add Your First Plant',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-SemiBold',
+                            color: Colors.white,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.08,
+                            vertical: size.height * 0.018,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: size.height * 0.02),
+
+                    // Subtle helper text
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: size.width * 0.04,
+                        vertical: size.height * 0.008,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen.withOpacity(0.06),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.lightbulb_outline_rounded,
+                            size: 14,
+                            color: AppColors.mediumGreen.withOpacity(0.7),
+                          ),
+                          SizedBox(width: 6),
+                          Text(
+                            'Tap the + button anytime to add plants',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.mediumGreen.withOpacity(0.8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildFloatingDecoration(Size size, Color color) {
+    return Container(
+      width: size.width,
+      height: size.height,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
+  }
+
+  Widget _buildSparkle(double size, Color color) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.6),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: size * 0.5,
+            spreadRadius: size * 0.1,
+          ),
+        ],
       ),
     );
   }

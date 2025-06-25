@@ -96,10 +96,6 @@ class _ManageAddressState extends State<ManageAddress>
   }
 
   Future<void> _goToAddAddress({int? editIndex}) async {
-    print('editIndex: $editIndex');
-    print(
-      'addresses[editIndex].id: ${editIndex != null ? addresses[editIndex].id : null}',
-    );
     final result = await Navigator.of(context).push(
       MaterialPageRoute(
         builder:

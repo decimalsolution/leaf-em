@@ -191,7 +191,9 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
     // Use the processed last message data from global context
     final lastMessageData = chat['lastMessageData'];
     final lastMessageText = chat['lastMessageText'] ?? 'Tap to start chatting';
-    final hasUnreadMessage = chat['hasUnreadMessage'] ?? false;
+    final int unreadMessageCount =
+        int.tryParse(chat['unreadMessageCount']?.toString() ?? '0') ?? 0;
+    final bool hasUnreadMessage = unreadMessageCount > 0;
     final lastMessageSender = chat['lastMessageSender'];
 
     // Create a User object for navigation compatibility
@@ -361,11 +363,30 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                                 if (hasUnreadMessage) ...[
                                   const SizedBox(width: 8),
                                   Container(
-                                    width: 8,
-                                    height: 8,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: AppColors.darkGreen,
-                                      shape: BoxShape.circle,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    constraints: const BoxConstraints(
+                                      minWidth: 16,
+                                      minHeight: 16,
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        unreadMessageCount > 9
+                                            ? '9+'
+                                            : unreadMessageCount.toString(),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 10,
+                                          fontFamily: 'Outfit',
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -376,15 +397,6 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                         const SizedBox(height: 3),
                         Row(
                           children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: _getStatusColor(appointmentStatus),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
                             Text(
                               'Appointment ${chat['appointmentId'].toString().substring(0, 8)}',
                               style: TextStyle(

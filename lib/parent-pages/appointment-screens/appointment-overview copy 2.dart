@@ -91,10 +91,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         userType: 'parent',
       );
       if (result['success'] == true) {
-        print('result: ${result['data']}');
-        print(
-          'appointment_slot_service_summaries: ${result['data']['appointment_slot_service_summaries']}',
-        );
         setState(() {
           _appointmentData = result['data'];
           isaccepted =

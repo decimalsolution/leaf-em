@@ -92,7 +92,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       );
       if (result['success'] == true) {
         final data = result['data'];
-        print(data);
         final address = data['address'];
         bool hasLatLng =
             address != null &&
@@ -118,7 +117,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         }
         setState(() {
           _appointmentData = data;
-          print(data);
           shouldShowText =
               data['summary']['approvalStatus'] == 'pending' &&
               data['summary']['status'] == 'requested';

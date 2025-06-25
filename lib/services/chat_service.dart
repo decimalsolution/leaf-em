@@ -96,14 +96,9 @@ class ChatService {
 
         // Process chat list to ensure proper last message handling
         if (data is List) {
-          print('Raw chat data length: ${data.length}');
-          print(
-            'First chat sample: ${data.isNotEmpty ? data.first : 'No chats'}',
-          );
           final processedData = _processChatListData(
             data.cast<Map<String, dynamic>>(),
           );
-          print('Processed chat data length: ${processedData.length}');
           return {
             'success': true,
             'data': processedData,
@@ -165,6 +160,23 @@ class ChatService {
               DateTime.now().toIso8601String();
           chat['hasUnreadMessage'] = lastMessage['isUnread'] ?? false;
           chat['lastMessageSender'] = lastMessage['sender'];
+
+          // Determine unread messages count (if provided by API) or derive from lastMessage
+          int unreadCount = 0;
+          if (chat.containsKey('unreadMessageCount')) {
+            unreadCount =
+                int.tryParse(chat['unreadMessageCount'].toString()) ?? 0;
+          } else if (chatContext != null &&
+              chatContext['unreadMessageCount'] != null) {
+            unreadCount =
+                int.tryParse(chatContext['unreadMessageCount'].toString()) ?? 0;
+          } else {
+            // Fallback: if the last incoming message is unread count it as 1
+            unreadCount = (lastMessage['isUnread'] ?? false) ? 1 : 0;
+          }
+
+          chat['unreadMessageCount'] = unreadCount;
+          chat['hasUnreadMessage'] = unreadCount > 0;
         } else {
           // No last message available
           chat['lastMessageData'] = null;
@@ -176,6 +188,7 @@ class ChatService {
               chatContext?['lastActivityDate'] ??
               DateTime.now().toIso8601String();
           chat['hasUnreadMessage'] = false;
+          chat['unreadMessageCount'] = 0;
           chat['lastMessageSender'] = null;
         }
 
@@ -183,10 +196,6 @@ class ChatService {
         if (chatContext != null) {
           chat['chatContext']['hasMessages'] = lastMessage != null;
         }
-
-        print(
-          'Processed chat ${chat['appointmentId']}: lastMessage = ${chat['lastMessageText']}',
-        );
       } catch (e) {
         print('Error processing chat ${chat['appointmentId']}: $e');
         // If there's an error processing this chat, set default values
@@ -196,6 +205,7 @@ class ChatService {
             chat['chatContext']?['lastActivityDate'] ??
             DateTime.now().toIso8601String();
         chat['hasUnreadMessage'] = false;
+        chat['unreadMessageCount'] = 0;
         chat['lastMessageSender'] = null;
       }
     }

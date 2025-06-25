@@ -11,6 +11,8 @@ import 'package:leaf_em/sitter-pages/wallet.dart';
 import 'package:leaf_em/widgets/bottom-navigation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_state.dart';
 
 class MainScreen extends StatefulWidget {
   final String userType;
@@ -30,8 +32,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    print("widget.initialIndex: ${widget.initialIndex}");
-    print("widget.userType: ${widget.userType}");
+
     _selectedIndex = widget.initialIndex ?? 0;
     final isSitter = widget.userType == "sitter";
     // Set initial user type in BLoC
@@ -96,6 +97,17 @@ class _MainScreenState extends State<MainScreen> {
     return BlocBuilder<UserTypeBloc, UserTypeState>(
       builder: (context, state) {
         final currentPages = state.isPlantSitter ? _sitterPages : _parentPages;
+        // Listen to ChatBloc for unread conversations count. Using `context.select` ensures
+        // the widget rebuilds only when the derived value changes.
+        final int unreadChatCount = context.select<ChatBloc, int>((chatBloc) {
+          final chatState = chatBloc.state;
+          if (chatState is ChatLoaded) {
+            return chatState.chatList
+                .where((chat) => chat['hasUnreadMessage'] == true)
+                .length;
+          }
+          return 0;
+        });
         return Scaffold(
           body: IndexedStack(index: _selectedIndex, children: currentPages),
           bottomNavigationBar: Padding(
@@ -108,6 +120,7 @@ class _MainScreenState extends State<MainScreen> {
             child: BottomNavBar(
               isPlantSitter: state.isPlantSitter,
               selectedIndex: _selectedIndex,
+              unreadChatCount: unreadChatCount,
               onPageChanged: (index) {
                 setState(() {
                   _selectedIndex = index;

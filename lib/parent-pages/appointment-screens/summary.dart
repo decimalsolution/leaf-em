@@ -367,9 +367,6 @@ class Summary extends StatelessWidget {
   Map<String, dynamic> _buildAppointmentData(ServiceSelectionState state) {
     // Helper to combine date and time
     DateTime combineDateAndTime(DateTime date, TimeOfDay time) {
-      print("Hour: ${time.hour}");
-      print("Minute: ${time.minute}");
-      print("AM/PM: ${time.period.name}");
       return DateTime(date.year, date.month, date.day, time.hour, time.minute);
     }
 

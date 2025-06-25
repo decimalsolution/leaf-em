@@ -156,8 +156,6 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
   void initState() {
     super.initState();
     _feedbackController.addListener(_validateFeedback);
-    print("appointmentId: ${widget.appointmentId}");
-    print("revieweeId: ${widget.revieweeId}");
 
     // Initialize animation controllers
     _ratingAnimationController = AnimationController(

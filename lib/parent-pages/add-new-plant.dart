@@ -126,11 +126,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
 
     try {
       final plantService = PlantService();
-      print(widget.plantId);
       final result = await plantService.fetchPlantById(widget.plantId!);
 
       if (result['success'] == true && result['data'] != null) {
-        print(result['data']);
         final plant = result['data'];
         _currentPlant = plant;
         _populateFormFields(plant);

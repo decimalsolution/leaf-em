@@ -188,8 +188,6 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime> {
       startTime.minute,
     );
 
-    print("Difference: ${selectedDateTime.difference(now).inMinutes}");
-    print("DIfference now: ${12 * 60}");
     if (selectedDateTime.difference(now).inMinutes < 12 * 60) {
       return 'Appointment must be at least 12 hours from now.';
     }

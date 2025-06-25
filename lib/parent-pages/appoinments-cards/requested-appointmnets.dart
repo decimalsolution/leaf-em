@@ -68,7 +68,6 @@ class _RequestedAppointmentState extends State<RequestedAppointment>
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
-      print('data: $data');
       setState(() {
         appointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
@@ -300,8 +299,6 @@ class _RequestedAppointmentState extends State<RequestedAppointment>
                   final approvalStatus =
                       appointment['appointment_slots']['approval_status'] ??
                       'pending';
-                  print("status: $status");
-                  print('approvalStatus: $approvalStatus');
 
                   return AppointmentCardWidget(
                     appointment: appointment,

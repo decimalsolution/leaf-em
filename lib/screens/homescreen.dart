@@ -53,7 +53,6 @@ class _HomescreenState extends State<Homescreen> {
     try {
       final authService = AuthService();
       final setupProgress = await authService.fetchSetupProgress();
-      print('Setup Progress: \n$setupProgress');
 
       if (setupProgress['success'] == true && setupProgress['data'] != null) {
         final steps = List<String>.from(
@@ -318,10 +317,6 @@ class _HomescreenState extends State<Homescreen> {
         final accessToken = data['accessToken'] ?? data['access_token'];
         final refreshToken = data['refreshToken'] ?? data['refresh_token'];
         final userJson = data['user'] ?? data['userData'] ?? data;
-
-        print('accessToken: $accessToken');
-        print('refreshToken: $refreshToken');
-        print('userJson: $userJson');
 
         await AuthStorage().saveTokens(
           accessToken,

@@ -11,10 +11,25 @@ import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/services/socket_service.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:leaf_em/firebase_options.dart';
+import 'package:leaf_em/services/push_notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialise Firebase
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Load persisted authentication data first so that an access token (if
+  // previously saved) is available before we try to upload the FCM token.
   await AuthStorage().loadFromStorage();
+
+  // Setup Firebase Cloud Messaging (permissions, handlers, etc.)
+  // This now runs AFTER the token has been restored, ensuring that the
+  // initial registration call to the backend is authenticated.
+  await PushNotificationService.initialize();
+
   // Establish a Socket.IO connection for authenticated users as early as
   // possible in the app life-cycle.
   SocketService().connect();

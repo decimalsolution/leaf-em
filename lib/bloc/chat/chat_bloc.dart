@@ -35,7 +35,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     if (_socketService.socket != null) {
       _socketService.socket!.on('message', (data) {
-        print('Global socket received message: $data');
         add(ReceivedSocketMessage(messageData: data));
       });
       _socketListenerInitialized = true;
@@ -85,17 +84,29 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         'created_at': timestamp ?? DateTime.now().toIso8601String(),
       };
 
-      // Add message to the specific chat
+      // Add chat message to messages map
       add(AddChatMessage(appointmentId: appointmentId, message: newMessage));
 
-      // Update last message in chat list
-      add(
-        UpdateLastMessage(
-          appointmentId: appointmentId,
-          lastMessage: message,
-          timestamp: DateTime.now(),
-        ),
-      );
+      final bool chatExists =
+          state is ChatLoaded &&
+          (state as ChatLoaded).chatList.any(
+            (c) => c['appointmentId'] == appointmentId,
+          );
+
+      // If chat already exists in chat list, update unread counter & last message
+      if (chatExists) {
+        add(
+          AddNewMessage(
+            appointmentId: appointmentId,
+            message: message,
+            senderId: senderId,
+            timestamp: DateTime.now(),
+          ),
+        );
+      } else {
+        // Chat not present: refresh chat list to pull latest data which includes unread counts
+        add(RefreshChatList());
+      }
     }
   }
 
@@ -234,6 +245,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                         : false;
               }
 
+              // Ensure unreadMessageCount exists for each chat for UI badge support
+              if (!chat.containsKey('unreadMessageCount')) {
+                chat['unreadMessageCount'] =
+                    (chat['hasUnreadMessage'] == true) ? 1 : 0;
+              }
+
+              // Align hasUnreadMessage with unreadMessageCount
+              chat['hasUnreadMessage'] =
+                  (int.tryParse(chat['unreadMessageCount'].toString()) ?? 0) >
+                  0;
+
               return chat;
             }).toList();
 
@@ -282,6 +304,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                         : false;
               }
 
+              // Ensure unreadMessageCount exists for each chat for UI badge support
+              if (!chat.containsKey('unreadMessageCount')) {
+                chat['unreadMessageCount'] =
+                    (chat['hasUnreadMessage'] == true) ? 1 : 0;
+              }
+
+              // Align hasUnreadMessage with unreadMessageCount
+              chat['hasUnreadMessage'] =
+                  (int.tryParse(chat['unreadMessageCount'].toString()) ?? 0) >
+                  0;
+
               return chat;
             }).toList();
 
@@ -324,6 +357,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                 'lastMessageText': event.lastMessage,
                 'lastMessageTime': event.timestamp.toIso8601String(),
                 'hasUnreadMessage': false,
+                'unreadMessageCount': 0,
                 'lastMessageSender': chat['currentUser'],
                 'chatContext': {
                   ...chat['chatContext'],
@@ -376,13 +410,23 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                 'isUnread': event.senderId != chat['currentUser']['id'],
               };
 
+              // Update unread message count
+              final bool isIncoming =
+                  event.senderId != chat['currentUser']['id'];
+              final int currentUnreadCount =
+                  int.tryParse(chat['unreadMessageCount']?.toString() ?? '0') ??
+                  0;
+              final int updatedUnreadCount =
+                  isIncoming ? currentUnreadCount + 1 : currentUnreadCount;
+
               return {
                 ...chat,
                 'lastMessage': newLastMessage,
                 'lastMessageData': newLastMessage,
                 'lastMessageText': event.message,
                 'lastMessageTime': event.timestamp.toIso8601String(),
-                'hasUnreadMessage': event.senderId != chat['currentUser']['id'],
+                'hasUnreadMessage': updatedUnreadCount > 0,
+                'unreadMessageCount': updatedUnreadCount,
                 'lastMessageSender': newLastMessage['sender'],
                 'chatContext': {
                   ...chat['chatContext'],
@@ -433,6 +477,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                 'lastMessage': updatedLastMessage,
                 'lastMessageData': updatedLastMessage,
                 'hasUnreadMessage': false,
+                'unreadMessageCount': 0,
               };
             }
             return chat;

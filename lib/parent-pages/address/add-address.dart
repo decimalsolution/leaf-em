@@ -91,7 +91,6 @@ class _AddAddressScreenState extends State<AddAddressScreen>
   }
 
   void _preFillFieldsFromPlacemark(Placemark place) {
-    print(place.toJson());
     // Extract street address from placemark
     if (place.street != null && place.street!.isNotEmpty) {
       _street1Controller.text = place.street!;

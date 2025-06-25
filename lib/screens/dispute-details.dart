@@ -64,11 +64,6 @@ class _DisputeDetailsState extends State<DisputeDetails> {
           dispute = result['data'] as Map<String, dynamic>;
           isLoading = false;
         });
-
-        // Print the dispute details for debugging
-        print('=== DISPUTE DETAILS ===');
-        print('Dispute: $dispute');
-        print('=======================');
       } else {
         setState(() {
           isLoading = false;
@@ -76,10 +71,6 @@ class _DisputeDetailsState extends State<DisputeDetails> {
         });
       }
     } catch (e) {
-      print('=== ERROR FETCHING DISPUTE DETAILS ===');
-      print('Error: $e');
-      print('======================================');
-
       setState(() {
         isLoading = false;
         errorMessage = 'An error occurred: $e';
@@ -191,20 +182,13 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     final attachments = _getAttachmentImages();
     final formattedImages = _formatImagesForGallery();
 
-    // Print attachment data for debugging
-    print('=== ATTACHMENT IMAGES DEBUG ===');
-    print('Number of attachments: ${attachments.length}');
     for (int i = 0; i < attachments.length; i++) {
-      print('Attachment $i: ${attachments[i]}');
       final imageId = attachments[i]['image_id'];
       if (imageId is Map) {
         final link = imageId['link']?.toString();
         final baseUrl = apiBaseUrl.replaceAll('/api', '');
-        print('Image URL: $baseUrl$link');
       }
     }
-    print('Formatted images: $formattedImages');
-    print('===============================');
 
     if (formattedImages.isNotEmpty) {
       _showAttachmentsGridModal(context, formattedImages);

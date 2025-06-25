@@ -10,6 +10,7 @@ class ChatThread {
   final DateTime lastActivityDate;
   final ChatMessage? lastMessage;
   final bool canChat;
+  final int unreadMessageCount;
 
   const ChatThread({
     required this.appointmentId,
@@ -20,9 +21,10 @@ class ChatThread {
     required this.lastActivityDate,
     required this.canChat,
     this.lastMessage,
+    this.unreadMessageCount = 0,
   });
 
-  bool get hasUnreadMessage => lastMessage?.isUnread ?? false;
+  bool get hasUnreadMessage => unreadMessageCount > 0;
 
   factory ChatThread.fromJson(
     Map<String, dynamic> json, {
@@ -68,6 +70,9 @@ class ChatThread {
           DateTime.now(),
       canChat: json['chatContext']?['canChat'] ?? false,
       lastMessage: lastMsg,
+      unreadMessageCount:
+          json['unreadMessageCount'] ??
+          (lastMsg != null && (lastMsg.isUnread) ? 1 : 0),
     );
   }
 
@@ -81,6 +86,7 @@ class ChatThread {
       'lastActivityDate': lastActivityDate.toIso8601String(),
       'canChat': canChat,
       'lastMessageData': lastMessage?.toJson(),
+      'unreadMessageCount': unreadMessageCount,
     };
   }
 }

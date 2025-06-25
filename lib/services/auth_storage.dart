@@ -1,4 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:leaf_em/services/push_notification_service.dart';
 
 class AuthStorage {
   static final AuthStorage _instance = AuthStorage._internal();
@@ -15,6 +16,10 @@ class AuthStorage {
     _accessToken = await _secureStorage.read(key: 'accessToken');
     _refreshToken = await _secureStorage.read(key: 'refreshToken');
     _rememberMe = _accessToken != null && _refreshToken != null;
+
+    // If we have just loaded tokens (e.g., app launch), attempt to upload any
+    // deferred FCM token that may have been generated before auth was ready.
+    await PushNotificationService.attemptPendingTokenUpload();
   }
 
   Future<void> saveTokens(
@@ -30,9 +35,9 @@ class AuthStorage {
       await _secureStorage.write(key: 'refreshToken', value: refreshToken);
     }
 
-    print("accessToken saved: $accessToken");
-    print("refreshToken saved: $refreshToken");
-    print("rememberMe saved: $rememberMe");
+    // A new access token is now available – attempt to upload (or re-upload)
+    // the FCM token if it was previously deferred.
+    await PushNotificationService.attemptPendingTokenUpload();
   }
 
   Future<void> clear() async {

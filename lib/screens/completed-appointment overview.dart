@@ -50,11 +50,9 @@ class _CompletedAppointmentOverviewState
       // Fetch checkout images
       final checkoutImagesResult = await AppointmentService()
           .fetchCheckoutImages(widget.appointmentId);
-      print('Checkout Images Result: $checkoutImagesResult');
 
       if (result['success'] == true && result['data'] != null) {
         final data = result['data'];
-        print('Appointment Data: $data');
 
         final address = data['address'];
         bool hasLatLng =

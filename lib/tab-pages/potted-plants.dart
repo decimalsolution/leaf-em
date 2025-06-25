@@ -112,12 +112,7 @@ class _PottedPlantsState extends State<PottedPlants> {
     setState(() {
       _additionalServicesCost =
           _indoorAdditionalServicesCost + _outdoorAdditionalServicesCost;
-      print('indoor additional services cost: $_indoorAdditionalServicesCost');
-      print(
-        'outdoor additional services cost: $_outdoorAdditionalServicesCost',
-      );
-      print('total additional services cost: $_additionalServicesCost');
-      print('watering cost: $_wateringCost');
+
       _totalCost = _wateringCost + _additionalServicesCost;
       ServiceSelectionState().totalPottedCost = _totalCost;
     });
@@ -193,16 +188,10 @@ class _PottedPlantsState extends State<PottedPlants> {
       ServiceSelectionState().totalPottedCost = _totalCost;
       ServiceSelectionState().updateCombinedPottedServices();
 
-      print('Navigation data saved successfully');
-      print('Selected option: $_selectedOption');
-      print('Total cost: $_totalCost');
-
       // Navigate to SelectPlants screen
       await Navigator.of(
         context,
       ).push(MaterialPageRoute(builder: (context) => const SelectPlants()));
-
-      print('Navigation completed successfully');
     } catch (e, stackTrace) {
       print('Error during navigation: $e');
       print('Stack trace: $stackTrace');

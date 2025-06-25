@@ -68,7 +68,6 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
     final result = await quizService.fetchQuizAttempts();
     if (result['success'] == true && result['data'] != null) {
       final data = result['data'];
-      print('data: $data');
       setState(() {
         _currentAttempts = data['current_attempts'] ?? 0;
         _totalAttempts = data['total_attempts'] ?? 6;
@@ -92,14 +91,6 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
         return;
       }
 
-      print('currentAttempts: $_currentAttempts');
-      print('totalAttempts: $_totalAttempts');
-      print('recentAttempts: $_recentAttempts');
-      print('totalAllowedRecentAttempts: $_totalAllowedRecentAttempts');
-
-      print(
-        'currentAttempts > recentAttempts ${_currentAttempts > _recentAttempts}',
-      );
       if (_currentAttempts > _totalAttempts) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushAndRemoveUntil(

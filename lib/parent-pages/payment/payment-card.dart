@@ -123,7 +123,7 @@ class PaymentCardProvider extends ChangeNotifier {
   Future<void> fetchCardsFromBackend() async {
     final cardService = CardService();
     final result = await cardService.fetchCards();
-    print("Result: $result");
+
     if (result['success'] == true && result['data'] is List) {
       _cards.clear();
       for (final cardJson in result['data']) {

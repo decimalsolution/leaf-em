@@ -34,7 +34,6 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment> {
     final result = await service.fetchChemicalEquipments();
     if (result['success'] == true && result['data'] is List) {
       final List<dynamic> items = result['data'];
-      print('items: $items');
       setState(() {
         _equipmentSelections = {
           for (var item in items)

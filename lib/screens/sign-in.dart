@@ -99,9 +99,6 @@ class _SignInState extends State<SignIn> {
       final accessToken = result['data']['accessToken'];
       final refreshToken = result['data']['refreshToken'];
 
-      print("accessToken: $accessToken");
-      print("refreshToken: $refreshToken");
-
       await AuthStorage().saveTokens(
         accessToken,
         refreshToken,

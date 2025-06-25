@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
+import 'package:dio/dio.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -554,16 +554,20 @@ class _AddServiceAreaState extends State<AddServiceArea>
       final url = Uri.parse(
         'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18&addressdetails=1&extratags=1',
       );
-      final response = await http.get(
-        url,
-        headers: {
-          'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
-          'Accept': 'application/json',
-        },
+      final dio = Dio();
+      final response = await dio.get(
+        url.toString(),
+        options: Options(
+          headers: {
+            'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
+            'Accept': 'application/json',
+          },
+        ),
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        final data =
+            response.data is String ? jsonDecode(response.data) : response.data;
         print('Reverse geocoding response: $data');
 
         if (data['error'] != null) {
@@ -692,16 +696,22 @@ class _AddServiceAreaState extends State<AddServiceArea>
         final url = Uri.parse(
           'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=3&countrycodes=us',
         );
-        final response = await http.get(
-          url,
-          headers: {
-            'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
-            'Accept': 'application/json',
-          },
+        final dio = Dio();
+        final response = await dio.get(
+          url.toString(),
+          options: Options(
+            headers: {
+              'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
+              'Accept': 'application/json',
+            },
+          ),
         );
 
         if (response.statusCode == 200) {
-          final data = jsonDecode(response.body);
+          final data =
+              response.data is String
+                  ? jsonDecode(response.data)
+                  : response.data;
           print('Search response: $data');
 
           if (data.isNotEmpty) {

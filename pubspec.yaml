@@ -17,7 +17,6 @@ dependencies:
   flutter_facebook_auth: ^7.1.2
   sign_in_with_apple: ^7.0.1
   shimmer: ^3.0.0
-  http: ^1.2.0
   font_awesome_flutter: ^10.8.0
   flutter_svg: ^2.0.17
   pie_chart: ^5.4.0
@@ -52,6 +51,11 @@ dependencies:
   dropdown_search: ^6.0.2
   custom_pop_up_menu: ^1.2.4
   socket_io_client: ^2.0.3
+  # Firebase
+  firebase_core: ^3.14.0
+  firebase_messaging: ^15.2.7
+  flutter_local_notifications: ^19.3.0
+  device_info_plus: ^11.5.0
 
 dev_dependencies:
   flutter_test:

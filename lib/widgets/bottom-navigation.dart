@@ -7,12 +7,14 @@ class BottomNavBar extends StatelessWidget {
   final bool isPlantSitter;
   final int selectedIndex;
   final Function(int) onPageChanged;
+  final int unreadChatCount;
 
   const BottomNavBar({
     super.key,
     required this.isPlantSitter,
     required this.selectedIndex,
     required this.onPageChanged,
+    this.unreadChatCount = 0,
   });
 
   final List<String> parentIcons = const [
@@ -97,6 +99,7 @@ class BottomNavBar extends StatelessWidget {
                   isSelected: isSelected,
                   onTap: () => onPageChanged(index),
                   size: size,
+                  badgeCount: index == 3 ? unreadChatCount : 0,
                 ),
               );
             }),
@@ -113,6 +116,7 @@ class _NavItem extends StatefulWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final Size size;
+  final int badgeCount;
 
   const _NavItem({
     required this.icon,
@@ -120,6 +124,7 @@ class _NavItem extends StatefulWidget {
     required this.isSelected,
     required this.onTap,
     required this.size,
+    this.badgeCount = 0,
   });
 
   @override
@@ -207,24 +212,58 @@ class _NavItemState extends State<_NavItem>
               builder: (context, child) {
                 return Transform.scale(
                   scale: _scaleAnimation.value,
-                  child: Container(
-                    padding: EdgeInsets.all(widget.size.width * 0.008),
-
-                    child: SvgPicture.asset(
-                      widget.icon,
-                      colorFilter: ColorFilter.mode(
-                        widget.isSelected ? AppColors.coral : Colors.grey[600]!,
-                        BlendMode.srcIn,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(widget.size.width * 0.008),
+                        child: SvgPicture.asset(
+                          widget.icon,
+                          colorFilter: ColorFilter.mode(
+                            widget.isSelected
+                                ? AppColors.coral
+                                : Colors.grey[600]!,
+                            BlendMode.srcIn,
+                          ),
+                          width:
+                              widget.isSelected
+                                  ? widget.size.width * 0.06
+                                  : widget.size.width * 0.055,
+                          height:
+                              widget.isSelected
+                                  ? widget.size.width * 0.06
+                                  : widget.size.width * 0.055,
+                        ),
                       ),
-                      width:
-                          widget.isSelected
-                              ? widget.size.width * 0.06
-                              : widget.size.width * 0.055,
-                      height:
-                          widget.isSelected
-                              ? widget.size.width * 0.06
-                              : widget.size.width * 0.055,
-                    ),
+                      if (widget.badgeCount > 0)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            padding: EdgeInsets.all(widget.size.width * 0.004),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: BoxConstraints(
+                              minWidth: widget.size.width * 0.03,
+                              minHeight: widget.size.width * 0.03,
+                            ),
+                            child: Center(
+                              child: Text(
+                                widget.badgeCount > 99
+                                    ? '99+'
+                                    : widget.badgeCount.toString(),
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: widget.size.width * 0.02,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },

@@ -51,7 +51,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
     super.initState();
     final state = BlocProvider.of<UserBloc>(context).state;
     user = state is UserLoaded ? state.user : null;
-    print('user: ${user?.toJson()}');
   }
 
   @override

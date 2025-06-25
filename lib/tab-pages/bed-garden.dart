@@ -189,20 +189,10 @@ class _BedGardenState extends State<BedGarden> {
       ServiceSelectionState().totalBedGardenCost = _totalCost;
       ServiceSelectionState().updateCombinedBedGardenServices();
 
-      print('BedGarden navigation data saved successfully');
-      print('Selected option: $_selectedOption');
-      print('Total cost: $_totalCost');
-      print(
-        'Outdoor garden services: $_selectedOutdoorGardenAdditionalServices',
-      );
-      print('Outdoor bed services: $_selectedOutdoorBedAdditionalServices');
-
       // Navigate to SelectPlants screen
       await Navigator.of(
         context,
       ).push(MaterialPageRoute(builder: (context) => SelectPlants()));
-
-      print('Navigation completed successfully');
     } catch (e, stackTrace) {
       print('Error during navigation: $e');
       print('Stack trace: $stackTrace');

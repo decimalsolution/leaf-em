@@ -29,13 +29,11 @@ Future<void> checkAuthAndNavigate(
     await authStorage.loadFromStorage();
   }
   final accessToken = authStorage.accessToken;
-  print("Retrieved accessToken: $accessToken");
   User? currentUser = user;
   if (accessToken != null && currentUser == null) {
     final authService = AuthService();
     final result = await authService.getMe();
     if (result['success'] == true) {
-      print('result: ${result['data']}');
       final userJson = result['data'];
       currentUser = User.fromJson(userJson);
     }
@@ -53,7 +51,6 @@ Future<void> checkAuthAndNavigate(
     try {
       final authService = AuthService();
       final setupProgress = await authService.fetchSetupProgress();
-      print('Setup Progress in auth navigator: \n$setupProgress');
 
       if (setupProgress['success'] == true && setupProgress['data'] != null) {
         final steps = List<String>.from(

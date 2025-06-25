@@ -12,16 +12,17 @@ import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 
 class AddAddressScreen extends StatefulWidget {
-  final Map<String, String>? initialAddress;
-  final int? editIndex;
+  final String? addressId;
 
-  const AddAddressScreen({super.key, this.initialAddress, this.editIndex});
+  const AddAddressScreen({super.key, this.addressId});
 
   @override
   _AddAddressScreenState createState() => _AddAddressScreenState();
 }
 
-class _AddAddressScreenState extends State<AddAddressScreen> {
+class _AddAddressScreenState extends State<AddAddressScreen>
+    with TickerProviderStateMixin {
+  // Controllers
   TextEditingController _addressController = TextEditingController();
   TextEditingController _addressNameController = TextEditingController();
   TextEditingController _apartmentController = TextEditingController();
@@ -31,9 +32,33 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   TextEditingController _stateController = TextEditingController();
   TextEditingController _zipCodeController = TextEditingController();
   TextEditingController _entryInstructionsController = TextEditingController();
+
+  // Focus nodes
+  FocusNode _addressNameFocus = FocusNode();
+  FocusNode _apartmentFocus = FocusNode();
+  FocusNode _street1Focus = FocusNode();
+  FocusNode _street2Focus = FocusNode();
+  FocusNode _cityFocus = FocusNode();
+  FocusNode _stateFocus = FocusNode();
+  FocusNode _zipCodeFocus = FocusNode();
+  FocusNode _entryInstructionsFocus = FocusNode();
+  FocusNode _searchAddressFocus = FocusNode();
+
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   Marker? _marker;
+
+  // Animation Controllers
+  late AnimationController _fadeController;
+  late AnimationController _slideController;
+  late Animation<double> _fadeAnimation;
+  late Animation<Offset> _slideAnimation;
+
+  // Bottom sheet controller
+  late DraggableScrollableController _sheetController;
+
+  // Loading state
+  bool _isLoading = false;
 
   // Validation state variables
   String? _locationError;
@@ -52,6 +77,9 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   final TextEditingController _stateSearchController = TextEditingController();
   OverlayEntry? _stateOverlayEntry;
 
+  // Address data
+  Address? _currentAddress;
+
   void _preFillFieldsFromAddress(String address) {
     List<String> addressParts = address.split(', ');
     if (addressParts.length >= 4) {
@@ -62,16 +90,240 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     }
   }
 
+  void _preFillFieldsFromPlacemark(Placemark place) {
+    print(place.toJson());
+    // Extract street address from placemark
+    if (place.street != null && place.street!.isNotEmpty) {
+      _street1Controller.text = place.street!;
+    }
+
+    // Extract street number/name for potential street 2
+    if (place.subThoroughfare != null && place.subThoroughfare!.isNotEmpty) {
+      // If we have both street and subThoroughfare, use subThoroughfare for street2
+      if (place.thoroughfare != null && place.thoroughfare!.isNotEmpty) {
+        _street1Controller.text =
+            '${place.subThoroughfare} ${place.thoroughfare}';
+      }
+    } else if (place.thoroughfare != null && place.thoroughfare!.isNotEmpty) {
+      _street1Controller.text = place.thoroughfare!;
+    }
+
+    // Extract additional address info for street 2
+    if (place.subLocality != null && place.subLocality!.isNotEmpty) {
+      _street2Controller.text = place.subLocality!;
+    }
+
+    // Extract city
+    if (place.locality != null && place.locality!.isNotEmpty) {
+      _cityController.text = place.locality!;
+    } else if (place.subAdministrativeArea != null &&
+        place.subAdministrativeArea!.isNotEmpty) {
+      _cityController.text = place.subAdministrativeArea!;
+    }
+
+    // Extract state
+    if (place.administrativeArea != null &&
+        place.administrativeArea!.isNotEmpty) {
+      _stateController.text = place.administrativeArea!;
+      selectedState = place.administrativeArea!;
+    }
+
+    // Extract postal code
+    if (place.postalCode != null && place.postalCode!.isNotEmpty) {
+      _zipCodeController.text = place.postalCode!;
+    }
+
+    // Clear validation errors after prefilling
+    _validateStreet1(_street1Controller.text);
+    _validateCity(_cityController.text);
+    _validateState(_stateController.text);
+    _validateZipCode(_zipCodeController.text);
+  }
+
+  // New method to prefill all fields from Address object
+  void _prefillFieldsFromAddressObject(Address address) {
+    _addressNameController.text = address.addressName;
+    _apartmentController.text = address.appartmentNo ?? '';
+    _street1Controller.text = address.streetAddress ?? '';
+    _street2Controller.text = ''; // Not available in the Address model
+    _cityController.text = address.city ?? '';
+    _stateController.text = address.state ?? '';
+    _zipCodeController.text = address.postalCode ?? '';
+    _entryInstructionsController.text = address.specialInstructions ?? '';
+    _addressController.text = address.address ?? '';
+
+    // Set position from coordinates
+    if (address.lat != null && address.lng != null) {
+      _currentPosition = LatLng(address.lat!, address.lng!);
+      _updateMarker(_currentPosition!);
+    }
+  }
+
+  // New method to fetch address by ID
+  Future<void> _fetchAddressById(String addressId) async {
+    try {
+      setState(() {
+        _isLoading = true;
+      });
+
+      final address = await AddressService().fetchAddressById(addressId);
+      _currentAddress = address;
+      _prefillFieldsFromAddressObject(address);
+
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      _showErrorSnackBar('Failed to load address: ${e.toString()}');
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    if (widget.initialAddress != null) {
-      _addressNameController.text = widget.initialAddress!['name']!;
-      _addressController.text = widget.initialAddress!['address']!;
-      _preFillFieldsFromAddress(widget.initialAddress!['address']!);
-      _fetchCoordinatesForAddress(widget.initialAddress!['address']!);
+
+    // Initialize bottom sheet controller
+    _sheetController = DraggableScrollableController();
+
+    // Initialize animations
+    _fadeController = AnimationController(
+      duration: Duration(milliseconds: 800),
+      vsync: this,
+    );
+    _slideController = AnimationController(
+      duration: Duration(milliseconds: 600),
+      vsync: this,
+    );
+
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
+    );
+
+    _slideAnimation = Tween<Offset>(
+      begin: Offset(0, 0.3),
+      end: Offset.zero,
+    ).animate(
+      CurvedAnimation(parent: _slideController, curve: Curves.easeOutBack),
+    );
+
+    // Setup focus listeners
+    _setupFocusListeners();
+
+    // Load address data if editing, otherwise auto-locate
+    if (widget.addressId != null) {
+      _fetchAddressById(widget.addressId!);
     } else {
-      _fetchCurrentLocation();
+      _autoLocateOnFirstLoad();
+    }
+
+    // Start animations
+    _fadeController.forward();
+    Future.delayed(Duration(milliseconds: 200), () {
+      _slideController.forward();
+    });
+  }
+
+  void _setupFocusListeners() {
+    List<FocusNode> focusNodes = [
+      _addressNameFocus,
+      _apartmentFocus,
+      _street1Focus,
+      _street2Focus,
+      _cityFocus,
+      _stateFocus,
+      _zipCodeFocus,
+      _entryInstructionsFocus,
+      _searchAddressFocus,
+    ];
+
+    for (FocusNode focusNode in focusNodes) {
+      focusNode.addListener(() {
+        if (focusNode.hasFocus) {
+          // Expand bottom sheet when any input is focused
+          _sheetController.animateTo(
+            0.95,
+            duration: Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _fadeController.dispose();
+    _slideController.dispose();
+
+    // Dispose focus nodes
+    _addressNameFocus.dispose();
+    _apartmentFocus.dispose();
+    _street1Focus.dispose();
+    _street2Focus.dispose();
+    _cityFocus.dispose();
+    _stateFocus.dispose();
+    _zipCodeFocus.dispose();
+    _entryInstructionsFocus.dispose();
+    _searchAddressFocus.dispose();
+
+    _stateSearchController.dispose();
+    _removeStateOverlay();
+    super.dispose();
+  }
+
+  Future<void> _autoLocateOnFirstLoad() async {
+    // Add a small delay to ensure the widget is fully built
+    await Future.delayed(Duration(milliseconds: 300));
+
+    // Check if location services are available before attempting
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      // If location services are disabled, just set a default position
+      setState(() {
+        _currentPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_currentPosition!);
+      });
+      return;
+    }
+
+    // Check permissions
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      // If permission denied, set default position without showing error
+      setState(() {
+        _currentPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_currentPosition!);
+      });
+      return;
+    }
+
+    // If we have permissions, automatically locate the user
+    try {
+      await _fetchCurrentLocation();
+    } catch (e) {
+      // If auto-locate fails, fall back to default location
+      print('Auto-locate failed: $e');
+      setState(() {
+        _currentPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_currentPosition!);
+      });
     }
   }
 
@@ -88,11 +340,53 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       }
     }
 
-    Position position = await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+    try {
+      setState(() {
+        _isLoading = true;
+      });
 
-    _updatePosition(LatLng(position.latitude, position.longitude));
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      );
+
+      _updatePosition(LatLng(position.latitude, position.longitude));
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      _showSuccessSnackBar('Location updated successfully!');
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      _showErrorSnackBar('Failed to get current location. Please try again.');
+    }
+  }
+
+  void _updateMarker(LatLng position) {
+    setState(() {
+      _marker = Marker(
+        markerId: MarkerId('selected-location'),
+        position: position,
+        infoWindow: InfoWindow(
+          title:
+              _addressNameController.text.isNotEmpty
+                  ? _addressNameController.text
+                  : 'Selected Location',
+          snippet:
+              _addressController.text.isNotEmpty
+                  ? _addressController.text
+                  : 'Tap to select location',
+        ),
+        icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
+        draggable: true,
+        onDragEnd: (LatLng newPosition) {
+          _onMarkerDragged(newPosition);
+        },
+      );
+    });
   }
 
   Future<void> _fetchCoordinatesForAddress(String address) async {
@@ -118,20 +412,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         _updatePosition(newPosition);
         _mapController?.animateCamera(CameraUpdate.newLatLng(newPosition));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: Colors.red,
-            content: Text("No location found for the address"),
-          ),
-        );
+        _showErrorSnackBar("No location found for the address");
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Text("Error searching address"),
-        ),
-      );
+      _showErrorSnackBar("Error searching address");
     }
   }
 
@@ -143,21 +427,29 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
 
     Placemark place = placemarks.first;
 
-    String address =
-        "${place.street}, ${place.locality}, ${place.postalCode}, ${place.administrativeArea}";
+    // Build full address string for display
+    List<String> addressComponents = [];
+    if (place.street != null && place.street!.isNotEmpty) {
+      addressComponents.add(place.street!);
+    }
+    if (place.locality != null && place.locality!.isNotEmpty) {
+      addressComponents.add(place.locality!);
+    }
+    if (place.postalCode != null && place.postalCode!.isNotEmpty) {
+      addressComponents.add(place.postalCode!);
+    }
+    if (place.administrativeArea != null &&
+        place.administrativeArea!.isNotEmpty) {
+      addressComponents.add(place.administrativeArea!);
+    }
+
+    String address = addressComponents.join(', ');
 
     setState(() {
       _currentPosition = position;
       _addressController.text = address;
-      _preFillFieldsFromAddress(address);
-      _marker = Marker(
-        markerId: MarkerId('selected-location'),
-        position: position,
-        draggable: true,
-        onDragEnd: (LatLng newPosition) {
-          _onMarkerDragged(newPosition);
-        },
-      );
+      _preFillFieldsFromPlacemark(place);
+      _updateMarker(position);
     });
   }
 
@@ -182,13 +474,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         cityController.text.isEmpty ||
         stateController.text.isEmpty ||
         zipCodeController.text.isEmpty) {
-      ScaffoldMessenger.of(parentContext).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Text("Please fill all required fields"),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _showErrorSnackBar("Please fill all required fields");
       return;
     }
 
@@ -201,11 +487,10 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
       zipCodeController.text,
     ].where((element) => element != null).join(', ');
 
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Center(child: CircularProgressIndicator()),
-    );
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
       final addressData = {
         'address_name': addressNameController.text,
@@ -228,23 +513,39 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
         addressData.remove('special_instructions');
       }
 
-      final newAddress = await AddressService().addAddress(addressData);
-      Navigator.of(parentContext, rootNavigator: true).pop(); // remove loading
-      Navigator.pop(parentContext);
+      Address newAddress;
+      if (widget.addressId != null) {
+        // Update existing address
+        newAddress = await AddressService().updateAddress(
+          widget.addressId!,
+          addressData,
+        );
+      } else {
+        // Add new address
+        newAddress = await AddressService().addAddress(addressData);
+      }
+
+      setState(() {
+        _isLoading = false;
+      });
+
+      _showSuccessSnackBar(
+        widget.addressId != null
+            ? 'Address updated successfully!'
+            : 'Address added successfully!',
+      );
+
+      // Navigator.pop(parentContext);
       Navigator.pop(parentContext, {
         'name': newAddress.addressName,
         'address': newAddress.address,
         'entryInstructions': newAddress.specialInstructions,
       });
     } catch (e) {
-      Navigator.of(parentContext, rootNavigator: true).pop(); // remove loading
-      ScaffoldMessenger.of(parentContext).showSnackBar(
-        SnackBar(
-          backgroundColor: Colors.red,
-          content: Text('Failed to add address: ' + e.toString()),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _isLoading = false;
+      });
+      _showErrorSnackBar('Failed to save address: ' + e.toString());
     }
   }
 
@@ -298,28 +599,170 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   bool _validateAllFields() {
     bool isValid = true;
 
-    _validateLocation(_addressNameController.text);
-    _validateState(selectedState ?? '');
+    _validateAddressName(_addressNameController.text);
+    _validateState(_stateController.text);
     _validateCity(_cityController.text);
     _validateZipCode(_zipCodeController.text);
     _validateStreet1(_street1Controller.text);
     _validateApartmentNumber(_apartmentController.text);
-    _validateAddressName(_addressNameController.text);
 
-    if (_locationError != null ||
+    if (_addressNameError != null ||
         _stateError != null ||
         _cityError != null ||
         _zipCodeError != null ||
         _street1Error != null ||
-        _apartmentError != null ||
-        _addressNameError != null) {
+        _apartmentError != null) {
       isValid = false;
     }
 
     return isValid;
   }
 
-  // Add this method to the state class
+  void _showErrorSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.coral,
+        content: Text(
+          message,
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.white,
+            fontFamily: 'Outfit-Medium',
+          ),
+        ),
+        duration: Duration(seconds: 3),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  void _showSuccessSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: AppColors.lightGreen,
+        content: Text(
+          message,
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.white,
+            fontFamily: 'Outfit-Medium',
+          ),
+        ),
+        duration: Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  Widget _buildLoadingState() {
+    return Center(
+      child: Container(
+        padding: EdgeInsets.all(40),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.mediumGreen.withOpacity(0.2),
+              blurRadius: 20,
+              spreadRadius: 5,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.mediumGreen),
+              strokeWidth: 3,
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Loading address...',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(double screenWidth) {
+    return AppBar(
+      automaticallyImplyLeading: false,
+      titleSpacing: screenWidth * -0.03,
+      elevation: 0,
+      backgroundColor: AppColors.darkGreen,
+      leading: IconButton(
+        icon: Container(
+          padding: EdgeInsets.all(8),
+          child: Icon(
+            Icons.arrow_back_ios,
+            size: screenWidth * 0.04,
+            color: Colors.white,
+          ),
+        ),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        widget.addressId != null ? 'Edit Address' : 'Add New Address',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 20,
+          fontFamily: 'Unbounded-Bold',
+        ),
+      ),
+      bottom: PreferredSize(
+        preferredSize: Size.fromHeight(3),
+        child: Container(
+          height: 3,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.lightGreen.withOpacity(0.6),
+                AppColors.mediumGreen.withOpacity(0.3),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFieldLabel(String label, bool isRequired) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.darkGreen,
+            ),
+          ),
+          if (isRequired)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-SemiBold',
+                color: AppColors.coral,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // Add these methods to the state class
   void _toggleStateDropdown() {
     if (_isStateDropdownExpanded) {
       _removeStateOverlay();
@@ -438,6 +881,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                                     onTap: () {
                                       setState(() {
                                         selectedState = state;
+                                        _stateController.text = state;
                                         _isStateDropdownExpanded = false;
                                       });
                                       _validateState(state);
@@ -530,325 +974,449 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
   }
 
   @override
-  void dispose() {
-    _stateSearchController.dispose();
-    _removeStateOverlay();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
+      appBar: _buildAppBar(screenWidth),
       body:
           _currentPosition == null
-              ? Center(child: CircularProgressIndicator())
-              : Stack(
-                children: [
-                  GoogleMap(
-                    initialCameraPosition: CameraPosition(
-                      target: _currentPosition!,
-                      zoom: 17,
+              ? _buildLoadingState()
+              : FadeTransition(
+                opacity: _fadeAnimation,
+                child: Stack(
+                  children: [
+                    Container(
+                      padding: EdgeInsets.only(
+                        bottom:
+                            screenHeight *
+                            0.27, // Add bottom padding to account for bottom sheet
+                      ),
+                      child: GoogleMap(
+                        initialCameraPosition: CameraPosition(
+                          target: _currentPosition!,
+                          zoom: 17,
+                        ),
+                        markers: _marker != null ? {_marker!} : {},
+                        onMapCreated: (controller) {
+                          _mapController = controller;
+                        },
+                        onTap: (LatLng position) {
+                          _updatePosition(position);
+                          _mapController?.animateCamera(
+                            CameraUpdate.newLatLng(position),
+                          );
+                        },
+                        myLocationEnabled: true,
+                        myLocationButtonEnabled:
+                            false, // Disable default button, we'll use custom
+                        zoomControlsEnabled: false,
+                        mapType: MapType.terrain,
+                      ),
                     ),
-                    markers: _marker != null ? {_marker!} : {},
-                    onMapCreated: (controller) {
-                      _mapController = controller;
-                    },
-                    onTap: (LatLng position) {
-                      _updatePosition(position);
-                      _mapController?.animateCamera(
-                        CameraUpdate.newLatLng(position),
-                      );
-                    },
-                    myLocationEnabled: true,
-                    zoomControlsEnabled: false,
-                    mapType: MapType.terrain,
-                  ),
-                  Positioned(
-                    top: screenHeight * 0.04,
-                    left: screenWidth * 0.04,
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.pop(context);
-                      },
+                    // Custom Locate Me Button
+                    Positioned(
+                      top: 20,
+                      right: 20,
                       child: Container(
-                        padding: EdgeInsets.all(8),
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                        ),
-                        child: Icon(Icons.close, size: 24),
-                      ),
-                    ),
-                  ),
-                  DraggableScrollableSheet(
-                    initialChildSize: 0.45,
-                    minChildSize: 0.25,
-                    maxChildSize: 0.95,
-                    builder: (context, scrollController) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(screenWidth * 0.09),
-                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 10,
-                              offset: Offset(0, -2),
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
                             ),
                           ],
                         ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.05,
-                          vertical: screenHeight * 0.01,
-                        ),
-                        child: SingleChildScrollView(
-                          controller: scrollController,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(height: 8),
-                              Container(
-                                width: 40,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[300],
-                                  borderRadius: BorderRadius.circular(2),
-                                ),
+                        child: Material(
+                          color: Colors.transparent,
+                          shape: CircleBorder(),
+                          child: InkWell(
+                            customBorder: CircleBorder(),
+                            onTap: _isLoading ? null : _fetchCurrentLocation,
+                            child: Container(
+                              child: Center(
+                                child:
+                                    _isLoading
+                                        ? SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  AppColors.darkGreen,
+                                                ),
+                                          ),
+                                        )
+                                        : Icon(
+                                          Icons.my_location,
+                                          color: AppColors.darkGreen,
+                                          size: 22,
+                                        ),
                               ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Text(
-                                widget.initialAddress != null
-                                    ? "Edit Address"
-                                    : "Add a New Address",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _addressController,
-                                placeholder: 'Search Address',
-                                maxLines: 1,
-                                keyboardType: TextInputType.text,
-                                onEditingComplete: () {
-                                  if (_addressController.text.isNotEmpty) {
-                                    _searchAddress(_addressController.text);
-                                  }
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _addressNameController,
-                                placeholder: 'Address Name (e.g. Home, Work)*',
-                                maxLines: 1,
-                                keyboardType: TextInputType.text,
-                                hasError: _addressNameError != null,
-                                errorText: _addressNameError,
-                                onChanged: (value) {
-                                  _validateAddressName(value);
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _apartmentController,
-                                placeholder: 'Apartment No*',
-                                maxLines: 1,
-                                keyboardType: TextInputType.number,
-                                hasError: _apartmentError != null,
-                                errorText: _apartmentError,
-                                onChanged: (value) {
-                                  _validateApartmentNumber(value);
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _street1Controller,
-                                placeholder: 'Street 1*',
-                                maxLines: 1,
-                                keyboardType: TextInputType.text,
-                                hasError: _street1Error != null,
-                                errorText: _street1Error,
-                                onChanged: (value) {
-                                  _validateStreet1(value);
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _street2Controller,
-                                placeholder: 'Street 2',
-                                maxLines: 1,
-                                keyboardType: TextInputType.text,
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _cityController,
-                                placeholder: 'City*',
-                                maxLines: 1,
-                                keyboardType: TextInputType.text,
-                                hasError: _cityError != null,
-                                errorText: _cityError,
-                                onChanged: (value) {
-                                  _validateCity(value);
-                                },
-                              ),
-                              // SizedBox(height: screenHeight * 0.02),
-                              // GestureDetector(
-                              //   behavior: HitTestBehavior.opaque,
-                              //   onTap: () {
-                              //     if (_isStateDropdownExpanded)
-                              //       _toggleStateDropdown();
-                              //   },
-                              //   child: Column(
-                              //     crossAxisAlignment: CrossAxisAlignment.start,
-                              //     children: [
-                              //       InkWell(
-                              //         onTap: _toggleStateDropdown,
-                              //         child: Container(
-                              //           height: screenHeight * 0.06,
-                              //           width: screenWidth * 0.88,
-                              //           decoration: BoxDecoration(
-                              //             color: Colors.white,
-                              //             borderRadius: BorderRadius.circular(
-                              //               screenWidth * 0.035,
-                              //             ),
-                              //             border: Border.all(
-                              //               color:
-                              //                   _stateError != null
-                              //                       ? AppColors.coral
-                              //                       : AppColors.darkGreen,
-                              //               width: screenWidth * 0.003,
-                              //             ),
-                              //           ),
-                              //           padding: EdgeInsets.symmetric(
-                              //             horizontal: screenWidth * 0.03,
-                              //             vertical: screenHeight * 0.01,
-                              //           ),
-                              //           child: Row(
-                              //             mainAxisAlignment:
-                              //                 MainAxisAlignment.spaceBetween,
-                              //             children: [
-                              //               Flexible(
-                              //                 child: RichText(
-                              //                   text: TextSpan(
-                              //                     style: const TextStyle(
-                              //                       overflow:
-                              //                           TextOverflow.ellipsis,
-                              //                     ),
-                              //                     children: [
-                              //                       TextSpan(
-                              //                         text:
-                              //                             selectedState ??
-                              //                             'Select State*',
-                              //                         style: TextStyle(
-                              //                           color:
-                              //                               selectedState ==
-                              //                                       null
-                              //                                   ? const Color(
-                              //                                     0xff6C6963,
-                              //                                   )
-                              //                                   : Colors
-                              //                                       .black87,
-                              //                           fontSize: 14,
-                              //                           fontFamily:
-                              //                               'Outfit-Thin',
-                              //                           fontWeight:
-                              //                               FontWeight.w900,
-                              //                         ),
-                              //                       ),
-                              //                     ],
-                              //                   ),
-                              //                   overflow: TextOverflow.ellipsis,
-                              //                 ),
-                              //               ),
-                              //               Icon(
-                              //                 _isStateDropdownExpanded
-                              //                     ? Icons.keyboard_arrow_up
-                              //                     : Icons.keyboard_arrow_down,
-                              //                 color: AppColors.darkGreen,
-                              //                 size: screenWidth * 0.06,
-                              //               ),
-                              //             ],
-                              //           ),
-                              //         ),
-                              //       ),
-                              //       if (_stateError != null)
-                              //         Padding(
-                              //           padding: EdgeInsets.only(
-                              //             left: screenWidth * 0.03,
-                              //             top: 4,
-                              //           ),
-                              //           child: Text(
-                              //             _stateError!,
-                              //             style: TextStyle(
-                              //               color: AppColors.coral,
-                              //               fontSize: 14,
-                              //               fontFamily: 'Outfit-Regular',
-                              //             ),
-                              //           ),
-                              //         ),
-                              //     ],
-                              //   ),
-                              // ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _zipCodeController,
-                                placeholder: 'Zip Code*',
-                                maxLines: 1,
-                                keyboardType: TextInputType.number,
-                                inputFormatters: [
-                                  LengthLimitingTextInputFormatter(5),
-                                ],
-                                hasError: _zipCodeError != null,
-                                errorText: _zipCodeError,
-                                onChanged: (value) {
-                                  _validateZipCode(value);
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomTextInput(
-                                controller: _entryInstructionsController,
-                                placeholder: 'Entry Instructions',
-                                maxLines: 3,
-                                keyboardType: TextInputType.text,
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                              CustomButton(
-                                text:
-                                    widget.initialAddress != null
-                                        ? 'SAVE CHANGES'
-                                        : 'ADD ADDRESS',
-                                onPressed: () async {
-                                  if (_validateAllFields()) {
-                                    await _submitAddress(
-                                      _addressNameController,
-                                      _street1Controller,
-                                      _street2Controller,
-                                      _cityController,
-                                      _stateController,
-                                      _zipCodeController,
-                                      _apartmentController,
-                                      _entryInstructionsController,
-                                      _currentPosition,
-                                      context,
-                                    );
-                                  }
-                                },
-                              ),
-                              SizedBox(height: screenHeight * 0.02),
-                            ],
+                            ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                ],
+                      ),
+                    ),
+                    DraggableScrollableSheet(
+                      initialChildSize: 0.55,
+                      minChildSize: 0.35,
+                      maxChildSize: 0.95,
+                      snap: true,
+                      snapSizes: [0.35, 0.55, 0.95],
+                      controller: _sheetController,
+                      builder: (context, scrollController) {
+                        return SlideTransition(
+                          position: _slideAnimation,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.vertical(
+                                top: Radius.circular(28),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.15),
+                                  blurRadius: 20,
+                                  offset: Offset(0, -5),
+                                  spreadRadius: 0,
+                                ),
+                              ],
+                            ),
+                            child: CustomScrollView(
+                              controller: scrollController,
+                              slivers: [
+                                // Handle bar
+                                SliverToBoxAdapter(
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    child: Center(
+                                      child: Container(
+                                        width: 50,
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.gray,
+                                          borderRadius: BorderRadius.circular(
+                                            2,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                // Header
+                                SliverToBoxAdapter(
+                                  child: Container(
+                                    padding: EdgeInsets.fromLTRB(
+                                      24,
+                                      20,
+                                      24,
+                                      16,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                AppColors.lightGreen,
+                                                AppColors.mediumGreen,
+                                              ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: AppColors.lightGreen
+                                                    .withOpacity(0.3),
+                                                blurRadius: 8,
+                                                offset: Offset(0, 3),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Icon(
+                                            widget.addressId != null
+                                                ? Icons.edit_location
+                                                : Icons.add_location,
+                                            color: Colors.white,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        SizedBox(width: 16),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                widget.addressId != null
+                                                    ? "Edit Address"
+                                                    : "Add New Address",
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  fontFamily: 'Unbounded-Bold',
+                                                  color: AppColors.darkGreen,
+                                                ),
+                                              ),
+                                              SizedBox(height: 4),
+                                              Text(
+                                                "Configure your address details and location",
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  fontFamily: 'Outfit-Regular',
+                                                  color: AppColors.gray,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                // Content
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.06,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        _buildFieldLabel('Full Address', false),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _addressController,
+                                          focusNode: _searchAddressFocus,
+                                          placeholder: 'Full Address',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.text,
+                                          onEditingComplete: () {
+                                            if (_addressController
+                                                .text
+                                                .isNotEmpty) {
+                                              _searchAddress(
+                                                _addressController.text,
+                                              );
+                                            }
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel('Address Name', true),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _addressNameController,
+                                          focusNode: _addressNameFocus,
+                                          placeholder:
+                                              'Address Name (e.g. Home, Work)',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.text,
+                                          hasError: _addressNameError != null,
+                                          errorText: _addressNameError,
+                                          onChanged: (value) {
+                                            _validateAddressName(value);
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel(
+                                          'Apartment/Unit Number',
+                                          true,
+                                        ),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _apartmentController,
+                                          focusNode: _apartmentFocus,
+                                          placeholder:
+                                              'Apartment/Unit Number (optional)',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.text,
+                                          hasError: _apartmentError != null,
+                                          errorText: _apartmentError,
+                                          onChanged: (value) {
+                                            _validateApartmentNumber(value);
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel(
+                                          'Street Address 1',
+                                          true,
+                                        ),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _street1Controller,
+                                          focusNode: _street1Focus,
+                                          placeholder: 'Enter street address',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.text,
+                                          hasError: _street1Error != null,
+                                          errorText: _street1Error,
+                                          onChanged: (value) {
+                                            _validateStreet1(value);
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel(
+                                          'Street Address 2',
+                                          false,
+                                        ),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _street2Controller,
+                                          focusNode: _street2Focus,
+                                          placeholder:
+                                              'Additional address info (optional)',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.text,
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  _buildFieldLabel(
+                                                    'City',
+                                                    true,
+                                                  ),
+                                                  SizedBox(height: 8),
+                                                  CustomTextInput(
+                                                    controller: _cityController,
+                                                    focusNode: _cityFocus,
+                                                    placeholder: 'Enter city',
+                                                    maxLines: 1,
+                                                    keyboardType:
+                                                        TextInputType.text,
+                                                    hasError:
+                                                        _cityError != null,
+                                                    errorText: _cityError,
+                                                    onChanged: (value) {
+                                                      _validateCity(value);
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(width: screenWidth * 0.03),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  _buildFieldLabel(
+                                                    'State',
+                                                    true,
+                                                  ),
+                                                  SizedBox(height: 8),
+                                                  CustomTextInput(
+                                                    controller:
+                                                        _stateController,
+                                                    focusNode: _stateFocus,
+                                                    placeholder: 'Enter state',
+                                                    maxLines: 1,
+                                                    keyboardType:
+                                                        TextInputType.text,
+                                                    hasError:
+                                                        _stateError != null,
+                                                    errorText: _stateError,
+                                                    onChanged: (value) {
+                                                      _validateState(value);
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel('Zip Code', true),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller: _zipCodeController,
+                                          focusNode: _zipCodeFocus,
+                                          placeholder: 'Enter zip code',
+                                          maxLines: 1,
+                                          keyboardType: TextInputType.number,
+                                          inputFormatters: [
+                                            LengthLimitingTextInputFormatter(5),
+                                          ],
+                                          hasError: _zipCodeError != null,
+                                          errorText: _zipCodeError,
+                                          onChanged: (value) {
+                                            _validateZipCode(value);
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.02),
+                                        _buildFieldLabel(
+                                          'Entry Instructions',
+                                          false,
+                                        ),
+                                        SizedBox(height: 8),
+                                        CustomTextInput(
+                                          controller:
+                                              _entryInstructionsController,
+                                          focusNode: _entryInstructionsFocus,
+                                          placeholder:
+                                              'Special delivery instructions (optional)',
+                                          maxLines: 3,
+                                          keyboardType: TextInputType.text,
+                                        ),
+                                        SizedBox(height: screenHeight * 0.03),
+                                        CustomButton(
+                                          text:
+                                              widget.addressId != null
+                                                  ? 'SAVE CHANGES'
+                                                  : 'ADD ADDRESS',
+                                          isLoading: _isLoading,
+                                          onPressed: () async {
+                                            if (_validateAllFields()) {
+                                              await _submitAddress(
+                                                _addressNameController,
+                                                _street1Controller,
+                                                _street2Controller,
+                                                _cityController,
+                                                _stateController,
+                                                _zipCodeController,
+                                                _apartmentController,
+                                                _entryInstructionsController,
+                                                _currentPosition,
+                                                context,
+                                              );
+                                            } else {
+                                              _showErrorSnackBar(
+                                                'Please fill all required fields correctly.',
+                                              );
+                                            }
+                                          },
+                                        ),
+                                        SizedBox(height: screenHeight * 0.03),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
     );
   }

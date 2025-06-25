@@ -168,7 +168,6 @@ class _SitterRequestedAppointmentState
                           builder:
                               (context) => SitterAppointmentOverview(
                                 appointmentId: appointment['_id'],
-                                showAcceptRejectButtons: true,
                                 userType: 'plant_sitter',
                               ),
                         ),

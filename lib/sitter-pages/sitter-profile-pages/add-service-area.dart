@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -41,6 +42,9 @@ class _AddServiceAreaState extends State<AddServiceArea>
 
   // Bottom sheet controller
   late DraggableScrollableController _sheetController;
+
+  // Search debounce timer
+  Timer? _searchDebounceTimer;
 
   // Animation Controllers
   late AnimationController _fadeController;
@@ -191,7 +195,8 @@ class _AddServiceAreaState extends State<AddServiceArea>
     if (widget.serviceAreaId != null) {
       _loadServiceArea(widget.serviceAreaId!);
     } else {
-      _getCurrentLocation();
+      // Automatically locate user when creating new service area
+      _autoLocateOnFirstLoad();
     }
 
     // Start animations
@@ -247,6 +252,9 @@ class _AddServiceAreaState extends State<AddServiceArea>
     _street2Focus.dispose();
     _searchAddressFocus.dispose();
 
+    // Cancel debounce timer
+    _searchDebounceTimer?.cancel();
+
     super.dispose();
   }
 
@@ -289,6 +297,146 @@ class _AddServiceAreaState extends State<AddServiceArea>
     });
   }
 
+  Future<void> _locateMe() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Check if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      _showErrorSnackBar(
+        'Location services are disabled. Please enable them in settings.',
+      );
+      return;
+    }
+
+    // Check location permissions
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        _showErrorSnackBar(
+          'Location permission denied. Please grant permission to use this feature.',
+        );
+        return;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      _showErrorSnackBar(
+        'Location permission permanently denied. Please enable it in app settings.',
+      );
+      return;
+    }
+
+    try {
+      // Show loading indicator
+      setState(() {
+        _isLoading = true;
+      });
+
+      // Get current position with high accuracy
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      );
+
+      print(
+        "Located current position: ${position.latitude}, ${position.longitude}",
+      );
+
+      LatLng currentPosition = LatLng(position.latitude, position.longitude);
+
+      setState(() {
+        _currentPosition = currentPosition;
+        _selectedPosition = currentPosition;
+        _isLoading = false;
+      });
+
+      // Update address fields with current location
+      await _updateAddressFromLatLng(currentPosition);
+
+      // Update marker on map
+      _updateMarker(currentPosition);
+
+      // Animate camera to current location
+      if (_mapController != null) {
+        await _mapController!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: currentPosition, zoom: 15),
+          ),
+        );
+      }
+
+      // Show success message
+      _showSuccessSnackBar('Location updated successfully!');
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      print('Error getting current location: $e');
+
+      if (e.toString().contains('timeout')) {
+        _showErrorSnackBar('Location request timed out. Please try again.');
+      } else {
+        _showErrorSnackBar('Failed to get current location. Please try again.');
+      }
+    }
+  }
+
+  Future<void> _autoLocateOnFirstLoad() async {
+    // Add a small delay to ensure the widget is fully built
+    await Future.delayed(Duration(milliseconds: 300));
+
+    // Check if location services are available before attempting
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      // If location services are disabled, just set a default position
+      setState(() {
+        _selectedPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_selectedPosition!);
+      });
+      return;
+    }
+
+    // Check permissions
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      // If permission denied, set default position without showing error
+      setState(() {
+        _selectedPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_selectedPosition!);
+      });
+      return;
+    }
+
+    // If we have permissions, automatically locate the user
+    try {
+      await _locateMe();
+    } catch (e) {
+      // If auto-locate fails, fall back to default location
+      print('Auto-locate failed: $e');
+      setState(() {
+        _selectedPosition = LatLng(
+          37.7749,
+          -122.4194,
+        ); // Default to San Francisco
+        _updateMarker(_selectedPosition!);
+      });
+    }
+  }
+
   Future<void> _loadServiceArea(String id) async {
     setState(() {
       _isLoading = true;
@@ -297,30 +445,82 @@ class _AddServiceAreaState extends State<AddServiceArea>
     try {
       final area = await _serviceAreaService.getServiceAreaById(id);
       print("Fetched area: $area");
+
+      // Safely destructure and validate the data
+      final String label = area['label']?.toString().trim() ?? '';
+      final String address = area['address']?.toString().trim() ?? '';
+      final double lat =
+          (area['lat'] is String)
+              ? double.tryParse(area['lat']) ?? 0.0
+              : area['lat']?.toDouble() ?? 0.0;
+      final double lng =
+          (area['lng'] is String)
+              ? double.tryParse(area['lng']) ?? 0.0
+              : area['lng']?.toDouble() ?? 0.0;
+      final double radius =
+          (area['radius'] is String)
+              ? double.tryParse(area['radius']) ?? 1.0
+              : area['radius']?.toDouble() ?? 1.0;
+      final String state = area['state']?.toString().trim() ?? '';
+      final String city = area['city']?.toString().trim() ?? '';
+      final String postalCode = area['postal_code']?.toString().trim() ?? '';
+      final String streetAddress =
+          area['street_address']?.toString().trim() ?? '';
+      final String street2 = area['street2']?.toString().trim() ?? '';
+
+      // Validate that required coordinates are valid
+      if (lat == 0.0 && lng == 0.0) {
+        throw Exception('Invalid location coordinates in service area data');
+      }
+
       setState(() {
-        addressnameController.text = area['label'] ?? '';
-        addnewaddressController.text = area['address'] ?? '';
-        _selectedPosition = LatLng(
-          area['lat']?.toDouble() ?? 0,
-          area['lng']?.toDouble() ?? 0,
+        // Prefill all text controllers
+        addressnameController.text = label;
+        addnewaddressController.text = address;
+        stateController.text = state;
+        cityController.text = city;
+        zipCodeController.text = postalCode;
+        street1Controller.text = streetAddress;
+        street2Controller.text = street2;
+
+        // Set position and radius
+        _selectedPosition = LatLng(lat, lng);
+        _radius = radius;
+
+        print(
+          "Loaded data - Label: $label, Radius: $radius, Position: $lat,$lng",
         );
-        print("Loaded radius: " + area['radius'].toString());
-        _radius = (area['radius'] ?? 1).toDouble(); // Store as miles
-        print("Set _radius: " + _radius.toString());
-        stateController.text = area['state'] ?? '';
-        cityController.text = area['city'] ?? '';
-        zipCodeController.text = area['postal_code'] ?? '';
-        street1Controller.text = area['street_address'] ?? '';
-        street2Controller.text = area['street2'] ?? '';
+
+        // Clear any existing validation errors since we're loading valid data
+        _addressNameError = null;
+        _stateError = null;
+        _cityError = null;
+        _zipCodeError = null;
+        _street1Error = null;
+        _street2Error = null;
+
+        // Update map elements
         _updateMarker(_selectedPosition!);
         _isLoading = false;
+
+        // Move camera to loaded position after a brief delay to ensure map is ready
+        Future.delayed(Duration(milliseconds: 100), () {
+          if (_mapController != null && _selectedPosition != null) {
+            _mapController!.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(target: _selectedPosition!, zoom: 12),
+              ),
+            );
+          }
+        });
       });
     } catch (e) {
       setState(() {
         _error = e.toString();
         _isLoading = false;
       });
-      _showErrorSnackBar('Failed to load service area. $_error');
+      print('Error loading service area: $e');
+      _showErrorSnackBar('Failed to load service area. ${e.toString()}');
     }
   }
 
@@ -328,9 +528,18 @@ class _AddServiceAreaState extends State<AddServiceArea>
     setState(() {
       _markers = {
         Marker(
-          markerId: MarkerId('addnewaddressController'),
+          markerId: MarkerId('serviceAreaLocation'),
           position: position,
-          infoWindow: InfoWindow(title: addnewaddressController.text),
+          infoWindow: InfoWindow(
+            title:
+                addressnameController.text.isNotEmpty
+                    ? addressnameController.text
+                    : 'Service Area Location',
+            snippet:
+                addnewaddressController.text.isNotEmpty
+                    ? addnewaddressController.text
+                    : 'Tap to select location',
+          ),
           icon: BitmapDescriptor.defaultMarkerWithHue(
             BitmapDescriptor.hueGreen,
           ),
@@ -341,90 +550,255 @@ class _AddServiceAreaState extends State<AddServiceArea>
 
   Future<void> _updateAddressFromLatLng(LatLng position) async {
     try {
+      // Use higher zoom level and address details for better accuracy
       final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18',
+        'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${position.latitude}&lon=${position.longitude}&zoom=18&addressdetails=1&extratags=1',
       );
       final response = await http.get(
         url,
-        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
+        headers: {
+          'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
+          'Accept': 'application/json',
+        },
       );
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        final address = data['display_name'] ?? 'Unknown address';
+        print('Reverse geocoding response: $data');
+
+        if (data['error'] != null) {
+          throw Exception('Geocoding error: ${data['error']}');
+        }
+
         final addressDetails = data['address'] ?? {};
+
+        // Extract and clean address components with fallbacks
+        final String displayName =
+            data['display_name']?.toString() ?? 'Unknown address';
+        final String road = _extractAddressComponent(addressDetails, [
+          'road',
+          'street',
+          'pedestrian',
+          'footway',
+          'path',
+        ]);
+        final String houseNumber = _extractAddressComponent(addressDetails, [
+          'house_number',
+          'building_number',
+        ]);
+        final String neighbourhood = _extractAddressComponent(addressDetails, [
+          'neighbourhood',
+          'suburb',
+          'district',
+          'quarter',
+          'residential',
+        ]);
+        final String city = _extractAddressComponent(addressDetails, [
+          'city',
+          'town',
+          'village',
+          'municipality',
+          'hamlet',
+        ]);
+        final String state = _extractAddressComponent(addressDetails, [
+          'state',
+          'province',
+          'state_district',
+        ]);
+        final String country = _extractAddressComponent(addressDetails, [
+          'country',
+        ]);
+        final String postcode = _extractAddressComponent(addressDetails, [
+          'postcode',
+          'postal_code',
+          'zipcode',
+        ]);
+
+        // Construct street address with house number if available
+        String street1 = '';
+        if (houseNumber.isNotEmpty && road.isNotEmpty) {
+          street1 = '$houseNumber $road';
+        } else if (road.isNotEmpty) {
+          street1 = road;
+        }
+
+        // Use neighbourhood as street2 if available
+        String street2 = neighbourhood;
+
         setState(() {
-          addnewaddressController.text = address;
-          street1Controller.text = addressDetails['road'] ?? '';
-          street2Controller.text = addressDetails['neighbourhood'] ?? '';
-          cityController.text =
-              addressDetails['city'] ??
-              addressDetails['town'] ??
-              addressDetails['village'] ??
-              '';
-          stateController.text = addressDetails['state'] ?? '';
-          zipCodeController.text = addressDetails['postcode'] ?? '';
+          addnewaddressController.text = displayName;
+          street1Controller.text = street1;
+          street2Controller.text = street2;
+          cityController.text = city;
+          stateController.text = state;
+          zipCodeController.text = postcode;
           _selectedPosition = position;
+
+          // Clear validation errors since we have new data
+          _street1Error = null;
+          _cityError = null;
+          _stateError = null;
+          _zipCodeError = null;
         });
+
+        print(
+          'Address filled - Street1: $street1, City: $city, State: $state, Zip: $postcode',
+        );
+
+        // Update marker with new address info
+        _updateMarker(position);
       } else {
-        throw Exception('Failed to reverse geocode');
+        throw Exception(
+          'HTTP ${response.statusCode}: Failed to reverse geocode',
+        );
       }
     } catch (e) {
       print('Error reverse geocoding: $e');
-      _showErrorSnackBar('Error fetching address. Please try again.');
+      // Don't show error for reverse geocoding failures as it's not critical
+      // Just log the error and continue
+      setState(() {
+        _selectedPosition = position;
+        addnewaddressController.text =
+            'Location: ${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}';
+      });
+      _updateMarker(position);
     }
+  }
+
+  /// Helper method to extract address components with fallbacks
+  String _extractAddressComponent(
+    Map<String, dynamic> addressDetails,
+    List<String> keys,
+  ) {
+    for (String key in keys) {
+      final value = addressDetails[key]?.toString().trim();
+      if (value != null && value.isNotEmpty) {
+        return value;
+      }
+    }
+    return '';
   }
 
   Future<void> _searchAddress(String query) async {
     if (query.isEmpty) return;
 
-    try {
-      final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=1',
-      );
-      final response = await http.get(
-        url,
-        headers: {'User-Agent': 'YourAppName/1.0 (your.email@example.com)'},
-      );
-
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        if (data.isNotEmpty) {
-          final result = data[0];
-          final newPosition = LatLng(
-            double.parse(result['lat']),
-            double.parse(result['lon']),
-          );
-          final addressDetails = result['address'] ?? {};
-          setState(() {
-            _selectedPosition = newPosition;
-            addnewaddressController.text = result['display_name'] ?? query;
-            street1Controller.text = addressDetails['road'] ?? '';
-            street2Controller.text = addressDetails['neighbourhood'] ?? '';
-            cityController.text =
-                addressDetails['city'] ??
-                addressDetails['town'] ??
-                addressDetails['village'] ??
-                '';
-            stateController.text = addressDetails['state'] ?? '';
-            zipCodeController.text = addressDetails['postcode'] ?? '';
-            _updateMarker(newPosition);
-          });
-          _mapController?.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(target: newPosition, zoom: 12),
-            ),
-          );
-        } else {
-          _showErrorSnackBar('No results found for "$query".');
-        }
-      } else {
-        throw Exception('Failed to search address');
-      }
-    } catch (e) {
-      print('Error searching address: $e');
-      _showErrorSnackBar('Error searching address. Please try again.');
+    // Add debouncing to prevent too many API calls
+    if (_searchDebounceTimer?.isActive ?? false) {
+      _searchDebounceTimer!.cancel();
     }
+
+    _searchDebounceTimer = Timer(Duration(milliseconds: 500), () async {
+      try {
+        final url = Uri.parse(
+          'https://nominatim.openstreetmap.org/search?format=jsonv2&q=${Uri.encodeQueryComponent(query)}&addressdetails=1&limit=3&countrycodes=us',
+        );
+        final response = await http.get(
+          url,
+          headers: {
+            'User-Agent': 'LeafEm/1.0 (contact@leafem.com)',
+            'Accept': 'application/json',
+          },
+        );
+
+        if (response.statusCode == 200) {
+          final data = jsonDecode(response.body);
+          print('Search response: $data');
+
+          if (data.isNotEmpty) {
+            final result = data[0]; // Take the first (best) result
+            final newPosition = LatLng(
+              double.parse(result['lat']),
+              double.parse(result['lon']),
+            );
+            final addressDetails = result['address'] ?? {};
+
+            // Use the same enhanced address extraction logic
+            final String displayName =
+                result['display_name']?.toString() ?? query;
+            final String road = _extractAddressComponent(addressDetails, [
+              'road',
+              'street',
+              'pedestrian',
+              'footway',
+              'path',
+            ]);
+            final String houseNumber = _extractAddressComponent(
+              addressDetails,
+              ['house_number', 'building_number'],
+            );
+            final String neighbourhood = _extractAddressComponent(
+              addressDetails,
+              ['neighbourhood', 'suburb', 'district', 'quarter', 'residential'],
+            );
+            final String city = _extractAddressComponent(addressDetails, [
+              'city',
+              'town',
+              'village',
+              'municipality',
+              'hamlet',
+            ]);
+            final String state = _extractAddressComponent(addressDetails, [
+              'state',
+              'province',
+              'state_district',
+            ]);
+            final String postcode = _extractAddressComponent(addressDetails, [
+              'postcode',
+              'postal_code',
+              'zipcode',
+            ]);
+
+            // Construct street address with house number if available
+            String street1 = '';
+            if (houseNumber.isNotEmpty && road.isNotEmpty) {
+              street1 = '$houseNumber $road';
+            } else if (road.isNotEmpty) {
+              street1 = road;
+            }
+
+            // Use neighbourhood as street2 if available
+            String street2 = neighbourhood;
+
+            setState(() {
+              _selectedPosition = newPosition;
+              addnewaddressController.text = displayName;
+              street1Controller.text = street1;
+              street2Controller.text = street2;
+              cityController.text = city;
+              stateController.text = state;
+              zipCodeController.text = postcode;
+
+              // Clear validation errors since we have new data
+              _street1Error = null;
+              _cityError = null;
+              _stateError = null;
+              _zipCodeError = null;
+
+              _updateMarker(newPosition);
+            });
+
+            print(
+              'Search filled - Street1: $street1, City: $city, State: $state, Zip: $postcode',
+            );
+
+            _mapController?.animateCamera(
+              CameraUpdate.newCameraPosition(
+                CameraPosition(target: newPosition, zoom: 15),
+              ),
+            );
+          } else {
+            _showErrorSnackBar('No results found for "$query".');
+          }
+        } else {
+          throw Exception(
+            'HTTP ${response.statusCode}: Failed to search address',
+          );
+        }
+      } catch (e) {
+        print('Error searching address: $e');
+        _showErrorSnackBar('Error searching address. Please try again.');
+      }
+    });
   }
 
   Future<void> _saveServiceArea() async {
@@ -734,35 +1108,93 @@ class _AddServiceAreaState extends State<AddServiceArea>
                 opacity: _fadeAnimation,
                 child: Stack(
                   children: [
-                    GoogleMap(
-                      initialCameraPosition: CameraPosition(
-                        target: _selectedPosition!,
-                        zoom: 12,
+                    Container(
+                      padding: EdgeInsets.only(
+                        bottom:
+                            screenHeight *
+                            0.27, // Add bottom padding to account for bottom sheet
                       ),
-                      circles: {
-                        Circle(
-                          circleId: CircleId('serviceArea'),
-                          center: _selectedPosition!,
-                          radius: milesToMeters(_radius),
-                          fillColor: AppColors.lightGreen.withOpacity(0.3),
-                          strokeWidth: 2,
-                          strokeColor: AppColors.darkGreen,
+                      child: GoogleMap(
+                        initialCameraPosition: CameraPosition(
+                          target: _selectedPosition!,
+                          zoom: 12,
                         ),
-                      },
-                      markers: _markers,
-                      onMapCreated: (GoogleMapController controller) {
-                        _mapController = controller;
-                      },
-                      onTap: (LatLng position) {
-                        setState(() {
-                          _selectedPosition = position;
-                          print("Selected position: " + position.toString());
-                          _updateAddressFromLatLng(position);
-                          _updateMarker(position);
-                        });
-                      },
-                      myLocationEnabled: true,
-                      myLocationButtonEnabled: true,
+                        circles: {
+                          Circle(
+                            circleId: CircleId('serviceArea'),
+                            center: _selectedPosition!,
+                            radius: milesToMeters(_radius),
+                            fillColor: AppColors.lightGreen.withOpacity(0.3),
+                            strokeWidth: 2,
+                            strokeColor: AppColors.darkGreen,
+                          ),
+                        },
+                        markers: _markers,
+                        onMapCreated: (GoogleMapController controller) {
+                          _mapController = controller;
+                        },
+                        onTap: (LatLng position) {
+                          setState(() {
+                            _selectedPosition = position;
+                            print("Selected position: " + position.toString());
+                            _updateAddressFromLatLng(position);
+                            _updateMarker(position);
+                          });
+                        },
+                        myLocationEnabled: true,
+                        myLocationButtonEnabled:
+                            false, // Disable default button, we'll use custom
+                      ),
+                    ),
+                    // Custom Locate Me Button
+                    Positioned(
+                      top: 20,
+                      right: 20,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          shape: CircleBorder(),
+                          child: InkWell(
+                            customBorder: CircleBorder(),
+                            onTap: _isLoading ? null : _locateMe,
+                            child: Container(
+                              child: Center(
+                                child:
+                                    _isLoading
+                                        ? SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                  AppColors.darkGreen,
+                                                ),
+                                          ),
+                                        )
+                                        : Icon(
+                                          Icons.my_location,
+                                          color: AppColors.darkGreen,
+                                          size: 22,
+                                        ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     DraggableScrollableSheet(
                       initialChildSize: 0.55,
@@ -1049,7 +1481,7 @@ class _AddServiceAreaState extends State<AddServiceArea>
                                           ),
                                           SizedBox(height: screenHeight * 0.02),
                                           _buildFieldLabel(
-                                            'Search Address',
+                                            'Full Address',
                                             true,
                                           ),
                                           SizedBox(height: 8),

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/add-service-area.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/service-area-detail.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/service_area_service.dart';
 
@@ -99,8 +100,13 @@ class _ServiceAreaState extends State<ServiceArea>
               : _error != null
               ? _buildErrorState(screenWidth, screenHeight)
               : _serviceAreas.isEmpty
-              ? _buildEmptyState(screenWidth, screenHeight)
+              ? GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusScope.of(context).unfocus(),
+                child: _buildEmptyState(screenWidth, screenHeight),
+              )
               : GestureDetector(
+                behavior: HitTestBehavior.translucent,
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: _buildServiceAreasList(screenWidth, screenHeight),
               ),
@@ -261,34 +267,48 @@ class _ServiceAreaState extends State<ServiceArea>
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // Modern illustration container
             Container(
-              width: screenWidth * 0.5,
-              height: screenWidth * 0.5,
+              width: screenWidth * 0.45,
+              height: screenWidth * 0.45,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.mediumGreen.withOpacity(0.1),
-                    AppColors.mediumGreen.withOpacity(0.03),
+                    AppColors.lightGreen.withOpacity(0.15),
+                    AppColors.lightGreen.withOpacity(0.05),
                     Colors.transparent,
                   ],
                 ),
               ),
               child: Center(
-                child: Image.asset(
-                  'assets/images/plants.png',
-                  height: screenHeight * 0.25,
-                  width: screenWidth * 0.6,
-                  fit: BoxFit.contain,
+                child: Container(
+                  padding: EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.1),
+                        blurRadius: 20,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.map_outlined,
+                    color: AppColors.mediumGreen,
+                    size: 48,
+                  ),
                 ),
               ),
             ),
-            SizedBox(height: screenHeight * 0.03),
+            SizedBox(height: screenHeight * 0.04),
             Text(
-              "Define Your Service Territory",
+              "No Service Areas Yet",
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 26,
+                fontSize: 24,
                 fontFamily: 'Unbounded-Bold',
                 color: AppColors.darkGreen,
                 height: 1.2,
@@ -296,24 +316,28 @@ class _ServiceAreaState extends State<ServiceArea>
             ),
             SizedBox(height: screenHeight * 0.015),
             Text(
-              "Add service areas to let plant parents\nknow where you can provide care",
+              "Define where you can provide plant care\nservices to get started",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Outfit-Regular',
-                color: AppColors.mediumGreen.withOpacity(0.8),
-                height: 1.4,
+                color: AppColors.darkGray,
+                height: 1.5,
               ),
             ),
             SizedBox(height: screenHeight * 0.05),
+            // Modern CTA button
             Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  colors: [AppColors.coral, AppColors.coral.withOpacity(0.9)],
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.coral.withOpacity(0.3),
-                    blurRadius: 15,
-                    offset: Offset(0, 8),
+                    blurRadius: 12,
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
@@ -326,33 +350,27 @@ class _ServiceAreaState extends State<ServiceArea>
                     _loadServiceAreas();
                   }
                 },
-                icon: Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.add_location_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
+                icon: Icon(
+                  Icons.add_location_alt_outlined,
+                  color: Colors.white,
+                  size: 20,
                 ),
                 label: Text(
-                  'Add Your First Service Area',
+                  'Add Service Area',
                   style: TextStyle(
                     fontSize: 16,
                     fontFamily: 'Outfit-SemiBold',
                     color: Colors.white,
-                    letterSpacing: 0.5,
+                    letterSpacing: 0.3,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.coral,
+                  backgroundColor: Colors.transparent,
                   foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  shadowColor: Colors.transparent,
+                  padding: EdgeInsets.symmetric(horizontal: 28, vertical: 16),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   elevation: 0,
                 ),
@@ -519,16 +537,36 @@ class _ServiceAreaState extends State<ServiceArea>
     double screenWidth,
     double screenHeight,
   ) {
+    // Extract address components
+    final addressName = area['address_name'] ?? area['label'] ?? 'Unnamed Area';
+    final city = area['city'] ?? '';
+    final state = area['state'] ?? '';
+    final radius = area['radius'];
+
+    // Build simplified location string
+    String location = '';
+    if (city.isNotEmpty && state.isNotEmpty) {
+      location = '$city, $state';
+    } else if (city.isNotEmpty) {
+      location = city;
+    } else if (state.isNotEmpty) {
+      location = state;
+    }
+
     return Container(
       margin: EdgeInsets.only(bottom: screenHeight * 0.015),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(screenWidth * 0.04),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.2),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.darkGreen.withOpacity(0.08),
-            blurRadius: 15,
-            offset: Offset(0, 4),
+            color: AppColors.darkGreen.withOpacity(0.06),
+            blurRadius: 12,
+            offset: Offset(0, 3),
             spreadRadius: 0,
           ),
         ],
@@ -536,68 +574,115 @@ class _ServiceAreaState extends State<ServiceArea>
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(screenWidth * 0.04),
-          onTap: () {
-            // Optional: Navigate to details or do nothing
+          borderRadius: BorderRadius.circular(20),
+          onTap: () async {
+            final result = await Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => ServiceAreaDetail(serviceArea: area),
+              ),
+            );
+            if (result == true) {
+              _loadServiceAreas(); // Refresh the list if changes were made
+            }
           },
           child: Padding(
-            padding: EdgeInsets.all(screenWidth * 0.04),
+            padding: EdgeInsets.all(20),
             child: Row(
               children: [
-                // Location Icon
+                // Modern Location Icon
                 Container(
-                  width: screenWidth * 0.12,
-                  height: screenWidth * 0.12,
+                  width: 50,
+                  height: 50,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                       colors: [
-                        AppColors.mediumGreen.withOpacity(0.1),
+                        AppColors.mediumGreen.withOpacity(0.15),
                         AppColors.lightGreen.withOpacity(0.1),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
+                    borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(
                     Icons.location_on_rounded,
                     color: AppColors.mediumGreen,
-                    size: screenWidth * 0.06,
+                    size: 24,
                   ),
                 ),
 
-                SizedBox(width: screenWidth * 0.04),
+                SizedBox(width: 16),
 
                 // Area Details
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Area Name
                       Text(
-                        area['label'] ?? 'Unnamed Area',
+                        addressName,
                         style: TextStyle(
-                          fontWeight: FontWeight.w700,
                           fontSize: 18,
                           fontFamily: 'Outfit-SemiBold',
                           color: AppColors.darkGreen,
+                          letterSpacing: -0.3,
                         ),
-                      ),
-                      SizedBox(height: screenHeight * 0.005),
-                      Text(
-                        area['address'] ?? 'No address provided',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Regular',
-                          color: AppColors.darkGray,
-                          height: 1.3,
-                        ),
-                        maxLines: 2,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                      ),
+
+                      SizedBox(height: 4),
+
+                      // Location with radius in one clean line
+                      Row(
+                        children: [
+                          // Location
+                          if (location.isNotEmpty) ...[
+                            Flexible(
+                              child: Text(
+                                location,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-Regular',
+                                  color: AppColors.darkGray,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (radius != null) ...[
+                              Text(
+                                ' • ',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.gray,
+                                ),
+                              ),
+                            ],
+                          ],
+
+                          // Service Radius
+                          if (radius != null)
+                            Text(
+                              '${radius}km radius',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.mediumGreen,
+                              ),
+                            ),
+                        ],
                       ),
                     ],
                   ),
                 ),
 
-                // Action Menu
-                _buildActionMenu(area, index, screenWidth, screenHeight),
+                // Tap indicator and Action Menu
+                Row(
+                  children: [
+                    _buildActionMenu(area, index, screenWidth, screenHeight),
+                  ],
+                ),
               ],
             ),
           ),
@@ -628,33 +713,35 @@ class _ServiceAreaState extends State<ServiceArea>
         }
       },
       color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-      ),
-      offset: Offset(-50, 0),
+      surfaceTintColor: Colors.white,
+      elevation: 8,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      offset: Offset(-40, 10),
       itemBuilder:
           (context) => [
             PopupMenuItem(
               value: 'edit',
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AppColors.mediumGreen.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.edit_rounded,
+                      Icons.edit_outlined,
                       color: AppColors.mediumGreen,
                       size: 16,
                     ),
                   ),
-                  SizedBox(width: screenWidth * 0.03),
+                  SizedBox(width: 12),
                   Text(
-                    'Edit Area',
+                    'Edit',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontFamily: 'Outfit-Medium',
                       color: AppColors.darkGreen,
                     ),
@@ -664,25 +751,27 @@ class _ServiceAreaState extends State<ServiceArea>
             ),
             PopupMenuItem(
               value: 'delete',
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AppColors.coral.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
-                      Icons.delete_rounded,
+                      Icons.delete_outline_rounded,
                       color: AppColors.coral,
                       size: 16,
                     ),
                   ),
-                  SizedBox(width: screenWidth * 0.03),
+                  SizedBox(width: 12),
                   Text(
-                    'Delete Area',
+                    'Delete',
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontFamily: 'Outfit-Medium',
                       color: AppColors.coral,
                     ),
@@ -692,15 +781,15 @@ class _ServiceAreaState extends State<ServiceArea>
             ),
           ],
       icon: Container(
-        padding: EdgeInsets.all(8),
+        padding: EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: AppColors.neutralBeige.withOpacity(0.5),
-          borderRadius: BorderRadius.circular(8),
+          color: AppColors.lightGreen.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(
           Icons.more_vert_rounded,
-          color: AppColors.darkGray,
-          size: 20,
+          color: AppColors.darkGreen,
+          size: 18,
         ),
       ),
     );
@@ -740,12 +829,13 @@ class _ServiceAreaState extends State<ServiceArea>
                 fontFamily: 'Unbounded-Bold',
                 color: AppColors.darkGreen,
               ),
+              textAlign: TextAlign.center,
             ),
             SizedBox(height: 12),
             Text(
               'Try adjusting your search terms\nor add a new service area',
               style: TextStyle(
-                fontSize: 16,
+                fontSize: 14,
                 fontFamily: 'Outfit-Regular',
                 color: AppColors.darkGray,
               ),
@@ -759,28 +849,81 @@ class _ServiceAreaState extends State<ServiceArea>
 
   Widget _buildAddNewButton(double screenWidth, double screenHeight) {
     return Container(
-      padding: EdgeInsets.all(screenWidth * 0.05),
+      padding: EdgeInsets.only(
+        left: screenWidth * 0.05,
+        right: screenWidth * 0.05,
+        top: screenHeight * 0.02,
+        bottom: MediaQuery.of(context).padding.bottom + screenHeight * 0.02,
+      ),
       decoration: BoxDecoration(
         color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.lightGreen.withOpacity(0.2),
+            width: 1,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
-            color: AppColors.darkGreen.withOpacity(0.1),
-            blurRadius: 20,
-            offset: Offset(0, -4),
+            color: AppColors.darkGreen.withOpacity(0.08),
+            blurRadius: 16,
+            offset: Offset(0, -2),
             spreadRadius: 0,
           ),
         ],
       ),
-      child: CustomButton(
-        text: '+ Add New Service Area',
-        onPressed: () async {
-          final result = await Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => AddServiceArea()));
-          if (result == true) {
-            _loadServiceAreas();
-          }
-        },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: LinearGradient(
+            colors: [
+              AppColors.mediumGreen,
+              AppColors.mediumGreen.withOpacity(0.9),
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.mediumGreen.withOpacity(0.3),
+              blurRadius: 12,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ElevatedButton.icon(
+          onPressed: () async {
+            final result = await Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => AddServiceArea()));
+            if (result == true) {
+              _loadServiceAreas();
+            }
+          },
+          icon: Icon(
+            Icons.add_location_alt_outlined,
+            color: Colors.white,
+            size: 20,
+          ),
+          label: Text(
+            'Add New Service Area',
+            style: TextStyle(
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              color: Colors.white,
+              letterSpacing: 0.3,
+            ),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            shadowColor: Colors.transparent,
+            padding: EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            elevation: 0,
+            minimumSize: Size(double.infinity, 52),
+          ),
+        ),
       ),
     );
   }

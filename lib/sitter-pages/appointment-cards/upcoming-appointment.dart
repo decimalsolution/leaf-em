@@ -449,7 +449,6 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                         MaterialPageRoute(
                           builder:
                               (context) => SitterAppointmentOverview(
-                                showAcceptRejectButtons: false,
                                 appointmentId: appointment['_id'],
                                 userType: 'plant_sitter',
                               ),

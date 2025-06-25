@@ -138,7 +138,6 @@ class _SitterRescheduledAppointmentsState
                               MaterialPageRoute(
                                 builder:
                                     (context) => SitterAppointmentOverview(
-                                      showAcceptRejectButtons: true,
                                       appointmentId: appointment['_id'],
                                       userType: 'plant_sitter',
                                     ),
@@ -150,7 +149,6 @@ class _SitterRescheduledAppointmentsState
                               MaterialPageRoute(
                                 builder:
                                     (context) => SitterAppointmentOverview(
-                                      showAcceptRejectButtons: true,
                                       appointmentId: appointment['_id'],
                                       userType: 'plant_sitter',
                                     ),
@@ -166,7 +164,6 @@ class _SitterRescheduledAppointmentsState
                                       builder:
                                           (context) =>
                                               SitterAppointmentOverview(
-                                                showAcceptRejectButtons: true,
                                                 appointmentId:
                                                     appointment['_id'],
                                                 userType: 'plant_sitter',

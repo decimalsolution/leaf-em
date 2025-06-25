@@ -21,6 +21,22 @@ class AddressService {
     }
   }
 
+  Future<Address> fetchAddressById(String id) async {
+    final token = AuthStorage().accessToken;
+    if (token == null) throw Exception('No access token');
+    final response = await http.get(
+      Uri.parse('$apiBaseUrl/addresses/$id'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final addressJson = data['data'] ?? data;
+      return Address.fromJson(addressJson);
+    } else {
+      throw Exception('Failed to fetch address: ${response.body}');
+    }
+  }
+
   Future<Address> addAddress(Map<String, dynamic> addressData) async {
     final token = AuthStorage().accessToken;
     if (token == null) throw Exception('No access token');
@@ -38,6 +54,29 @@ class AddressService {
       return Address.fromJson(addressJson);
     } else {
       throw Exception('Failed to add address: ${response.body}');
+    }
+  }
+
+  Future<Address> updateAddress(
+    String id,
+    Map<String, dynamic> addressData,
+  ) async {
+    final token = AuthStorage().accessToken;
+    if (token == null) throw Exception('No access token');
+    final response = await http.patch(
+      Uri.parse('$apiBaseUrl/addresses/$id'),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(addressData),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final addressJson = data['data'] ?? data;
+      return Address.fromJson(addressJson);
+    } else {
+      throw Exception('Failed to update address: ${response.body}');
     }
   }
 

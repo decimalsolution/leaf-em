@@ -164,8 +164,6 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                         MaterialPageRoute(
                           builder:
                               (context) => SitterAppointmentOverview(
-                                showAcceptRejectButtons:
-                                    widget.userType == 'plant_parent',
                                 appointmentId: appointment['_id'],
                                 userType: widget.userType,
                               ),

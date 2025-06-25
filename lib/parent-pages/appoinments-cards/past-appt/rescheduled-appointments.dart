@@ -213,7 +213,6 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                                           appointmentId:
                                               appointment['_id'] ?? '',
                                           userType: 'plant_parent',
-                                          showAcceptRejectButtons: false,
                                         ),
                                   ),
                                 );

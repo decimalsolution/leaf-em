@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/services/plant_service.dart';
 
 class EditPlantInfo extends StatefulWidget {
   final Plant plant;
@@ -29,9 +30,11 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   String? selectedCategory;
   bool isAddressDropdownOpen = false;
   bool isCategoryDropdownOpen = false;
+  bool isLoading = false;
   OverlayEntry? _overlayEntry;
   final LayerLink _addressLayerLink = LayerLink();
   final LayerLink _categoryLayerLink = LayerLink();
+  final PlantService _plantService = PlantService();
 
   @override
   void initState() {
@@ -79,12 +82,14 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
 
   void _validateDescription() {
     setState(() {
-      if (descriptionController.text.isEmpty) {
-        descriptionError = 'Please enter a plant description';
-      } else if (descriptionController.text.length < 10) {
-        descriptionError = 'Description must be at least 10 characters long';
-      } else if (descriptionController.text.length > 500) {
-        descriptionError = 'Description cannot exceed 500 characters';
+      if (descriptionController.text.isNotEmpty) {
+        if (descriptionController.text.length < 10) {
+          descriptionError = 'Description must be at least 10 characters long';
+        } else if (descriptionController.text.length > 500) {
+          descriptionError = 'Description cannot exceed 500 characters';
+        } else {
+          descriptionError = null;
+        }
       } else {
         descriptionError = null;
       }
@@ -93,15 +98,17 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
 
   void _validateLocation() {
     setState(() {
-      if (locationController.text.isEmpty) {
-        locationError = 'Please enter the plant location';
-      } else if (locationController.text.length < 3) {
-        locationError = 'Location must be at least 3 characters long';
-      } else if (!RegExp(
-        r'^[a-zA-Z0-9\s-]+$',
-      ).hasMatch(locationController.text)) {
-        locationError =
-            'Location should contain only letters, numbers, spaces and hyphens';
+      if (locationController.text.isNotEmpty) {
+        if (locationController.text.length < 3) {
+          locationError = 'Location must be at least 3 characters long';
+        } else if (!RegExp(
+          r'^[a-zA-Z0-9\s-]+$',
+        ).hasMatch(locationController.text)) {
+          locationError =
+              'Location should contain only letters, numbers, spaces and hyphens';
+        } else {
+          locationError = null;
+        }
       } else {
         locationError = null;
       }
@@ -110,14 +117,16 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
 
   void _validateCareInstructions() {
     setState(() {
-      if (careInstructionsController.text.isEmpty) {
-        careInstructionsError = 'Please enter care instructions';
-      } else if (careInstructionsController.text.length < 10) {
-        careInstructionsError =
-            'Care instructions must be at least 10 characters long';
-      } else if (careInstructionsController.text.length > 1000) {
-        careInstructionsError =
-            'Care instructions cannot exceed 1000 characters';
+      if (careInstructionsController.text.isNotEmpty) {
+        if (careInstructionsController.text.length < 10) {
+          careInstructionsError =
+              'Care instructions must be at least 10 characters long';
+        } else if (careInstructionsController.text.length > 1000) {
+          careInstructionsError =
+              'Care instructions cannot exceed 1000 characters';
+        } else {
+          careInstructionsError = null;
+        }
       } else {
         careInstructionsError = null;
       }
@@ -126,21 +135,13 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
 
   void _validateCategory() {
     setState(() {
-      if (selectedCategory == null) {
-        categoryError = 'Please select a plant category';
-      } else {
-        categoryError = null;
-      }
+      categoryError = null;
     });
   }
 
   void _validateAddress() {
     setState(() {
-      if (selectedAddress == null) {
-        addressError = 'Please select a plant address';
-      } else {
-        addressError = null;
-      }
+      addressError = null;
     });
   }
 
@@ -163,6 +164,107 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   void _removeOverlay() {
     _overlayEntry?.remove();
     _overlayEntry = null;
+  }
+
+  Future<void> _submitPlantData() async {
+    if (!_validateForm()) {
+      return;
+    }
+
+    setState(() {
+      isLoading = true;
+    });
+
+    try {
+      // Convert selected address to address_id if needed
+      // For now, using the address text directly
+      String? addressId = selectedAddress;
+
+      final result = await _plantService.createPlant(
+        name:
+            plantNameController.text.isNotEmpty
+                ? plantNameController.text
+                : "Unnamed Plant",
+        plantCategory: selectedCategory,
+        description:
+            descriptionController.text.isNotEmpty
+                ? descriptionController.text
+                : null,
+        plantLocation:
+            locationController.text.isNotEmpty ? locationController.text : null,
+        careInstructions:
+            careInstructionsController.text.isNotEmpty
+                ? careInstructionsController.text
+                : null,
+        addressId: addressId,
+      );
+
+      if (result['success']) {
+        // Show success message
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Plant information updated successfully!',
+                style: TextStyle(color: Colors.white, fontFamily: 'Outfit'),
+              ),
+              backgroundColor: AppColors.darkGreen,
+              duration: Duration(seconds: 2),
+            ),
+          );
+
+          // Create updated Plant object for local state
+          final updatedPlant = Plant(
+            name:
+                plantNameController.text.isNotEmpty
+                    ? plantNameController.text
+                    : "Unnamed Plant",
+            description: descriptionController.text,
+            location: locationController.text,
+            address: selectedAddress ?? "Home",
+            careInstructions: careInstructionsController.text,
+            category: selectedCategory,
+            imagePath: widget.plant.imagePath,
+          );
+
+          Navigator.pop(context, updatedPlant);
+        }
+      } else {
+        // Show error message
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result['message'] ?? 'Failed to update plant information',
+                style: TextStyle(color: Colors.white, fontFamily: 'Outfit'),
+              ),
+              backgroundColor: AppColors.coral,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      // Show error message
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'An unexpected error occurred',
+              style: TextStyle(color: Colors.white, fontFamily: 'Outfit'),
+            ),
+            backgroundColor: AppColors.coral,
+            duration: Duration(seconds: 3),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
 
   void _showCategoryDropdown() {
@@ -580,39 +682,38 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
                   SizedBox(width: size.width * 0.05),
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: () {
-                        if (_validateForm()) {
-                          final updatedPlant = Plant(
-                            name:
-                                plantNameController.text.isNotEmpty
-                                    ? plantNameController.text
-                                    : "Unnamed Plant",
-                            description: descriptionController.text,
-                            location: locationController.text,
-                            address: selectedAddress ?? "Home",
-                            careInstructions: careInstructionsController.text,
-                            category: selectedCategory,
-                            imagePath: widget.plant.imagePath,
-                          );
-                          Navigator.pop(context, updatedPlant);
-                        }
-                      },
+                      onPressed: isLoading ? null : _submitPlantData,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryButton,
+                        backgroundColor:
+                            isLoading
+                                ? AppColors.primaryButton.withOpacity(0.6)
+                                : AppColors.primaryButton,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
                             size.width * 0.01,
                           ),
                         ),
                       ),
-                      child: const Text(
-                        "SAVE CHANGES",
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontFamily: 'Outfit-Bold',
-                          fontSize: 14,
-                        ),
-                      ),
+                      child:
+                          isLoading
+                              ? SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                              : const Text(
+                                "SAVE CHANGES",
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontFamily: 'Outfit-Bold',
+                                  fontSize: 14,
+                                ),
+                              ),
                     ),
                   ),
                 ],

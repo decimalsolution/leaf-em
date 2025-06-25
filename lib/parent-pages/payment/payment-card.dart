@@ -112,32 +112,6 @@ class PaymentCardProvider extends ChangeNotifier {
     }
   }
 
-  void deleteCard(String cardId) {
-    final wasDefault =
-        _cards
-            .firstWhere(
-              (card) => card.id == cardId,
-              orElse:
-                  () => PaymentCard(
-                    id: '',
-                    cardHolderName: '',
-                    cardNumber: '',
-                    expiryDate: '',
-                    cvv: '',
-                  ),
-            )
-            .isDefault;
-
-    _cards.removeWhere((card) => card.id == cardId);
-
-    // If we removed the default card and there are other cards, make the first one default
-    if (wasDefault && _cards.isNotEmpty) {
-      _cards.first.isDefault = true;
-    }
-
-    notifyListeners();
-  }
-
   void setDefaultCard(String cardId) {
     for (var card in _cards) {
       card.isDefault = card.id == cardId;
@@ -157,5 +131,38 @@ class PaymentCardProvider extends ChangeNotifier {
       }
       notifyListeners();
     }
+  }
+
+  Future<Map<String, dynamic>> deleteCard(String cardId) async {
+    final cardService = CardService();
+    final result = await cardService.deleteCard(cardId);
+
+    if (result['success'] == true) {
+      final wasDefault =
+          _cards
+              .firstWhere(
+                (card) => card.id == cardId,
+                orElse:
+                    () => PaymentCard(
+                      id: '',
+                      cardHolderName: '',
+                      cardNumber: '',
+                      expiryDate: '',
+                      cvv: '',
+                    ),
+              )
+              .isDefault;
+
+      _cards.removeWhere((card) => card.id == cardId);
+
+      // If we removed the default card and there are other cards, make the first one default
+      if (wasDefault && _cards.isNotEmpty) {
+        _cards.first.isDefault = true;
+      }
+
+      notifyListeners();
+    }
+
+    return result;
   }
 }

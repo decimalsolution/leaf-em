@@ -1,4 +1,5 @@
 class Plant {
+  String? id;
   String name;
   String? imagePath;
   String description;
@@ -8,6 +9,7 @@ class Plant {
   String? category;
 
   Plant({
+    this.id,
     required this.name,
     this.imagePath,
     required this.description,
@@ -16,4 +18,29 @@ class Plant {
     this.careInstructions,
     this.category,
   });
+
+  factory Plant.fromJson(Map<String, dynamic> json) {
+    return Plant(
+      id: json['id']?.toString(),
+      name: json['name'] ?? '',
+      imagePath: json['plantImage'] != null ? json['plantImage']['url'] : null,
+      description: '', // Not available in current API response
+      address: json['address']?.toString(),
+      location: json['summary']?['locationLabel'],
+      careInstructions: '', // Not available in current API response
+      category: json['summary']?['categoryLabel'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'imagePath': imagePath,
+      'address': address,
+      'location': location,
+      'careInstructions': careInstructions,
+      'category': category,
+    };
+  }
 }

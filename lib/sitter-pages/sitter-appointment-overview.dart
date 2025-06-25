@@ -10,17 +10,11 @@ import 'package:leaf_em/utils/string_utils.dart';
 import 'package:collection/collection.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
-  final bool showAcceptRejectButtons;
-  final String? parentName; // Added for better user experience
-  final String? appointmentNumber; // Added for better user experience
   final String appointmentId;
   final String userType;
 
   const SitterAppointmentOverview({
     super.key,
-    this.showAcceptRejectButtons = true,
-    this.parentName,
-    this.appointmentNumber,
     required this.appointmentId,
     required this.userType,
   });

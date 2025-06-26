@@ -14,13 +14,8 @@ import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/widgets/profile_components.dart';
 
 class Parentprofile extends StatefulWidget {
-  final String userType;
   final bool isLimitedView;
-  const Parentprofile({
-    super.key,
-    required this.userType,
-    this.isLimitedView = false,
-  });
+  const Parentprofile({super.key, this.isLimitedView = false});
 
   @override
   _ParentprofileState createState() => _ParentprofileState();

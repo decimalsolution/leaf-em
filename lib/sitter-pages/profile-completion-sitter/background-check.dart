@@ -81,9 +81,7 @@ class _SitterOnboardingState extends State<SitterOnboarding>
             onProfileTap: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          SitterProfile(userType: '', isLimitedView: true),
+                  builder: (context) => SitterProfile(isLimitedView: true),
                 ),
               );
             },

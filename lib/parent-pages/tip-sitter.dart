@@ -482,16 +482,9 @@ class _TipScreenState extends State<TipScreen> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          final isPlantSitter =
-                              context.read<UserTypeBloc>().state.isPlantSitter;
-                          final userType = isPlantSitter ? 'sitter' : 'parent';
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder:
-                                  (context) => MainScreen(
-                                    initialIndex: 0,
-                                    userType: userType,
-                                  ),
+                              builder: (context) => MainScreen(initialIndex: 0),
                             ),
                           );
                         },
@@ -538,10 +531,7 @@ class _TipScreenState extends State<TipScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (context) {
-                                return MainScreen(
-                                  initialIndex: 0,
-                                  userType: userType,
-                                );
+                                return MainScreen(initialIndex: 0);
                               },
                             ),
                           );

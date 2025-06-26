@@ -238,9 +238,7 @@ class _SitterCompletedAppointmentState
                 onButtonPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              MainScreen(userType: 'sitter', initialIndex: 0),
+                      builder: (context) => MainScreen(initialIndex: 0),
                     ),
                   );
                 },

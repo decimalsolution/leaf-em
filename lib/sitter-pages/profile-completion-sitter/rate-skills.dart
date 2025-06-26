@@ -373,9 +373,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             onProfileTap: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          SitterProfile(userType: '', isLimitedView: true),
+                  builder: (context) => SitterProfile(isLimitedView: true),
                 ),
               );
             },

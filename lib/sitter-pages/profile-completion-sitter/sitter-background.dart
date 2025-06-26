@@ -172,9 +172,7 @@ class _SitterBackgroundState extends State<SitterBackground> {
                 onProfileTap: () {
                   Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              SitterProfile(userType: '', isLimitedView: true),
+                      builder: (context) => SitterProfile(isLimitedView: true),
                     ),
                   );
                 },

@@ -108,15 +108,15 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     }
 
     // Check if messages are already loaded
-    final chatState = context.read<ChatBloc>().state;
-    if (chatState is ChatLoaded &&
-        chatState.messages.containsKey(widget.appointmentId!)) {
-      // Messages already loaded, no need to show loading state
-      setState(() {
-        _isLoadingMessages = false;
-      });
-      return;
-    }
+    // final chatState = context.read<ChatBloc>().state;
+    // if (chatState is ChatLoaded &&
+    //     chatState.messages.containsKey(widget.appointmentId!)) {
+    //   // Messages already loaded, no need to show loading state
+    //   setState(() {
+    //     _isLoadingMessages = false;
+    //   });
+    //   return;
+    // }
 
     setState(() {
       _isLoadingMessages = true;

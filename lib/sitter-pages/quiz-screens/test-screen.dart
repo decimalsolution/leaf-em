@@ -82,8 +82,7 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(
-              builder:
-                  (context) => MainScreen(userType: 'sitter', initialIndex: 0),
+              builder: (context) => MainScreen(initialIndex: 0),
             ),
             (route) => false,
           );
@@ -291,9 +290,7 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
   void _navigateToMainScreen() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (context) => MainScreen(userType: 'sitter', initialIndex: 0),
-      ),
+      MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
       (route) => false,
     );
   }
@@ -869,10 +866,8 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder:
-                                        (context) => MainScreen(
-                                          userType: 'sitter',
-                                          initialIndex: 0,
-                                        ),
+                                        (context) =>
+                                            MainScreen(initialIndex: 0),
                                   ),
                                 );
                               } else if (_currentAttempts > 0 &&
@@ -1373,11 +1368,7 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
                         _timer?.cancel();
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder:
-                                (context) => MainScreen(
-                                  userType: 'sitter',
-                                  initialIndex: 0,
-                                ),
+                            builder: (context) => MainScreen(initialIndex: 0),
                           ),
                         );
                       },

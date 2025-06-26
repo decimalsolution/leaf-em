@@ -15,9 +15,8 @@ import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_state.dart';
 
 class MainScreen extends StatefulWidget {
-  final String userType;
   final int? initialIndex;
-  const MainScreen({super.key, required this.userType, this.initialIndex});
+  const MainScreen({super.key, this.initialIndex});
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -34,9 +33,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
 
     _selectedIndex = widget.initialIndex ?? 0;
-    final isSitter = widget.userType == "sitter";
-    // Set initial user type in BLoC
-    context.read<UserTypeBloc>().add(SetUserType(isSitter));
+
     _initializePages();
     // Wait for the next frame to ensure BLoC state is updated
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -60,7 +57,7 @@ class _MainScreenState extends State<MainScreen> {
       const AppointmentsParent(),
       const MyPlants(),
       const Chats(),
-      Parentprofile(userType: widget.userType),
+      Parentprofile(),
       const ParentProfileInfo(),
     ];
 
@@ -77,7 +74,7 @@ class _MainScreenState extends State<MainScreen> {
       AppointmentSitter(),
       Wallet(),
       const Chats(),
-      SitterProfile(userType: widget.userType),
+      SitterProfile(),
     ];
   }
 

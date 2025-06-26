@@ -279,10 +279,8 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
                           Navigator.of(context).push(
                             MaterialPageRoute(
                               builder:
-                                  (context) => SitterProfile(
-                                    userType: '',
-                                    isLimitedView: true,
-                                  ),
+                                  (context) =>
+                                      SitterProfile(isLimitedView: true),
                             ),
                           );
                         },

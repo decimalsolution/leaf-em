@@ -267,9 +267,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment>
           icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
           onPressed: () {
             Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => MainScreen(userType: 'parent'),
-              ),
+              MaterialPageRoute(builder: (context) => MainScreen()),
               (route) => false,
             );
           },

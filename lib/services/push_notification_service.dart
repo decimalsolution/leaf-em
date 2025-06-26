@@ -41,10 +41,62 @@ class PushNotificationService {
   static void setCurrentActiveAppointment(String? appointmentId) {
     _currentActiveAppointmentId = appointmentId;
     debugPrint('Current active appointment set to: $appointmentId');
+
+    // Dismiss any existing notifications for this appointment
+    if (appointmentId != null) {
+      dismissNotificationsForAppointment(appointmentId);
+    }
   }
 
   /// Get the current active appointment ID
   static String? get currentActiveAppointmentId => _currentActiveAppointmentId;
+
+  /// Dismiss all notifications for a specific appointment ID
+  static Future<void> dismissNotificationsForAppointment(
+    String appointmentId,
+  ) async {
+    try {
+      // Get all active notifications
+      final List<ActiveNotification>? activeNotifications =
+          await _localNotificationsPlugin.getActiveNotifications();
+
+      if (activeNotifications != null) {
+        for (final notification in activeNotifications) {
+          // Check if this notification belongs to the specified appointment
+          if (notification.payload != null) {
+            try {
+              final Map<String, dynamic> payloadData = jsonDecode(
+                notification.payload!,
+              );
+              if (payloadData['appointmentId'] == appointmentId) {
+                // Cancel this specific notification
+                await _localNotificationsPlugin.cancel(notification.id!);
+                debugPrint(
+                  'Dismissed notification ${notification.id} for appointment: $appointmentId',
+                );
+              }
+            } catch (e) {
+              debugPrint('Error parsing notification payload: $e');
+            }
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint(
+        'Error dismissing notifications for appointment $appointmentId: $e',
+      );
+    }
+  }
+
+  /// Dismiss all active notifications
+  static Future<void> dismissAllNotifications() async {
+    try {
+      await _localNotificationsPlugin.cancelAll();
+      debugPrint('Dismissed all notifications');
+    } catch (e) {
+      debugPrint('Error dismissing all notifications: $e');
+    }
+  }
 
   /// Call this during app start-up to configure FCM.
   static Future<void> initialize() async {

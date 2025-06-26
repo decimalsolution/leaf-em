@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
 import 'package:leaf_em/services/appointment_service.dart';
@@ -291,9 +292,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments>
           icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
           onPressed: () {
             Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => MainScreen(userType: 'parent'),
-              ),
+              MaterialPageRoute(builder: (context) => MainScreen()),
               (route) => false,
             );
           },
@@ -367,13 +366,11 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments>
                       );
                     },
                     onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  MainScreen(userType: '', initialIndex: 3),
-                        ),
-                      );
+                      // Navigator.of(context).push(
+                      //   MaterialPageRoute(
+                      //     builder: (context) => ChatScreen(user: user),
+                      //   ),
+                      // );
                     },
                   );
                 },

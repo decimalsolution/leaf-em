@@ -237,10 +237,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder:
-                                      (context) => MainScreen(
-                                        userType: '',
-                                        initialIndex: 3,
-                                      ),
+                                      (context) => MainScreen(initialIndex: 3),
                                 ),
                               );
                             },

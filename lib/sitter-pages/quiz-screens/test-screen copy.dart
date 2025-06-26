@@ -333,9 +333,7 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
   void _navigateToMainScreen() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(
-        builder: (context) => MainScreen(userType: 'sitter', initialIndex: 0),
-      ),
+      MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
       (route) => false,
     );
   }
@@ -907,10 +905,7 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
                               Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder:
-                                      (context) => MainScreen(
-                                        userType: 'sitter',
-                                        initialIndex: 0,
-                                      ),
+                                      (context) => MainScreen(initialIndex: 0),
                                 ),
                               );
                             } else if (_attemptsRemaining > 0 &&

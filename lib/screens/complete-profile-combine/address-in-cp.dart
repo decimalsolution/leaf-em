@@ -572,16 +572,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
               widget.userType == 'Plant Parent'
                   ? Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              Parentprofile(userType: '', isLimitedView: true),
+                      builder: (context) => Parentprofile(isLimitedView: true),
                     ),
                   )
                   : Navigator.of(context).pushReplacement(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              SitterProfile(userType: '', isLimitedView: true),
+                      builder: (context) => SitterProfile(isLimitedView: true),
                     ),
                   );
             },
@@ -589,9 +585,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
               widget.userType == 'Plant Parent'
                   ? Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              MainScreen(userType: "parent", initialIndex: 0),
+                      builder: (context) => MainScreen(initialIndex: 0),
                     ),
                   )
                   : Navigator.of(context).push(
@@ -1180,13 +1174,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder:
-                                    (context) => MainScreen(
-                                      userType:
-                                          widget.userType == 'Plant Parent'
-                                              ? 'parent'
-                                              : 'sitter',
-                                      initialIndex: 0,
-                                    ),
+                                    (context) => MainScreen(initialIndex: 0),
                               ),
                             );
                           },

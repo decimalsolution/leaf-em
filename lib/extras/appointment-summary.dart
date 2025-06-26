@@ -160,9 +160,7 @@ class AppointmentSummary extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pushAndRemoveUntil(
                   MaterialPageRoute(
-                    builder:
-                        (context) =>
-                            MainScreen(userType: 'parent', initialIndex: 1),
+                    builder: (context) => MainScreen(initialIndex: 1),
                   ),
                   (route) => false,
                 );

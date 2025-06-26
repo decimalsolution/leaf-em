@@ -199,10 +199,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return const MainScreen(
-                                    initialIndex: 3,
-                                    userType: '',
-                                  );
+                                  return const MainScreen(initialIndex: 3);
                                 },
                               ),
                             );

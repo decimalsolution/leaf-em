@@ -17,13 +17,8 @@ import 'package:leaf_em/widgets/profile_components.dart';
 
 // ignore: must_be_immutable
 class SitterProfile extends StatefulWidget {
-  final String userType;
   bool isLimitedView;
-  SitterProfile({
-    super.key,
-    required this.userType,
-    this.isLimitedView = false,
-  });
+  SitterProfile({super.key, this.isLimitedView = false});
 
   @override
   State<SitterProfile> createState() => _SitterProfileState();

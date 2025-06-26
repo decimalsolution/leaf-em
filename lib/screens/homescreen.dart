@@ -11,9 +11,13 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/socket_service.dart';
+import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/tab-pages/plant-parent-section.dart';
 import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/bloc/chat/chat_bloc.dart';
+import 'package:leaf_em/bloc/chat/chat_event.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -309,6 +313,12 @@ class _HomescreenState extends State<Homescreen> {
       builder: (context) => const Center(child: CircularProgressIndicator()),
     );
     try {
+      // Disconnect socket and clear chat data before role switch
+      SocketService().disconnect();
+      if (mounted) {
+        context.read<ChatBloc>().add(ClearChatList());
+      }
+
       final role = selectSitter ? 'plant_sitter' : 'plant_parent';
       final authService = AuthService();
       final result = await authService.switchRole(role);
@@ -325,6 +335,18 @@ class _HomescreenState extends State<Homescreen> {
         );
         if (mounted) {
           context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
+        }
+
+        // Reconnect socket with new token and initialize chat services
+        SocketService().connect();
+
+        // Initialize global socket listener and refetch chats
+        if (mounted) {
+          final user = User.fromJson(userJson);
+          context.read<ChatBloc>().add(
+            InitializeGlobalSocketListener(currentUserId: user.id),
+          );
+          context.read<ChatBloc>().add(FetchChatList());
         }
 
         // Fetch setup progress after role switch

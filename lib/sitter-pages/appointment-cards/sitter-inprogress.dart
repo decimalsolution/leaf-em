@@ -119,9 +119,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                     onChatButtonPressed: () {
                       Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  MainScreen(userType: '', initialIndex: 3),
+                          builder: (context) => MainScreen(initialIndex: 3),
                         ),
                       );
                     },
@@ -138,9 +136,7 @@ class _SitterInProgressState extends State<SitterInProgress> {
                 onButtonPressed: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder:
-                          (context) =>
-                              MainScreen(userType: 'sitter', initialIndex: 0),
+                      builder: (context) => MainScreen(initialIndex: 0),
                     ),
                   );
                 },

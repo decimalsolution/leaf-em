@@ -65,13 +65,9 @@ Future<void> checkAuthAndNavigate(
       // Continue without setup progress if there's an error
     }
 
-    final String userType =
-        currentUser.role == 'plant_sitter' ? 'sitter' : 'parent';
     if (currentUser.isOnboarded) {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => MainScreen(userType: userType, initialIndex: 0),
-        ),
+        MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
       );
       return;
     } else {
@@ -113,9 +109,7 @@ Future<void> checkAuthAndNavigate(
             print('isOnboarded');
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
-                builder:
-                    (context) =>
-                        MainScreen(userType: userType, initialIndex: 0),
+                builder: (context) => MainScreen(initialIndex: 0),
               ),
             );
             return;

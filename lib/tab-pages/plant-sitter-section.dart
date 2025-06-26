@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-cancelled.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-refunded.dart';
@@ -11,39 +14,24 @@ import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/upcoming-appointment.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';
-import 'package:leaf_em/widgets/button-able-disable.dart';
-import 'package:leaf_em/widgets/button-cards.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
-import 'package:leaf_em/parent-pages/payment/add-card.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
-  final double score;
   final bool isParentViewingSitterSide;
 
-  const PlantSitterSection({
-    super.key,
-    required this.score,
-    this.isParentViewingSitterSide = false,
-  });
+  const PlantSitterSection({super.key, this.isParentViewingSitterSide = false});
 
   @override
   State<PlantSitterSection> createState() => _PlantSitterSectionState();
 }
 
 class _PlantSitterSectionState extends State<PlantSitterSection> {
-  double? _quizPercentage;
-  // ignore: unused_field
-  int? _quizScore;
-  String _feedbackMessage = 'No quiz taken yet';
   User? user;
 
   @override
@@ -640,13 +628,19 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
   }
 
   Widget _buildAppointmentCardsGrid(BuildContext context) {
+    final stats = context.watch<AppointmentStatsCubit>().statsFor(
+      'plant_sitter',
+    );
+
+    String _count(String key) => stats[key]?.toString() ?? '0';
+
     final List<AppointmentCardData> appointments = [
       AppointmentCardData(
         title: 'Requested',
         subtitle: 'New requests',
         icon: Icons.notification_important_rounded,
         color: AppColors.yellow,
-        count: '0',
+        count: _count('requested_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -660,7 +654,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         subtitle: 'Pending appointments',
         icon: Icons.pending_actions,
         color: const Color(0xFF4A6A7C),
-        count: '0',
+        count: _count('pending_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -675,7 +669,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         subtitle: 'Completed appointments',
         icon: Icons.check_circle_outline,
         color: AppColors.teal,
-        count: '0',
+        count: _count('completed_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -689,7 +683,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         subtitle: 'Upcoming appointments',
         icon: Icons.schedule,
         color: AppColors.lightGreen,
-        count: '0',
+        count: _count('upcoming_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -701,7 +695,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
-        count: '0',
+        count: _count('cancelled_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -713,7 +707,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         subtitle: 'Refunded appointments',
         icon: Icons.money_off,
         color: AppColors.yellow,
-        count: '0',
+        count: _count('refunded_appointments'),
         onTap:
             () => Navigator.push(
               context,

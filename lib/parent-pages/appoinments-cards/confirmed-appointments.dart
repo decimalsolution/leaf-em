@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
@@ -63,6 +64,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments>
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
+      print(data);
       setState(() {
         appointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
@@ -366,11 +368,21 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments>
                       );
                     },
                     onChatButtonPressed: () {
-                      // Navigator.of(context).push(
-                      //   MaterialPageRoute(
-                      //     builder: (context) => ChatScreen(user: user),
-                      //   ),
-                      // );
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => ChatScreen(
+                                receiverFirstName:
+                                    appointment['plant_sitter']['first_name'],
+                                receiverLastName:
+                                    appointment['plant_sitter']['last_name'],
+                                receiverId: appointment['plant_sitter']['_id'],
+                                appointmentId: appointment['_id'],
+                                appointmentSlotId:
+                                    appointment['appointment_slots']["_id"],
+                              ),
+                        ),
+                      );
                     },
                   );
                 },

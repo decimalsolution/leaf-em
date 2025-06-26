@@ -49,6 +49,7 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
 
   void _filterPlants() {
     final query = _searchController.text.toLowerCase().trim();
+    if (!mounted) return;
     setState(() {
       if (query.isEmpty) {
         _filteredPlants = List.from(plants);
@@ -64,34 +65,43 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
   }
 
   Future<void> _fetchPlants() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
+    if (!mounted) return;
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
 
     try {
       final result = await _plantService.fetchPlants();
 
       if (result['success']) {
-        setState(() {
-          plants = result['data'] as List<Plant>;
-          _filteredPlants = List.from(plants);
-          _isLoading = false;
-        });
-        _fadeController.forward();
+        if (mounted) {
+          setState(() {
+            plants = result['data'] as List<Plant>;
+            _filteredPlants = List.from(plants);
+            _isLoading = false;
+          });
+          _fadeController.forward();
+        }
       } else {
+        if (mounted) {
+          setState(() {
+            _errorMessage = result['message'] ?? 'Failed to fetch plants';
+            _isLoading = false;
+          });
+          _showErrorSnackBar(_errorMessage!);
+        }
+      }
+    } catch (e) {
+      if (mounted) {
         setState(() {
-          _errorMessage = result['message'] ?? 'Failed to fetch plants';
+          _errorMessage = 'An error occurred while fetching plants';
           _isLoading = false;
         });
         _showErrorSnackBar(_errorMessage!);
       }
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'An error occurred while fetching plants';
-        _isLoading = false;
-      });
-      _showErrorSnackBar(_errorMessage!);
     }
   }
 
@@ -104,31 +114,39 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
     final confirmed = await _showDeleteConfirmationDialog(plant);
     if (!confirmed) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+      });
+    }
 
     try {
       final result = await _plantService.deletePlant(plant.id!);
 
       if (result['success']) {
-        setState(() {
-          plants.remove(plant);
-          _filteredPlants.remove(plant);
-          _isLoading = false;
-        });
-        _showSuccessSnackBar('Plant deleted successfully');
+        if (mounted) {
+          setState(() {
+            plants.remove(plant);
+            _filteredPlants.remove(plant);
+            _isLoading = false;
+          });
+          _showSuccessSnackBar('Plant deleted successfully');
+        }
       } else {
-        setState(() {
-          _isLoading = false;
-        });
-        _showErrorSnackBar(result['message'] ?? 'Failed to delete plant');
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+          _showErrorSnackBar(result['message'] ?? 'Failed to delete plant');
+        }
       }
     } catch (e) {
-      setState(() {
-        _isLoading = false;
-      });
-      _showErrorSnackBar('An error occurred while deleting plant');
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+        _showErrorSnackBar('An error occurred while deleting plant');
+      }
     }
   }
 
@@ -609,14 +627,14 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
                       ),
                       child: ElevatedButton.icon(
                         onPressed: () async {
-                          final Plant? newPlant = await Navigator.of(
+                          final bool? newPlant = await Navigator.of(
                             context,
                           ).push(
                             MaterialPageRoute(
                               builder: (context) => AddNewPlant(),
                             ),
                           );
-                          if (newPlant != null) {
+                          if (newPlant == true) {
                             _fetchPlants();
                           }
                         },
@@ -1091,13 +1109,15 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
                           ],
                       onSelected: (value) async {
                         if (value == 'edit') {
-                          final updatedPlant = await Navigator.of(context).push(
+                          final bool? didUpdate = await Navigator.of(
+                            context,
+                          ).push(
                             MaterialPageRoute(
                               builder:
                                   (context) => AddNewPlant(plantId: plant.id),
                             ),
                           );
-                          if (updatedPlant != null) {
+                          if (didUpdate == true) {
                             _fetchPlants();
                           }
                         } else if (value == 'delete') {
@@ -1312,10 +1332,10 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
       ),
       child: FloatingActionButton.extended(
         onPressed: () async {
-          final Plant? newPlant = await Navigator.of(
+          final bool? newPlant = await Navigator.of(
             context,
           ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-          if (newPlant != null) {
+          if (newPlant == true) {
             _fetchPlants();
           }
         },

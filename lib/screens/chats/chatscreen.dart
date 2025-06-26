@@ -15,14 +15,21 @@ import 'package:leaf_em/bloc/chat/chat_state.dart';
 import 'package:leaf_em/models/chat_message.dart';
 
 class ChatScreen extends StatefulWidget {
-  final User user;
-  final String? appointmentId;
-  final String? appointmentSlotId;
+  final String receiverFirstName;
+  final String receiverLastName;
+  final String receiverId;
+  final String? receiverImage;
+  final String appointmentId;
+  final String appointmentSlotId;
   const ChatScreen({
     super.key,
-    required this.user,
-    this.appointmentId,
-    this.appointmentSlotId,
+
+    required this.receiverFirstName,
+    required this.receiverLastName,
+    required this.receiverId,
+    required this.appointmentId,
+    required this.appointmentSlotId,
+    this.receiverImage,
   });
 
   @override
@@ -127,7 +134,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       LoadChatMessages(
         appointmentId: widget.appointmentId!,
         senderId: senderId,
-        receiverId: widget.user.id,
+        receiverId: widget.receiverId,
       ),
     );
 
@@ -157,7 +164,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           'time': formattedTime,
           'isMe': true,
           'sender_id': userState.user.id,
-          'receiver_id': widget.user.id,
+          'receiver_id': widget.receiverId,
           'created_at': DateTime.now().toIso8601String(),
         };
 
@@ -188,7 +195,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         'time': formattedTime,
         'isMe': true,
         'sender_id': userState.user.id,
-        'receiver_id': widget.user.id,
+        'receiver_id': widget.receiverId,
         'created_at': DateTime.now().toIso8601String(),
       };
 
@@ -216,7 +223,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           'appointmentId': widget.appointmentId,
           'appointmentSlotId': widget.appointmentSlotId,
           'senderId': _senderId,
-          'receiverId': widget.user.id,
+          'receiverId': widget.receiverId,
           'message': text,
           'timestamp': DateTime.now().toIso8601String(),
         });
@@ -570,9 +577,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
       child: CircleAvatar(
         backgroundImage:
-            widget.user.profileImageId != null &&
-                    widget.user.profileImageId!.link.isNotEmpty
-                ? NetworkImage(widget.user.profileImageId!.link)
+            widget.receiverImage != null && widget.receiverImage!.isNotEmpty
+                ? NetworkImage(widget.receiverImage!)
                 : Image.asset('assets/images/profile.png').image,
         radius: 20,
         backgroundColor: Colors.transparent,
@@ -639,9 +645,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               ),
               child: CircleAvatar(
                 backgroundImage:
-                    widget.user.profileImageId != null &&
-                            widget.user.profileImageId!.link.isNotEmpty
-                        ? NetworkImage(widget.user.profileImageId!.link)
+                    widget.receiverImage != null &&
+                            widget.receiverImage!.isNotEmpty
+                        ? NetworkImage(widget.receiverImage!)
                         : Image.asset('assets/images/profile.png').image,
                 radius: 16,
               ),
@@ -911,7 +917,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${widget.user.firstName ?? ''} ${widget.user.lastName ?? ''}',
+                    '${widget.receiverFirstName} ${widget.receiverLastName}',
                     style: TextStyle(
                       fontFamily: 'Outfit-Bold',
                       color: AppColors.darkGreen,
@@ -1181,7 +1187,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                         MediaQuery.of(context).size.width * 0.8,
                                   ),
                                   child: Text(
-                                    'Send a message to ${widget.user.firstName} and start chatting about your plant care needs',
+                                    'Send a message to ${widget.receiverFirstName} and start chatting about your plant care needs',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 16,

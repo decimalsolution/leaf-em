@@ -239,7 +239,10 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                     MaterialPageRoute(
                       builder:
                           (context) => ChatScreen(
-                            user: user,
+                            receiverFirstName: user.firstName ?? '',
+                            receiverLastName: user.lastName ?? '',
+                            receiverId: user.id ?? '',
+                            receiverImage: user.profileImageId?.link ?? '',
                             appointmentId: chat['appointmentId'],
                             appointmentSlotId: chat['appointmentSlotId'],
                           ),

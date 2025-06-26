@@ -15,6 +15,8 @@ import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-rescheduled.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -30,7 +32,22 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
   @override
   void initState() {
     super.initState();
-    _fetchStats();
+    _initStats();
+  }
+
+  Future<void> _initStats() async {
+    // Try using any stats already stored in the global cubit first so the UI
+    // can render immediately without waiting for a network request.
+    final cubit = context.read<AppointmentStatsCubit>();
+    final existingStats = cubit.statsFor('plant_sitter');
+    if (existingStats.isNotEmpty) {
+      _stats = existingStats;
+      _isLoading = false;
+    }
+
+    // Always attempt to refresh the stats from the backend to ensure we have
+    // the latest data, then push them into the cubit.
+    await _fetchStats();
   }
 
   Future<void> _fetchStats() async {
@@ -38,17 +55,22 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
       userType: 'plant_sitter',
     );
 
-    print("result: $result");
     if (result['success'] == true && result['data'] != null) {
       if (!mounted) return;
       setState(() {
         _stats = result['data'];
         _isLoading = false;
       });
+
+      // Save the latest stats globally so other parts of the app can consume
+      // them without issuing another network request.
+      context.read<AppointmentStatsCubit>().setStats('plant_sitter', _stats);
     } else {
-      setState(() {
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 

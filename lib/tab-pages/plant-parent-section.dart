@@ -15,6 +15,7 @@ import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 
 class PlantParentSection extends StatefulWidget {
   final Function(int) onTabChange;
@@ -194,13 +195,19 @@ class _PlantParentSectionState extends State<PlantParentSection> {
   }
 
   Widget _buildServicesGrid(BuildContext context) {
+    final stats = context.watch<AppointmentStatsCubit>().statsFor(
+      'plant_parent',
+    );
+
+    String _count(String key) => stats[key]?.toString() ?? '0';
+
     final List<AppointmentCardData> services = [
       AppointmentCardData(
         title: 'Requested',
         subtitle: 'Pending approval',
         icon: Icons.schedule_rounded,
         color: AppColors.yellow,
-        count: '0',
+        count: _count('requested_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -213,7 +220,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         subtitle: 'Active appointments',
         icon: Icons.play_circle_outline_rounded,
         color: AppColors.teal,
-        count: '0',
+        count: _count('in_progress_appointments'),
         onTap:
             () => Navigator.of(
               context,
@@ -224,7 +231,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         subtitle: 'Finished appointments',
         icon: Icons.check_circle_rounded,
         color: AppColors.lightGreen,
-        count: '0',
+        count: _count('completed_appointments'),
         onTap:
             () => Navigator.push(
               context,
@@ -236,7 +243,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         subtitle: 'Cancelled appointments',
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
-        count: '0',
+        count: _count('cancelled_appointments'),
         onTap:
             () => Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => CancelledAppointment()),

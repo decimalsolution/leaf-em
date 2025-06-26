@@ -15,6 +15,8 @@ import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-appointments.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -30,7 +32,18 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   @override
   void initState() {
     super.initState();
-    _fetchStats();
+    _initStats();
+  }
+
+  Future<void> _initStats() async {
+    final cubit = context.read<AppointmentStatsCubit>();
+    final existingStats = cubit.statsFor('plant_parent');
+    if (existingStats.isNotEmpty) {
+      _stats = existingStats;
+      _isLoading = false;
+    }
+
+    await _fetchStats();
   }
 
   Future<void> _fetchStats() async {
@@ -43,6 +56,8 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
         _stats = result['data'];
         _isLoading = false;
       });
+
+      context.read<AppointmentStatsCubit>().setStats('plant_parent', _stats);
     } else {
       setState(() {
         _isLoading = false;

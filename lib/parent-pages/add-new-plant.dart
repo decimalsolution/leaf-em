@@ -62,6 +62,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
   String? _loadError;
   Map<String, dynamic>? _currentPlant; // Store the fetched plant data
 
+  // Saving/loading state for add/update action
+  bool _isSaving = false;
+
   // Check if we're in edit mode
   bool get isEditMode => widget.plantId != null;
 
@@ -130,6 +133,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
 
       if (result['success'] == true && result['data'] != null) {
         final plant = result['data'];
+        print(plant);
         _currentPlant = plant;
         _populateFormFields(plant);
       } else {
@@ -151,13 +155,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
 
   void _populateFormFields(Map<String, dynamic> plant) {
     setState(() {
-      // Pre-populate all fields with existing plant data
+      // Pre-populate basic fields
       plantNameController.text = plant['name'] ?? '';
       descriptionController.text = plant['description'] ?? '';
       locationController.text = plant['location'] ?? '';
       careInstructionsController.text = plant['careInstructions'] ?? '';
 
-      // Get category from summary if available
+      // Category
       final categoryFromSummary = plant['summary']?['categoryLabel'];
       selectedCategory =
           (categoryFromSummary != null &&
@@ -166,11 +170,24 @@ class _AddNewPlantState extends State<AddNewPlant> {
               : null;
       categorycontroller.text = selectedCategory ?? '';
 
-      selectedAddress = plant['address'];
-      // Find the address name from userAddresses for display
-      if (plant['address'] != null && userAddresses.isNotEmpty) {
-        final address = userAddresses.firstWhere(
-          (a) => a.id == plant['address'],
+      // Address (now object)
+      final addrObj = plant['address'];
+      if (addrObj != null && addrObj is Map<String, dynamic>) {
+        selectedAddress = addrObj['id'];
+
+        // Attempt to display a friendly name: prefer 'name', fallback to 'label' or fullAddress
+        addressController.text =
+            addrObj['name'] ?? addrObj['label'] ?? addrObj['fullAddress'] ?? '';
+      } else if (addrObj != null) {
+        // If backend still occasionally returns an id string
+        selectedAddress = addrObj;
+        addressController.text = '';
+      }
+
+      // Sync with fetched userAddresses list when it arrives (in case _populateFormFields ran before _fetchAddresses finished)
+      if (selectedAddress != null && userAddresses.isNotEmpty) {
+        final match = userAddresses.firstWhere(
+          (a) => a.id == selectedAddress,
           orElse:
               () => Address(
                 id: '',
@@ -182,16 +199,12 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 updatedAt: DateTime.now(),
               ),
         );
-        if (address.id.isNotEmpty) {
-          addressController.text = address.addressName;
-        } else {
-          addressController.text = plant['address'] ?? '';
+        if (match.id.isNotEmpty) {
+          addressController.text = match.addressName;
         }
-      } else {
-        addressController.text = plant['address'] ?? '';
       }
 
-      // Get image URL from plantImage object
+      // Image URL
       _existingImageUrl = plant['plantImage']?['url'];
     });
   }
@@ -772,6 +785,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
 
     // Show error state if plant data failed to load
     if (_loadError != null) {
+      print(_loadError);
       return Center(
         child: Padding(
           padding: EdgeInsets.all(size.width * 0.05),
@@ -1431,6 +1445,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   Widget _buildActionButtons(Size size) {
     return Row(
       children: [
+        // Cancel Button
         Expanded(
           child: Container(
             decoration: BoxDecoration(
@@ -1444,7 +1459,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
               ],
             ),
             child: ElevatedButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: _isSaving ? null : () => Navigator.pop(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: AppColors.darkGreen,
@@ -1467,6 +1482,8 @@ class _AddNewPlantState extends State<AddNewPlant> {
           ),
         ),
         SizedBox(width: size.width * 0.04),
+
+        // Add / Update Button
         Expanded(
           child: Container(
             decoration: BoxDecoration(
@@ -1481,46 +1498,14 @@ class _AddNewPlantState extends State<AddNewPlant> {
             ),
             child: ElevatedButton(
               onPressed: () async {
+                if (_isSaving) return; // Prevent duplicate taps
                 if (_validateForm()) {
-                  // Show loading indicator
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (BuildContext context) {
-                      return Center(
-                        child: Container(
-                          padding: EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              CircularProgressIndicator(
-                                color: AppColors.mediumGreen,
-                              ),
-                              SizedBox(height: 16),
-                              Text(
-                                isEditMode
-                                    ? 'Updating plant...'
-                                    : 'Creating plant...',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Medium',
-                                  color: AppColors.darkGreen,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
+                  setState(() {
+                    _isSaving = true;
+                  });
 
                   try {
                     String? plantImageId;
-                    bool shouldCloseDialog = true;
 
                     // Handle image upload only if image was changed or it's a new plant
                     if ((_image != null && _imageChanged) ||
@@ -1532,18 +1517,15 @@ class _AddNewPlantState extends State<AddNewPlant> {
 
                       if (uploadResult['success'] == true &&
                           uploadResult['data'] != null) {
-                        // Get the first uploaded file's ID
                         final files = uploadResult['data'] as List;
                         if (files.isNotEmpty) {
                           plantImageId = files[0]['_id'];
                         }
                       } else {
-                        // Handle upload error
-                        if (mounted && shouldCloseDialog) {
-                          Navigator.pop(context); // Close loading dialog
-                          shouldCloseDialog = false;
-                        }
                         if (mounted) {
+                          setState(() {
+                            _isSaving = false;
+                          });
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
@@ -1562,11 +1544,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
                     Map<String, dynamic> result;
 
                     if (isEditMode) {
-                      // Update existing plant
                       result = await plantService.updatePlant(
                         plantId: widget.plantId!,
-                        plantImageId:
-                            plantImageId, // Only set if image was changed
+                        plantImageId: plantImageId,
                         plantCategory: selectedCategory,
                         name:
                             plantNameController.text.isNotEmpty
@@ -1587,7 +1567,6 @@ class _AddNewPlantState extends State<AddNewPlant> {
                         addressId: selectedAddress,
                       );
                     } else {
-                      // Create new plant
                       result = await plantService.createPlant(
                         plantImageId: plantImageId,
                         plantCategory: selectedCategory,
@@ -1611,14 +1590,13 @@ class _AddNewPlantState extends State<AddNewPlant> {
                       );
                     }
 
-                    // Close loading dialog safely
-                    if (mounted && shouldCloseDialog) {
-                      Navigator.pop(context);
-                      shouldCloseDialog = false;
+                    if (mounted) {
+                      setState(() {
+                        _isSaving = false;
+                      });
                     }
 
                     if (result['success'] == true) {
-                      // Success - show success message and navigate back
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -1630,13 +1608,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
                             backgroundColor: AppColors.mediumGreen,
                           ),
                         );
-                        Navigator.pop(
-                          context,
-                          true,
-                        ); // Return true to indicate success
+                        Navigator.pop(context, true);
                       }
                     } else {
-                      // Handle API error
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
@@ -1652,13 +1626,10 @@ class _AddNewPlantState extends State<AddNewPlant> {
                       }
                     }
                   } catch (e) {
-                    // Close loading dialog safely
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (mounted) {
-                        Navigator.of(context, rootNavigator: true).pop();
-                      }
-                    });
                     if (mounted) {
+                      setState(() {
+                        _isSaving = false;
+                      });
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text('An error occurred: ${e.toString()}'),
@@ -1678,14 +1649,24 @@ class _AddNewPlantState extends State<AddNewPlant> {
                 ),
                 elevation: 0,
               ),
-              child: Text(
-                isEditMode ? "UPDATE PLANT" : "ADD PLANT",
-                style: TextStyle(
-                  fontFamily: 'Outfit-Bold',
-                  fontSize: 16,
-                  letterSpacing: 0.5,
-                ),
-              ),
+              child:
+                  _isSaving
+                      ? SizedBox(
+                        height: 20,
+                        width: 20,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
+                      )
+                      : Text(
+                        isEditMode ? "UPDATE PLANT" : "ADD PLANT",
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 16,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
             ),
           ),
         ),

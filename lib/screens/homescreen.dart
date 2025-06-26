@@ -18,6 +18,8 @@ import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -39,6 +41,8 @@ class _HomescreenState extends State<Homescreen> {
   bool isPlantSitter = true;
   bool wasInitiallyParent = true;
   bool _hasInitializedSetupProgress = false;
+  bool _hasInitializedUserRole = false;
+  bool _hasInitializedStats = false;
 
   @override
   void initState() {
@@ -72,6 +76,23 @@ class _HomescreenState extends State<Homescreen> {
     }
   }
 
+  Future<void> _fetchAndStoreStats(String userType) async {
+    try {
+      final result = await AppointmentService().fetchAppointmentStats(
+        userType: userType,
+      );
+
+      if (result['success'] == true && result['data'] != null) {
+        context.read<AppointmentStatsCubit>().setStats(
+          userType,
+          Map<String, dynamic>.from(result['data']),
+        );
+      }
+    } catch (e) {
+      print('Error fetching appointment stats: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
@@ -94,6 +115,35 @@ class _HomescreenState extends State<Homescreen> {
                 });
               }
 
+              // Fetch appointment stats once when the user object becomes
+              // available so the various home widgets can render counts.
+              if (user != null && !_hasInitializedStats) {
+                _hasInitializedStats = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  _fetchAndStoreStats(user.role);
+                });
+              }
+
+              // Ensure the correct tab (Plant Parent / Plant Sitter) is selected
+              // based on the role contained in the loaded user data. This only
+              // needs to happen once after the user object becomes available.
+              if (user != null && !_hasInitializedUserRole) {
+                _hasInitializedUserRole = true;
+                final bool shouldBeSitter = user.role == 'plant_sitter';
+
+                if (isPlantSitter != shouldBeSitter) {
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (mounted) {
+                      setState(() {
+                        isPlantSitter = shouldBeSitter;
+                      });
+                      // Notify parent about the resolved user type.
+                      widget.onUserTypeChanged(isPlantSitter);
+                    }
+                  });
+                }
+              }
+
               return SingleChildScrollView(
                 padding: EdgeInsets.all(screenWidth * 0.05),
                 child: Column(
@@ -109,7 +159,6 @@ class _HomescreenState extends State<Homescreen> {
                     SizedBox(height: screenHeight * 0.01),
                     isPlantSitter
                         ? PlantSitterSection(
-                          score: _quizScore,
                           isParentViewingSitterSide:
                               !(user?.isOnboarded ?? false),
                         )
@@ -351,6 +400,7 @@ class _HomescreenState extends State<Homescreen> {
 
         // Fetch setup progress after role switch
         await _fetchAndStoreSetupProgress();
+        await _fetchAndStoreStats(role);
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(

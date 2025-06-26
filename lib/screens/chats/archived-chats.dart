@@ -121,7 +121,16 @@ class _ArchivedChatsScreenState extends State<ArchivedChatsScreen> {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => ChatScreen(user: user),
+                            builder:
+                                (context) => ChatScreen(
+                                  receiverFirstName: user.firstName ?? '',
+                                  receiverLastName: user.lastName ?? '',
+                                  receiverId: user.id ?? '',
+                                  receiverImage:
+                                      user.profileImageId?.link ?? '',
+                                  appointmentId: '',
+                                  appointmentSlotId: '',
+                                ),
                           ),
                         );
                       },

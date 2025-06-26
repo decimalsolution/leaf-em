@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 
 class AppointmentCardWidget extends StatefulWidget {
   final Map<String, dynamic> appointment;
@@ -86,16 +88,26 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
   }
 
   String _getSitterName() {
-    // If plant_sitter exists, show sitter name (for plant parent view)
-    if (widget.appointment['plant_sitter'] != null) {
-      return "${widget.appointment['plant_sitter']['first_name']} ${widget.appointment['plant_sitter']['last_name']}";
+    // Determine current user type from the UserTypeBloc.
+    // If the user is a plant sitter, we want to show the plant parent's name.
+    // Otherwise (plant parent), we show the plant sitter's name.
+
+    final bool isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+
+    if (isPlantSitter) {
+      // For sitter view – display plant parent's name if available.
+      if (widget.appointment['plant_parent'] != null) {
+        return "${widget.appointment['plant_parent']['first_name']} ${widget.appointment['plant_parent']['last_name']}";
+      }
+    } else {
+      // For parent view – display plant sitter's name if available.
+      if (widget.appointment['plant_sitter'] != null) {
+        return "${widget.appointment['plant_sitter']['first_name']} ${widget.appointment['plant_sitter']['last_name']}";
+      }
     }
-    // If plant_parent exists, show parent name (for sitter view)
-    else if (widget.appointment['plant_parent'] != null) {
-      return "${widget.appointment['plant_parent']['first_name']} ${widget.appointment['plant_parent']['last_name']}";
-    }
-    // Fallback to sitterName field if available
-    else if (widget.appointment['sitterName'] != null) {
+
+    // Fallbacks
+    if (widget.appointment['sitterName'] != null) {
       return widget.appointment['sitterName'];
     }
     return '';

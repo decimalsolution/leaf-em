@@ -32,11 +32,13 @@ class AddNewMessage extends ChatEvent {
 
 class LoadChatMessages extends ChatEvent {
   final String appointmentId;
+  final String appointmentSlotId;
   final String senderId;
   final String receiverId;
 
   LoadChatMessages({
     required this.appointmentId,
+    required this.appointmentSlotId,
     required this.senderId,
     required this.receiverId,
   });
@@ -78,3 +80,24 @@ class UpdateUnreadStatus extends ChatEvent {
 }
 
 class ClearChatList extends ChatEvent {}
+
+/// Fired when a socket event notifies that a message has been deleted.
+class ChatMessageDeleted extends ChatEvent {
+  final String appointmentId;
+  final String messageId;
+
+  ChatMessageDeleted({required this.appointmentId, required this.messageId});
+}
+
+/// Fired when a socket event notifies that a message has been updated/edited.
+class ChatMessageUpdated extends ChatEvent {
+  final String appointmentId;
+  final String messageId;
+  final String updatedContent;
+
+  ChatMessageUpdated({
+    required this.appointmentId,
+    required this.messageId,
+    required this.updatedContent,
+  });
+}

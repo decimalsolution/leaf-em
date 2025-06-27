@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:leaf_em/plant-models/plant.dart';
 
 class ServiceSelectionState {
   static final ServiceSelectionState _instance =
@@ -8,6 +9,8 @@ class ServiceSelectionState {
 
   // General
   String sitterId = '';
+  // Selected plants
+  List<Plant> selectedPlants = [];
 
   /// Scheduling
   TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
@@ -64,6 +67,7 @@ class ServiceSelectionState {
   DateTime selectedDate = DateTime.now().add(Duration(days: 1));
   DateTime? originalAppointmentDate;
   List<dynamic> chemicalEquipment = [];
+  List<String> customChemicalEquipment = [];
 
   // Method to update combined potted services
   void updateCombinedPottedServices() {
@@ -134,6 +138,8 @@ class ServiceSelectionState {
     totalBedGardenCost = 0.0;
 
     chemicalEquipment = [];
+    customChemicalEquipment = [];
+    selectedPlants = [];
     sitterId = '';
     selectedLocation = null;
 

@@ -171,13 +171,6 @@ class _PendingAppointmentsState extends State<PendingAppointments> {
                       );
                     },
                     onSecondaryButtonPressed: _showCancelConfirmationDialog,
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => MainScreen(initialIndex: 3),
-                        ),
-                      );
-                    },
                   );
                 },
               )

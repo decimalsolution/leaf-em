@@ -10,15 +10,26 @@ class ChatService {
   Future<Map<String, dynamic>> sendMessage({
     required String receiverId,
     required String message,
+    String? messageId, // Optional message ID parameter
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
+      final Map<String, dynamic> requestData = {
+        'receiver_id': receiverId,
+        'message': message,
+      };
+
+      // Include message ID if provided
+      if (messageId != null) {
+        requestData['id'] = messageId;
+      }
+
       final response = await _dio.post(
         '$apiBaseUrl/chats',
-        data: {'receiver_id': receiverId, 'message': message},
+        data: requestData,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -43,19 +54,29 @@ class ChatService {
     }
   }
 
-  /// Fetches existing messages between sender and receiver from the /chat/messages endpoint
+  /// Fetches existing messages for a chat.
+
   Future<Map<String, dynamic>> fetchMessages({
-    required String senderId,
-    required String receiverId,
+    required String appointmentSlotId,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
+
+    // Validate parameters
+    if (appointmentSlotId == null) {
+      return {
+        'success': false,
+        'message': 'Missing parameters to fetch messages',
+      };
+    }
+
+    final String endpoint = '$apiBaseUrl/chats/$appointmentSlotId';
+
     try {
       final response = await _dio.get(
-        '$apiBaseUrl/chats',
-        queryParameters: {'sender_id': senderId, 'receiver_id': receiverId},
+        endpoint,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {

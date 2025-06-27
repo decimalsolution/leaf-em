@@ -475,4 +475,40 @@ class AuthService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> loginWithSocial(
+    String token,
+    String platform, {
+    String? firstName,
+    String? lastName,
+  }) async {
+    final data = {
+      'token': token,
+      'platform': platform,
+      if (firstName != null && firstName.isNotEmpty) 'first_name': firstName,
+      if (lastName != null && lastName.isNotEmpty) 'last_name': lastName,
+    };
+
+    try {
+      final response = await _dio
+          .post('$apiBaseUrl/auth/login-with-social', data: data)
+          .timeout(const Duration(seconds: 30));
+
+      if (response.statusCode == 200) {
+        return {'success': true, 'data': response.data['data']};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Login failed',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

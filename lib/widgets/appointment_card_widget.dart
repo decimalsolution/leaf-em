@@ -5,6 +5,7 @@ import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
 
 class AppointmentCardWidget extends StatefulWidget {
   final Map<String, dynamic> appointment;
@@ -25,6 +26,7 @@ class AppointmentCardWidget extends StatefulWidget {
   final CustomPopupMenuController? popupController;
   final AnimationController? buttonAnimationController;
   final Animation<double>? buttonAnimation;
+  final bool? useDefaultChatFunctionality;
 
   const AppointmentCardWidget({
     super.key,
@@ -46,6 +48,7 @@ class AppointmentCardWidget extends StatefulWidget {
     this.popupController,
     this.buttonAnimationController,
     this.buttonAnimation,
+    this.useDefaultChatFunctionality = true,
   });
 
   @override
@@ -115,6 +118,44 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
 
   String _getAppointmentNumber() {
     return 'Appt. # ${widget.appointment['appointmentNo'] ?? (widget.appointment['_id'] != null ? widget.appointment['_id'].substring(0, 6) : '')}';
+  }
+
+  void _handleChatButtonPressed() {
+    if (widget.useDefaultChatFunctionality == false) {
+      widget.onChatButtonPressed?.call();
+      return;
+    }
+
+    final bool isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+
+    final String receiverFirstName =
+        isPlantSitter
+            ? widget.appointment['plant_parent']['first_name']
+            : widget.appointment['plant_sitter']['first_name'];
+    final String receiverLastName =
+        isPlantSitter
+            ? widget.appointment['plant_parent']['last_name']
+            : widget.appointment['plant_sitter']['last_name'];
+    final String receiverId =
+        isPlantSitter
+            ? widget.appointment['plant_parent']['_id']
+            : widget.appointment['plant_sitter']['_id'];
+    final String appointmentId = widget.appointment['_id'];
+    final String appointmentSlotId =
+        widget.appointment['appointment_slots']["_id"];
+
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder:
+            (context) => ChatScreen(
+              receiverFirstName: receiverFirstName,
+              receiverLastName: receiverLastName,
+              receiverId: receiverId,
+              appointmentId: appointmentId,
+              appointmentSlotId: appointmentSlotId,
+            ),
+      ),
+    );
   }
 
   @override
@@ -423,7 +464,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                       ),
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        onPressed: widget.onChatButtonPressed,
+                        onPressed: _handleChatButtonPressed,
                         icon: SvgPicture.asset(
                           'assets/icons/chat.svg',
                           color: AppColors.darkGreen,

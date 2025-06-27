@@ -1,4 +1,6 @@
 // Adding new file for ChatMessage model
+import 'package:leaf_em/utils/content_filter.dart';
+
 class ChatMessage {
   final String id;
   final String text;
@@ -7,8 +9,9 @@ class ChatMessage {
   final DateTime createdAt;
   final bool isSentByCurrentUser;
   final bool isUnread;
+  final bool isDeleted;
 
-  const ChatMessage({
+  ChatMessage({
     required this.id,
     required this.text,
     required this.senderId,
@@ -16,6 +19,7 @@ class ChatMessage {
     required this.createdAt,
     required this.isSentByCurrentUser,
     this.isUnread = false,
+    this.isDeleted = false,
   });
 
   factory ChatMessage.fromJson(
@@ -31,6 +35,7 @@ class ChatMessage {
       isSentByCurrentUser:
           (json['senderId'] ?? json['sender_id']) == currentUserId,
       isUnread: json['isUnread'] ?? json['is_unread'] ?? false,
+      isDeleted: json['isDeleted'] ?? (json['deleted_at'] != null),
     );
   }
 
@@ -42,6 +47,7 @@ class ChatMessage {
       'receiverId': receiverId,
       'createdAt': createdAt.toIso8601String(),
       'isUnread': isUnread,
+      'isDeleted': isDeleted,
     };
   }
 
@@ -59,4 +65,9 @@ class ChatMessage {
   }
 
   bool get isMe => isSentByCurrentUser;
+
+  // Lazily computed & cached filtered text for performant UI rebuilding.
+  late final String _censoredText = ContentFilter.filter(text);
+
+  String get censoredText => _censoredText;
 }

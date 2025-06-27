@@ -22,6 +22,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<MarkMessagesAsRead>(_onMarkMessagesAsRead);
     on<UpdateUnreadStatus>(_onUpdateUnreadStatus);
     on<ClearChatList>(_onClearChatList);
+    on<ChatMessageDeleted>(_onChatMessageDeleted);
+    on<ChatMessageUpdated>(_onChatMessageUpdated);
   }
 
   void _onInitializeGlobalSocketListener(
@@ -36,6 +38,46 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (_socketService.socket != null) {
       _socketService.socket!.on('message', (data) {
         add(ReceivedSocketMessage(messageData: data));
+      });
+
+      // Listen for message deletion events
+      _socketService.socket!.on('messageDeleted', (data) {
+        try {
+          final appointmentId = data['appointmentId'] ?? '';
+          final messageId = data['messageId'] ?? data['_id'] ?? '';
+          if (appointmentId.isNotEmpty && messageId.isNotEmpty) {
+            add(
+              ChatMessageDeleted(
+                appointmentId: appointmentId,
+                messageId: messageId,
+              ),
+            );
+          }
+        } catch (e) {
+          print('Error processing messageDeleted socket event: $e');
+        }
+      });
+
+      // Listen for message update (edit) events
+      _socketService.socket!.on('messageUpdated', (data) {
+        print(data);
+        try {
+          final appointmentId = data['appointmentId'] ?? '';
+          final messageId = data['messageId'] ?? data['_id'] ?? '';
+          final updatedContent =
+              data['updatedContent'] ?? data['message'] ?? '';
+          if (appointmentId.isNotEmpty && messageId.isNotEmpty) {
+            add(
+              ChatMessageUpdated(
+                appointmentId: appointmentId,
+                messageId: messageId,
+                updatedContent: updatedContent,
+              ),
+            );
+          }
+        } catch (e) {
+          print('Error processing messageUpdated socket event: $e');
+        }
       });
       _socketListenerInitialized = true;
       print(
@@ -75,6 +117,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       // Create message object
       final newMessage = {
+        'id': data['id'] ?? '', // Include message ID from socket data
         'sender': _getSenderNameFromChatList(appointmentId, senderId),
         'text': message,
         'time': formattedTime,
@@ -82,6 +125,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         'sender_id': senderId,
         'receiver_id': receiverId,
         'created_at': timestamp ?? DateTime.now().toIso8601String(),
+        'isDeleted': false,
       };
 
       // Add chat message to messages map
@@ -142,14 +186,22 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
 
     final result = await _chatService.fetchMessages(
-      senderId: event.senderId,
-      receiverId: event.receiverId,
+      appointmentSlotId: event.appointmentSlotId,
     );
 
     if (result['success'] == true && result['data'] is List) {
       final List<Map<String, dynamic>> messages = [];
       for (final msg in result['data']) {
+        // Determine if the message was deleted on the backend
+        final bool isDeleted = (msg['deleted_at'] != null);
+        final String messageContent =
+            isDeleted ? 'This message was deleted' : (msg['message'] ?? '');
+
         messages.add({
+          'id':
+              msg['id'] ??
+              msg['_id'] ??
+              '', // Handle both 'id' and '_id' from backend
           'sender':
               msg['sender_id'] == event.senderId
                   ? 'Me'
@@ -157,13 +209,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                     event.appointmentId,
                     msg['sender_id'],
                   ),
-          'text': msg['message'],
+          'text': messageContent,
+          'message':
+              messageContent, // keep compatibility with models using 'message'
           'time':
               msg['created_at'] != null ? _formatTime(msg['created_at']) : '',
           'isMe': msg['sender_id'] == event.senderId,
           'sender_id': msg['sender_id'],
           'receiver_id': msg['receiver_id'],
           'created_at': msg['created_at'],
+          'isDeleted': isDeleted,
         });
       }
 
@@ -507,5 +562,82 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   void _onClearChatList(ClearChatList event, Emitter<ChatState> emit) {
     emit(ChatInitial());
+  }
+
+  void _onChatMessageDeleted(
+    ChatMessageDeleted event,
+    Emitter<ChatState> emit,
+  ) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    // Clone current messages map
+    final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+      currentState.messages,
+    );
+
+    final messagesForAppointment = List<Map<String, dynamic>>.from(
+      updatedMessages[event.appointmentId] ?? [],
+    );
+
+    // Find message by id
+    final int index = messagesForAppointment.indexWhere((m) {
+      final id = m['id'] ?? m['_id'] ?? '';
+      return id.toString() == event.messageId.toString();
+    });
+
+    if (index != -1) {
+      // Replace content with placeholder text indicating deletion
+      final updatedMsg = {
+        ...messagesForAppointment[index],
+        'text': 'This message was deleted',
+        'message': 'This message was deleted',
+        'isDeleted': true,
+      };
+      messagesForAppointment[index] = updatedMsg;
+
+      updatedMessages[event.appointmentId] = messagesForAppointment;
+
+      emit(currentState.copyWith(messages: updatedMessages));
+    }
+  }
+
+  void _onChatMessageUpdated(
+    ChatMessageUpdated event,
+    Emitter<ChatState> emit,
+  ) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    // Clone current messages map
+    final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+      currentState.messages,
+    );
+
+    final messagesForAppointment = List<Map<String, dynamic>>.from(
+      updatedMessages[event.appointmentId] ?? [],
+    );
+
+    // Find message by id
+    final int index = messagesForAppointment.indexWhere((m) {
+      final id = m['id'] ?? m['_id'] ?? '';
+      return id.toString() == event.messageId.toString();
+    });
+
+    if (index != -1) {
+      final updatedMsg = {
+        ...messagesForAppointment[index],
+        'text': event.updatedContent,
+        'message': event.updatedContent,
+        'isDeleted': false,
+      };
+
+      messagesForAppointment[index] = updatedMsg;
+      updatedMessages[event.appointmentId] = messagesForAppointment;
+
+      emit(currentState.copyWith(messages: updatedMessages));
+    }
   }
 }

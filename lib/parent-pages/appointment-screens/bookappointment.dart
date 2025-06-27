@@ -14,6 +14,7 @@ import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/services/users_service.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/utils/string_utils.dart';
+
 import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
@@ -31,7 +32,7 @@ class _BookappointmentState extends State<Bookappointment> {
   bool showInfoBox = true;
   String? selectedRatingFilter = 'All Ratings';
   bool isLoadingLocation = false;
-  bool shouldShowLocation = false; // Flag to control when to show location
+  bool shouldShowLocation = false;
 
   List<dynamic> availableServices = [];
   bool isServicesLoading = true;
@@ -50,8 +51,6 @@ class _BookappointmentState extends State<Bookappointment> {
   @override
   void initState() {
     super.initState();
-    // Don't automatically get location on init
-    // _getCurrentLocation();
     _fetchSitters();
     _fetchServices();
     _fetchAddresses();
@@ -290,71 +289,68 @@ class _BookappointmentState extends State<Bookappointment> {
     final filteredSitters = getFilteredSitters();
 
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(screenWidth * 0.03),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              AppointmentHeader(
-                title: 'FIND A SITTER',
-                currentStep: 1,
-                totalSteps: 6,
-                screenHeight: screenHeight,
-                icon: Icons.search,
-              ),
-              LocationSelector(
-                isLoadingLocation: isLoadingLocation,
-                currentLocation: currentLocation,
-                shouldShowLocation: shouldShowLocation,
-                onRefresh: _getCurrentLocation,
-                selectedLocation: selectedLocation,
-                onLocationChanged: (value) {
-                  setState(() {
-                    selectedLocation = value ?? "Location";
-                    ServiceSelectionState().selectedLocation = value;
-                    if (value != null && value != "Location") {
-                      _getCurrentLocation();
-                    } else {
-                      shouldShowLocation = false;
-                      currentLocation = null;
-                    }
-                  });
-                },
-                selectedRatingFilter: selectedRatingFilter!,
-                onRatingFilterChanged: (value) {
-                  setState(() {
-                    selectedRatingFilter = value ?? 'All Ratings';
-                  });
-                },
-                availableServices: availableServices,
-                selectedServices: selectedServices,
-                isServicesLoading: isServicesLoading,
-                onServicesChanged: (updatedServices) {
-                  setState(() {
-                    selectedServices = updatedServices;
-                  });
-                  _fetchSitters(constantDetailsIds: updatedServices);
-                },
-                onSearchChanged: (value) {
-                  setState(() {
-                    sitterSearchQuery = value;
-                  });
-                },
-                userAddresses: userAddresses,
-                isAddressesLoading: isAddressesLoading,
-                addressesError: addressesError,
-              ),
-              if (showInfoBox)
-                Dismissible(
-                  key: ValueKey('info_box'),
-                  direction: DismissDirection.horizontal,
-                  onDismissed: (_) {
+      backgroundColor: AppColors.cream,
+      body: Container(
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+            child: Column(
+              children: [
+                AppointmentHeader(
+                  title: 'FIND A SITTER',
+                  currentStep: 1,
+                  totalSteps: 6,
+                  screenHeight: screenHeight,
+                  icon: Icons.search_rounded,
+                ),
+
+                // Enhanced Search & Filter Section
+                ModernSearchSection(
+                  isLoadingLocation: isLoadingLocation,
+                  currentLocation: currentLocation,
+                  shouldShowLocation: shouldShowLocation,
+                  onRefresh: _getCurrentLocation,
+                  selectedLocation: selectedLocation,
+                  onLocationChanged: (value) {
                     setState(() {
-                      showInfoBox = false;
+                      selectedLocation = value ?? "Location";
+                      ServiceSelectionState().selectedLocation = value;
+                      if (value != null && value != "Location") {
+                        _getCurrentLocation();
+                      } else {
+                        shouldShowLocation = false;
+                        currentLocation = null;
+                      }
                     });
                   },
-                  child: InfoBox(
+                  selectedRatingFilter: selectedRatingFilter!,
+                  onRatingFilterChanged: (value) {
+                    setState(() {
+                      selectedRatingFilter = value ?? 'All Ratings';
+                    });
+                  },
+                  availableServices: availableServices,
+                  selectedServices: selectedServices,
+                  isServicesLoading: isServicesLoading,
+                  onServicesChanged: (updatedServices) {
+                    setState(() {
+                      selectedServices = updatedServices;
+                    });
+                    _fetchSitters(constantDetailsIds: updatedServices);
+                  },
+                  onSearchChanged: (value) {
+                    setState(() {
+                      sitterSearchQuery = value;
+                    });
+                  },
+                  userAddresses: userAddresses,
+                  isAddressesLoading: isAddressesLoading,
+                  addressesError: addressesError,
+                ),
+
+                // Info Box
+                if (showInfoBox)
+                  ModernInfoBox(
                     onClose: () {
                       setState(() {
                         showInfoBox = false;
@@ -363,33 +359,36 @@ class _BookappointmentState extends State<Bookappointment> {
                     screenWidth: screenWidth,
                     screenHeight: screenHeight,
                   ),
+
+                // Enhanced Sitter List
+                Expanded(
+                  child: ModernSitterList(
+                    sitters: filteredSitters,
+                    isSittersLoading: isSittersLoading,
+                    sittersError: sittersError,
+                    screenWidth: screenWidth,
+                    screenHeight: screenHeight,
+                    onViewProfile: (sitter) {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => ViewSitterProfile(sitter: sitter),
+                        ),
+                      );
+                    },
+                    onSendRequest: (sitter) {
+                      ServiceSelectionState().sitterId = sitter.id;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => RequestServices(sitterId: sitter.id),
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              Expanded(
-                child: SitterList(
-                  sitters: filteredSitters,
-                  isSittersLoading: isSittersLoading,
-                  sittersError: sittersError,
-                  screenWidth: screenWidth,
-                  screenHeight: screenHeight,
-                  onViewProfile: (sitter) {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => ViewSitterProfile(sitter: sitter),
-                      ),
-                    );
-                  },
-                  onSendRequest: (sitter) {
-                    ServiceSelectionState().sitterId = sitter.id;
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder:
-                            (context) => RequestServices(sitterId: sitter.id),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -397,8 +396,8 @@ class _BookappointmentState extends State<Bookappointment> {
   }
 }
 
-// LocationSelector widget
-class LocationSelector extends StatelessWidget {
+// Modern Search Section
+class ModernSearchSection extends StatelessWidget {
   final bool isLoadingLocation;
   final String? currentLocation;
   final bool shouldShowLocation;
@@ -416,7 +415,7 @@ class LocationSelector extends StatelessWidget {
   final bool isAddressesLoading;
   final String? addressesError;
 
-  const LocationSelector({
+  const ModernSearchSection({
     super.key,
     required this.isLoadingLocation,
     required this.currentLocation,
@@ -440,142 +439,179 @@ class LocationSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
+
     return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(screenWidth * 0.03),
+      margin: EdgeInsets.only(bottom: screenHeight * 0.02),
       decoration: BoxDecoration(
-        color: AppColors.darkGreen,
-        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            style: TextStyle(
-              color: AppColors.gray,
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-            ),
-            decoration: InputDecoration(
-              hintText: 'Search',
-              hintStyle: TextStyle(
-                color: AppColors.gray,
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Clean Search Field
+            TextField(
+              style: TextStyle(
+                color: AppColors.darkGreen,
                 fontSize: 16,
                 fontFamily: 'Outfit-Medium',
               ),
-              filled: true,
-              fillColor: Colors.white,
-              prefixIcon: Icon(Icons.search, color: Colors.black54),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                borderSide: BorderSide.none,
+              decoration: InputDecoration(
+                hintText: 'Search for plant sitters...',
+                hintStyle: TextStyle(
+                  color: AppColors.gray.withOpacity(0.7),
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Medium',
+                ),
+                filled: true,
+                fillColor: AppColors.neutralBeige.withOpacity(0.3),
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: AppColors.mediumGreen,
+                  size: 20,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
               ),
+              onChanged: onSearchChanged,
             ),
-            onChanged: onSearchChanged,
-          ),
-          SizedBox(height: screenHeight * 0.01),
-          // Horizontal scrollable filter badges
-          FilterBadgeRow(
-            screenWidth: screenWidth,
-            selectedLocation: selectedLocation,
-            onLocationChanged: onLocationChanged,
-            selectedRatingFilter: selectedRatingFilter,
-            onRatingFilterChanged: onRatingFilterChanged,
-            availableServices: availableServices,
-            selectedServices: selectedServices,
-            onServicesChanged: onServicesChanged,
-            isServicesLoading: isServicesLoading,
-            context: context,
-            userAddresses: userAddresses,
-            isAddressesLoading: isAddressesLoading,
-            addressesError: addressesError,
-          ),
-        ],
+            SizedBox(height: screenHeight * 0.015),
+
+            // Enhanced Filter Row
+            FilterBadgeRow(
+              screenWidth: screenWidth,
+              selectedLocation: selectedLocation,
+              onLocationChanged: onLocationChanged,
+              selectedRatingFilter: selectedRatingFilter,
+              onRatingFilterChanged: onRatingFilterChanged,
+              availableServices: availableServices,
+              selectedServices: selectedServices,
+              onServicesChanged: onServicesChanged,
+              isServicesLoading: isServicesLoading,
+              context: context,
+              userAddresses: userAddresses,
+              isAddressesLoading: isAddressesLoading,
+              addressesError: addressesError,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-// InfoBox widget
-class InfoBox extends StatelessWidget {
+// Modern Info Box
+class ModernInfoBox extends StatelessWidget {
   final VoidCallback onClose;
   final double screenWidth;
   final double screenHeight;
-  const InfoBox({
+
+  const ModernInfoBox({
     super.key,
     required this.onClose,
     required this.screenWidth,
     required this.screenHeight,
   });
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(screenWidth * 0.04),
-      margin: EdgeInsets.symmetric(
-        horizontal: screenWidth * 0.01,
-        vertical: screenHeight * 0.012,
-      ),
+      margin: EdgeInsets.only(bottom: screenHeight * 0.02),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(screenWidth * 0.035),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.3),
+          width: 1,
+        ),
         boxShadow: [
-          BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
         ],
-        border: Border(left: BorderSide(color: AppColors.lightGreen, width: 6)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.only(right: screenWidth * 0.03),
-            child: Icon(
-              Icons.info_rounded,
-              color: AppColors.lightGreen,
-              size: screenWidth * 0.09,
-            ),
-          ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Important',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.darkGreen,
-                    fontFamily: 'Outfit-Bold',
-                  ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: EdgeInsets.all(screenWidth * 0.05),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
                 ),
-                SizedBox(height: screenHeight * 0.004),
-                Text(
-                  "Be sure to select a saved address to use your saved entry instructions! Otherwise, you'll need to tell your sitter via chat how to enter your property.",
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: AppColors.darkGreen,
-                    fontFamily: 'Outfit-Medium',
-                  ),
+                child: Icon(
+                  Icons.lightbulb_rounded,
+                  color: AppColors.lightGreen,
+                  size: 20,
                 ),
-              ],
-            ),
+              ),
+              SizedBox(width: screenWidth * 0.04),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Quick Tip',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-Bold',
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.008),
+                    Text(
+                      "Select a saved address to use your entry instructions automatically. This helps your sitter access your property easily!",
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: AppColors.darkGreen.withOpacity(0.8),
+                        fontFamily: 'Outfit-Medium',
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: screenWidth * 0.02),
+              GestureDetector(
+                onTap: onClose,
+                child: Icon(
+                  Icons.close_rounded,
+                  color: AppColors.gray,
+                  size: 20,
+                ),
+              ),
+            ],
           ),
-          SizedBox(width: screenWidth * 0.01),
-          GestureDetector(
-            onTap: onClose,
-            child: Icon(
-              Icons.close,
-              color: Colors.black54,
-              size: screenWidth * 0.05,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-// SitterList widget
-class SitterList extends StatelessWidget {
+// Modern Sitter List
+class ModernSitterList extends StatelessWidget {
   final List<User> sitters;
   final bool isSittersLoading;
   final String? sittersError;
@@ -583,7 +619,8 @@ class SitterList extends StatelessWidget {
   final double screenHeight;
   final void Function(User) onViewProfile;
   final void Function(User) onSendRequest;
-  const SitterList({
+
+  const ModernSitterList({
     super.key,
     required this.sitters,
     required this.isSittersLoading,
@@ -593,20 +630,166 @@ class SitterList extends StatelessWidget {
     required this.onViewProfile,
     required this.onSendRequest,
   });
+
   @override
   Widget build(BuildContext context) {
     if (isSittersLoading) {
-      return Center(child: CircularProgressIndicator());
+      return Center(
+        child: Container(
+          padding: EdgeInsets.all(screenHeight * 0.025), // Responsive padding
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.9),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.lightGreen.withOpacity(0.1),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: screenHeight * 0.06, // Responsive size
+                height: screenHeight * 0.06, // Responsive size
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.lightGreen, AppColors.mediumGreen],
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 3,
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.015), // Responsive spacing
+              Text(
+                'Finding amazing sitters...',
+                style: TextStyle(
+                  fontSize: screenHeight * 0.018, // Responsive font size
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-SemiBold',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     } else if (sittersError != null) {
-      return Center(child: Text(sittersError!));
+      return Center(
+        child: Container(
+          padding: EdgeInsets.all(screenHeight * 0.02), // Responsive padding
+          margin: EdgeInsets.all(screenWidth * 0.04), // Responsive margin
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.coral.withOpacity(0.1),
+                AppColors.coral.withOpacity(0.05),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.coral.withOpacity(0.3)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.error_outline_rounded,
+                color: AppColors.coral,
+                size: screenHeight * 0.05, // Responsive icon size
+              ),
+              SizedBox(height: screenHeight * 0.015), // Responsive spacing
+              Text(
+                'Oops! Something went wrong',
+                style: TextStyle(
+                  fontSize: screenHeight * 0.02, // Responsive font size
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.008), // Responsive spacing
+              Text(
+                sittersError!,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: screenHeight * 0.016, // Responsive font size
+                  color: AppColors.neutralGray,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     } else if (sitters.isEmpty) {
-      return Center(child: Text('No sitters found.'));
+      return Center(
+        child: Container(
+          padding: EdgeInsets.all(screenHeight * 0.02), // Responsive padding
+          margin: EdgeInsets.all(screenWidth * 0.04), // Responsive margin
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.lightGreen.withOpacity(0.05),
+                AppColors.mediumGreen.withOpacity(0.02),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: AppColors.lightGreen.withOpacity(0.2)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: EdgeInsets.all(
+                  screenHeight * 0.015,
+                ), // Responsive padding
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.search_off_rounded,
+                  color: AppColors.mediumGreen,
+                  size: screenHeight * 0.04, // Responsive icon size
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.015), // Responsive spacing
+              Text(
+                'No sitters found',
+                style: TextStyle(
+                  fontSize: screenHeight * 0.022, // Responsive font size
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.008), // Responsive spacing
+              Text(
+                'Try adjusting your filters or search terms',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: screenHeight * 0.016, // Responsive font size
+                  color: AppColors.neutralGray,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
     }
+
     return ListView.builder(
+      physics: BouncingScrollPhysics(),
+      padding: EdgeInsets.only(bottom: 16),
       itemCount: sitters.length,
       itemBuilder: (context, index) {
         final sitter = sitters[index];
-        return SitterCard(
+        return ModernSitterCard(
           sitter: sitter,
           screenWidth: screenWidth,
           screenHeight: screenHeight,
@@ -618,14 +801,15 @@ class SitterList extends StatelessWidget {
   }
 }
 
-// SitterCard widget
-class SitterCard extends StatelessWidget {
+// Modern Sitter Card
+class ModernSitterCard extends StatelessWidget {
   final User sitter;
   final double screenWidth;
   final double screenHeight;
   final VoidCallback onViewProfile;
   final VoidCallback onSendRequest;
-  const SitterCard({
+
+  const ModernSitterCard({
     super.key,
     required this.sitter,
     required this.screenWidth,
@@ -633,269 +817,138 @@ class SitterCard extends StatelessWidget {
     required this.onViewProfile,
     required this.onSendRequest,
   });
+
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onViewProfile,
-      child: Container(
-        margin: EdgeInsets.symmetric(
-          vertical: screenHeight * 0.012,
-          horizontal: screenWidth * 0.01,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(screenWidth * 0.045),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Accent bar
-              Container(
-                width: 6,
-                decoration: BoxDecoration(
-                  color: AppColors.lightGreen,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(screenWidth * 0.045),
-                    bottomLeft: Radius.circular(screenWidth * 0.045),
-                  ),
+    return Container(
+      margin: EdgeInsets.only(bottom: screenHeight * 0.015),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: EdgeInsets.all(screenWidth * 0.04),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Top section with profile and basic info
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Clean profile image
+                CircleAvatar(
+                  radius: screenWidth * 0.09,
+                  backgroundImage: AssetImage('assets/images/profile.png'),
                 ),
-              ),
-              SizedBox(width: screenWidth * 0.03),
-              // Main content column
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    top: screenHeight * 0.025,
-                    // left: screenWidth * 0.01,
-                    right: screenWidth * 0.03,
-                    bottom: screenHeight * 0.025,
-                  ),
+                SizedBox(width: screenWidth * 0.04),
+                // Enhanced details
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Top row: image and details
+                      Text(
+                        "${sitter.firstName ?? ''} ${sitter.lastName ?? ''}"
+                            .trim(),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          fontFamily: 'Outfit-Bold',
+                          color: AppColors.darkGreen,
+                          letterSpacing: 0.2,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      SizedBox(height: screenHeight * 0.008),
+                      // Enhanced badges row
                       Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Profile image
+                          // Modern rating badge
                           Container(
-                            width: screenWidth * 0.18,
-                            height: screenWidth * 0.18,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
                             decoration: BoxDecoration(
-                              shape: BoxShape.circle,
                               gradient: LinearGradient(
                                 colors: [
-                                  AppColors.lightGreen,
-                                  AppColors.darkGreen,
+                                  Colors.amber.withOpacity(0.15),
+                                  Colors.orange.withOpacity(0.1),
                                 ],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.lightGreen.withOpacity(0.25),
-                                  blurRadius: 10,
-                                  offset: Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(3.0),
-                              child: ClipOval(
-                                child: Image.asset(
-                                  'assets/images/profile.png',
-                                  fit: BoxFit.cover,
-                                  width: screenWidth * 0.16,
-                                  height: screenWidth * 0.16,
-                                ),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.amber.withOpacity(0.4),
+                                width: 1,
                               ),
                             ),
-                          ),
-                          SizedBox(width: screenWidth * 0.04),
-                          // Details
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
                               children: [
-                                // Name and rating
-                                Text(
-                                  (sitter.firstName ?? '') +
-                                      (sitter.lastName != null
-                                          ? ' ' + sitter.lastName!
-                                          : ''),
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: AppColors.darkGreen,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
+                                Icon(
+                                  Icons.star_rounded,
+                                  color: Colors.amber[700],
+                                  size: 16,
                                 ),
-                                SizedBox(height: screenHeight * 0.008),
-                                Row(
-                                  children: [
-                                    // Rating pill (smaller)
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 10,
-                                        vertical: 4,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.lightGreen.withOpacity(
-                                          0.13,
-                                        ),
-                                        borderRadius: BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: AppColors.lightGreen,
-                                          width: 1,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.yellow[700]!
-                                                .withOpacity(0.12),
-                                            blurRadius: 4,
-                                            offset: Offset(0, 1),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.star,
-                                            color: Colors.yellow[700],
-                                            size: 16,
-                                            shadows: [
-                                              Shadow(
-                                                color: Colors.yellow[700]!
-                                                    .withOpacity(0.3),
-                                                blurRadius: 4,
-                                                offset: Offset(0, 1),
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(width: 4),
-                                          Text(
-                                            "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}",
-                                            style: TextStyle(
-                                              color: AppColors.darkGreen,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13.5,
-                                              fontFamily: 'Outfit-Bold',
-                                              letterSpacing: 0.1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(width: 10),
-                                    // Experience chip (bigger)
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: AppColors.lightGreen,
-                                          width: 1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(18),
-                                        color: AppColors.lightGreen.withOpacity(
-                                          0.08,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.work_outline,
-                                            color: AppColors.darkGreen,
-                                            size: 17,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            sitter.experience != null
-                                                ? "${sitter.experience} yrs exp."
-                                                : "Experience N/A",
-                                            style: TextStyle(
-                                              color: AppColors.darkGreen,
-                                              fontFamily: 'Outfit-Bold',
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 13.5,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                SizedBox(width: 4),
+                                Text(
+                                  "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}",
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                    fontFamily: 'Outfit-Bold',
+                                  ),
                                 ),
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                      SizedBox(height: screenHeight * 0.018),
-                      // Bottom row: action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: onViewProfile,
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: AppColors.darkGreen,
-                                side: BorderSide(
-                                  color: AppColors.darkGreen,
-                                  width: 1.5,
-                                ),
-                                textStyle: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                              ),
-                              child: Text('View Profile'),
+                          SizedBox(width: 8),
+                          // Experience badge
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
                             ),
-                          ),
-                          SizedBox(width: screenWidth * 0.02),
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: onSendRequest,
-                              icon: Icon(
-                                Icons.send,
-                                size: 16,
-                                color: Colors.white,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [
+                                  AppColors.lightGreen.withOpacity(0.15),
+                                  AppColors.mediumGreen.withOpacity(0.1),
+                                ],
                               ),
-                              label: Text(
-                                'Send Request',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: 'Outfit-Medium',
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: AppColors.lightGreen.withOpacity(0.4),
+                                width: 1,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.eco_rounded,
+                                  color: AppColors.mediumGreen,
+                                  size: 16,
                                 ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primaryButton,
-                                foregroundColor: Colors.white,
-                                elevation: 2,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                                SizedBox(width: 6),
+                                Text(
+                                  sitter.experience != null
+                                      ? "${sitter.experience} years experience"
+                                      : "Experience varies",
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontSize: 12,
+                                  ),
                                 ),
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                              ),
+                              ],
                             ),
                           ),
                         ],
@@ -903,9 +956,109 @@ class SitterCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
+            SizedBox(height: screenHeight * 0.02),
+            // Enhanced action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.lightGreen.withOpacity(0.6),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: OutlinedButton(
+                      onPressed: onViewProfile,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.darkGreen,
+                        side: BorderSide.none,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.person_outline_rounded,
+                            size: 18,
+                            color: AppColors.mediumGreen,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'View Profile',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-SemiBold',
+                              fontSize: 15,
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: screenWidth * 0.03),
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.primaryButton,
+                          AppColors.primaryButton.withOpacity(0.8),
+                        ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primaryButton.withOpacity(0.3),
+                          blurRadius: 12,
+                          offset: Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: ElevatedButton(
+                      onPressed: onSendRequest,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.send_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Send Request',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontSize: 15,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ),
       ),
     );

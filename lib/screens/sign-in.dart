@@ -119,33 +119,54 @@ class _SignInState extends State<SignIn> {
   }
 
   Future<void> _handleGoogleSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
     try {
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
-      if (googleUser == null) {
-        // User cancelled the sign-in
-        setState(() {
-          _isLoading = false;
-        });
+      final googleAuth = await googleUser?.authentication;
+      final idToken = googleAuth?.idToken;
+
+      if (googleUser == null || idToken == null) {
+        // User cancelled or token unavailable
+        setState(() => _isLoading = false);
         return;
       }
 
-      setState(() {
-        _isLoading = false;
-      });
-      print("Google sign-in successful: ${googleUser}");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Google sign-in successful: ${googleUser.email}'),
-        ),
-      );
-      // TODO: Integrate with your backend and navigate as needed
+      final authService = AuthService();
+      final result = await authService.loginWithSocial(idToken, 'google');
+
+      setState(() => _isLoading = false);
+
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        final userJson = result['data']['user'] ?? result['data'];
+        final user = User.fromJson(userJson);
+        context.read<UserBloc>().add(SetUser(user));
+
+        final accessToken = result['data']['accessToken'];
+        final refreshToken = result['data']['refreshToken'];
+
+        await AuthStorage().saveTokens(
+          accessToken,
+          refreshToken,
+          rememberMe: true,
+        );
+
+        await checkAuthAndNavigate(
+          context,
+          user: user,
+          signInDelay: Duration.zero,
+          loadFromStorage: false,
+        );
+
+        _showSuccessDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result['message'] ?? 'Google login failed')),
+        );
+      }
     } catch (error) {
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Google sign-in failed: $error')));
@@ -153,42 +174,66 @@ class _SignInState extends State<SignIn> {
   }
 
   Future<void> _handleFacebookSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
     try {
-      final LoginResult result = await FacebookAuth.instance.login();
-      if (result.status == LoginStatus.success) {
-        final AccessToken accessToken = result.accessToken!;
-        final userData = await FacebookAuth.instance.getUserData();
-        setState(() {
-          _isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Facebook sign-in successful: \\${userData['name']}'),
-          ),
+      final LoginResult fbResult = await FacebookAuth.instance.login();
+
+      if (fbResult.status == LoginStatus.success) {
+        final AccessToken fbToken = fbResult.accessToken!;
+
+        final authService = AuthService();
+        final result = await authService.loginWithSocial(
+          fbToken.tokenString,
+          'facebook',
         );
-        // TODO: Integrate with your backend and navigate as needed
-      } else if (result.status == LoginStatus.cancelled) {
-        setState(() {
-          _isLoading = false;
-        });
-        // User cancelled the login
+
+        setState(() => _isLoading = false);
+
+        if (!mounted) return;
+
+        if (result['success'] == true) {
+          final userJson = result['data']['user'] ?? result['data'];
+          final user = User.fromJson(userJson);
+          context.read<UserBloc>().add(SetUser(user));
+
+          final accessToken = result['data']['accessToken'];
+          final refreshToken = result['data']['refreshToken'];
+
+          await AuthStorage().saveTokens(
+            accessToken,
+            refreshToken,
+            rememberMe: true,
+          );
+
+          await checkAuthAndNavigate(
+            context,
+            user: user,
+            signInDelay: Duration.zero,
+            loadFromStorage: false,
+          );
+
+          _showSuccessDialog();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result['message'] ?? 'Facebook login failed'),
+            ),
+          );
+        }
       } else {
-        setState(() {
-          _isLoading = false;
-        });
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Facebook sign-in failed: \\${result.message}'),
-          ),
-        );
+        setState(() => _isLoading = false);
+        if (fbResult.status != LoginStatus.cancelled) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Facebook sign-in failed: \\${fbResult.message ?? 'Unknown error'}',
+              ),
+            ),
+          );
+        }
       }
     } catch (error) {
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Facebook sign-in failed: $error')),
       );
@@ -196,9 +241,7 @@ class _SignInState extends State<SignIn> {
   }
 
   Future<void> _handleAppleSignIn() async {
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
     try {
       final credential = await SignInWithApple.getAppleIDCredential(
         scopes: [
@@ -206,23 +249,57 @@ class _SignInState extends State<SignIn> {
           AppleIDAuthorizationScopes.fullName,
         ],
       );
-      setState(() {
-        _isLoading = false;
-      });
-      print("Apple sign-in successful: \\${credential}");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Apple sign-in successful: \\${credential.email ?? 'No email'}',
-          ),
-        ),
+
+      final idToken = credential.identityToken;
+      if (idToken == null) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Apple sign-in failed: No token')),
+        );
+        return;
+      }
+
+      final authService = AuthService();
+      final result = await authService.loginWithSocial(
+        idToken,
+        'apple',
+        firstName: credential.givenName,
+        lastName: credential.familyName,
       );
-      // TODO: Integrate with your backend and navigate as needed
+
+      setState(() => _isLoading = false);
+
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        final userJson = result['data']['user'] ?? result['data'];
+        final user = User.fromJson(userJson);
+        context.read<UserBloc>().add(SetUser(user));
+
+        final accessToken = result['data']['accessToken'];
+        final refreshToken = result['data']['refreshToken'];
+
+        await AuthStorage().saveTokens(
+          accessToken,
+          refreshToken,
+          rememberMe: true,
+        );
+
+        await checkAuthAndNavigate(
+          context,
+          user: user,
+          signInDelay: Duration.zero,
+          loadFromStorage: false,
+        );
+
+        _showSuccessDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(result['message'] ?? 'Apple login failed')),
+        );
+      }
     } catch (error) {
-      print("Apple sign-in failed: $error");
-      setState(() {
-        _isLoading = false;
-      });
+      setState(() => _isLoading = false);
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Apple sign-in failed: $error')));
@@ -502,24 +579,24 @@ class _SignInState extends State<SignIn> {
                         ),
                       ),
                     ),
-                    // if (Platform.isIOS) ...[
-                    //   SizedBox(width: screenWidth * 0.03),
-                    //   GestureDetector(
-                    //     onTap: _isLoading ? null : _handleAppleSignIn,
-                    //     child: Container(
-                    //       padding: EdgeInsets.all(15),
-                    //       decoration: BoxDecoration(
-                    //         color: Colors.white,
-                    //         border: Border.all(color: Colors.black),
-                    //         borderRadius: BorderRadius.circular(8),
-                    //       ),
-                    //       child: SvgPicture.asset(
-                    //         'assets/images/apple.svg',
-                    //         height: screenHeight * 0.025,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ],
+                    if (Platform.isIOS) ...[
+                      SizedBox(width: screenWidth * 0.03),
+                      GestureDetector(
+                        onTap: _isLoading ? null : _handleAppleSignIn,
+                        child: Container(
+                          padding: EdgeInsets.all(15),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: Colors.black),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: SvgPicture.asset(
+                            'assets/images/apple.svg',
+                            height: screenHeight * 0.025,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
                 SizedBox(height: screenHeight * 0.06),

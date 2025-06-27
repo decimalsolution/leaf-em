@@ -367,23 +367,6 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments>
                         ),
                       );
                     },
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => ChatScreen(
-                                receiverFirstName:
-                                    appointment['plant_sitter']['first_name'],
-                                receiverLastName:
-                                    appointment['plant_sitter']['last_name'],
-                                receiverId: appointment['plant_sitter']['_id'],
-                                appointmentId: appointment['_id'],
-                                appointmentSlotId:
-                                    appointment['appointment_slots']["_id"],
-                              ),
-                        ),
-                      );
-                    },
                   );
                 },
               )

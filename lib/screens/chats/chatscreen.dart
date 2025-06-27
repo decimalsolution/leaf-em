@@ -1,18 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:leaf_em/app-colors.dart';
-import 'package:super_context_menu/super_context_menu.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/services/chat_service.dart';
-import 'package:leaf_em/services/socket_service.dart';
-import 'package:leaf_em/services/push_notification_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
 import 'package:leaf_em/bloc/chat/chat_state.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/chat_message.dart';
+import 'package:leaf_em/services/push_notification_service.dart';
+import 'package:leaf_em/services/socket_service.dart';
+import 'package:super_context_menu/super_context_menu.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:intl/intl.dart';
+import 'package:objectid/objectid.dart';
+import 'package:leaf_em/utils/content_filter.dart';
 
 class ChatScreen extends StatefulWidget {
   final String receiverFirstName;
@@ -49,6 +54,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   bool _isUserOnline = true;
   String? _senderId;
   List<ChatMessage> _messages = [];
+  String? _appointmentStatus;
+  bool _isChatReadOnly = false;
 
   @override
   void initState() {
@@ -60,6 +67,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     }
 
     _loadMessages();
+    _fetchAppointmentStatus();
 
     // Initialize animations
     _sendAnimationController = AnimationController(
@@ -132,7 +140,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     // Load messages through ChatBloc
     context.read<ChatBloc>().add(
       LoadChatMessages(
-        appointmentId: widget.appointmentId!,
+        appointmentId: widget.appointmentId,
+        appointmentSlotId: widget.appointmentSlotId,
         senderId: senderId,
         receiverId: widget.receiverId,
       ),
@@ -142,8 +151,51 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     // when messages are actually loaded
   }
 
+  Future<void> _fetchAppointmentStatus() async {
+    if (widget.appointmentId.isEmpty) return;
+
+    final appointmentService = AppointmentService();
+    final result = await appointmentService.fetchAppointmentStatus(
+      widget.appointmentId,
+    );
+
+    if (!mounted) return;
+
+    if (result['success'] == true) {
+      final statusData = result['data'];
+      print('statusData: $statusData');
+      String? status;
+      if (statusData is Map && statusData.containsKey('status')) {
+        status = statusData['status'] as String?;
+      } else if (statusData is String) {
+        status = statusData;
+      }
+
+      if (status != null && status != _appointmentStatus) {
+        setState(() {
+          _appointmentStatus = status;
+          final allowedStatuses = [
+            'requested',
+            'confirmed',
+            'current',
+            'completed',
+            'negotiated',
+          ];
+          _isChatReadOnly = !allowedStatuses.contains(status!.toLowerCase());
+        });
+      }
+    } else {
+      // Optionally handle error, but avoid UI disruption
+      print('Failed to fetch appointment status: ${result['message']}');
+    }
+  }
+
   Future<void> _sendMessage() async {
     final text = _textController.text.trim();
+    if (_isChatReadOnly) {
+      _showSnackBar('Chat disabled for this appointment', isError: true);
+      return;
+    }
     if (text.isEmpty) return;
 
     // Trigger send animation
@@ -152,29 +204,33 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     });
 
     if (_editingIndex != null) {
-      // Local edit only - update the global message
+      // Local edit only - update the existing message
       final userState = context.read<UserBloc>().state;
       if (userState is UserLoaded && widget.appointmentId != null) {
-        final now = TimeOfDay.now();
-        final formattedTime = now.format(context);
+        final messageToEdit = _messages[_editingIndex!];
 
-        final updatedMessage = {
-          'sender': 'Me',
-          'text': text,
-          'time': formattedTime,
-          'isMe': true,
-          'sender_id': userState.user.id,
-          'receiver_id': widget.receiverId,
-          'created_at': DateTime.now().toIso8601String(),
-        };
+        String oldMessage = _messages[_editingIndex!].text;
 
-        // Add to global messages
+        // Dispatch bloc event to update the message locally
         context.read<ChatBloc>().add(
-          AddChatMessage(
+          ChatMessageUpdated(
             appointmentId: widget.appointmentId!,
-            message: updatedMessage,
+            messageId: messageToEdit.id,
+            updatedContent: text,
           ),
         );
+
+        // Emit socket event for edit message
+        final socketService = SocketService();
+        if (socketService.socket != null) {
+          socketService.socket!.emit('updateMessage', {
+            'appointmentSlotId': widget.appointmentSlotId,
+            'content': oldMessage,
+            'messageId': messageToEdit.id,
+            'updatedContent': text,
+            'createdAt': messageToEdit.createdAt.toIso8601String(),
+          });
+        }
       }
 
       setState(() {
@@ -189,7 +245,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     final userState = context.read<UserBloc>().state;
 
     if (userState is UserLoaded && widget.appointmentId != null) {
+      final messageId =
+          ObjectId().hexString; // Generate ObjectId for new message
       final newMessage = {
+        'id': messageId,
         'sender': 'Me',
         'text': text,
         'time': formattedTime,
@@ -197,6 +256,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         'sender_id': userState.user.id,
         'receiver_id': widget.receiverId,
         'created_at': DateTime.now().toIso8601String(),
+        'isDeleted': false,
       };
 
       // Add to global messages
@@ -220,6 +280,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       final socketService = SocketService();
       if (socketService.socket != null) {
         socketService.socket!.emit('message', {
+          'id': messageId, // Include the generated ObjectId
           'appointmentId': widget.appointmentId,
           'appointmentSlotId': widget.appointmentSlotId,
           'senderId': _senderId,
@@ -272,7 +333,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   }
 
   void _copyMessage(String text) {
-    Clipboard.setData(ClipboardData(text: text));
+    Clipboard.setData(ClipboardData(text: ContentFilter.filter(text)));
     _showSnackBar('Message copied to clipboard');
   }
 
@@ -293,9 +354,26 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                 'Are you sure you want to delete this message? This action cannot be undone.',
             confirmText: 'Delete',
             onConfirm: () {
-              setState(() {
-                _messages.removeAt(index);
-              });
+              final messageToDelete = _messages[index];
+
+              // Emit socket event for delete message
+              final socketService = SocketService();
+              if (socketService.socket != null) {
+                socketService.socket!.emit('deleteMessage', {
+                  'appointmentSlotId': widget.appointmentSlotId,
+                  'messageId': messageToDelete.id,
+                  'content': messageToDelete.text,
+                  'createdAt': messageToDelete.createdAt.toIso8601String(),
+                });
+              }
+
+              // Update local state: mark the message as deleted instead of removing
+              context.read<ChatBloc>().add(
+                ChatMessageDeleted(
+                  appointmentId: widget.appointmentId,
+                  messageId: messageToDelete.id,
+                ),
+              );
               _showSnackBar('Message deleted');
             },
             isDestructive: true,
@@ -332,6 +410,56 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             icon: Icons.flag_outlined,
           ),
     );
+  }
+
+  Color _getStatusColor() {
+    if (_appointmentStatus == null) return AppColors.gray;
+
+    switch (_appointmentStatus!.toLowerCase()) {
+      case 'confirmed':
+      case 'current':
+      case 'completed':
+        return AppColors.lightGreen;
+      case 'requested':
+      case 'negotiated':
+        return AppColors.mediumGreen;
+      case 'cancelled':
+      case 'missed':
+        return AppColors.coral;
+      case 'rescheduled':
+        return Colors.orange;
+      default:
+        return AppColors.gray;
+    }
+  }
+
+  void _navigateToAppointmentDetails() {
+    if (widget.appointmentId.isEmpty) return;
+
+    final userState = context.read<UserBloc>().state;
+    String? role;
+    if (userState is UserLoaded) {
+      role = userState.user.role;
+    }
+
+    if (role == 'sitter') {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder:
+              (_) => SitterAppointmentOverview(
+                appointmentId: widget.appointmentId,
+                userType: 'sitter',
+              ),
+        ),
+      );
+    } else {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder:
+              (_) => AppointmentOverview(appointmentId: widget.appointmentId),
+        ),
+      );
+    }
   }
 
   Widget _buildModernDialog({
@@ -529,13 +657,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ),
     ];
 
-    if (_messages[index].isMe) {
+    if (_messages[index].isMe && !_messages[index].isDeleted) {
       items.addAll([
-        // MenuAction(
-        //   title: 'Edit Message',
-        //   image: MenuImage.icon(Icons.edit_rounded),
-        //   callback: () => _editMessage(index),
-        // ),
+        MenuAction(
+          title: 'Edit Message',
+          image: MenuImage.icon(Icons.edit_rounded),
+          callback: () => _editMessage(index),
+        ),
         MenuAction(
           title: 'Delete Message',
           image: MenuImage.icon(Icons.delete_rounded),
@@ -544,13 +672,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ]);
     }
 
-    // items.add(
-    //   MenuAction(
-    //     title: 'Report Message',
-    //     image: MenuImage.icon(Icons.report_rounded),
-    //     callback: () => _reportMessage(index),
-    //   ),
-    // );
+    items.add(
+      MenuAction(
+        title: 'Report Message',
+        image: MenuImage.icon(Icons.report_rounded),
+        callback: () => _reportMessage(index),
+      ),
+    );
 
     return items;
   }
@@ -586,34 +714,63 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildDateHeader() {
+  // Helper method to format date headers
+  String _formatDateHeader(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(Duration(days: 1));
+    final messageDate = DateTime(date.year, date.month, date.day);
+
+    if (messageDate == today) {
+      return 'Today';
+    } else if (messageDate == yesterday) {
+      return 'Yesterday';
+    } else {
+      // Format as "Mon, Jan 15" or similar
+      return DateFormat('EEE, MMM d').format(date);
+    }
+  }
+
+  // Helper method to group messages by date
+  Map<String, List<ChatMessage>> _groupMessagesByDate(
+    List<ChatMessage> messages,
+  ) {
+    Map<String, List<ChatMessage>> groupedMessages = {};
+
+    for (var message in messages) {
+      final dateKey = _formatDateHeader(message.createdAt);
+      if (!groupedMessages.containsKey(dateKey)) {
+        groupedMessages[dateKey] = [];
+      }
+      groupedMessages[dateKey]!.add(message);
+    }
+
+    return groupedMessages;
+  }
+
+  Widget _buildStickyDateHeader(String dateLabel) {
     return Container(
-      margin: EdgeInsets.symmetric(vertical: 20),
+      margin: EdgeInsets.symmetric(vertical: 4),
       child: Center(
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                AppColors.cream,
-                AppColors.neutralBeige.withOpacity(0.8),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
+            color: AppColors.cream.withOpacity(0.6),
+            borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 8,
-                offset: Offset(0, 2),
+                color: Colors.black.withOpacity(0.02),
+                blurRadius: 4,
+                offset: Offset(0, 1),
               ),
             ],
           ),
           child: Text(
-            _isLoadingMessages ? 'Loading messages...' : 'Today',
+            dateLabel,
             style: TextStyle(
-              color: AppColors.darkGreen,
-              fontSize: 13,
-              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.gray.withOpacity(0.8),
+              fontSize: 11,
+              fontFamily: 'Outfit-Medium',
             ),
           ),
         ),
@@ -699,7 +856,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                       ],
                     ),
                     child: Text(
-                      message.text,
+                      message.censoredText,
                       style: TextStyle(
                         fontSize: 15,
                         color: isMe ? Colors.white : AppColors.darkGreen,
@@ -734,6 +891,92 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildMessageInput() {
+    if (_isChatReadOnly) {
+      return Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border(
+            top: BorderSide(color: AppColors.neutralBeige, width: 1),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: Offset(0, -2),
+            ),
+          ],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.gray.withOpacity(0.05),
+                    AppColors.gray.withOpacity(0.02),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.gray.withOpacity(0.2),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.gray.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.lock_outline_rounded,
+                      color: AppColors.gray.withOpacity(0.7),
+                      size: 20,
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Chat is in read-only mode',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-SemiBold',
+                            color: AppColors.gray,
+                            fontSize: 14,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          _appointmentStatus != null
+                              ? 'This appointment is ${_appointmentStatus!.toLowerCase()}'
+                              : 'Messaging is disabled for this appointment',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Regular',
+                            color: AppColors.gray.withOpacity(0.8),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -873,7 +1116,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.cream,
-      extendBodyBehindAppBar: true,
+      // extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.white.withOpacity(0.95),
         elevation: 0,
@@ -888,17 +1131,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         ),
         leading: Container(
           margin: EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.cream,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
           child: IconButton(
             icon: Icon(
               Icons.arrow_back_ios_new_rounded,
@@ -910,78 +1142,133 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         ),
         title: Row(
           children: [
-            _buildUserAvatar(),
-            SizedBox(width: 12),
+            Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.lightGreen.withOpacity(0.15),
+                        blurRadius: 8,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: _buildUserAvatar(),
+                ),
+                if (_isUserOnline)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: AppColors.lightGreen,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.lightGreen.withOpacity(0.3),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     '${widget.receiverFirstName} ${widget.receiverLastName}',
                     style: TextStyle(
                       fontFamily: 'Outfit-Bold',
                       color: AppColors.darkGreen,
-                      fontSize: 17,
+                      fontSize: 16,
+                      height: 1.1,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (_isUserOnline)
-                    Row(
-                      children: [
+                  SizedBox(height: 3),
+                  Row(
+                    children: [
+                      if (_appointmentStatus != null &&
+                          _appointmentStatus!.isNotEmpty) ...[
                         Container(
-                          width: 8,
-                          height: 8,
+                          height: 6,
+                          width: 6,
+                          decoration: BoxDecoration(
+                            color: _getStatusColor(),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            '${_appointmentStatus!.substring(0, 1).toUpperCase()}${_appointmentStatus!.substring(1).toLowerCase()} appointment',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.gray.withOpacity(0.9),
+                              fontSize: 13,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ] else if (_isUserOnline) ...[
+                        Container(
+                          height: 6,
+                          width: 6,
                           decoration: BoxDecoration(
                             color: AppColors.lightGreen,
                             shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.lightGreen.withOpacity(0.5),
-                                blurRadius: 4,
-                                offset: Offset(0, 1),
-                              ),
-                            ],
                           ),
                         ),
                         SizedBox(width: 6),
                         Text(
-                          'Online',
+                          'Active now',
                           style: TextStyle(
                             fontFamily: 'Outfit-Medium',
                             color: AppColors.lightGreen,
-                            fontSize: 12,
+                            fontSize: 13,
                           ),
                         ),
                       ],
-                    ),
+                    ],
+                  ),
                 ],
               ),
             ),
           ],
         ),
         actions: [
-          Container(
-            margin: EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.cream,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: Offset(0, 2),
-                ),
-              ],
+          IconButton(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            icon: Icon(
+              Icons.event_note_outlined,
+              color: AppColors.darkGreen,
+              size: 20,
             ),
-            child: IconButton(
-              icon: Icon(
-                Icons.flag_outlined,
-                color: AppColors.darkGreen,
-                size: 20,
-              ),
-              onPressed: () => _reportChat(),
+            onPressed: _navigateToAppointmentDetails,
+            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+          ),
+          IconButton(
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            icon: Icon(
+              Icons.flag_outlined,
+              color: AppColors.darkGreen,
+              size: 20,
             ),
+            onPressed: _reportChat,
+            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
           ),
         ],
         bottom: PreferredSize(
@@ -1037,7 +1324,6 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           },
           child: Column(
             children: [
-              _buildDateHeader(),
               Expanded(
                 child: BlocBuilder<ChatBloc, ChatState>(
                   builder: (context, state) {
@@ -1130,17 +1416,30 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                     gradient: LinearGradient(
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
-                                      colors: [
-                                        AppColors.lightGreen.withOpacity(0.1),
-                                        AppColors.mediumGreen.withOpacity(0.05),
-                                      ],
+                                      colors:
+                                          _isChatReadOnly
+                                              ? [
+                                                AppColors.gray.withOpacity(
+                                                  0.08,
+                                                ),
+                                                AppColors.gray.withOpacity(
+                                                  0.03,
+                                                ),
+                                              ]
+                                              : [
+                                                AppColors.lightGreen
+                                                    .withOpacity(0.1),
+                                                AppColors.mediumGreen
+                                                    .withOpacity(0.05),
+                                              ],
                                     ),
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.lightGreen.withOpacity(
-                                          0.1,
-                                        ),
+                                        color: (_isChatReadOnly
+                                                ? AppColors.gray
+                                                : AppColors.lightGreen)
+                                            .withOpacity(0.1),
                                         blurRadius: 20,
                                         offset: Offset(0, 8),
                                       ),
@@ -1164,16 +1463,23 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                         ],
                                       ),
                                       child: Icon(
-                                        Icons.chat_bubble_outline_rounded,
+                                        _isChatReadOnly
+                                            ? Icons.visibility_outlined
+                                            : Icons.chat_bubble_outline_rounded,
                                         size: 36,
-                                        color: AppColors.lightGreen,
+                                        color:
+                                            _isChatReadOnly
+                                                ? AppColors.gray
+                                                : AppColors.lightGreen,
                                       ),
                                     ),
                                   ),
                                 ),
                                 SizedBox(height: 32),
                                 Text(
-                                  'Start your conversation',
+                                  _isChatReadOnly
+                                      ? 'No conversation history'
+                                      : 'Start your conversation',
                                   style: TextStyle(
                                     fontSize: 24,
                                     fontFamily: 'Outfit-Bold',
@@ -1187,7 +1493,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                         MediaQuery.of(context).size.width * 0.8,
                                   ),
                                   child: Text(
-                                    'Send a message to ${widget.receiverFirstName} and start chatting about your plant care needs',
+                                    _isChatReadOnly
+                                        ? 'This ${_appointmentStatus?.toLowerCase() ?? 'appointment'} has no chat messages. The conversation is now in read-only mode.'
+                                        : 'Send a message to ${widget.receiverFirstName} and start chatting about your plant care needs',
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
                                       fontSize: 16,
@@ -1197,6 +1505,46 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                     ),
                                   ),
                                 ),
+                                if (_isChatReadOnly) ...[
+                                  SizedBox(height: 24),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 20,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.gray.withOpacity(0.08),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: AppColors.gray.withOpacity(0.2),
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.lock_outline_rounded,
+                                          color: AppColors.gray.withOpacity(
+                                            0.7,
+                                          ),
+                                          size: 18,
+                                        ),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          'Read-only mode',
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit-SemiBold',
+                                            color: AppColors.gray.withOpacity(
+                                              0.8,
+                                            ),
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -1212,6 +1560,11 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                                 ),
                               )
                               .toList();
+
+                      // Group messages by date
+                      final groupedMessages = _groupMessagesByDate(converted);
+                      final dateKeys = groupedMessages.keys.toList();
+
                       return Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
@@ -1223,14 +1576,33 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                             ],
                           ),
                         ),
-                        child: ListView.builder(
+                        child: CustomScrollView(
                           controller: _scrollController,
                           physics: BouncingScrollPhysics(),
-                          padding: EdgeInsets.only(bottom: 16),
-                          itemCount: converted.length,
-                          itemBuilder: (context, index) {
-                            return _buildMessageBubble(converted[index], index);
-                          },
+                          slivers: [
+                            ...dateKeys.map((dateKey) {
+                              final messagesForDate = groupedMessages[dateKey]!;
+                              return SliverStickyHeader(
+                                header: _buildStickyDateHeader(dateKey),
+                                sliver: SliverList(
+                                  delegate: SliverChildBuilderDelegate((
+                                    context,
+                                    index,
+                                  ) {
+                                    final globalIndex = converted.indexOf(
+                                      messagesForDate[index],
+                                    );
+                                    return _buildMessageBubble(
+                                      messagesForDate[index],
+                                      globalIndex,
+                                    );
+                                  }, childCount: messagesForDate.length),
+                                ),
+                              );
+                            }),
+                            // Add some bottom padding to ensure the last message is visible
+                            SliverPadding(padding: EdgeInsets.only(bottom: 16)),
+                          ],
                         ),
                       );
                     }

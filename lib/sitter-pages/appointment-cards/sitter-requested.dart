@@ -173,13 +173,6 @@ class _SitterRequestedAppointmentState
                         ),
                       );
                     },
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => MainScreen(initialIndex: 3),
-                        ),
-                      );
-                    },
                   );
                 },
               )

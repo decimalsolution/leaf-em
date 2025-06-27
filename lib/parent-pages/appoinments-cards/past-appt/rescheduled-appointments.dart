@@ -233,14 +233,6 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                                       );
                                     }
                                     : null,
-                            onChatButtonPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => MainScreen(initialIndex: 3),
-                                ),
-                              );
-                            },
                           );
                         },
                       ),

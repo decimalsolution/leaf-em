@@ -172,13 +172,6 @@ class _SitterRescheduledAppointmentsState
                                   );
                                 }
                                 : null,
-                        onChatButtonPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => MainScreen(initialIndex: 3),
-                            ),
-                          );
-                        },
                       );
                     },
                   );

@@ -392,13 +392,6 @@ class _SitterConfirmedAppointmentState extends State<SitterConfirmedAppointment>
                         ),
                       );
                     },
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => MainScreen(initialIndex: 3),
-                        ),
-                      );
-                    },
                   );
                 },
               )

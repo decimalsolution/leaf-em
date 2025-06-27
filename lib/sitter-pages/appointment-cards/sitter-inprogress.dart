@@ -116,13 +116,6 @@ class _SitterInProgressState extends State<SitterInProgress> {
                         ),
                       );
                     },
-                    onChatButtonPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => MainScreen(initialIndex: 3),
-                        ),
-                      );
-                    },
                   );
                 },
               )

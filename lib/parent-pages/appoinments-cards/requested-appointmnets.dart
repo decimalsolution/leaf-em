@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
-import 'package:leaf_em/extras/book-appointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
@@ -365,9 +364,6 @@ class _RequestedAppointmentState extends State<RequestedAppointment>
                               ),
                         ),
                       );
-                    },
-                    onChatButtonPressed: () {
-                      // Add chat functionality here
                     },
                   );
                 },

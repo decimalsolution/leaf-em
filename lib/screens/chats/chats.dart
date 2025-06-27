@@ -12,6 +12,7 @@ import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_state.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
+import 'package:leaf_em/utils/content_filter.dart';
 
 class Chats extends StatefulWidget {
   const Chats({super.key});
@@ -190,7 +191,9 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
 
     // Use the processed last message data from global context
     final lastMessageData = chat['lastMessageData'];
-    final lastMessageText = chat['lastMessageText'] ?? 'Tap to start chatting';
+    final lastMessageText = ContentFilter.filter(
+      chat['lastMessageText'] ?? 'Tap to start chatting',
+    );
     final int unreadMessageCount =
         int.tryParse(chat['unreadMessageCount']?.toString() ?? '0') ?? 0;
     final bool hasUnreadMessage = unreadMessageCount > 0;

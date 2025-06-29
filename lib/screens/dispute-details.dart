@@ -10,12 +10,14 @@ class DisputeDetails extends StatefulWidget {
   final String disputeId;
   final String userType;
   final String userId;
+  final bool autoRespond;
 
   const DisputeDetails({
     super.key,
     required this.disputeId,
     required this.userType,
     required this.userId,
+    this.autoRespond = false,
   });
 
   @override
@@ -25,6 +27,7 @@ class DisputeDetails extends StatefulWidget {
 class _DisputeDetailsState extends State<DisputeDetails> {
   bool isResponding = false;
   bool isLoading = true;
+  bool _isSubmittingResponse = false;
   String? errorMessage;
   Map<String, dynamic>? dispute;
   final DisputeService _disputeService = DisputeService();
@@ -64,6 +67,11 @@ class _DisputeDetailsState extends State<DisputeDetails> {
           dispute = result['data'] as Map<String, dynamic>;
           isLoading = false;
         });
+
+        // Auto-trigger response form if autoRespond is true
+        if (widget.autoRespond && mounted) {
+          _autoTriggerResponse();
+        }
       } else {
         setState(() {
           isLoading = false;
@@ -143,26 +151,58 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     }
   }
 
-  int _getImagesCount() {
-    if (dispute == null) return 0;
-    final images = dispute!['images'] ?? [];
-    if (images is List) return images.length;
-    if (images is int) return images;
-    return 0;
+  // Helper method to check if user has already responded
+  bool _hasUserResponded() {
+    final response = _getDisputeField('response');
+    return response.isNotEmpty;
   }
 
-  List<Map<String, dynamic>> _getAttachmentImages() {
+  // Helper method to get proof images (uploaded by the person who filed the dispute)
+  List<Map<String, dynamic>> _getProofImages() {
     if (dispute == null) return [];
     final images = dispute!['images'] ?? [];
-    if (images is List) {
-      return List<Map<String, dynamic>>.from(images);
-    }
-    return [];
+    if (images is! List) return [];
+
+    final raisedById = dispute!['raisedBy']?['id']?.toString();
+    if (raisedById == null) return [];
+
+    return List<Map<String, dynamic>>.from(images).where((image) {
+      final uploadedById =
+          image['uploaded_by']?['id']?.toString() ??
+          image['uploaded_by']?['_id']?.toString();
+      return uploadedById == raisedById;
+    }).toList();
   }
 
-  List<Map<String, dynamic>> _formatImagesForGallery() {
-    final attachments = _getAttachmentImages();
-    return attachments.map((attachment) {
+  // Helper method to get response images (uploaded by the person responding to the dispute)
+  List<Map<String, dynamic>> _getResponseImages() {
+    if (dispute == null) return [];
+    final images = dispute!['images'] ?? [];
+    if (images is! List) return [];
+
+    final againstId = dispute!['against']?['id']?.toString();
+    if (againstId == null) return [];
+
+    return List<Map<String, dynamic>>.from(images).where((image) {
+      final uploadedById =
+          image['uploaded_by']?['id']?.toString() ??
+          image['uploaded_by']?['_id']?.toString();
+      return uploadedById == againstId;
+    }).toList();
+  }
+
+  int _getProofImagesCount() {
+    return _getProofImages().length;
+  }
+
+  int _getResponseImagesCount() {
+    return _getResponseImages().length;
+  }
+
+  List<Map<String, dynamic>> _formatImagesForGallery(
+    List<Map<String, dynamic>> images,
+  ) {
+    return images.map((attachment) {
       final imageId = attachment['image_id'];
       if (imageId is Map) {
         return {
@@ -178,9 +218,10 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     }).toList();
   }
 
-  void _showAttachmentsModal(BuildContext context) {
-    final attachments = _getAttachmentImages();
-    final formattedImages = _formatImagesForGallery();
+  void _showAttachmentsModal(BuildContext context, String imageType) {
+    final attachments =
+        imageType == 'proof' ? _getProofImages() : _getResponseImages();
+    final formattedImages = _formatImagesForGallery(attachments);
 
     for (int i = 0; i < attachments.length; i++) {
       final imageId = attachments[i]['image_id'];
@@ -206,7 +247,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                 ),
               ),
               content: Text(
-                'No attachments were found for this dispute.',
+                'No attachments were found for this ${imageType == 'proof' ? 'dispute' : 'response'}.',
                 style: TextStyle(fontFamily: 'Outfit', color: Colors.grey[700]),
               ),
               actions: [
@@ -636,6 +677,20 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     }
   }
 
+  void _autoTriggerResponse() async {
+    // Check if the user can respond (is the dispute filed against them and pending)
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final String status = _getDisputeField('status');
+
+    if (isFiledAgainstMe && status == 'pending' && !_hasUserResponded()) {
+      // Wait a bit for the UI to settle, then trigger the response form
+      await Future.delayed(Duration(milliseconds: 500));
+      if (mounted) {
+        _scrollToResponseForm();
+      }
+    }
+  }
+
   Future<void> _pickImages() async {
     try {
       final List<XFile> images = await _imagePicker.pickMultiImage(
@@ -692,30 +747,120 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     });
   }
 
-  void _submitResponse() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> _submitResponse() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isSubmittingResponse = true;
+    });
+
+    try {
+      // Get image paths from selected images
+      final imagePaths = _selectedImages.map((image) => image.path).toList();
+
+      // Submit response using the dispute service
+      final result = await _disputeService.submitDisputeResponse(
+        disputeId: widget.disputeId,
+        response: _responseController.text.trim(),
+        imagePaths: imagePaths,
+      );
+
+      if (result['success'] == true) {
+        // Store attachment count before clearing
+        final attachmentCount = _selectedImages.length;
+
+        // Success - clear form and show success message
+        setState(() {
+          isResponding = false;
+          _isSubmittingResponse = false;
+        });
+
+        _responseController.clear();
+        _selectedImages.clear();
+
+        // Refresh dispute details to show the new response
+        await _fetchDisputeDetails();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Your response${attachmentCount > 0 ? ' with $attachmentCount attachment(s)' : ''} has been submitted successfully',
+                    style: TextStyle(fontFamily: 'Outfit-Medium'),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.darkGreen,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: Duration(seconds: 3),
+          ),
+        );
+      } else {
+        // Error - show error message
+        setState(() {
+          _isSubmittingResponse = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.error_outline, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    result['message'] ?? 'Failed to submit response',
+                    style: TextStyle(fontFamily: 'Outfit-Medium'),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            duration: Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
       setState(() {
-        isResponding = false;
+        _isSubmittingResponse = false;
       });
 
-      // Here you would typically upload the images and submit the response
-      // For now, we'll just show a success message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            'Your response${_selectedImages.isNotEmpty ? ' with ${_selectedImages.length} attachment(s)' : ''} has been submitted successfully',
-            style: TextStyle(fontFamily: 'Outfit-Medium'),
+          content: Row(
+            children: [
+              Icon(Icons.error_outline, color: Colors.white, size: 20),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'An unexpected error occurred. Please try again.',
+                  style: TextStyle(fontFamily: 'Outfit-Medium'),
+                ),
+              ),
+            ],
           ),
-          backgroundColor: AppColors.darkGreen,
+          backgroundColor: AppColors.coral,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
+          duration: Duration(seconds: 4),
         ),
       );
-
-      _responseController.clear();
-      _selectedImages.clear();
     }
   }
 
@@ -1088,7 +1233,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
             ),
           ),
 
-          if (_getImagesCount() > 0) ...[
+          if (_getProofImagesCount() > 0) ...[
             SizedBox(height: 16),
             Container(
               padding: EdgeInsets.all(12),
@@ -1105,7 +1250,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                   ),
                   SizedBox(width: 8),
                   Text(
-                    '${_getImagesCount()} attachment(s) provided',
+                    '${_getProofImagesCount()} attachment(s) provided',
                     style: TextStyle(
                       fontFamily: 'Outfit-Medium',
                       fontSize: 14,
@@ -1114,7 +1259,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                   ),
                   Spacer(),
                   TextButton(
-                    onPressed: () => _showAttachmentsModal(context),
+                    onPressed: () => _showAttachmentsModal(context, 'proof'),
                     child: Text(
                       'View',
                       style: TextStyle(
@@ -1134,11 +1279,13 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildResponseSection() {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
-
-    if (!isSitter || _getDisputeField('response').isEmpty) {
+    if (_getDisputeField('response').isEmpty) {
       return SizedBox.shrink();
     }
+
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final String responseAuthor =
+        isFiledAgainstMe ? 'Your Response' : 'Sitter\'s Response';
 
     return Container(
       margin: EdgeInsets.only(bottom: 20),
@@ -1173,7 +1320,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
               ),
               SizedBox(width: 12),
               Text(
-                'Your Response',
+                responseAuthor,
                 style: TextStyle(
                   fontSize: 18,
                   fontFamily: 'Outfit-Bold',
@@ -1203,6 +1350,48 @@ class _DisputeDetailsState extends State<DisputeDetails> {
               ),
             ),
           ),
+
+          // Show response images if they exist
+          if (_getResponseImagesCount() > 0) ...[
+            SizedBox(height: 16),
+            Container(
+              padding: EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.attach_file_rounded,
+                    color: AppColors.lightGreen,
+                    size: 20,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    '${_getResponseImagesCount()} response attachment(s)',
+                    style: TextStyle(
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 14,
+                      color: AppColors.lightGreen,
+                    ),
+                  ),
+                  Spacer(),
+                  TextButton(
+                    onPressed: () => _showAttachmentsModal(context, 'response'),
+                    child: Text(
+                      'View',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Bold',
+                        fontSize: 14,
+                        color: AppColors.lightGreen,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -1431,11 +1620,11 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildResponseForm() {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
 
-    if (!isSitter ||
-        _getDisputeField('status') != 'pending' ||
-        _getDisputeField('response').isNotEmpty ||
+    if (_getDisputeField('status') != 'pending' ||
+        _hasUserResponded() ||
+        !isFiledAgainstMe ||
         !isResponding) {
       return SizedBox.shrink();
     }
@@ -1549,17 +1738,28 @@ class _DisputeDetailsState extends State<DisputeDetails> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: () {
-                      setState(() {
-                        isResponding = false;
-                      });
-                      _responseController.clear();
-                      _selectedImages.clear();
-                    },
+                    onPressed:
+                        _isSubmittingResponse
+                            ? null
+                            : () {
+                              setState(() {
+                                isResponding = false;
+                              });
+                              _responseController.clear();
+                              _selectedImages.clear();
+                            },
                     style: OutlinedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      foregroundColor: Colors.grey[600],
-                      side: BorderSide(color: Colors.grey[300]!),
+                      foregroundColor:
+                          _isSubmittingResponse
+                              ? Colors.grey[400]
+                              : Colors.grey[600],
+                      side: BorderSide(
+                        color:
+                            _isSubmittingResponse
+                                ? Colors.grey[200]!
+                                : Colors.grey[300]!,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
@@ -1573,20 +1773,51 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                 SizedBox(width: 16),
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: _submitResponse,
+                    onPressed: _isSubmittingResponse ? null : _submitResponse,
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.symmetric(vertical: 16),
-                      backgroundColor: AppColors.primaryButton,
+                      backgroundColor:
+                          _isSubmittingResponse
+                              ? Colors.grey[400]
+                              : AppColors.primaryButton,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: Text(
-                      'Submit Response',
-                      style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 16),
-                    ),
+                    child:
+                        _isSubmittingResponse
+                            ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      Colors.white,
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Submitting...',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            )
+                            : Text(
+                              'Submit Response',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 16,
+                              ),
+                            ),
                   ),
                 ),
               ],
@@ -1707,7 +1938,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                   dispute != null &&
                   isFiledAgainstMe &&
                   _getDisputeField('status') == 'pending' &&
-                  _getDisputeField('response').isEmpty &&
+                  !_hasUserResponded() &&
                   !isResponding
               ? Container(
                 padding: EdgeInsets.all(20),

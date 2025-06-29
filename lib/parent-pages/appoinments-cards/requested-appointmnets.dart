@@ -64,6 +64,7 @@ class _RequestedAppointmentState extends State<RequestedAppointment>
     final result = await AppointmentService().fetchAppointments(
       userType: 'plant_parent',
       appointmentSlotStatus: 'requested',
+      appointmentApprovalStatus: 'pending',
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];

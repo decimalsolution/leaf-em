@@ -35,6 +35,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   bool _isLoadingAppointment = true;
   String? _appointmentError;
 
+  List<dynamic> _appointmentPlants = [];
+
   @override
   void initState() {
     super.initState();
@@ -92,6 +94,23 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       );
       if (result['success'] == true) {
         final data = result['data'];
+
+        // Fetch and print plants linked to this appointment
+        try {
+          final plantsResult = await AppointmentService()
+              .fetchAppointmentPlants(widget.appointmentId);
+          if (plantsResult['success'] == true) {
+            _appointmentPlants = plantsResult['data'];
+          } else {
+            print(
+              'Failed to fetch appointment plants: '
+              '${plantsResult['message']}',
+            );
+          }
+        } catch (e) {
+          print('Error fetching appointment plants: $e');
+        }
+
         final address = data['address'];
         bool hasLatLng =
             address != null &&
@@ -151,6 +170,12 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
     final screenHeight = MediaQuery.of(context).size.height;
 
     final List<dynamic> services = _appointmentData?['services'] ?? [];
+    final List<dynamic> equipments = _appointmentData?['equipments'] ?? [];
+    final List<dynamic> customEquipments =
+        (_appointmentData?['customChemicalEquipment'] ??
+                _appointmentData?['appointmentSlot']?['customChemicalEquipment'] ??
+                [])
+            as List<dynamic>;
     final totals = _appointmentData?['totals'];
     final fees = _appointmentData?['fees'];
 
@@ -321,6 +346,12 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
 
   Widget _buildAppointmentInfoSection(double screenWidth, double screenHeight) {
     final List<dynamic> services = _appointmentData?['services'] ?? [];
+    final List<dynamic> equipments = _appointmentData?['equipments'] ?? [];
+    final List<dynamic> customEquipments =
+        (_appointmentData?['customChemicalEquipment'] ??
+                _appointmentData?['appointmentSlot']?['customChemicalEquipment'] ??
+                [])
+            as List<dynamic>;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,6 +480,80 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
               ),
 
               const SizedBox(height: 24),
+
+              if (_appointmentPlants.isNotEmpty) ...[
+                // Selected Plants Section
+                Row(
+                  children: [
+                    Icon(
+                      Icons.eco_rounded,
+                      size: 18,
+                      color: AppColors.mediumGreen,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Selected Plants',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.mediumGreen,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.mediumGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '${_appointmentPlants.length} Plant${_appointmentPlants.length != 1 ? 's' : ''}',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Outfit-SemiBold',
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _buildPlantsSection(
+                  _appointmentPlants,
+                  screenWidth,
+                  screenHeight,
+                ),
+              ],
+
+              const SizedBox(height: 24),
+
+              if (equipments.isNotEmpty || customEquipments.isNotEmpty) ...[
+                // Equipment & Chemicals Section
+                Row(
+                  children: [
+                    Icon(
+                      Icons.build_rounded,
+                      size: 18,
+                      color: AppColors.mediumGreen,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Equipment & Chemicals',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.mediumGreen,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _buildEquipmentSection(equipments, customEquipments),
+                const SizedBox(height: 24),
+              ],
 
               // Services
               Row(
@@ -877,6 +982,177 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                 color: isTotal ? AppColors.darkGreen : Colors.black87,
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------- Plants Section -------------------
+  Widget _buildPlantsSection(
+    List<dynamic> plants,
+    double screenWidth,
+    double screenHeight,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: plants.map((p) => _buildPlantItemRow(p)).toList(),
+    );
+  }
+
+  Widget _buildPlantItemRow(dynamic appointmentPlant) {
+    final plant = (appointmentPlant ?? {})['plant'] ?? {};
+    final String name = plant['name'] ?? 'Unnamed Plant';
+    final String location = plant['summary']?['locationLabel'] ?? '';
+    final String category = plant['summary']?['categoryLabel'] ?? '';
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 4,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.mediumGreen,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontFamily: 'Outfit-Medium',
+                    color: Colors.black87,
+                  ),
+                ),
+                if (location.isNotEmpty)
+                  Text(
+                    location,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontFamily: 'Outfit',
+                      color: AppColors.gray,
+                    ),
+                  ),
+                if (category.isNotEmpty)
+                  Text(
+                    category,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontFamily: 'Outfit',
+                      color: AppColors.mediumGreen,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEquipmentSection(
+    List<dynamic> equipments,
+    List<dynamic> customEquipments,
+  ) {
+    List<Widget> items = [];
+
+    // Standard equipment items
+    for (var eq in equipments) {
+      String label;
+      if (eq is Map && eq.containsKey('label')) {
+        label = eq['label'].toString();
+      } else {
+        label = eq.toString();
+      }
+      items.add(_buildEquipmentItemRow(label, isCustom: false));
+    }
+
+    // Custom equipment items
+    if (customEquipments.isNotEmpty) {
+      if (items.isNotEmpty) {
+        items.add(const SizedBox(height: 4));
+      }
+      for (var ce in customEquipments) {
+        items.add(_buildEquipmentItemRow(ce.toString(), isCustom: true));
+      }
+    }
+
+    if (items.isEmpty) {
+      items.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Text(
+            'No equipment/chemicals selected',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: AppColors.gray,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(children: items);
+  }
+
+  Widget _buildEquipmentItemRow(String name, {bool isCustom = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Container(
+            width: 4,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.mediumGreen,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              name,
+              style: const TextStyle(
+                fontSize: 13,
+                fontFamily: 'Outfit',
+                color: Colors.black87,
+              ),
+            ),
+          ),
+          if (isCustom)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              margin: const EdgeInsets.only(right: 8),
+              decoration: BoxDecoration(
+                color: AppColors.coral.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Custom',
+                style: TextStyle(
+                  fontSize: 10,
+                  fontFamily: 'Outfit-Medium',
+                  color: AppColors.coral,
+                ),
+              ),
+            ),
+          Text(
+            'Included',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: AppColors.gray,
+            ),
+          ),
         ],
       ),
     );

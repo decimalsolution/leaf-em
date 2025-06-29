@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/services/transaction_service.dart';
 
 class Wallet extends StatefulWidget {
   const Wallet({super.key});
@@ -11,26 +12,67 @@ class Wallet extends StatefulWidget {
 }
 
 class _WalletState extends State<Wallet> {
+  final TransactionService _transactionService = TransactionService();
   TextEditingController dateController = TextEditingController();
   List<Map<String, dynamic>> filteredEarnings = [];
-  final List<Map<String, dynamic>> earnings = [
-    {'appointmentNo': 72, 'date': '06-12-2025', 'amount': 8.80},
-    {'appointmentNo': 62, 'date': '06-11-2025', 'amount': 8.00},
-    {'appointmentNo': 55, 'date': '06-10-2025', 'amount': 5.00},
-    {'appointmentNo': 44, 'date': '06-09-2025', 'amount': 0.50},
-    {'appointmentNo': 33, 'date': '06-08-2025', 'amount': 0.75},
-  ];
+  List<Map<String, dynamic>> allTransactions = [];
+  bool isLoading = true;
+  String? errorMessage;
+  double totalAmount = 0.0;
 
   @override
   void initState() {
     super.initState();
-    filteredEarnings = List.from(earnings);
+    _fetchTransactions();
+  }
+
+  Future<void> _fetchTransactions() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = null;
+    });
+
+    try {
+      final result = await _transactionService.fetchTransactions();
+
+      if (result['success']) {
+        final data = result['data'];
+        final transactions = data['transactions'] as List<dynamic>;
+        totalAmount = (data['total'] ?? 0).toDouble();
+
+        // Map API response to the expected format
+        allTransactions =
+            transactions.map((transaction) {
+              final createdAt = DateTime.parse(transaction['created_at']);
+              return {
+                'id': transaction['_id'] ?? transaction['id'],
+                'appointmentNo': transaction['appointment_id'] ?? 'N/A',
+                'transactionId': transaction['transaction_id'],
+                'date': DateFormat('MM-dd-yyyy').format(createdAt),
+                'amount': (transaction['amount_received'] ?? 0).toDouble(),
+                'status': transaction['status'] ?? 'UNKNOWN',
+                'paymentStatus': transaction['payment_status'] ?? 'UNKNOWN',
+                'createdAt': createdAt,
+              };
+            }).toList();
+
+        filteredEarnings = List.from(allTransactions);
+      } else {
+        errorMessage = result['message'] ?? 'Failed to fetch transactions';
+      }
+    } catch (e) {
+      errorMessage = 'An error occurred while fetching transactions';
+    }
+
+    setState(() {
+      isLoading = false;
+    });
   }
 
   double get totalEarnings {
     return filteredEarnings.fold(
       0.0,
-      (sum, earning) => sum + earning['amount'],
+      (sum, earning) => sum + (earning['amount'] ?? 0).toDouble(),
     );
   }
 
@@ -59,11 +101,11 @@ class _WalletState extends State<Wallet> {
       setState(() {
         dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
         filteredEarnings =
-            earnings.where((earning) {
-              DateTime earningDate = DateFormat(
+            allTransactions.where((transaction) {
+              DateTime transactionDate = DateFormat(
                 'MM-dd-yyyy',
-              ).parse(earning['date']);
-              return DateFormat('yyyy-MM-dd').format(earningDate) ==
+              ).parse(transaction['date']);
+              return DateFormat('yyyy-MM-dd').format(transactionDate) ==
                   dateController.text;
             }).toList();
       });
@@ -73,8 +115,55 @@ class _WalletState extends State<Wallet> {
   void _clearDateFilter() {
     setState(() {
       dateController.clear();
-      filteredEarnings = List.from(earnings);
+      filteredEarnings = List.from(allTransactions);
     });
+  }
+
+  String _getTransactionDescription(Map<String, dynamic> earning) {
+    final status = earning['status']?.toString().toLowerCase() ?? '';
+    final paymentStatus =
+        earning['paymentStatus']?.toString().toLowerCase() ?? '';
+
+    if (status.contains('paid') || paymentStatus.contains('paid')) {
+      return 'Plant care service payment received';
+    } else if (status.contains('pending')) {
+      return 'Payment pending for plant care service';
+    } else if (status.contains('failed')) {
+      return 'Payment failed - please contact support';
+    } else {
+      return 'Plant care service transaction';
+    }
+  }
+
+  Color _getStatusColor(String? status) {
+    final statusLower = status?.toString().toLowerCase() ?? '';
+
+    if (statusLower.contains('paid')) {
+      return AppColors.darkGreen;
+    } else if (statusLower.contains('pending')) {
+      return Colors.orange;
+    } else if (statusLower.contains('failed') ||
+        statusLower.contains('error')) {
+      return Colors.red;
+    } else {
+      return AppColors.mediumGreen;
+    }
+  }
+
+  String _getStatusText(String? status) {
+    final statusLower = status?.toString().toLowerCase() ?? '';
+
+    if (statusLower.contains('paid')) {
+      return 'Paid';
+    } else if (statusLower.contains('pending')) {
+      return 'Pending';
+    } else if (statusLower.contains('failed')) {
+      return 'Failed';
+    } else if (statusLower.contains('error')) {
+      return 'Error';
+    } else {
+      return status?.toString() ?? 'Unknown';
+    }
   }
 
   @override
@@ -119,48 +208,126 @@ class _WalletState extends State<Wallet> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(size.width * 0.03),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Summary Card
-            _buildSummaryCard(size),
-            SizedBox(height: size.height * 0.015),
+      body:
+          isLoading
+              ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Text(
+                      'Loading transactions...',
+                      style: TextStyle(
+                        color: AppColors.gray,
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ],
+                ),
+              )
+              : errorMessage != null
+              ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      size: size.width * 0.15,
+                      color: Colors.red.shade300,
+                    ),
+                    SizedBox(height: size.height * 0.02),
+                    Text(
+                      'Error Loading Transactions',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Unbounded-SemiBold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.01),
+                    Text(
+                      errorMessage!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.gray,
+                        height: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: size.height * 0.03),
+                    ElevatedButton(
+                      onPressed: _fetchTransactions,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.darkGreen,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            size.width * 0.025,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'Retry',
+                        style: TextStyle(fontFamily: 'Outfit-SemiBold'),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+              : RefreshIndicator(
+                onRefresh: _fetchTransactions,
+                color: AppColors.darkGreen,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(size.width * 0.03),
+                  physics: AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Summary Card
+                      _buildSummaryCard(size),
+                      SizedBox(height: size.height * 0.015),
 
-            // Search Section
-            _buildSearchSection(size),
-            SizedBox(height: size.height * 0.015),
+                      // Search Section
+                      _buildSearchSection(size),
+                      SizedBox(height: size.height * 0.015),
 
-            // Section Header
-            Row(
-              children: [
-                Text(
-                  'Transaction History',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Unbounded-SemiBold',
-                    color: AppColors.darkGreen,
+                      // Section Header
+                      Row(
+                        children: [
+                          Text(
+                            'Transaction History',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Unbounded-SemiBold',
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                          Spacer(),
+                          Text(
+                            '${filteredEarnings.length} transactions',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Regular',
+                              color: AppColors.gray,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: size.height * 0.01),
+
+                      // Earnings List
+                      _buildEarningsList(size),
+                    ],
                   ),
                 ),
-                Spacer(),
-                Text(
-                  '${filteredEarnings.length} transactions',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontFamily: 'Outfit-Regular',
-                    color: AppColors.gray,
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: size.height * 0.01),
-
-            // Earnings List
-            _buildEarningsList(size),
-          ],
-        ),
-      ),
+              ),
     );
   }
 
@@ -401,7 +568,10 @@ class _WalletState extends State<Wallet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Appointment #${earning['appointmentNo']}',
+                  earning['appointmentNo'] != null &&
+                          earning['appointmentNo'] != 'N/A'
+                      ? 'Appointment #${earning['appointmentNo'].toString().substring(0, 8)}...'
+                      : 'Transaction #${earning['id'].toString().substring(0, 8)}...',
                   style: TextStyle(
                     fontSize: 14,
                     fontFamily: 'Outfit-SemiBold',
@@ -410,7 +580,7 @@ class _WalletState extends State<Wallet> {
                 ),
                 SizedBox(height: size.height * 0.003),
                 Text(
-                  'Plant care service completed',
+                  _getTransactionDescription(earning),
                   style: TextStyle(
                     fontSize: 12,
                     fontFamily: 'Outfit-Regular',
@@ -459,13 +629,13 @@ class _WalletState extends State<Wallet> {
                   vertical: size.height * 0.002,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.lightGreen.withOpacity(0.2),
+                  color: _getStatusColor(earning['status']).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(size.width * 0.008),
                 ),
                 child: Text(
-                  'Completed',
+                  _getStatusText(earning['status']),
                   style: TextStyle(
-                    color: AppColors.darkGreen,
+                    color: _getStatusColor(earning['status']),
                     fontSize: 9,
                     fontFamily: 'Outfit-Medium',
                   ),

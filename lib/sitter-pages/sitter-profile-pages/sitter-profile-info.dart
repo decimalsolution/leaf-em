@@ -1,22 +1,19 @@
-import 'package:flutter/material.dart';
 import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/aboutme-expanded.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-edit-profile.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-password-change.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
-import 'dart:io';
-import 'package:image_picker/image_picker.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/services/file_service.dart';
-import 'package:leaf_em/services/auth_service.dart';
-import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/utils/global_variables.dart';
-import 'package:leaf_em/parent-pages/parent-profile-pages/edit-profile.dart';
-import 'package:leaf_em/widgets/change-password.dart';
 
 class SitterProfileInfo extends StatefulWidget {
   const SitterProfileInfo({super.key});
@@ -29,6 +26,7 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
   bool isOnline = true;
   bool isProfileExpanded = false;
   bool isPasswordExpanded = false;
+  bool isUpdatingAvailability = false;
   File? _coverImage;
   File? _profileImage;
   final ImagePicker _picker = ImagePicker();
@@ -43,6 +41,8 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
     final state = context.read<UserBloc>().state;
     if (state is UserLoaded && state.user.email != null) {
       user = state.user;
+      // Initialize isOnline from user's isOnline field
+      isOnline = state.user.isOnline ?? true;
     }
   }
 
@@ -245,6 +245,91 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
     Navigator.pop(context);
   }
 
+  Future<void> _updateAvailabilityStatus(bool isActive) async {
+    setState(() {
+      isUpdatingAvailability = true;
+    });
+
+    try {
+      final updateResult = await _authService.updateProfile({
+        'is_online': isActive,
+      });
+
+      if (updateResult['success'] == true && updateResult['data'] != null) {
+        final updatedUser = User.fromJson(updateResult['data']);
+        if (mounted) {
+          // Update the user in the bloc
+          context.read<UserBloc>().add(SetUser(updatedUser));
+
+          setState(() {
+            isOnline = isActive;
+            user = updatedUser;
+          });
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                isActive
+                    ? 'You are now available for bookings'
+                    : 'You are now unavailable for bookings',
+              ),
+              backgroundColor: AppColors.primaryButton,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+        }
+      } else {
+        // Revert the switch if update failed
+        if (mounted) {
+          setState(() {
+            isOnline = !isActive;
+          });
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                updateResult['message'] ??
+                    'Failed to update availability status',
+              ),
+              backgroundColor: AppColors.coral,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      // Revert the switch on error
+      if (mounted) {
+        setState(() {
+          isOnline = !isActive;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('An error occurred while updating availability'),
+            backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isUpdatingAvailability = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final blocState = context.read<UserBloc>().state;
@@ -441,6 +526,19 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
                       .trim();
             }
             email = state.user.email ?? "";
+
+            // Update local state when bloc state changes
+            if (user.id != state.user.id ||
+                user.isOnline != state.user.isOnline) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  setState(() {
+                    user = state.user;
+                    isOnline = state.user.isOnline ?? true;
+                  });
+                }
+              });
+            }
           }
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -522,16 +620,31 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
               ],
             ),
           ),
-          Switch(
-            value: isOnline,
-            onChanged: (val) {
-              setState(() => isOnline = val);
-            },
-            activeColor: AppColors.darkGreen,
-            activeTrackColor: AppColors.lightGreen,
-            inactiveThumbColor: Colors.grey,
-            inactiveTrackColor: Colors.grey.shade300,
-          ),
+          isUpdatingAvailability
+              ? SizedBox(
+                width: screenWidth * 0.1,
+                height: screenWidth * 0.1,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.darkGreen,
+                  ),
+                ),
+              )
+              : Switch(
+                value: isOnline,
+                onChanged:
+                    isUpdatingAvailability
+                        ? null
+                        : (val) {
+                          setState(() => isOnline = val);
+                          _updateAvailabilityStatus(val);
+                        },
+                activeColor: AppColors.darkGreen,
+                activeTrackColor: AppColors.lightGreen,
+                inactiveThumbColor: Colors.grey,
+                inactiveTrackColor: Colors.grey.shade300,
+              ),
         ],
       ),
     );

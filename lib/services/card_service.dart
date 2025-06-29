@@ -146,4 +146,37 @@ class CardService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  Future<Map<String, dynamic>> setCardAsDefault(String cardId) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+      final response = await _dio.patch(
+        '$apiBaseUrl/cards/$cardId/default',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'message':
+              response.data?['message'] ?? 'Card set as default successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to set card as default',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

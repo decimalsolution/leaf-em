@@ -19,7 +19,8 @@ import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 
 class Bookappointment extends StatefulWidget {
-  const Bookappointment({super.key});
+  final String? sitterId;
+  const Bookappointment({super.key, this.sitterId});
 
   @override
   _BookappointmentState createState() => _BookappointmentState();
@@ -47,10 +48,12 @@ class _BookappointmentState extends State<Bookappointment> {
   String? addressesError;
 
   String sitterSearchQuery = '';
+  bool _hasShownSitterDialog = false;
 
   @override
   void initState() {
     super.initState();
+    print("sitterId: ${widget.sitterId}");
     _fetchSitters();
     _fetchServices();
     _fetchAddresses();
@@ -165,6 +168,12 @@ class _BookappointmentState extends State<Bookappointment> {
         setState(() {
           isSittersLoading = false;
         });
+
+        // Check if we need to show sitter dialog
+        if (widget.sitterId != null && !_hasShownSitterDialog) {
+          _hasShownSitterDialog = true;
+          _checkSitterAvailability();
+        }
       } else {
         setState(() {
           sittersError = result['message'] ?? 'Failed to fetch sitters';
@@ -279,6 +288,306 @@ class _BookappointmentState extends State<Bookappointment> {
       final last = (sitter.lastName ?? '').toLowerCase();
       return first.contains(query) || last.contains(query);
     }).toList();
+  }
+
+  void _checkSitterAvailability() {
+    if (widget.sitterId == null) return;
+
+    // Find the sitter in the fetched list
+    final targetSitter = sitters.firstWhere(
+      (sitter) => sitter.id == widget.sitterId,
+      orElse:
+          () => User(
+            id: '',
+            firstName: '',
+            lastName: '',
+            email: '',
+            password: '',
+            role: '',
+            status: '',
+            isActive: false,
+            isVerified: false,
+            isOnboarded: false,
+            tosAccepted: false,
+            isCheckerStatus: false,
+            currentStep: '',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+    );
+
+    if (targetSitter.id.isNotEmpty) {
+      // Sitter is available, show proceed dialog
+      _showSitterAvailableDialog(targetSitter);
+    } else {
+      // Sitter is not available, show not available dialog
+      _showSitterNotAvailableDialog();
+    }
+  }
+
+  void _showSitterAvailableDialog(User sitter) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: EdgeInsets.all(screenWidth * 0.06),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Sitter info section
+                Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: screenWidth * 0.08,
+                        backgroundImage: AssetImage(
+                          'assets/images/profile.png',
+                        ),
+                      ),
+                      SizedBox(width: screenWidth * 0.04),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "${sitter.firstName ?? ''} ${sitter.lastName ?? ''}"
+                                  .trim(),
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                fontFamily: 'Outfit-Bold',
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.star_rounded,
+                                  color: Colors.amber[700],
+                                  size: 16,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  "${sitter.avgRating?.toStringAsFixed(1) ?? 'N/A'}",
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-SemiBold',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.025),
+
+                // Title and description
+                Text(
+                  'Sitter Available!',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.015),
+                Text(
+                  'This sitter is available for booking. Would you like to proceed with this sitter or choose another one?',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Medium',
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+
+                // Action buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          // Stay on current screen to choose another sitter
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.darkGreen,
+                          side: BorderSide(
+                            color: AppColors.lightGreen,
+                            width: 2,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: Text(
+                          'Choose Another',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-SemiBold',
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: screenWidth * 0.03),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          // Proceed with this sitter - navigate to RequestServices
+                          ServiceSelectionState().sitterId = sitter.id;
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      RequestServices(sitterId: sitter.id),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primaryButton,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        child: Text(
+                          'Proceed',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Outfit-SemiBold',
+                            fontSize: 15,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showSitterNotAvailableDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: EdgeInsets.all(screenWidth * 0.06),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icon
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.coral.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.person_off_rounded,
+                    color: AppColors.coral,
+                    size: 40,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.025),
+
+                // Title and description
+                Text(
+                  'Sitter Not Available',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.015),
+                Text(
+                  'This sitter is currently not available for booking. Please choose another sitter from the list below.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Medium',
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+
+                // Action button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      // Stay on current screen to choose another sitter
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      'Choose Another Sitter',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override

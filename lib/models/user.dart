@@ -19,6 +19,7 @@ class User {
   final Media? profileImageId;
   final DateTime? passwordResetAt;
   final bool isActive;
+  final bool? isOnline;
   final bool isVerified;
   final String? verifiedType;
   final String? timeZone;
@@ -60,6 +61,7 @@ class User {
     this.profileImageId,
     this.passwordResetAt,
     required this.isActive,
+    this.isOnline,
     required this.isVerified,
     this.verifiedType,
     this.timeZone,
@@ -118,6 +120,7 @@ class User {
               ? DateTime.tryParse(json['password_reset_at'])
               : null,
       isActive: json['is_active'] ?? false,
+      isOnline: json['is_online'],
       isVerified: json['is_verified'] ?? false,
       verifiedType: json['verified_type'],
       timeZone: json['time_zone'],
@@ -171,6 +174,7 @@ class User {
       'checkr_candidate_id': checkrCandidateId,
       'stripe_account_id': stripeAccountId,
       'is_active': isActive,
+      'is_online': isOnline,
       'is_verified': isVerified,
       'verified_type': verifiedType,
       'time_zone': timeZone,

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/services/unavailability_service.dart';
+import 'dart:async';
 
 class Availability extends StatefulWidget {
   const Availability({super.key});
@@ -13,14 +15,42 @@ class Availability extends StatefulWidget {
 class _AvailabilityState extends State<Availability>
     with TickerProviderStateMixin {
   final Set<DateTime> _unavailableDates = {};
+  final Map<DateTime, String> _unavailabilityIds = {};
+  final _unavailabilityService = UnavailabilityService();
+
+  // Loading and Error States
+  bool _isLoading = false;
+  bool _isInitialLoading = true;
+  bool _isRefreshing = false;
+  String? _errorMessage;
+  bool _hasError = false;
+  bool _isConnected = true;
+
+  // Calendar State
   final DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
+
+  // Animation Controllers
   late AnimationController _fadeController;
+  late AnimationController _shimmerController;
+  late AnimationController _errorAnimationController;
   late Animation<double> _fadeAnimation;
+  late Animation<double> _shimmerAnimation;
+  late Animation<double> _errorAnimation;
+
+  // Refresh Functionality
+  final GlobalKey<RefreshIndicatorState> _refreshKey =
+      GlobalKey<RefreshIndicatorState>();
 
   @override
   void initState() {
     super.initState();
+    _initializeAnimations();
+    _loadInitialData();
+  }
+
+  void _initializeAnimations() {
+    // Fade animation for general UI
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -28,17 +58,260 @@ class _AvailabilityState extends State<Availability>
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
+
+    // Shimmer animation for loading states
+    _shimmerController = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
+    _shimmerAnimation = Tween<double>(begin: -2.0, end: 2.0).animate(
+      CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut),
+    );
+
+    // Error animation for error states
+    _errorAnimationController = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    );
+    _errorAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _errorAnimationController,
+        curve: Curves.elasticOut,
+      ),
+    );
+
     _fadeController.forward();
+  }
+
+  Future<void> _loadInitialData() async {
+    await _loadUnavailableDates();
   }
 
   @override
   void dispose() {
     _fadeController.dispose();
+    _shimmerController.dispose();
+    _errorAnimationController.dispose();
     super.dispose();
   }
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
+  }
+
+  // Utility Methods for Better UX
+  void _showSnackBar(String message, {bool isError = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).clearSnackBars();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              isError ? Icons.error_outline : Icons.check_circle_outline,
+              color: Colors.white,
+              size: 20,
+            ),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                message,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: isError ? AppColors.coral : AppColors.lightGreen,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        margin: EdgeInsets.all(16),
+        duration: Duration(seconds: isError ? 4 : 2),
+        action:
+            isError
+                ? SnackBarAction(
+                  label: 'Retry',
+                  textColor: Colors.white,
+                  onPressed: () => _loadUnavailableDates(),
+                )
+                : null,
+      ),
+    );
+  }
+
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => Center(
+            child: Container(
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.lightGreen,
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(
+                    'Processing...',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Outfit-Medium',
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
+  }
+
+  void _hideLoadingDialog() {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
+
+  Future<void> _handleRefresh() async {
+    if (!mounted) return;
+    setState(() {
+      _isRefreshing = true;
+      _hasError = false;
+      _errorMessage = null;
+    });
+
+    try {
+      await _loadUnavailableDates();
+      if (mounted) {
+        _showSnackBar('Calendar refreshed successfully!');
+      }
+    } catch (e) {
+      if (mounted) {
+        _showSnackBar('Failed to refresh calendar', isError: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRefreshing = false;
+        });
+      }
+    }
+  }
+
+  void _setErrorState(String message) {
+    if (!mounted) return;
+    setState(() {
+      _hasError = true;
+      _errorMessage = message;
+      _isLoading = false;
+      _isInitialLoading = false;
+      _isRefreshing = false;
+    });
+    _errorAnimationController.forward();
+  }
+
+  void _clearErrorState() {
+    if (!mounted) return;
+    setState(() {
+      _hasError = false;
+      _errorMessage = null;
+    });
+    _errorAnimationController.reset();
+  }
+
+  void _performHapticFeedback() {
+    HapticFeedback.lightImpact();
+  }
+
+  // Enhanced Date Management Methods
+  Future<void> _addUnavailableDate(DateTime date) async {
+    _clearErrorState();
+    _showLoadingDialog();
+
+    try {
+      // Optimistically update UI
+      setState(() {
+        _unavailableDates.add(date);
+      });
+
+      final res = await _unavailabilityService.addUnavailableDate(date);
+      final String id = res['_id']?.toString() ?? res['id']?.toString() ?? '';
+
+      if (mounted) {
+        setState(() {
+          _unavailabilityIds[date] = id;
+        });
+        _hideLoadingDialog();
+        _showSnackBar('Date marked as unavailable successfully!');
+        _performHapticFeedback();
+      }
+    } catch (e) {
+      // Revert optimistic update
+      if (mounted) {
+        setState(() {
+          _unavailableDates.removeWhere((d) => _isSameDay(d, date));
+        });
+        _hideLoadingDialog();
+        _showSnackBar('Failed to mark date as unavailable', isError: true);
+      }
+    }
+  }
+
+  Future<void> _removeUnavailableDate(DateTime date) async {
+    final String? idToDelete = _unavailabilityIds[date];
+    if (idToDelete == null) {
+      _showSnackBar('Unable to remove date - ID not found', isError: true);
+      return;
+    }
+
+    _clearErrorState();
+    _showLoadingDialog();
+
+    try {
+      // Optimistically update UI
+      final DateTime dateToRemove = _unavailableDates.firstWhere(
+        (d) => _isSameDay(d, date),
+        orElse: () => date,
+      );
+      final String? backupId = _unavailabilityIds[dateToRemove];
+
+      setState(() {
+        _unavailableDates.removeWhere((d) => _isSameDay(d, date));
+        _unavailabilityIds.remove(dateToRemove);
+      });
+
+      await _unavailabilityService.deleteUnavailableDate(idToDelete);
+
+      if (mounted) {
+        _hideLoadingDialog();
+        _showSnackBar('Date removed from unavailable list!');
+        _performHapticFeedback();
+      }
+    } catch (e) {
+      // Revert optimistic update
+      if (mounted) {
+        setState(() {
+          _unavailableDates.add(date);
+          if (idToDelete != null) {
+            _unavailabilityIds[date] = idToDelete;
+          }
+        });
+        _hideLoadingDialog();
+        _showSnackBar('Failed to remove unavailable date', isError: true);
+      }
+    }
   }
 
   Future<void> _showConfirmationDialog(String action, DateTime date) async {
@@ -164,6 +437,7 @@ class _AvailabilityState extends State<Availability>
                 ),
                 SizedBox(width: 8),
                 Expanded(
+                  flex: 2,
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
@@ -206,27 +480,15 @@ class _AvailabilityState extends State<Availability>
                           color: Colors.white,
                         ),
                       ),
-                      onPressed: () {
-                        if (action == 'select') {
-                          setState(() {
-                            if (_unavailableDates.any(
-                              (d) => _isSameDay(d, date),
-                            )) {
-                              _unavailableDates.removeWhere(
-                                (d) => _isSameDay(d, date),
-                              );
-                            } else {
-                              _unavailableDates.add(date);
-                            }
-                          });
-                        } else if (action == 'delete') {
-                          setState(() {
-                            _unavailableDates.removeWhere(
-                              (d) => _isSameDay(d, date),
-                            );
-                          });
-                        }
+                      onPressed: () async {
+                        _performHapticFeedback();
                         Navigator.of(context).pop();
+
+                        if (action == 'select') {
+                          await _addUnavailableDate(date);
+                        } else if (action == 'delete') {
+                          await _removeUnavailableDate(date);
+                        }
                       },
                     ),
                   ),
@@ -276,405 +538,518 @@ class _AvailabilityState extends State<Availability>
       body: FadeTransition(
         opacity: _fadeAnimation,
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(screenWidth * 0.04),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Header Section with Information
-                Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.all(screenWidth * 0.04),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppColors.lightGreen.withOpacity(0.1),
-                        AppColors.neutralBeige.withOpacity(0.3),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    border: Border.all(
-                      color: AppColors.lightGreen.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightGreen.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.info_outline,
-                          color: AppColors.darkGreen,
-                          size: 24,
-                        ),
+          child: RefreshIndicator(
+            key: _refreshKey,
+            onRefresh: _handleRefresh,
+            color: AppColors.lightGreen,
+            backgroundColor: Colors.white,
+            child:
+                _hasError
+                    ? SingleChildScrollView(
+                      physics: AlwaysScrollableScrollPhysics(),
+                      child: Container(
+                        height: MediaQuery.of(context).size.height * 0.8,
+                        child: _buildErrorState(),
                       ),
-                      SizedBox(width: screenWidth * 0.03),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Manage Your Availability',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Select dates when you\'re unavailable for plant sitting appointments',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontFamily: 'Outfit-Regular',
-                                color: AppColors.darkGray,
-                                height: 1.3,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                // Calendar Section
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
-                        blurRadius: 20,
-                        offset: Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    child: TableCalendar(
-                      firstDay: DateTime.now(),
-                      lastDay: DateTime.utc(2030, 12, 31),
-                      availableCalendarFormats: const {
-                        CalendarFormat.month: 'Month',
-                      },
-                      enabledDayPredicate: (day) {
-                        return day.isAfter(
-                          DateTime.now().subtract(const Duration(days: 1)),
-                        );
-                      },
-                      headerStyle: HeaderStyle(
-                        titleCentered: true,
-                        formatButtonVisible: false,
-                        leftChevronIcon: Container(
-                          padding: EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.lightGreen.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.chevron_left,
-                            color: AppColors.darkGreen,
-                            size: 20,
-                          ),
-                        ),
-                        rightChevronIcon: Container(
-                          padding: EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: AppColors.lightGreen.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Icon(
-                            Icons.chevron_right,
-                            color: AppColors.darkGreen,
-                            size: 20,
-                          ),
-                        ),
-                        titleTextStyle: TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Unbounded-Bold',
-                          color: AppColors.darkGreen,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.neutralBeige.withOpacity(0.3),
-                          border: Border(
-                            bottom: BorderSide(
-                              color: AppColors.lightGreen.withOpacity(0.2),
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                        headerPadding: EdgeInsets.symmetric(vertical: 16),
-                      ),
-                      daysOfWeekStyle: DaysOfWeekStyle(
-                        weekdayStyle: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.darkGreen,
-                        ),
-                        weekendStyle: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.gray,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.neutralBeige.withOpacity(0.2),
-                        ),
-                      ),
-                      focusedDay: _focusedDay,
-                      selectedDayPredicate:
-                          (day) =>
-                              _unavailableDates.any((d) => _isSameDay(d, day)),
-                      onDaySelected: (selectedDay, focusedDay) {
-                        if (_unavailableDates.any(
-                          (d) => _isSameDay(d, selectedDay),
-                        )) {
-                          _showConfirmationDialog('delete', selectedDay);
-                        } else {
-                          _showConfirmationDialog('select', selectedDay);
-                        }
-                      },
-                      calendarStyle: CalendarStyle(
-                        isTodayHighlighted: true,
-                        outsideDaysVisible: false,
-                        defaultTextStyle: TextStyle(
-                          color: AppColors.darkGreen,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                        weekendTextStyle: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                        selectedTextStyle: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                        todayTextStyle: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Bold',
-                        ),
-                        selectedDecoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.coral,
-                              AppColors.coral.withOpacity(0.8),
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.coral.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        todayDecoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.lightGreen,
-                              AppColors.lightGreen.withOpacity(0.8),
-                            ],
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.lightGreen.withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        markerDecoration: BoxDecoration(
-                          color: AppColors.coral,
-                          shape: BoxShape.circle,
-                        ),
-                        tablePadding: EdgeInsets.all(16),
-                        cellMargin: EdgeInsets.all(4),
-                      ),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                // Legend Section
-                Container(
-                  padding: EdgeInsets.all(screenWidth * 0.04),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                    border: Border.all(
-                      color: AppColors.lightGreen.withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _buildLegendItem(
-                        icon: Icons.today,
-                        color: AppColors.lightGreen,
-                        label: 'Today',
-                      ),
-                      _buildLegendItem(
-                        icon: Icons.event_busy,
-                        color: AppColors.coral,
-                        label: 'Unavailable',
-                      ),
-                      _buildLegendItem(
-                        icon: Icons.event_available,
-                        color: AppColors.darkGreen,
-                        label: 'Available',
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: screenHeight * 0.02),
-
-                // Unavailable Dates List Header
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Unavailable Dates (${_unavailableDates.length})',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontFamily: 'Outfit-Bold',
-                        color: AppColors.darkGreen,
-                      ),
-                    ),
-                    if (_unavailableDates.isNotEmpty)
-                      TextButton.icon(
-                        onPressed: () {
-                          setState(() {
-                            _unavailableDates.clear();
-                          });
-                        },
-                        icon: Icon(
-                          Icons.clear_all,
-                          color: AppColors.coral,
-                          size: 18,
-                        ),
-                        label: Text(
-                          'Clear All',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Medium',
-                            color: AppColors.coral,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-
-                SizedBox(height: screenHeight * 0.01),
-
-                // Unavailable Dates List
-                _unavailableDates.isEmpty
-                    ? Container(
-                      height: screenHeight * 0.25,
-                      child: _buildEmptyState(screenWidth, screenHeight),
                     )
-                    : Column(
-                      children: () {
-                        final sortedDates =
-                            _unavailableDates.toList()
-                              ..sort((a, b) => a.compareTo(b));
-                        return sortedDates.map((date) {
-                          return AnimatedContainer(
-                            duration: Duration(milliseconds: 300),
-                            margin: EdgeInsets.only(
-                              bottom: screenHeight * 0.01,
+                    : _isInitialLoading
+                    ? SingleChildScrollView(
+                      physics: AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.all(screenWidth * 0.04),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildShimmerContainer(
+                            width: double.infinity,
+                            height: 80,
+                            borderRadius: screenWidth * 0.04,
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildShimmerCalendar(),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildShimmerContainer(
+                            width: double.infinity,
+                            height: 60,
+                            borderRadius: screenWidth * 0.03,
+                          ),
+                        ],
+                      ),
+                    )
+                    : SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.all(screenWidth * 0.04),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Header Section with Information
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.lightGreen.withOpacity(0.1),
+                                  AppColors.neutralBeige.withOpacity(0.3),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.04,
+                              ),
+                              border: Border.all(
+                                color: AppColors.lightGreen.withOpacity(0.3),
+                                width: 1,
+                              ),
                             ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.2,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.info_outline,
+                                    color: AppColors.darkGreen,
+                                    size: 24,
+                                  ),
+                                ),
+                                SizedBox(width: screenWidth * 0.03),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Manage Your Availability',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontFamily: 'Outfit-Bold',
+                                          color: AppColors.darkGreen,
+                                        ),
+                                      ),
+                                      SizedBox(height: 4),
+                                      Text(
+                                        'Select dates when you\'re unavailable for plant sitting appointments',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Regular',
+                                          color: AppColors.darkGray,
+                                          height: 1.3,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          SizedBox(height: screenHeight * 0.02),
+
+                          // Calendar Section
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.04,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.08),
+                                  blurRadius: 20,
+                                  offset: Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.04,
+                              ),
+                              child: SizedBox(
+                                height:
+                                    screenHeight *
+                                    0.6, // Fixed height for calendar
+                                child: TableCalendar(
+                                  firstDay: DateTime.now(),
+                                  lastDay: DateTime.utc(2030, 12, 31),
+                                  availableCalendarFormats: const {
+                                    CalendarFormat.month: 'Month',
+                                  },
+                                  enabledDayPredicate: (day) {
+                                    return day.isAfter(
+                                      DateTime.now().subtract(
+                                        const Duration(days: 1),
+                                      ),
+                                    );
+                                  },
+                                  shouldFillViewport: false,
+                                  headerStyle: HeaderStyle(
+                                    titleCentered: true,
+                                    formatButtonVisible: false,
+                                    leftChevronIcon: Container(
+                                      padding: EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.lightGreen.withOpacity(
+                                          0.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Icon(
+                                        Icons.chevron_left,
+                                        color: AppColors.darkGreen,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    rightChevronIcon: Container(
+                                      padding: EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.lightGreen.withOpacity(
+                                          0.1,
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Icon(
+                                        Icons.chevron_right,
+                                        color: AppColors.darkGreen,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    titleTextStyle: TextStyle(
+                                      fontSize: 18,
+                                      fontFamily: 'Unbounded-Bold',
+                                      color: AppColors.darkGreen,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.neutralBeige.withOpacity(
+                                        0.3,
+                                      ),
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: AppColors.lightGreen
+                                              .withOpacity(0.2),
+                                          width: 1,
+                                        ),
+                                      ),
+                                    ),
+                                    headerPadding: EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                  ),
+                                  daysOfWeekStyle: DaysOfWeekStyle(
+                                    weekdayStyle: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.darkGreen,
+                                    ),
+                                    weekendStyle: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.gray,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.neutralBeige.withOpacity(
+                                        0.2,
+                                      ),
+                                    ),
+                                  ),
+                                  focusedDay: _focusedDay,
+                                  selectedDayPredicate:
+                                      (day) => _unavailableDates.any(
+                                        (d) => _isSameDay(d, day),
+                                      ),
+                                  onDaySelected: (selectedDay, focusedDay) {
+                                    if (_unavailableDates.any(
+                                      (d) => _isSameDay(d, selectedDay),
+                                    )) {
+                                      _showConfirmationDialog(
+                                        'delete',
+                                        selectedDay,
+                                      );
+                                    } else {
+                                      _showConfirmationDialog(
+                                        'select',
+                                        selectedDay,
+                                      );
+                                    }
+                                  },
+                                  calendarStyle: CalendarStyle(
+                                    isTodayHighlighted: true,
+                                    outsideDaysVisible: false,
+                                    defaultTextStyle: TextStyle(
+                                      color: AppColors.darkGreen,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                    weekendTextStyle: TextStyle(
+                                      color: AppColors.gray,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                    selectedTextStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Bold',
+                                    ),
+                                    todayTextStyle: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Bold',
+                                    ),
+                                    selectedDecoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.coral,
+                                          AppColors.coral.withOpacity(0.8),
+                                        ],
+                                      ),
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.coral.withOpacity(
+                                            0.3,
+                                          ),
+                                          blurRadius: 8,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    todayDecoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          AppColors.lightGreen,
+                                          AppColors.lightGreen.withOpacity(0.8),
+                                        ],
+                                      ),
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: AppColors.lightGreen
+                                              .withOpacity(0.3),
+                                          blurRadius: 8,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    markerDecoration: BoxDecoration(
+                                      color: AppColors.coral,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    tablePadding: EdgeInsets.all(16),
+                                    cellMargin: EdgeInsets.all(4),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(height: screenHeight * 0.02),
+
+                          // Legend Section
+                          Container(
+                            padding: EdgeInsets.all(screenWidth * 0.04),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(
                                 screenWidth * 0.03,
                               ),
                               border: Border.all(
-                                color: AppColors.coral.withOpacity(0.3),
+                                color: AppColors.lightGreen.withOpacity(0.2),
                                 width: 1,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: Offset(0, 2),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                _buildLegendItem(
+                                  icon: Icons.today,
+                                  color: AppColors.lightGreen,
+                                  label: 'Today',
+                                ),
+                                _buildLegendItem(
+                                  icon: Icons.event_busy,
+                                  color: AppColors.coral,
+                                  label: 'Unavailable',
+                                ),
+                                _buildLegendItem(
+                                  icon: Icons.event_available,
+                                  color: AppColors.darkGreen,
+                                  label: 'Available',
                                 ),
                               ],
                             ),
-                            child: ListTile(
-                              contentPadding: EdgeInsets.symmetric(
-                                horizontal: screenWidth * 0.04,
-                                vertical: screenHeight * 0.005,
-                              ),
-                              leading: Container(
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: AppColors.coral.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Icon(
-                                  Icons.event_busy,
-                                  color: AppColors.coral,
-                                  size: 20,
-                                ),
-                              ),
-                              title: Text(
-                                '${date.day}/${date.month}/${date.year}',
+                          ),
+
+                          SizedBox(height: screenHeight * 0.02),
+
+                          // Unavailable Dates List Header
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Unavailable Dates (${_unavailableDates.length})',
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 18,
+                                  fontFamily: 'Outfit-Bold',
                                   color: AppColors.darkGreen,
                                 ),
                               ),
-                              subtitle: Text(
-                                _getDateDescription(date),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontFamily: 'Outfit-Regular',
-                                  color: AppColors.gray,
-                                ),
-                              ),
-                              trailing: IconButton(
-                                icon: Container(
-                                  padding: EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.coral.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Icon(
-                                    Icons.delete_outline,
+                              if (_unavailableDates.isNotEmpty)
+                                TextButton.icon(
+                                  onPressed: () async {
+                                    try {
+                                      // Delete each date from backend
+                                      for (final date in List<DateTime>.from(
+                                        _unavailableDates,
+                                      )) {
+                                        final id = _unavailabilityIds[date];
+                                        if (id != null) {
+                                          await _unavailabilityService
+                                              .deleteUnavailableDate(id);
+                                        }
+                                      }
+                                    } catch (e) {
+                                      print(
+                                        'Failed to clear unavailable dates: $e',
+                                      );
+                                    } finally {
+                                      setState(() {
+                                        _unavailableDates.clear();
+                                        _unavailabilityIds.clear();
+                                      });
+                                    }
+                                  },
+                                  icon: Icon(
+                                    Icons.clear_all,
                                     color: AppColors.coral,
                                     size: 18,
                                   ),
+                                  label: Text(
+                                    'Clear All',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.coral,
+                                    ),
+                                  ),
                                 ),
-                                onPressed: () {
-                                  _showConfirmationDialog('delete', date);
-                                },
+                            ],
+                          ),
+
+                          SizedBox(height: screenHeight * 0.01),
+
+                          // Unavailable Dates List
+                          _unavailableDates.isEmpty
+                              ? Container(
+                                height: screenHeight * 0.25,
+                                child: _buildEmptyState(
+                                  screenWidth,
+                                  screenHeight,
+                                ),
+                              )
+                              : Column(
+                                children: () {
+                                  final sortedDates =
+                                      _unavailableDates.toList()
+                                        ..sort((a, b) => a.compareTo(b));
+                                  return sortedDates.map((date) {
+                                    return AnimatedContainer(
+                                      duration: Duration(milliseconds: 300),
+                                      margin: EdgeInsets.only(
+                                        bottom: screenHeight * 0.01,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(
+                                          screenWidth * 0.03,
+                                        ),
+                                        border: Border.all(
+                                          color: AppColors.coral.withOpacity(
+                                            0.3,
+                                          ),
+                                          width: 1,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(
+                                              0.05,
+                                            ),
+                                            blurRadius: 8,
+                                            offset: Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: ListTile(
+                                        contentPadding: EdgeInsets.symmetric(
+                                          horizontal: screenWidth * 0.04,
+                                          vertical: screenHeight * 0.005,
+                                        ),
+                                        leading: Container(
+                                          padding: EdgeInsets.all(8),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.coral.withOpacity(
+                                              0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.event_busy,
+                                            color: AppColors.coral,
+                                            size: 20,
+                                          ),
+                                        ),
+                                        title: Text(
+                                          '${date.day}/${date.month}/${date.year}',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontFamily: 'Outfit-Medium',
+                                            color: AppColors.darkGreen,
+                                          ),
+                                        ),
+                                        subtitle: Text(
+                                          _getDateDescription(date),
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit-Regular',
+                                            color: AppColors.gray,
+                                          ),
+                                        ),
+                                        trailing: IconButton(
+                                          icon: Container(
+                                            padding: EdgeInsets.all(6),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.coral
+                                                  .withOpacity(0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Icon(
+                                              Icons.delete_outline,
+                                              color: AppColors.coral,
+                                              size: 18,
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            _showConfirmationDialog(
+                                              'delete',
+                                              date,
+                                            );
+                                          },
+                                        ),
+                                      ),
+                                    );
+                                  }).toList();
+                                }(),
                               ),
-                            ),
-                          );
-                        }).toList();
-                      }(),
+                        ],
+                      ),
                     ),
-              ],
-            ),
           ),
         ),
       ),
@@ -779,6 +1154,223 @@ class _AvailabilityState extends State<Availability>
     } else {
       final months = (difference / 30).ceil();
       return 'In $months month${months > 1 ? 's' : ''}';
+    }
+  }
+
+  // Shimmer Loading Widgets
+  Widget _buildShimmerContainer({
+    required double width,
+    required double height,
+    double borderRadius = 8.0,
+  }) {
+    return AnimatedBuilder(
+      animation: _shimmerAnimation,
+      builder: (context, child) {
+        return Container(
+          width: width,
+          height: height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(borderRadius),
+            gradient: LinearGradient(
+              begin: Alignment(-1.0, 0.0),
+              end: Alignment(1.0, 0.0),
+              colors: [
+                AppColors.neutralBeige.withOpacity(0.3),
+                AppColors.neutralBeige.withOpacity(0.6),
+                AppColors.neutralBeige.withOpacity(0.3),
+              ],
+              stops: [0.0, 0.5, 1.0],
+              transform: GradientRotation(_shimmerAnimation.value),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildShimmerCalendar() {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // Calendar header shimmer
+          _buildShimmerContainer(width: double.infinity, height: 50),
+          SizedBox(height: 16),
+          // Calendar days shimmer
+          GridView.builder(
+            shrinkWrap: true,
+            physics: NeverScrollableScrollPhysics(),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              childAspectRatio: 1,
+            ),
+            itemCount: 35,
+            itemBuilder: (context, index) {
+              return Container(
+                margin: EdgeInsets.all(2),
+                child: _buildShimmerContainer(
+                  width: 40,
+                  height: 40,
+                  borderRadius: 20,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildErrorState() {
+    return FadeTransition(
+      opacity: _errorAnimation,
+      child: Container(
+        padding: EdgeInsets.all(24),
+        margin: EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.coral.withOpacity(0.3), width: 1),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                color: AppColors.coral.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline,
+                size: 40,
+                color: AppColors.coral,
+              ),
+            ),
+            SizedBox(height: 16),
+            Text(
+              'Something went wrong',
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 8),
+            Text(
+              _errorMessage ?? 'Unable to load calendar data',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-Regular',
+                color: AppColors.gray,
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: () {
+                _clearErrorState();
+                _loadUnavailableDates();
+              },
+              icon: Icon(Icons.refresh, size: 20),
+              label: Text(
+                'Try Again',
+                style: TextStyle(fontSize: 16, fontFamily: 'Outfit-Medium'),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.lightGreen,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadUnavailableDates() async {
+    if (!mounted) return;
+
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+      _errorMessage = null;
+    });
+
+    // Start shimmer animation for loading state
+    if (_isInitialLoading) {
+      _shimmerController.repeat();
+    }
+
+    try {
+      final list = await _unavailabilityService.fetchUnavailableDates();
+      final Set<DateTime> dates = {};
+      final Map<DateTime, String> ids = {};
+
+      for (final item in list) {
+        if (item['date'] == null) continue;
+        try {
+          final DateTime date = DateTime.parse(item['date']).toLocal();
+          final String id =
+              item['_id']?.toString() ?? item['id']?.toString() ?? '';
+          final normalizedDate = DateTime(date.year, date.month, date.day);
+          dates.add(normalizedDate);
+          ids[normalizedDate] = id;
+        } catch (dateParseError) {
+          // Skip invalid date entries
+          continue;
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          _unavailableDates
+            ..clear()
+            ..addAll(dates);
+          _unavailabilityIds
+            ..clear()
+            ..addAll(ids);
+          _isLoading = false;
+          _isInitialLoading = false;
+          _hasError = false;
+          _errorMessage = null;
+        });
+
+        // Stop shimmer animation
+        _shimmerController.stop();
+        _shimmerController.reset();
+      }
+    } catch (e) {
+      if (mounted) {
+        final errorMessage =
+            e.toString().contains('SocketException')
+                ? 'No internet connection. Please check your network and try again.'
+                : e.toString().contains('TimeoutException')
+                ? 'Request timed out. Please try again.'
+                : 'Failed to load calendar data. Please try again.';
+
+        _setErrorState(errorMessage);
+        _shimmerController.stop();
+        _shimmerController.reset();
+      }
     }
   }
 }

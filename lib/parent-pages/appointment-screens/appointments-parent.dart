@@ -17,6 +17,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-appointments.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/widgets/appointment_flow_info_sheet.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -148,14 +149,34 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
 
               const SizedBox(height: 32),
 
-              Text(
-                'Appointment Status',
-                style: TextStyle(
-                  color: AppColors.darkGreen,
-                  fontSize: 20,
-                  fontFamily: 'Outfit-SemiBold',
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                children: [
+                  Text(
+                    'Appointment Status',
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 20,
+                      fontFamily: 'Outfit-SemiBold',
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => AppointmentFlowInfoSheet.show(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.info_outline_rounded,
+                        size: 20,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               const SizedBox(height: 16),

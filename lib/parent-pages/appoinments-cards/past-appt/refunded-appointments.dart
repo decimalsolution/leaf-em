@@ -109,7 +109,10 @@ class _RefundedAppointmentsState extends State<RefundedAppointments> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => Bookappointment(),
+                              builder:
+                                  (context) => Bookappointment(
+                                    sitterId: appointment['plant_sitter_id'],
+                                  ),
                             ),
                           );
                         },

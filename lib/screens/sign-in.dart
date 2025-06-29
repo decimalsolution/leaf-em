@@ -16,13 +16,14 @@ import 'package:leaf_em/utils/validators.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
-import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/models/user.dart' as userModel;
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'dart:io' show Platform;
 import 'package:leaf_em/utils/auth_navigator.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -92,7 +93,7 @@ class _SignInState extends State<SignIn> {
     if (!mounted) return;
     if (result['success'] == true) {
       final userJson = result['data']['user'] ?? result['data'];
-      final user = User.fromJson(userJson);
+      final user = userModel.User.fromJson(userJson);
       context.read<UserBloc>().add(SetUser(user));
 
       // Save tokens
@@ -121,18 +122,45 @@ class _SignInState extends State<SignIn> {
   Future<void> _handleGoogleSignIn() async {
     setState(() => _isLoading = true);
     try {
+      final loggedIn = await GoogleSignIn().isSignedIn();
+      if (loggedIn) {
+        await GoogleSignIn().signOut();
+      }
       final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
       final googleAuth = await googleUser?.authentication;
+      print("googleAuth: ${googleAuth?.accessToken}");
       final idToken = googleAuth?.idToken;
+      print("idToken: $idToken");
 
-      if (googleUser == null || idToken == null) {
+      UserCredential? userCredential;
+
+      if (Platform.isAndroid) {
+        final credential = GoogleAuthProvider.credential(
+          accessToken: googleAuth?.accessToken,
+          idToken: idToken,
+        );
+
+        userCredential = await FirebaseAuth.instance.signInWithCredential(
+          credential,
+        );
+      }
+
+      if ((googleUser == null || idToken == null) && Platform.isIOS) {
         // User cancelled or token unavailable
         setState(() => _isLoading = false);
         return;
       }
 
       final authService = AuthService();
-      final result = await authService.loginWithSocial(idToken, 'google');
+      final result = await authService.loginWithSocial(
+        idToken ?? '',
+        'google',
+        Platform.isIOS,
+        email: userCredential?.user?.email,
+        firstName: userCredential?.additionalUserInfo?.profile?['given_name'],
+        lastName: userCredential?.additionalUserInfo?.profile?['family_name'],
+        idToken: userCredential?.additionalUserInfo?.profile?['id'],
+      );
 
       setState(() => _isLoading = false);
 
@@ -140,7 +168,7 @@ class _SignInState extends State<SignIn> {
 
       if (result['success'] == true) {
         final userJson = result['data']['user'] ?? result['data'];
-        final user = User.fromJson(userJson);
+        final user = userModel.User.fromJson(userJson);
         context.read<UserBloc>().add(SetUser(user));
 
         final accessToken = result['data']['accessToken'];
@@ -176,15 +204,20 @@ class _SignInState extends State<SignIn> {
   Future<void> _handleFacebookSignIn() async {
     setState(() => _isLoading = true);
     try {
-      final LoginResult fbResult = await FacebookAuth.instance.login();
+      final LoginResult fbResult = await FacebookAuth.instance.login(
+        permissions: ['email', 'public_profile'],
+      );
 
       if (fbResult.status == LoginStatus.success) {
         final AccessToken fbToken = fbResult.accessToken!;
+
+        print("fbToken: ${fbToken.tokenString}");
 
         final authService = AuthService();
         final result = await authService.loginWithSocial(
           fbToken.tokenString,
           'facebook',
+          Platform.isIOS,
         );
 
         setState(() => _isLoading = false);
@@ -193,7 +226,7 @@ class _SignInState extends State<SignIn> {
 
         if (result['success'] == true) {
           final userJson = result['data']['user'] ?? result['data'];
-          final user = User.fromJson(userJson);
+          final user = userModel.User.fromJson(userJson);
           context.read<UserBloc>().add(SetUser(user));
 
           final accessToken = result['data']['accessToken'];
@@ -263,6 +296,7 @@ class _SignInState extends State<SignIn> {
       final result = await authService.loginWithSocial(
         idToken,
         'apple',
+        Platform.isIOS,
         firstName: credential.givenName,
         lastName: credential.familyName,
       );
@@ -273,7 +307,7 @@ class _SignInState extends State<SignIn> {
 
       if (result['success'] == true) {
         final userJson = result['data']['user'] ?? result['data'];
-        final user = User.fromJson(userJson);
+        final user = userModel.User.fromJson(userJson);
         context.read<UserBloc>().add(SetUser(user));
 
         final accessToken = result['data']['accessToken'];
@@ -309,70 +343,180 @@ class _SignInState extends State<SignIn> {
   void _showSuccessDialog() {
     showDialog(
       context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.6),
       builder: (BuildContext context) {
         final double screenWidth = MediaQuery.of(context).size.width;
         final double screenHeight = MediaQuery.of(context).size.height;
-        return AlertDialog(
-          contentPadding: EdgeInsets.all(screenWidth * 0.03),
+        return Dialog(
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
+            borderRadius: BorderRadius.circular(24),
           ),
-          backgroundColor: Colors.white,
-          title: Column(
-            children: [
-              Icon(
-                Icons.check_circle,
-                color: Colors.green,
-                size: screenWidth * 0.135,
-              ),
-              SizedBox(height: screenHeight * 0.01),
-              Text(
-                "Success",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 20,
-                  fontFamily: 'Unbounded-Medium',
+          elevation: 16,
+          backgroundColor: Colors.transparent,
+          child: Container(
+            width: screenWidth * 0.9,
+            constraints: BoxConstraints(maxWidth: 400),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
                 ),
-              ),
-            ],
-          ),
-          content: Text(
-            "You've successfully logged in. Now you will Complete your profile. After that you can use the app.",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 14,
-              fontFamily: 'Outfit-Regular',
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Success header with gradient background
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: screenHeight * 0.03),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.mediumGreen, AppColors.lightGreen],
+                    ),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(24),
+                      topRight: Radius.circular(24),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      // Success icon with layered design
+                      Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(35),
+                        ),
+                        child: Container(
+                          margin: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(27),
+                          ),
+                          child: Icon(
+                            Icons.check_rounded,
+                            color: AppColors.mediumGreen,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.015),
+                      Text(
+                        'Login Successful!',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontFamily: 'Unbounded-Bold',
+                          color: Colors.white,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Content section
+                Padding(
+                  padding: EdgeInsets.all(screenWidth * 0.06),
+                  child: Column(
+                    children: [
+                      // Welcome illustration
+                      Container(
+                        width: screenWidth * 0.2,
+                        height: screenWidth * 0.2,
+                        decoration: BoxDecoration(
+                          color: AppColors.cream,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 8,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            'assets/icons/leaf-circle.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: screenHeight * 0.02),
+
+                      // Success message
+                      Text(
+                        'Welcome to Leaf\'Em!',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit-Bold',
+                          color: AppColors.darkGreen,
+                          height: 1.3,
+                        ),
+                      ),
+
+                      SizedBox(height: screenHeight * 0.01),
+
+                      // Description
+                      Text(
+                        'You\'ve successfully logged in. Complete your profile to start using the app.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontFamily: 'Outfit-Regular',
+                          color: AppColors.darkGray,
+                          height: 1.4,
+                        ),
+                      ),
+
+                      SizedBox(height: screenHeight * 0.03),
+
+                      // Action button
+                      Container(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.mediumGreen,
+                            foregroundColor: Colors.white,
+                            elevation: 2,
+                            shadowColor: AppColors.mediumGreen.withOpacity(0.3),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            padding: EdgeInsets.symmetric(
+                              vertical: screenHeight * 0.018,
+                            ),
+                          ),
+                          child: Text(
+                            'Continue',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-          actions: [
-            Center(
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryButton,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.0),
-                  ),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.1,
-                    vertical: screenHeight * 0.015,
-                  ),
-                ),
-                child: Text(
-                  'OK',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Regular',
-                  ),
-                ),
-              ),
-            ),
-          ],
         );
       },
     );

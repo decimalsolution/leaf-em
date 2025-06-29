@@ -126,7 +126,9 @@ class _SitterRefundedAppointmentState extends State<SitterRefundedAppointment> {
                         context,
                         MaterialPageRoute(
                           builder: (context) {
-                            return Bookappointment();
+                            return Bookappointment(
+                              sitterId: appointment['plant_sitter_id'],
+                            );
                           },
                         ),
                       );

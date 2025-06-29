@@ -26,7 +26,10 @@ class DisputeCard extends StatelessWidget {
     final response = DisputeUtils.getDisputeField(dispute, 'response');
     final imagesCount = DisputeUtils.getImagesCount(dispute);
 
-    final isAgainstMe = userId == dispute['against']['id'];
+    final againstId =
+        dispute['against']?['id']?.toString() ??
+        dispute['against']?['_id']?.toString();
+    final isAgainstMe = userId == againstId;
 
     return Container(
       margin: EdgeInsets.only(bottom: screenHeight * 0.015),
@@ -146,7 +149,10 @@ class DisputeCard extends StatelessWidget {
   }
 
   Widget _buildQuickInfo(int imagesCount) {
-    final isAgainstMe = userId == dispute['against']['id'];
+    final againstId =
+        dispute['against']?['id']?.toString() ??
+        dispute['against']?['_id']?.toString();
+    final isAgainstMe = userId == againstId;
     return Row(
       children: [
         Icon(
@@ -238,7 +244,10 @@ class DisputeCard extends StatelessWidget {
   }
 
   Widget _buildActionButtons(String status, String response) {
-    final isAgainstMe = userId == dispute['against']['id'];
+    final againstId =
+        dispute['against']?['id']?.toString() ??
+        dispute['against']?['_id']?.toString();
+    final isAgainstMe = userId == againstId;
 
     return Row(
       children: [

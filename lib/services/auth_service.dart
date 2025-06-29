@@ -478,15 +478,21 @@ class AuthService {
 
   Future<Map<String, dynamic>> loginWithSocial(
     String token,
-    String platform, {
+    String platform,
+    bool isIOS, {
     String? firstName,
     String? lastName,
+    String? email,
+    String? idToken,
   }) async {
     final data = {
       'token': token,
       'platform': platform,
       if (firstName != null && firstName.isNotEmpty) 'first_name': firstName,
       if (lastName != null && lastName.isNotEmpty) 'last_name': lastName,
+      if (email != null && email.isNotEmpty) 'email': email,
+      if (idToken != null && idToken.isNotEmpty) 'id_token': idToken,
+      'is_ios': isIOS,
     };
 
     try {

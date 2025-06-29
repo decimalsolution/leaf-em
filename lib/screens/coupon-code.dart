@@ -54,6 +54,7 @@ class _CouponCodeState extends State<CouponCode> {
     final double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
         titleSpacing: -15,
         automaticallyImplyLeading: false,
@@ -74,84 +75,159 @@ class _CouponCodeState extends State<CouponCode> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
+        elevation: 2,
       ),
       body:
           isLoading
-              ? Center(child: CircularProgressIndicator())
+              ? Center(
+                child: CircularProgressIndicator(color: AppColors.darkGreen),
+              )
               : ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
+                padding: EdgeInsets.all(screenWidth * 0.04),
                 itemCount: coupons.length,
                 itemBuilder: (context, index) {
                   final coupon = coupons[index];
-                  return TicketClipper(
-                    clipper: TicketRoundedEdgeClipper(
-                      edge: Edge.horizontal,
-                      position: 55,
-                      radius: 30,
+                  return Container(
+                    margin: EdgeInsets.only(bottom: screenHeight * 0.02),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.sage.withOpacity(0.1),
+                          blurRadius: 8,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: ClipRRect(
-                      child: Card(
-                        color: AppColors.neutralBeige,
-                        margin: EdgeInsets.only(bottom: screenHeight * 0.015),
-                        child: Padding(
-                          padding: EdgeInsets.all(screenWidth * 0.05),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              Text(
-                                coupon['code']!,
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: AppColors.darkGreen,
-                                ),
+                    child: TicketClipper(
+                      clipper: TicketRoundedEdgeClipper(
+                        edge: Edge.horizontal,
+                        position: 55,
+                        radius: 30,
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Card(
+                          color: Colors.white,
+                          elevation: 0,
+                          margin: EdgeInsets.zero,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.white,
+                                  AppColors.green.withOpacity(0.3),
+                                ],
                               ),
-                              SizedBox(width: screenWidth * 0.05),
-                              Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: List.generate(7, (index) {
-                                  return Container(
-                                    width: screenWidth * 0.005,
-                                    height: screenHeight * 0.005,
-                                    margin: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.002,
-                                    ),
-                                    color: Colors.grey,
-                                  );
-                                }),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.08,
+                                vertical: screenHeight * 0.02,
                               ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
                                 children: [
-                                  Text(
-                                    coupon['percentage']!,
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: AppColors.darkGreen,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: screenWidth * 0.03,
+                                      vertical: screenHeight * 0.01,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkGreen.withOpacity(
+                                        0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: AppColors.darkGreen,
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      coupon['code']!,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Bold',
+                                        color: AppColors.darkGreen,
+                                        letterSpacing: 1.2,
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    coupon['description']!,
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      color: Colors.black,
-                                      fontFamily: 'Outfit-Medium',
-                                    ),
+                                  SizedBox(width: screenWidth * 0.03),
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: List.generate(7, (index) {
+                                      return Container(
+                                        width: screenWidth * 0.008,
+                                        height: screenHeight * 0.008,
+                                        margin: EdgeInsets.symmetric(
+                                          vertical: screenHeight * 0.002,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.sage,
+                                          shape: BoxShape.circle,
+                                        ),
+                                      );
+                                    }),
                                   ),
-                                  SizedBox(height: screenHeight * 0.005),
-                                  Text(
-                                    coupon['validity']!,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.black45,
-                                      fontFamily: 'Outfit-Medium',
+                                  SizedBox(width: screenWidth * 0.03),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          coupon['percentage']!,
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontFamily: 'Outfit-Bold',
+                                            color: AppColors.coral,
+                                          ),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        SizedBox(height: screenHeight * 0.005),
+                                        Text(
+                                          coupon['description']!,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: AppColors.neutralGray,
+                                            fontFamily: 'Outfit-Medium',
+                                          ),
+                                        ),
+                                        SizedBox(height: screenHeight * 0.01),
+                                        Container(
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: screenWidth * 0.02,
+                                            vertical: screenHeight * 0.005,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.beige.withOpacity(
+                                              0.3,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              6,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            coupon['validity']!,
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: AppColors.gray,
+                                              fontFamily: 'Outfit-Medium',
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

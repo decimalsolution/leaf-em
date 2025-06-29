@@ -200,4 +200,74 @@ class DisputeService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Submits a response to a dispute
+  /// First uploads images and then submits the response with image IDs
+  Future<Map<String, dynamic>> submitDisputeResponse({
+    required String disputeId,
+    required String response,
+    required List<String> imagePaths,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+
+    try {
+      List<String> imageIds = [];
+
+      // Upload images first if any are provided
+      if (imagePaths.isNotEmpty) {
+        // Convert image paths to File objects
+        final files = imagePaths.map((path) => File(path)).toList();
+
+        // Upload files using FileService
+        final uploadResult = await _fileService.uploadFiles(files);
+
+        if (uploadResult['success'] != true) {
+          return {
+            'success': false,
+            'message': uploadResult['message'] ?? 'Failed to upload images',
+          };
+        }
+
+        // Extract image IDs from upload response
+        final List<dynamic> uploadedFiles =
+            uploadResult['data'] as List<dynamic>;
+        imageIds = uploadedFiles.map((file) => file['id'].toString()).toList();
+      }
+
+      // Submit response with image IDs
+      final responseData = await _dio.post(
+        '$apiBaseUrl/disputes/$disputeId/response',
+        data: {
+          'response': response,
+          if (imageIds.isNotEmpty) 'images': imageIds,
+        },
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+
+      if (responseData.statusCode == 200 || responseData.statusCode == 201) {
+        return {
+          'success': true,
+          'data': responseData.data['data'] ?? responseData.data,
+          'message':
+              responseData.data['message'] ?? 'Response submitted successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              responseData.data['message'] ?? 'Failed to submit response',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error: ${e.toString()}'};
+    }
+  }
 }

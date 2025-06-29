@@ -58,6 +58,7 @@ dependencies:
   device_info_plus: ^11.5.0
   flutter_sticky_header: ^0.8.0
   objectid: ^4.0.1
+  firebase_auth: ^5.6.0
 
 dev_dependencies:
   flutter_test:

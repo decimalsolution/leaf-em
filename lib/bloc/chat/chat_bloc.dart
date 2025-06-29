@@ -561,7 +561,15 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   void _onClearChatList(ClearChatList event, Emitter<ChatState> emit) {
+    // Reset state to initial so UI can rebuild accordingly
     emit(ChatInitial());
+
+    // Ensure any existing socket connection is closed
+    _socketService.disconnect();
+
+    // Allow socket listener to be re-initialized after clearing chats (e.g. when switching roles)
+    _socketListenerInitialized = false;
+    _currentUserId = null;
   }
 
   void _onChatMessageDeleted(

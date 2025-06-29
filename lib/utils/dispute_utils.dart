@@ -50,6 +50,8 @@ class DisputeUtils {
         if (against is Map) {
           return against['fullName']?.toString() ??
               '${against['firstName'] ?? ''} ${against['lastName'] ?? ''}'
+                  .trim() ??
+              '${against['first_name'] ?? ''} ${against['last_name'] ?? ''}'
                   .trim();
         }
         return defaultValue;
@@ -59,6 +61,8 @@ class DisputeUtils {
         if (against is Map) {
           return against['fullName']?.toString() ??
               '${against['firstName'] ?? ''} ${against['lastName'] ?? ''}'
+                  .trim() ??
+              '${against['first_name'] ?? ''} ${against['last_name'] ?? ''}'
                   .trim();
         }
         return defaultValue;
@@ -68,6 +72,8 @@ class DisputeUtils {
         if (raisedBy is Map) {
           return raisedBy['fullName']?.toString() ??
               '${raisedBy['firstName'] ?? ''} ${raisedBy['lastName'] ?? ''}'
+                  .trim() ??
+              '${raisedBy['first_name'] ?? ''} ${raisedBy['last_name'] ?? ''}'
                   .trim();
         }
         return defaultValue;
@@ -76,6 +82,8 @@ class DisputeUtils {
         if (raisedBy is Map) {
           return raisedBy['fullName']?.toString() ??
               '${raisedBy['firstName'] ?? ''} ${raisedBy['lastName'] ?? ''}'
+                  .trim() ??
+              '${raisedBy['first_name'] ?? ''} ${raisedBy['last_name'] ?? ''}'
                   .trim();
         }
         return defaultValue;

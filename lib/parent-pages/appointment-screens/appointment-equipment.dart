@@ -988,8 +988,11 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment>
                       color: Colors.transparent,
                       child: InkWell(
                         onTap:
-                            () =>
-                                _toggleEquipmentSelection(equipmentItem['key']),
+                            isCustom
+                                ? null
+                                : () => _toggleEquipmentSelection(
+                                  equipmentItem['key'],
+                                ),
                         borderRadius: BorderRadius.circular(12),
                         child: Padding(
                           padding: EdgeInsets.all(screenWidth * 0.03),

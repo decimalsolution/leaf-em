@@ -39,6 +39,7 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
     );
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
+
       setState(() {
         completedAppointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
@@ -96,6 +97,8 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                   final appointment = completedAppointments[index];
                   final status = appointment['status'] ?? 'completed';
                   final popupController = CustomPopupMenuController();
+
+                  print("appointment: $appointment");
 
                   return AppointmentCardWidget(
                     appointment: appointment,
@@ -214,7 +217,12 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
                     onSecondaryButtonPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (_) => Bookappointment()),
+                        MaterialPageRoute(
+                          builder:
+                              (_) => Bookappointment(
+                                sitterId: appointment['plant_sitter_id'],
+                              ),
+                        ),
                       );
                     },
                   );

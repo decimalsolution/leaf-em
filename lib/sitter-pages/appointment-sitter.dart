@@ -17,6 +17,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-rescheduled.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/widgets/appointment_flow_info_sheet_sitter.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -28,6 +29,7 @@ class AppointmentSitter extends StatefulWidget {
 class _AppointmentSitterState extends State<AppointmentSitter> {
   Map<String, dynamic> _stats = {};
   bool _isLoading = true;
+  bool _showAllStatuses = true;
 
   @override
   void initState() {
@@ -127,16 +129,47 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
 
                       const SizedBox(height: 32),
 
-                      Text(
-                        'Appointment Status',
-                        style: TextStyle(
-                          color: AppColors.darkGreen,
-                          fontSize: 20,
-                          fontFamily: 'Outfit-SemiBold',
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            'Appointment Status',
+                            style: TextStyle(
+                              color: AppColors.darkGreen,
+                              fontSize: 20,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          GestureDetector(
+                            onTap:
+                                () => AppointmentFlowInfoSheetSitter.show(
+                                  context,
+                                ),
+                            child: Container(
+                              padding: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkGreen.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(
+                                Icons.info_outline_rounded,
+                                size: 20,
+                                color: AppColors.darkGreen,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
 
+                      // TODO: Revisit this
+                      // const SizedBox(height: 12),
+
+                      // // Compact Toggle Switch
+                      // Align(
+                      //   alignment: Alignment.centerLeft,
+                      //   child: _buildCompactToggle(),
+                      // ),
                       const SizedBox(height: 16),
 
                       // Appointment Status Grid
@@ -229,8 +262,55 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
     );
   }
 
+  Widget _buildCompactToggle() {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _showAllStatuses = !_showAllStatuses;
+        });
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            !_showAllStatuses ? Icons.filter_alt : Icons.filter_alt_outlined,
+            size: 16,
+            color: !_showAllStatuses ? AppColors.darkGreen : AppColors.gray,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Show active only',
+            style: TextStyle(
+              color: !_showAllStatuses ? AppColors.darkGreen : AppColors.gray,
+              fontSize: 12,
+              fontFamily: 'Outfit-Regular',
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Transform.scale(
+            scale: 0.8,
+            child: Switch(
+              value: !_showAllStatuses,
+              onChanged: (value) {
+                setState(() {
+                  _showAllStatuses = !value;
+                });
+              },
+              activeColor: AppColors.darkGreen,
+              inactiveThumbColor: AppColors.gray.withOpacity(0.7),
+              inactiveTrackColor: AppColors.gray.withOpacity(0.2),
+              activeTrackColor: AppColors.darkGreen.withOpacity(0.3),
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildAppointmentGrid(BuildContext context) {
-    final List<AppointmentCardData> appointments = [
+    final List<AppointmentCardData> allAppointments = [
       AppointmentCardData(
         title: 'Requested',
         subtitle: 'New requests',
@@ -415,20 +495,53 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
       ),
     ];
 
+    // Filter appointments based on toggle state
+    List<AppointmentCardData> appointmentsToShow;
+    if (_showAllStatuses) {
+      appointmentsToShow = allAppointments;
+    } else {
+      // Filter to show only those with count > 0
+      appointmentsToShow =
+          allAppointments.where((appointment) {
+            final count = int.tryParse(appointment.count) ?? 0;
+            return count > 0;
+          }).toList();
+
+      // Ensure minimum of 4 cards are shown
+      if (appointmentsToShow.length < 4) {
+        // Add cards with zero counts to reach minimum of 4
+        final zeroCountAppointments =
+            allAppointments.where((appointment) {
+              final count = int.tryParse(appointment.count) ?? 0;
+              return count == 0;
+            }).toList();
+
+        for (
+          int i = 0;
+          i < zeroCountAppointments.length && appointmentsToShow.length < 4;
+          i++
+        ) {
+          appointmentsToShow.add(zeroCountAppointments[i]);
+        }
+      }
+    }
+
     return Column(
       children: [
-        for (int i = 0; i < appointments.length; i += 2)
+        for (int i = 0; i < appointmentsToShow.length; i += 2)
           Padding(
             padding: EdgeInsets.only(
-              bottom: i + 2 < appointments.length ? 16 : 0,
+              bottom: i + 2 < appointmentsToShow.length ? 16 : 0,
             ),
             child: IntrinsicHeight(
               child: Row(
                 children: [
-                  Expanded(child: AppointmentCard(data: appointments[i])),
-                  if (i + 1 < appointments.length) ...[
+                  Expanded(child: AppointmentCard(data: appointmentsToShow[i])),
+                  if (i + 1 < appointmentsToShow.length) ...[
                     const SizedBox(width: 16),
-                    Expanded(child: AppointmentCard(data: appointments[i + 1])),
+                    Expanded(
+                      child: AppointmentCard(data: appointmentsToShow[i + 1]),
+                    ),
                   ] else
                     Expanded(
                       child: Container(),

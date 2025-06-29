@@ -165,4 +165,19 @@ class PaymentCardProvider extends ChangeNotifier {
 
     return result;
   }
+
+  Future<Map<String, dynamic>> setCardAsDefault(String cardId) async {
+    final cardService = CardService();
+    final result = await cardService.setCardAsDefault(cardId);
+
+    if (result['success'] == true) {
+      // Update local state to reflect the change
+      for (var card in _cards) {
+        card.isDefault = card.id == cardId;
+      }
+      notifyListeners();
+    }
+
+    return result;
+  }
 }

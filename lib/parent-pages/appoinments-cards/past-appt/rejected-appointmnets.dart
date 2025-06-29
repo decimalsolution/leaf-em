@@ -110,7 +110,10 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => Bookappointment(),
+                              builder:
+                                  (context) => Bookappointment(
+                                    sitterId: appointment['plant_sitter_id'],
+                                  ),
                             ),
                           );
                         },

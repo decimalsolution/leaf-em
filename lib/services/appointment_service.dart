@@ -715,4 +715,43 @@ class AppointmentService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Submits general feedback by sending a POST request to the review endpoint without appointment/reviewee IDs
+  Future<Map<String, dynamic>> submitFeedback({
+    required int rating,
+    required String review,
+    required String subject,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/reviews',
+        data: {'rating': rating, 'review': review, 'subject': subject},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ?? 'Feedback submitted successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to submit feedback',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

@@ -10,6 +10,8 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:path/path.dart' as path;
 import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class CheckOutScreen extends StatefulWidget {
   final String appointmentId;
@@ -1082,6 +1084,15 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                     });
 
                     try {
+                      // Get current location before check-out
+                      final position = await _getCurrentLocation();
+                      if (position == null) {
+                        setState(() {
+                          _isLoading = false;
+                        });
+                        return;
+                      }
+
                       // Upload images
                       final files = _images.map((img) => img.file).toList();
                       final uploadResult = await FileService().uploadFiles(
@@ -1121,12 +1132,14 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                               children: [
                                 Icon(Icons.check_circle, color: Colors.white),
                                 SizedBox(width: 8),
-                                Text(
-                                  'Check-Out Successful!',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: 'Outfit-SemiBold',
-                                    fontSize: 16,
+                                Expanded(
+                                  child: Text(
+                                    'Check-Out Successful at location: ${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontFamily: 'Outfit-SemiBold',
+                                      fontSize: 14,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -1136,6 +1149,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
+                            duration: Duration(seconds: 4),
                           ),
                         );
 
@@ -1165,6 +1179,86 @@ class _CheckOutScreenState extends State<CheckOutScreen>
         ),
       ),
     );
+  }
+
+  // Add this method to handle location permissions and get current location
+  Future<Position?> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Test if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Location services are disabled. Please enable location services.',
+          ),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return null;
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Location permissions are denied. Please grant location access.',
+            ),
+            backgroundColor: AppColors.coral,
+          ),
+        );
+        return null;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Location permissions are permanently denied. Please enable them in settings.',
+          ),
+          backgroundColor: AppColors.coral,
+          action: SnackBarAction(
+            label: 'Settings',
+            onPressed: () {
+              openAppSettings();
+            },
+          ),
+        ),
+      );
+      return null;
+    }
+
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      );
+
+      print('Check-Out Location:');
+      print('Latitude: ${position.latitude}');
+      print('Longitude: ${position.longitude}');
+      print('Accuracy: ${position.accuracy} meters');
+      print('Altitude: ${position.altitude} meters');
+      print('Speed: ${position.speed} m/s');
+      print('Timestamp: ${position.timestamp}');
+
+      return position;
+    } catch (e) {
+      print('Error getting location: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to get current location. Please try again.'),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return null;
+    }
   }
 }
 

@@ -9,6 +9,8 @@ import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:leaf_em/widgets/appointment_card_widget.dart';
 import 'package:intl/intl.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class UpcomingAppointment extends StatefulWidget {
   const UpcomingAppointment({super.key});
@@ -341,6 +343,86 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
     );
   }
 
+  // Add this method to handle location permissions and get current location
+  Future<Position?> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    // Test if location services are enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Location services are disabled. Please enable location services.',
+          ),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return null;
+    }
+
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Location permissions are denied. Please grant location access.',
+            ),
+            backgroundColor: AppColors.coral,
+          ),
+        );
+        return null;
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Location permissions are permanently denied. Please enable them in settings.',
+          ),
+          backgroundColor: AppColors.coral,
+          action: SnackBarAction(
+            label: 'Settings',
+            onPressed: () {
+              openAppSettings();
+            },
+          ),
+        ),
+      );
+      return null;
+    }
+
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: Duration(seconds: 10),
+      );
+
+      print('Current Location:');
+      print('Latitude: ${position.latitude}');
+      print('Longitude: ${position.longitude}');
+      print('Accuracy: ${position.accuracy} meters');
+      print('Altitude: ${position.altitude} meters');
+      print('Speed: ${position.speed} m/s');
+      print('Timestamp: ${position.timestamp}');
+
+      return position;
+    } catch (e) {
+      print('Error getting location: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to get current location. Please try again.'),
+          backgroundColor: AppColors.coral,
+        ),
+      );
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -416,6 +498,15 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                 checkInLoadingIndex = index;
                               });
 
+                              // Get current location before check-in
+                              final position = await _getCurrentLocation();
+                              if (position == null) {
+                                setState(() {
+                                  checkInLoadingIndex = null;
+                                });
+                                return;
+                              }
+
                               final appointmentId = appointment['_id'];
                               final result = await AppointmentService()
                                   .checkInAppointment(
@@ -428,6 +519,14 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                               });
 
                               if (result['success'] == true) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Successfully checked in at location: ${position.latitude}, ${position.longitude}',
+                                    ),
+                                    backgroundColor: AppColors.primaryButton,
+                                  ),
+                                );
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
                                     builder: (context) => SitterInProgress(),

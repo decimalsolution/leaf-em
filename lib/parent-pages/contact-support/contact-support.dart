@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/widgets/profile_components.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ContactSupport extends StatefulWidget {
   const ContactSupport({super.key});
@@ -162,23 +163,58 @@ class _ContactSupportState extends State<ContactSupport> {
             AppColors.sage.withOpacity(0.1),
             AppColors.mediumGreen.withOpacity(0.1),
           ],
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Row(
-                  children: [
-                    Icon(Icons.email, color: Colors.white),
-                    SizedBox(width: 8),
-                    Text('Email support feature coming soon!'),
-                  ],
+          onTap: () async {
+            const supportEmail = 'support@leafemapp.com';
+            final mailto =
+                'mailto:$supportEmail?subject=Support%20Request%20-%20LeafEm%20App';
+
+            try {
+              if (await canLaunchUrl(Uri.parse(mailto))) {
+                await launchUrl(Uri.parse(mailto));
+              } else {
+                // Fallback: Show snackbar with email address if can't launch
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        Icon(Icons.email, color: Colors.white),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text('Please email us at: $supportEmail'),
+                        ),
+                      ],
+                    ),
+                    backgroundColor: AppColors.darkGreen,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    duration: Duration(seconds: 5),
+                  ),
+                );
+              }
+            } catch (e) {
+              // Error handling: Show email address in snackbar
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Row(
+                    children: [
+                      Icon(Icons.email, color: Colors.white),
+                      SizedBox(width: 8),
+                      Expanded(
+                        child: Text('Please email us at: $supportEmail'),
+                      ),
+                    ],
+                  ),
+                  backgroundColor: AppColors.darkGreen,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  duration: Duration(seconds: 5),
                 ),
-                backgroundColor: AppColors.darkGreen,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                behavior: SnackBarBehavior.floating,
-              ),
-            );
+              );
+            }
           },
         ),
       ],

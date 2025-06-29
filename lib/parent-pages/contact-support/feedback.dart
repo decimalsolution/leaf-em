@@ -4,6 +4,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 
 class FeedbackScreen extends StatefulWidget {
   const FeedbackScreen({super.key});
@@ -17,7 +18,10 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   TextEditingController messageController = TextEditingController();
   String? _subjectError;
   String? _messageError;
+  String? _ratingError;
   int selectedRating = 0;
+  bool _isSubmitting = false;
+  final AppointmentService _appointmentService = AppointmentService();
 
   @override
   void initState() {
@@ -49,10 +53,135 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
     });
   }
 
+  void _validateRating() {
+    setState(() {
+      if (selectedRating == 0) {
+        _ratingError = 'Please select a rating';
+      } else {
+        _ratingError = null;
+      }
+    });
+  }
+
   bool _validateForm() {
     _validateSubject();
     _validateMessage();
-    return _subjectError == null && _messageError == null;
+    _validateRating();
+    return _subjectError == null &&
+        _messageError == null &&
+        _ratingError == null &&
+        selectedRating > 0 &&
+        subjectController.text.trim().isNotEmpty &&
+        messageController.text.trim().isNotEmpty;
+  }
+
+  Future<void> _submitFeedback() async {
+    if (!_validateForm()) {
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+    });
+
+    try {
+      final result = await _appointmentService.submitFeedback(
+        rating: selectedRating,
+        review: messageController.text.trim(),
+        subject: subjectController.text.trim(),
+      );
+
+      setState(() {
+        _isSubmitting = false;
+      });
+
+      if (result['success'] == true) {
+        HapticFeedback.mediumImpact();
+        Navigator.of(context).pop();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.check_circle, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Text(
+                  "Thank you! Feedback submitted successfully",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: AppColors.mediumGreen,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            margin: EdgeInsets.all(16),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                Icon(Icons.error_outline, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    result['message'] ?? 'Failed to submit feedback',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            margin: EdgeInsets.all(16),
+          ),
+        );
+      }
+    } catch (e) {
+      setState(() {
+        _isSubmitting = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(Icons.error_outline, color: Colors.white, size: 20),
+              SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'An error occurred: ${e.toString()}',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontFamily: 'Outfit-Medium',
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+          margin: EdgeInsets.all(16),
+        ),
+      );
+    }
   }
 
   Widget _buildRatingStars() {
@@ -63,6 +192,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           onTap: () {
             setState(() {
               selectedRating = index + 1;
+              _ratingError = null; // Clear error when rating is selected
             });
             HapticFeedback.lightImpact();
           },
@@ -174,6 +304,19 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                 style: TextStyle(
                   color: AppColors.mediumGreen,
                   fontSize: 14,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
+          ],
+          if (_ratingError != null) ...[
+            SizedBox(height: screenHeight * 0.01),
+            Center(
+              child: Text(
+                _ratingError!,
+                style: TextStyle(
+                  color: Colors.red,
+                  fontSize: 12,
                   fontFamily: 'Outfit-Medium',
                 ),
               ),
@@ -338,41 +481,8 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             child: CustomButton(
-              text: 'SUBMIT FEEDBACK',
-              onPressed: () {
-                if (_validateForm()) {
-                  HapticFeedback.mediumImpact();
-                  Navigator.of(context).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Row(
-                        children: [
-                          Icon(
-                            Icons.check_circle,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          SizedBox(width: 8),
-                          Text(
-                            "Thank you! Feedback submitted successfully",
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontFamily: 'Outfit-Medium',
-                              fontSize: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                      backgroundColor: AppColors.mediumGreen,
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      margin: EdgeInsets.all(16),
-                    ),
-                  );
-                }
-              },
+              text: _isSubmitting ? 'SUBMITTING...' : 'SUBMIT FEEDBACK',
+              onPressed: _isSubmitting ? null : _submitFeedback,
             ),
           ),
         ),

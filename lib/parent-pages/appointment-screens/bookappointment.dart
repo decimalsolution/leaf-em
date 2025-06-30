@@ -160,7 +160,13 @@ class _BookappointmentState extends State<Bookappointment> {
     });
     try {
       final result = await UsersService().fetchAllSitters(
-        constantDetailsIds: constantDetailsIds,
+        // If no specific IDs are provided, fall back to the currently
+        // selected services so that sitters are always filtered based on
+        // the user's service preferences by default.
+        constantDetailsIds:
+            (constantDetailsIds != null && constantDetailsIds.isNotEmpty)
+                ? constantDetailsIds
+                : selectedServices,
       );
       if (result['success'] == true && result['data'] != null) {
         final List<dynamic> data = result['data'];
@@ -206,6 +212,12 @@ class _BookappointmentState extends State<Bookappointment> {
             if (selectedServices.isEmpty && services.isNotEmpty) {
               selectedServices =
                   services.map<String>((s) => s["_id"] as String).toList();
+            }
+
+            // After establishing the default selected services, immediately
+            // refetch sitters so the list respects these default filters.
+            if (mounted) {
+              _fetchSitters(constantDetailsIds: selectedServices);
             }
           });
         } else {

@@ -21,6 +21,11 @@ class ServiceSelectionState {
   DateTime? selectedEndDate;
   int? occurrenceCount;
 
+  // Day selection for recurring appointments
+  List<int> selectedWeeklyDays = []; // For Weekly and Every Other Week
+  List<int> selectedTwiceWeeklyDays = []; // For Twice a Week
+  int? monthlyDate = 1; // Date of month (1-31) for monthly appointments
+
   // Location
   dynamic selectedLocation;
 
@@ -150,6 +155,11 @@ class ServiceSelectionState {
     endCondition = '';
     selectedEndDate = null;
     occurrenceCount = null;
+
+    // Clear day selection
+    selectedWeeklyDays = [];
+    selectedTwiceWeeklyDays = [];
+    monthlyDate = 1;
 
     selectedDate = DateTime.now().add(Duration(days: 1));
     originalAppointmentDate = null;

@@ -20,6 +20,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
   String _dateText = 'Select a date';
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
+  bool _showAdvancedOptions = false;
 
   @override
   void initState() {
@@ -50,7 +51,82 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
     ServiceSelectionState().occurrenceCount =
         ServiceSelectionState().occurrenceCount;
 
+    // Initialize defaults if recurring is enabled and options not set
+    if (ServiceSelectionState().isRecurring &&
+        ServiceSelectionState().recurrencePattern != null &&
+        ServiceSelectionState().recurrencePattern!.isNotEmpty) {
+      _initializeDefaultsIfNeeded();
+    }
+
     _animationController.forward();
+  }
+
+  void _setSmartDefaults(String pattern) {
+    final currentDay =
+        ServiceSelectionState().selectedDate?.weekday ?? DateTime.now().weekday;
+    final selectedDate = ServiceSelectionState().selectedDate ?? DateTime.now();
+
+    switch (pattern) {
+      case 'Weekly':
+      case 'Every Other Week':
+        // Set today's day as default
+        ServiceSelectionState().selectedWeeklyDays = [currentDay];
+        ServiceSelectionState().selectedTwiceWeeklyDays = [];
+        break;
+
+      case 'Twice a Week':
+        // Set today's day and 3 days from now
+        final threeDaysFromNow =
+            (currentDay + 2) % 7 + 1; // +3 days, wrapping around week
+        ServiceSelectionState().selectedTwiceWeeklyDays = [
+          currentDay,
+          threeDaysFromNow,
+        ];
+        ServiceSelectionState().selectedWeeklyDays = [];
+        break;
+
+      case 'Monthly':
+        // Set today's date as default
+        final selectedDate =
+            ServiceSelectionState().selectedDate ?? DateTime.now();
+        ServiceSelectionState().monthlyDate = selectedDate.day;
+        ServiceSelectionState().selectedWeeklyDays = [];
+        ServiceSelectionState().selectedTwiceWeeklyDays = [];
+        break;
+
+      default:
+        // Clear all selections
+        ServiceSelectionState().selectedWeeklyDays = [];
+        ServiceSelectionState().selectedTwiceWeeklyDays = [];
+        ServiceSelectionState().monthlyDate = null;
+        break;
+    }
+  }
+
+  void _initializeDefaultsIfNeeded() {
+    final pattern = ServiceSelectionState().recurrencePattern!;
+
+    // Check if defaults need to be set based on current state
+    switch (pattern) {
+      case 'Weekly':
+      case 'Every Other Week':
+        if (ServiceSelectionState().selectedWeeklyDays.isEmpty) {
+          _setSmartDefaults(pattern);
+        }
+        break;
+
+      case 'Twice a Week':
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.length != 2) {
+          _setSmartDefaults(pattern);
+        }
+        break;
+
+      case 'Monthly':
+        if (ServiceSelectionState().monthlyDate == null) {
+          _setSmartDefaults(pattern);
+        }
+        break;
+    }
   }
 
   @override
@@ -249,6 +325,49 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
       if (ServiceSelectionState().recurrencePattern?.isEmpty ?? true) {
         return 'Please select a recurrence pattern.';
       }
+
+      // Ensure defaults are set if not already configured
+      final pattern = ServiceSelectionState().recurrencePattern!;
+      _initializeDefaultsIfNeeded();
+
+      // Validate critical configurations (defaults should handle most cases)
+      if (pattern == 'Weekly' || pattern == 'Every Other Week') {
+        if (ServiceSelectionState().selectedWeeklyDays.isEmpty) {
+          return 'Please select a day of the week for your recurring appointment.';
+        }
+        if (ServiceSelectionState().selectedWeeklyDays.any(
+          (day) => day < 1 || day > 7,
+        )) {
+          return 'Invalid day selection. Please select valid days of the week.';
+        }
+      } else if (pattern == 'Twice a Week') {
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.isEmpty) {
+          return 'Please select 2 days for twice-weekly appointments.';
+        }
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.length == 1) {
+          return 'Please select a second day for twice-weekly appointments.';
+        }
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.length != 2) {
+          return 'Please select exactly 2 days for twice-weekly appointments.';
+        }
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.any(
+          (day) => day < 1 || day > 7,
+        )) {
+          return 'Invalid day selection. Please select valid days of the week.';
+        }
+        // Check for duplicate days
+        if (ServiceSelectionState().selectedTwiceWeeklyDays.toSet().length !=
+            2) {
+          return 'Please select 2 different days for twice-weekly appointments.';
+        }
+      } else if (pattern == 'Monthly') {
+        if (ServiceSelectionState().monthlyDate == null ||
+            ServiceSelectionState().monthlyDate! < 1 ||
+            ServiceSelectionState().monthlyDate! > 31) {
+          return 'Please select a valid date (1-31) for monthly appointments.';
+        }
+      }
+
       if (ServiceSelectionState().endCondition?.isEmpty ?? true) {
         return 'Please select an end condition for recurrence.';
       }
@@ -263,6 +382,249 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
       }
     }
     return null;
+  }
+
+  Widget _buildAdvancedOptionsSection(Size size) {
+    final pattern = ServiceSelectionState().recurrencePattern;
+
+    if (pattern == null || pattern.isEmpty) return SizedBox.shrink();
+
+    return Column(
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              setState(() {
+                _showAdvancedOptions = !_showAdvancedOptions;
+              });
+            },
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              padding: EdgeInsets.all(size.width * 0.04),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(
+                  color: AppColors.lightGreen.withOpacity(0.2),
+                  width: 1,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.tune_rounded,
+                    color: AppColors.mediumGreen,
+                    size: 20,
+                  ),
+                  SizedBox(width: size.width * 0.025),
+                  Expanded(
+                    child: Text(
+                      'Advanced Options',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    _getDefaultSelectionText(pattern),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontFamily: 'Outfit',
+                      color: AppColors.gray,
+                    ),
+                  ),
+                  SizedBox(width: size.width * 0.02),
+                  AnimatedRotation(
+                    turns: _showAdvancedOptions ? 0.5 : 0,
+                    duration: Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.gray,
+                      size: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        AnimatedContainer(
+          duration: Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+          height: _showAdvancedOptions ? null : 0,
+          child:
+              _showAdvancedOptions
+                  ? Container(
+                    margin: EdgeInsets.only(top: size.height * 0.015),
+                    padding: EdgeInsets.all(size.width * 0.04),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.lightGreen.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: _buildDaySelectionContent(size, pattern),
+                  )
+                  : SizedBox.shrink(),
+        ),
+      ],
+    );
+  }
+
+  String _getDefaultSelectionText(String pattern) {
+    final days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final currentDay =
+        ServiceSelectionState().selectedDate?.weekday ?? DateTime.now().weekday;
+
+    switch (pattern) {
+      case 'Weekly':
+      case 'Every Other Week':
+        return 'Default: ${days[currentDay - 1]}';
+      case 'Twice a Week':
+        final threeDaysFromNow = (currentDay + 2) % 7 + 1;
+        return 'Default: ${days[currentDay - 1]}, ${days[threeDaysFromNow - 1]}';
+      case 'Monthly':
+        final date = ServiceSelectionState().selectedDate ?? DateTime.now();
+        return 'Default: ${date.day}${_getOrdinalSuffix(date.day)} of month';
+      default:
+        return '';
+    }
+  }
+
+  String _getOrdinalSuffix(int day) {
+    if (day >= 11 && day <= 13) return 'th';
+    switch (day % 10) {
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
+    }
+  }
+
+  Widget _buildMonthlyDateSelector(Size size, int defaultDate) {
+    final selectedDate = ServiceSelectionState().monthlyDate ?? defaultDate;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: EdgeInsets.all(size.width * 0.04),
+          decoration: BoxDecoration(
+            color: AppColors.lightGreen.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.lightGreen.withOpacity(0.3),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.calendar_month_rounded,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+              SizedBox(width: size.width * 0.025),
+              Expanded(
+                child: Text(
+                  'Repeat on the ${selectedDate}${_getOrdinalSuffix(selectedDate)} of every month',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-Medium',
+                    color: AppColors.darkGreen,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: size.height * 0.015),
+        Text(
+          'Select date (1-31):',
+          style: TextStyle(
+            fontSize: 13,
+            fontFamily: 'Outfit-SemiBold',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: size.height * 0.012),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            childAspectRatio: 1.2,
+            crossAxisSpacing: size.width * 0.015,
+            mainAxisSpacing: size.height * 0.01,
+          ),
+          itemCount: 31,
+          itemBuilder: (context, index) {
+            final date = index + 1;
+            final isSelected = ServiceSelectionState().monthlyDate == date;
+            final isDefault = date == defaultDate;
+
+            return Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: () {
+                  setState(() {
+                    ServiceSelectionState().monthlyDate = date;
+                  });
+                },
+                borderRadius: BorderRadius.circular(8),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  decoration: BoxDecoration(
+                    color:
+                        isSelected
+                            ? AppColors.mediumGreen
+                            : isDefault && !isSelected
+                            ? AppColors.lightGreen.withOpacity(0.3)
+                            : Colors.white,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color:
+                          isSelected
+                              ? AppColors.mediumGreen
+                              : isDefault
+                              ? AppColors.lightGreen
+                              : AppColors.gray.withOpacity(0.3),
+                      width: isSelected ? 2 : 1,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      date.toString(),
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontFamily:
+                            isSelected ? 'Outfit-SemiBold' : 'Outfit-Medium',
+                        color:
+                            isSelected
+                                ? Colors.white
+                                : isDefault && !isSelected
+                                ? AppColors.mediumGreen
+                                : Colors.black87,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
+    );
   }
 
   @override
@@ -785,13 +1147,23 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
           ),
         ),
         SizedBox(height: size.height * 0.015),
-        Row(
+        Column(
           children: [
-            _buildPatternOption(size, 'Weekly'),
-            SizedBox(width: size.width * 0.02),
-            _buildPatternOption(size, 'Fortnightly'),
-            SizedBox(width: size.width * 0.02),
-            _buildPatternOption(size, 'Monthly'),
+            Row(
+              children: [
+                Expanded(child: _buildPatternOption(size, 'Weekly')),
+                SizedBox(width: size.width * 0.025),
+                Expanded(child: _buildPatternOption(size, 'Twice a Week')),
+              ],
+            ),
+            SizedBox(height: size.height * 0.012),
+            Row(
+              children: [
+                Expanded(child: _buildPatternOption(size, 'Every Other Week')),
+                SizedBox(width: size.width * 0.025),
+                Expanded(child: _buildPatternOption(size, 'Monthly')),
+              ],
+            ),
           ],
         ),
       ],
@@ -800,64 +1172,551 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
 
   Widget _buildPatternOption(Size size, String pattern) {
     final isSelected = ServiceSelectionState().recurrencePattern == pattern;
-    return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            setState(() {
-              ServiceSelectionState().recurrencePattern = pattern;
-              ServiceSelectionState().endCondition = null;
-              ServiceSelectionState().selectedEndDate = null;
-              ServiceSelectionState().occurrenceCount = null;
-            });
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: EdgeInsets.symmetric(
-              vertical: size.height * 0.012,
-              horizontal: size.width * 0.02,
-            ),
-            decoration: BoxDecoration(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            ServiceSelectionState().recurrencePattern = pattern;
+            ServiceSelectionState().endCondition = null;
+            ServiceSelectionState().selectedEndDate = null;
+            ServiceSelectionState().occurrenceCount = null;
+
+            // Set smart defaults based on pattern
+            _setSmartDefaults(pattern);
+          });
+        },
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(
+            vertical: size.height * 0.015,
+            horizontal: size.width * 0.025,
+          ),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.mediumGreen
+                    : AppColors.cream.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
               color:
                   isSelected
                       ? AppColors.mediumGreen
-                      : AppColors.cream.withOpacity(0.5),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color:
-                    isSelected
-                        ? AppColors.mediumGreen
-                        : AppColors.gray.withOpacity(0.3),
-                width: 1,
+                      : AppColors.gray.withOpacity(0.3),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow:
+                isSelected
+                    ? [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : [],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isSelected)
+                Container(
+                  margin: EdgeInsets.only(right: 6),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              Flexible(
+                child: Text(
+                  pattern,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily:
+                        isSelected ? 'Outfit-SemiBold' : 'Outfit-Medium',
+                    color: isSelected ? Colors.white : Colors.black87,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDaySelectionSection(Size size) {
+    final pattern = ServiceSelectionState().recurrencePattern;
+
+    if (pattern == null || pattern.isEmpty) return SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(size.width * 0.04),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.mediumGreen.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.today_rounded,
+                  color: AppColors.mediumGreen,
+                  size: 18,
+                ),
+              ),
+              SizedBox(width: size.width * 0.025),
+              Text(
+                _getDaySelectionTitle(pattern),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: size.height * 0.015),
+          Text(
+            _getDaySelectionDescription(pattern),
+            style: TextStyle(
+              fontSize: 13,
+              fontFamily: 'Outfit',
+              color: AppColors.gray,
+              // height: 1.3,
+            ),
+          ),
+          SizedBox(height: size.height * 0.02),
+          _buildDaySelectionContent(size, pattern),
+        ],
+      ),
+    );
+  }
+
+  String _getDaySelectionTitle(String pattern) {
+    switch (pattern) {
+      case 'Weekly':
+        return 'Select Day of Week';
+      case 'Twice a Week':
+        return 'Select Two Days';
+      case 'Every Other Week':
+        return 'Select Day of Week';
+      case 'Monthly':
+        return 'Monthly Schedule';
+      default:
+        return 'Day Selection';
+    }
+  }
+
+  String _getDaySelectionDescription(String pattern) {
+    switch (pattern) {
+      case 'Weekly':
+        return 'Choose which day of the week you want the appointment.';
+      case 'Twice a Week':
+        return 'Choose two days of the week for your appointments.';
+      case 'Every Other Week':
+        return 'Choose which day of the week for the bi-weekly appointment.';
+      case 'Monthly':
+        return 'Choose how you want the monthly appointment scheduled.';
+      default:
+        return 'Select your preferred days.';
+    }
+  }
+
+  Widget _buildDaySelectionContent(Size size, String pattern) {
+    switch (pattern) {
+      case 'Weekly':
+      case 'Every Other Week':
+        return _buildWeeklyDaySelection(size);
+      case 'Twice a Week':
+        return _buildTwiceWeeklyDaySelection(size);
+      case 'Monthly':
+        return _buildMonthlyDaySelection(size);
+      default:
+        return SizedBox.shrink();
+    }
+  }
+
+  Widget _buildWeeklyDaySelection(Size size) {
+    final days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final currentDay =
+        ServiceSelectionState().selectedDate?.weekday ?? DateTime.now().weekday;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Choose your preferred day:',
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: size.height * 0.015),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 3.5,
+            crossAxisSpacing: size.width * 0.025,
+            mainAxisSpacing: size.height * 0.012,
+          ),
+          itemCount: 7,
+          itemBuilder: (context, index) {
+            final dayIndex = index + 1;
+            final isCurrentDay = dayIndex == currentDay;
+            final isSelected = ServiceSelectionState().selectedWeeklyDays
+                .contains(dayIndex);
+
+            return _buildImprovedDayChip(
+              size,
+              days[index],
+              dayIndex,
+              isSelected,
+              isCurrentDay,
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTwiceWeeklyDaySelection(Size size) {
+    final days = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+    final selectedCount =
+        ServiceSelectionState().selectedTwiceWeeklyDays.length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Select 2 days for your appointments:',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.darkGreen,
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (isSelected)
-                  Container(
-                    margin: EdgeInsets.only(right: 4),
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      size: 14,
+            Spacer(),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color:
+                    selectedCount == 2
+                        ? AppColors.mediumGreen
+                        : AppColors.gray.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                '$selectedCount/2',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: selectedCount == 2 ? Colors.white : AppColors.gray,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: size.height * 0.015),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            childAspectRatio: 3.5,
+            crossAxisSpacing: size.width * 0.025,
+            mainAxisSpacing: size.height * 0.012,
+          ),
+          itemCount: 7,
+          itemBuilder: (context, index) {
+            final dayIndex = index + 1;
+            final isSelected = ServiceSelectionState().selectedTwiceWeeklyDays
+                .contains(dayIndex);
+
+            return _buildTwiceWeeklyImprovedChip(
+              size,
+              days[index],
+              dayIndex,
+              isSelected,
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMonthlyDaySelection(Size size) {
+    final selectedDate = ServiceSelectionState().selectedDate ?? DateTime.now();
+    final defaultDate = selectedDate.day;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Monthly Date Selection',
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: size.height * 0.01),
+        Text(
+          'Choose which date of the month your appointment should repeat on.',
+          style: TextStyle(
+            fontSize: 12,
+            fontFamily: 'Outfit',
+            color: AppColors.gray,
+            height: 1.3,
+          ),
+        ),
+        SizedBox(height: size.height * 0.015),
+        _buildMonthlyDateSelector(size, defaultDate),
+      ],
+    );
+  }
+
+  Widget _buildImprovedDayChip(
+    Size size,
+    String day,
+    int dayIndex,
+    bool isSelected,
+    bool isCurrentDay,
+  ) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          setState(() {
+            ServiceSelectionState().selectedWeeklyDays = [dayIndex];
+          });
+        },
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: double.infinity,
+          // height: size.height * 0.055, // Fixed height to prevent text clipping
+          padding: EdgeInsets.symmetric(
+            vertical: size.height * 0.012,
+            horizontal: size.width * 0.02,
+          ),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.mediumGreen
+                    : AppColors.cream.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  isSelected
+                      ? AppColors.mediumGreen
+                      : AppColors.gray.withOpacity(0.3),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow:
+                isSelected
+                    ? [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.2),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : [],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isSelected)
+                Container(
+                  margin: EdgeInsets.only(right: 6),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: Colors.white,
+                  ),
+                ),
+              Flexible(
+                child: Text(
+                  day,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontFamily:
+                        isSelected ? 'Outfit-SemiBold' : 'Outfit-Medium',
+                    color: isSelected ? Colors.white : Colors.black87,
+                    // height: 1.2, // Consistent line height
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (isCurrentDay && !isSelected)
+                Container(
+                  margin: EdgeInsets.only(left: 4),
+                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.8),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Today',
+                    style: TextStyle(
+                      fontSize: 9,
+                      fontFamily: 'Outfit-SemiBold',
                       color: Colors.white,
                     ),
                   ),
-                Flexible(
-                  child: Text(
-                    pattern,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontFamily: 'Outfit-Medium',
-                      color: isSelected ? Colors.white : Colors.black87,
-                    ),
-                    textAlign: TextAlign.center,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTwiceWeeklyImprovedChip(
+    Size size,
+    String day,
+    int dayIndex,
+    bool isSelected,
+  ) {
+    final selectedCount =
+        ServiceSelectionState().selectedTwiceWeeklyDays.length;
+    final canSelect = selectedCount < 2 || isSelected;
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap:
+            canSelect
+                ? () {
+                  setState(() {
+                    if (isSelected) {
+                      ServiceSelectionState().selectedTwiceWeeklyDays.remove(
+                        dayIndex,
+                      );
+                    } else {
+                      ServiceSelectionState().selectedTwiceWeeklyDays.add(
+                        dayIndex,
+                      );
+                    }
+                  });
+                }
+                : null,
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: double.infinity,
+          // height: size.height * 0.055, // Fixed height to prevent text clipping
+          padding: EdgeInsets.symmetric(
+            vertical: size.height * 0.012,
+            horizontal: size.width * 0.02,
+          ),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.mediumGreen
+                    : canSelect
+                    ? AppColors.cream.withOpacity(0.5)
+                    : AppColors.gray.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  isSelected
+                      ? AppColors.mediumGreen
+                      : canSelect
+                      ? AppColors.gray.withOpacity(0.3)
+                      : AppColors.gray.withOpacity(0.2),
+              width: isSelected ? 2 : 1,
+            ),
+            boxShadow:
+                isSelected
+                    ? [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.2),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : [],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (isSelected)
+                Container(
+                  margin: EdgeInsets.only(right: 6),
+                  child: Icon(
+                    Icons.check_circle_rounded,
+                    size: 16,
+                    color: Colors.white,
                   ),
                 ),
-              ],
-            ),
+              Flexible(
+                child: Text(
+                  day,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontFamily:
+                        isSelected ? 'Outfit-SemiBold' : 'Outfit-Medium',
+                    color:
+                        isSelected
+                            ? Colors.white
+                            : canSelect
+                            ? Colors.black87
+                            : AppColors.gray,
+                    // height: 1.2, // Consistent line height
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -891,6 +1750,10 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
           SizedBox(height: size.height * 0.015),
           _buildOccurrenceInput(size),
         ],
+
+        // Advanced Options Section
+        SizedBox(height: size.height * 0.025),
+        _buildAdvancedOptionsSection(size),
       ],
     );
   }

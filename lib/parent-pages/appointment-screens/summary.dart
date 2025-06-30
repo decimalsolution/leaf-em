@@ -593,6 +593,7 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.015),
           Container(
+            width: double.infinity,
             padding: EdgeInsets.all(size.width * 0.03),
             decoration: BoxDecoration(
               color: AppColors.cream.withOpacity(0.3),
@@ -666,6 +667,7 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.015),
           Container(
+            width: double.infinity,
             padding: EdgeInsets.all(size.width * 0.03),
             decoration: BoxDecoration(
               color: AppColors.cream.withOpacity(0.3),
@@ -854,6 +856,7 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.015),
           Container(
+            width: double.infinity,
             padding: EdgeInsets.all(size.width * 0.03),
             decoration: BoxDecoration(
               color: AppColors.cream.withOpacity(0.3),
@@ -864,6 +867,7 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
               ),
             ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildScheduleItem(
                   size,
@@ -886,6 +890,10 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
                     'Recurring',
                     state.recurrencePattern ?? 'Not specified',
                   ),
+                  if (state.recurrencePattern != null) ...[
+                    SizedBox(height: size.height * 0.008),
+                    ..._buildRecurrenceDetails(size, state),
+                  ],
                 ],
               ],
             ),
@@ -925,6 +933,173 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
         ),
       ],
     );
+  }
+
+  int? _calculateOccurrenceCount(ServiceSelectionState state) {
+    if (state.occurrenceCount != null && state.occurrenceCount! > 0) {
+      return state.occurrenceCount;
+    }
+    if (state.endCondition == 'Date' &&
+        state.selectedDate != null &&
+        state.selectedEndDate != null &&
+        state.recurrencePattern != null &&
+        state.recurrencePattern!.isNotEmpty) {
+      final start = DateTime(
+        state.selectedDate!.year,
+        state.selectedDate!.month,
+        state.selectedDate!.day,
+      );
+      final end = DateTime(
+        state.selectedEndDate!.year,
+        state.selectedEndDate!.month,
+        state.selectedEndDate!.day,
+      );
+      int count = 0;
+      switch (state.recurrencePattern) {
+        case 'Weekly':
+        case 'Every Other Week':
+          if (state.selectedWeeklyDays.isEmpty) return null;
+          // For each week, check if the selected day occurs between start and end
+          DateTime current = start;
+          while (!current.isAfter(end)) {
+            if (state.selectedWeeklyDays.contains(current.weekday)) {
+              count++;
+            }
+            current = current.add(Duration(days: 1));
+          }
+          break;
+        case 'Twice a Week':
+          if (state.selectedTwiceWeeklyDays.length != 2) return null;
+          DateTime current = start;
+          while (!current.isAfter(end)) {
+            if (state.selectedTwiceWeeklyDays.contains(current.weekday)) {
+              count++;
+            }
+            current = current.add(Duration(days: 1));
+          }
+          break;
+        case 'Monthly':
+          if (state.monthlyDate == null) return null;
+          DateTime current = DateTime(
+            start.year,
+            start.month,
+            state.monthlyDate!,
+          );
+          if (current.isBefore(start)) {
+            current = DateTime(start.year, start.month + 1, state.monthlyDate!);
+          }
+          while (!current.isAfter(end)) {
+            if (current.day == state.monthlyDate) {
+              count++;
+            }
+            int nextMonth = current.month + 1;
+            int nextYear = current.year;
+            if (nextMonth > 12) {
+              nextMonth = 1;
+              nextYear++;
+            }
+            try {
+              current = DateTime(nextYear, nextMonth, state.monthlyDate!);
+            } catch (_) {
+              // Skip months that don't have this date (e.g., Feb 30)
+              current = DateTime(
+                nextYear,
+                nextMonth,
+                1,
+              ).add(Duration(days: 31));
+            }
+          }
+          break;
+        default:
+          return null;
+      }
+      return count > 0 ? count : null;
+    }
+    return null;
+  }
+
+  List<Widget> _buildRecurrenceDetails(Size size, ServiceSelectionState state) {
+    List<Widget> details = [];
+    final pattern = state.recurrencePattern!;
+
+    // Show selected days for different patterns
+    if (pattern == 'Weekly' || pattern == 'Every Other Week') {
+      if (state.selectedWeeklyDays.isNotEmpty) {
+        final dayNames = _getDayNames(state.selectedWeeklyDays);
+        details.add(
+          _buildScheduleItem(size, Icons.today_rounded, 'Day', dayNames),
+        );
+        details.add(SizedBox(height: size.height * 0.008));
+      }
+    } else if (pattern == 'Twice a Week') {
+      if (state.selectedTwiceWeeklyDays.isNotEmpty) {
+        final dayNames = _getDayNames(state.selectedTwiceWeeklyDays);
+        details.add(
+          _buildScheduleItem(size, Icons.today_rounded, 'Days', dayNames),
+        );
+        details.add(SizedBox(height: size.height * 0.008));
+      }
+    } else if (pattern == 'Monthly') {
+      if (state.monthlyDate != null) {
+        details.add(
+          _buildScheduleItem(
+            size,
+            Icons.calendar_month_rounded,
+            'Monthly Date',
+            '${state.monthlyDate}${_getOrdinalSuffix(state.monthlyDate!)} of month',
+          ),
+        );
+        details.add(SizedBox(height: size.height * 0.008));
+      }
+    }
+
+    // Always show occurrence count (calculated if not set)
+    final calculatedCount = _calculateOccurrenceCount(state);
+    details.add(
+      _buildScheduleItem(
+        size,
+        Icons.confirmation_number_rounded,
+        'Occurrences',
+        calculatedCount != null ? '$calculatedCount times' : 'Not specified',
+      ),
+    );
+
+    // Show end condition
+    if (state.endCondition != null) {
+      details.add(SizedBox(height: size.height * 0.008));
+
+      if (state.endCondition == 'Date' && state.selectedEndDate != null) {
+        details.add(
+          _buildScheduleItem(
+            size,
+            Icons.event_rounded,
+            'Ends On',
+            _formatDate(state.selectedEndDate),
+          ),
+        );
+      }
+    }
+
+    return details;
+  }
+
+  String _getDayNames(List<int> dayNumbers) {
+    const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return dayNumbers.map((dayNum) => dayNames[dayNum - 1]).join(', ');
+  }
+
+  String _getOrdinalSuffix(int day) {
+    if (day >= 11 && day <= 13) return 'th';
+    switch (day % 10) {
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
+    }
   }
 
   Widget _buildPricingSummaryCard(
@@ -979,6 +1154,7 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.015),
           Container(
+            width: double.infinity,
             padding: EdgeInsets.all(size.width * 0.04),
             decoration: BoxDecoration(
               color: AppColors.lightGreen.withOpacity(0.05),
@@ -1076,6 +1252,14 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
     return '$hour:$minute $period';
   }
 
+  String _toIso8601WithOffset(DateTime dateTime) {
+    final offset = dateTime.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    return '${dateTime.toIso8601String()}$sign$hours:$minutes';
+  }
+
   Future<void> _sendRequest(
     BuildContext context,
     ServiceSelectionState state,
@@ -1113,81 +1297,265 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
     showDialog(
       context: context,
       barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.6),
       builder: (context) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Container(
-            padding: EdgeInsets.all(size.width * 0.06),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: Colors.white,
+        return AnimatedScale(
+          scale: 1.0,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.elasticOut,
+          child: Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(size.width * 0.04),
-                  decoration: BoxDecoration(
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            child: Container(
+              margin: EdgeInsets.symmetric(horizontal: size.width * 0.05),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
+                    spreadRadius: 0,
+                  ),
+                  BoxShadow(
                     color: AppColors.mediumGreen.withOpacity(0.1),
-                    shape: BoxShape.circle,
+                    blurRadius: 40,
+                    offset: const Offset(0, 16),
+                    spreadRadius: -8,
                   ),
-                  child: Container(
-                    padding: EdgeInsets.all(size.width * 0.03),
-                    decoration: BoxDecoration(
-                      color: AppColors.mediumGreen,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.check_rounded,
-                      color: Colors.white,
-                      size: size.width * 0.08,
-                    ),
-                  ),
-                ),
-                SizedBox(height: size.height * 0.025),
-                Text(
-                  'Request Sent Successfully!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontFamily: 'Outfit-Bold',
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                SizedBox(height: size.height * 0.015),
-                Text(
-                  'Your plant sitting request has been sent to the sitter. They will review and respond to your request soon.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Outfit',
-                    color: AppColors.gray,
-                    height: 1.4,
-                  ),
-                ),
-                SizedBox(height: size.height * 0.03),
-                CustomButton(
-                  text: 'VIEW MY REQUESTS',
-                  onPressed: () {
-                    Navigator.of(context).popUntil((route) {
-                      return route.settings.name == null &&
-                          route is MaterialPageRoute &&
-                          (route.settings is MaterialPageRoute &&
-                              (route as MaterialPageRoute).builder(context)
-                                  is Bookappointment);
-                    });
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => const RequestedAppointment(),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Header section with gradient background
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(size.width * 0.06),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            AppColors.mediumGreen.withOpacity(0.05),
+                            AppColors.lightGreen.withOpacity(0.1),
+                          ],
+                        ),
                       ),
-                    );
-                  },
-                  backgroundColor: AppColors.mediumGreen,
-                  textColor: Colors.white,
+                      child: Column(
+                        children: [
+                          // Success icon with animated rings
+                          Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // Outer ring
+                              Container(
+                                width: size.width * 0.24,
+                                height: size.width * 0.24,
+                                decoration: BoxDecoration(
+                                  color: AppColors.mediumGreen.withOpacity(
+                                    0.08,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              // Middle ring
+                              Container(
+                                width: size.width * 0.19,
+                                height: size.width * 0.19,
+                                decoration: BoxDecoration(
+                                  color: AppColors.mediumGreen.withOpacity(
+                                    0.15,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              // Inner ring with icon
+                              Container(
+                                width: size.width * 0.14,
+                                height: size.width * 0.14,
+                                decoration: BoxDecoration(
+                                  color: AppColors.mediumGreen,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.mediumGreen.withOpacity(
+                                        0.3,
+                                      ),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: size.width * 0.08,
+                                  weight: 2.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: size.height * 0.025),
+                          Text(
+                            'Request Sent Successfully!',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontFamily: 'Outfit-Bold',
+                              color: AppColors.darkGreen,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Content section
+                    Padding(
+                      padding: EdgeInsets.all(size.width * 0.06),
+                      child: Column(
+                        children: [
+                          // Description
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.03,
+                              vertical: size.height * 0.01,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.cream.withOpacity(0.4),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.lightGreen.withOpacity(0.2),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              'Your plant sitting request has been sent to the sitter. They will review and respond to your request soon.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit',
+                                color: AppColors.gray,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(height: size.height * 0.025),
+
+                          // Info badge
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: size.width * 0.04,
+                              vertical: size.height * 0.01,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.mediumGreen.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline_rounded,
+                                  size: 16,
+                                  color: AppColors.mediumGreen,
+                                ),
+                                SizedBox(width: size.width * 0.025),
+                                Expanded(
+                                  child: Text(
+                                    'You\'ll receive notifications about updates',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: AppColors.mediumGreen,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          SizedBox(height: size.height * 0.03),
+
+                          // Action buttons
+                          Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: Container(
+                                  height: size.height * 0.055,
+                                  child: ElevatedButton(
+                                    onPressed: () {
+                                      Navigator.of(context).popUntil((route) {
+                                        return route.settings.name == null &&
+                                            route is MaterialPageRoute &&
+                                            (route.settings
+                                                    is MaterialPageRoute &&
+                                                (route as MaterialPageRoute)
+                                                        .builder(context)
+                                                    is Bookappointment);
+                                      });
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder:
+                                              (context) =>
+                                                  const RequestedAppointment(),
+                                        ),
+                                      );
+                                    },
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.mediumGreen,
+                                      foregroundColor: Colors.white,
+                                      elevation: 4,
+                                      shadowColor: AppColors.mediumGreen
+                                          .withOpacity(0.3),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.assignment_rounded,
+                                          size: 18,
+                                          color: Colors.white,
+                                        ),
+                                        SizedBox(width: size.width * 0.02),
+                                        Text(
+                                          'VIEW REQUESTS',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit-SemiBold',
+                                            color: Colors.white,
+                                            letterSpacing: 0.5,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
@@ -1245,8 +1613,8 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
 
       // Location and scheduling
       'location': state.selectedLocation,
-      'start_date': startDateTime.toIso8601String(),
-      'end_date': endDateTime.toIso8601String(),
+      'start_date': _toIso8601WithOffset(startDateTime),
+      'end_date': _toIso8601WithOffset(endDateTime),
       'start_time':
           '${state.startTime.hour == 0 ? '00' : state.startTime.hour}:${state.startTime.minute == 0 ? '00' : state.startTime.minute} ${state.startTime.period.name}',
       'end_time':
@@ -1254,6 +1622,14 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
       'is_recurring': state.isRecurring,
       'recurrence_pattern': state.recurrencePattern,
       'end_condition': state.endCondition,
+      'selected_weekly_days': state.selectedWeeklyDays,
+      'selected_twice_weekly_days': state.selectedTwiceWeeklyDays,
+      'monthly_date': state.monthlyDate,
+      'selected_end_date':
+          state.selectedEndDate != null
+              ? _toIso8601WithOffset(state.selectedEndDate!)
+              : null,
+      'occurrence_count': state.occurrenceCount,
       'sitter_id': state.sitterId,
 
       // Selected plants

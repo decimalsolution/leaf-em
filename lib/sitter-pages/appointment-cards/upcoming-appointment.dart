@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
+import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/widgets/empty-state-sitter.dart';
-import 'package:leaf_em/widgets/empty-state.dart';
-import 'package:leaf_em/widgets/appointment_card_widget.dart';
-import 'package:intl/intl.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -20,41 +15,19 @@ class UpcomingAppointment extends StatefulWidget {
 }
 
 class _UpcomingAppointmentState extends State<UpcomingAppointment> {
-  bool isLoading = true;
-  String? errorMessage;
-  List<Map<String, dynamic>> upcomingAppointments = [];
   int? checkInLoadingIndex;
+  Key _appointmentListKey = UniqueKey();
 
-  @override
-  void initState() {
-    super.initState();
-    _fetchUpcomingAppointments();
-  }
-
-  Future<void> _fetchUpcomingAppointments() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-    final result = await AppointmentService().fetchAppointments(
-      userType: 'plant_sitter',
-      appointmentSlotStatus: 'upcoming',
-    );
-    if (result['success'] == true && result['data'] != null) {
-      final List<dynamic> data = result['data'];
+  // Method to refresh the appointment list after check-in
+  void _refreshAppointmentList() {
+    if (mounted) {
       setState(() {
-        upcomingAppointments =
-            data.map((json) => Map<String, dynamic>.from(json)).toList();
-        isLoading = false;
-      });
-    } else {
-      setState(() {
-        errorMessage = result['message'] ?? 'Failed to fetch appointments';
-        isLoading = false;
+        _appointmentListKey = UniqueKey(); // Force rebuild
       });
     }
   }
 
+  // Show confirmation dialog before check-in
   // Show confirmation dialog before check-in
   Future<bool> _showCheckInConfirmationDialog(BuildContext context) async {
     return await showDialog<bool>(
@@ -351,6 +324,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
     // Test if location services are enabled
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
+      await Geolocator.openLocationSettings();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -423,157 +397,106 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
     }
   }
 
+  Future<void> _handleCheckIn(
+    Map<String, dynamic> appointment,
+    int index,
+  ) async {
+    if (checkInLoadingIndex != null) return; // Prevent multiple check-ins
+
+    // Show confirmation dialog first
+    bool confirmed = await _showCheckInConfirmationDialog(context);
+
+    if (!confirmed) return;
+
+    setState(() {
+      checkInLoadingIndex = index;
+    });
+
+    try {
+      Position? position = await _getCurrentLocation();
+      if (position == null) {
+        throw Exception('Location permission is required for check-in');
+      }
+
+      // Call check-in API
+      final result = await AppointmentService().checkInAppointment(
+        appointment['_id'],
+        userType: 'plant_sitter',
+      );
+
+      if (result['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Successfully checked in!'),
+            backgroundColor: AppColors.darkGreen,
+          ),
+        );
+        _refreshAppointmentList();
+      } else {
+        throw Exception(result['message'] ?? 'Check-in failed');
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Check-in failed: ${e.toString()}'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          checkInLoadingIndex = null;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.darkGreen,
-        title: Text(
-          'Upcoming Appointment',
-          style: TextStyle(
-            fontSize: 20,
-            fontFamily: 'Unbounded-Bold',
-            color: AppColors.cream,
-          ),
-        ),
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          fontSize: 20,
-          fontFamily: 'Unbounded-Bold',
-          color: AppColors.cream,
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
-          onPressed: () {
-            Navigator.pop(context);
+    return AppointmentListScreen(
+      key: _appointmentListKey,
+      config: AppointmentListConfig(
+        title: 'Upcoming Appointment',
+        userType: 'plant_sitter',
+        appointmentSlotStatus: 'upcoming',
+        primaryButtonText: 'CHECK IN',
+        secondaryButtonText: 'VIEW DETAILS',
+        showChatButton: true,
+        showMoreMenu: false,
+        onPrimaryButtonPressed: (appointment) {
+          // Use a simple index for now - this will be handled by the UI
+          _handleCheckIn(appointment, 0);
+        },
+        onSecondaryButtonPressed: (appointment) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder:
+                  (context) => SitterAppointmentOverview(
+                    appointmentId: appointment['_id'],
+                    userType: 'plant_sitter',
+                  ),
+            ),
+          );
+        },
+        emptyStateConfig: EmptyStateConfig(
+          title: "No Appointments Yet",
+          subtitle:
+              "Your upcoming appointments will appear here. Start by finding the perfect plant parent to help!",
+          imageAsset: 'assets/images/plant.png',
+          buttonText: 'FIND A PARENT',
+          buttonIconAsset: 'assets/icons/plant.svg',
+          onButtonPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => MainScreen(initialIndex: 0),
+              ),
+            );
           },
+          infoText: "Need help? Contact our support team",
+          infoIcon: Icons.info_outline,
+          isSitterEmptyState: true,
         ),
       ),
-      body:
-          isLoading
-              ? Center(child: CircularProgressIndicator())
-              : errorMessage != null
-              ? Center(
-                child: Text(
-                  errorMessage!,
-                  style: TextStyle(fontFamily: 'Outfit'),
-                ),
-              )
-              : upcomingAppointments.isNotEmpty
-              ? ListView.builder(
-                padding: EdgeInsets.symmetric(
-                  horizontal: screenWidth * 0.03,
-                  vertical: screenHeight * 0.01,
-                ),
-                itemCount: upcomingAppointments.length,
-                itemBuilder: (context, index) {
-                  var appointment = upcomingAppointments[index];
-                  final status = appointment['status'] ?? 'upcoming';
-
-                  return AppointmentCardWidget(
-                    appointment: appointment,
-                    statusText: status.toUpperCase(),
-                    statusColor: AppColors.darkGreen,
-                    statusBackgroundColor: Colors.blue[200],
-                    statusBorderColor: Colors.blue[300],
-                    primaryButtonText:
-                        checkInLoadingIndex == index
-                            ? 'CHECKING IN...'
-                            : 'CHECK IN',
-                    secondaryButtonText: 'VIEW DETAILS',
-                    showChatButton: true,
-                    isPrimaryButtonEnabled: checkInLoadingIndex != index,
-                    onPrimaryButtonPressed:
-                        checkInLoadingIndex == index
-                            ? null
-                            : () async {
-                              final confirmed =
-                                  await _showCheckInConfirmationDialog(context);
-                              if (!confirmed) return;
-
-                              setState(() {
-                                checkInLoadingIndex = index;
-                              });
-
-                              // Get current location before check-in
-                              final position = await _getCurrentLocation();
-                              if (position == null) {
-                                setState(() {
-                                  checkInLoadingIndex = null;
-                                });
-                                return;
-                              }
-
-                              final appointmentId = appointment['_id'];
-                              final result = await AppointmentService()
-                                  .checkInAppointment(
-                                    appointmentId,
-                                    userType: 'plant_sitter',
-                                  );
-
-                              setState(() {
-                                checkInLoadingIndex = null;
-                              });
-
-                              if (result['success'] == true) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Successfully checked in at location: ${position.latitude}, ${position.longitude}',
-                                    ),
-                                    backgroundColor: AppColors.primaryButton,
-                                  ),
-                                );
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (context) => SitterInProgress(),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      result['message'] ?? 'Failed to check in',
-                                    ),
-                                  ),
-                                );
-                              }
-                            },
-                    onSecondaryButtonPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (context) => SitterAppointmentOverview(
-                                appointmentId: appointment['_id'],
-                                userType: 'plant_sitter',
-                              ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              )
-              : EmptyStateSitter(
-                title: "No Appointments Yet",
-                subtitle:
-                    "Your upcoming appointments will appear here. Start by finding the perfect plant parent to help!",
-                imageAsset: 'assets/images/plant.png',
-                buttonText: 'FIND A PARENT',
-                buttonIconAsset: 'assets/icons/plant.svg',
-                onButtonPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => MainScreen(initialIndex: 0),
-                    ),
-                  );
-                },
-                infoText: "Need help? Contact our support team",
-                infoIcon: Icons.info_outline,
-              ),
     );
   }
 }

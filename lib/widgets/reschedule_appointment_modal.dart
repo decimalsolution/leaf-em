@@ -37,39 +37,46 @@ class RescheduleAppointmentModal {
 
     final screenWidth = MediaQuery.of(context).size.width;
 
+    final size = MediaQuery.of(context).size;
+    bool isWithin48Hours = difference.inHours < 48;
+
     return showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withValues(alpha: 0.6),
+      barrierColor: Colors.black.withOpacity(0.6),
       builder: (context) {
         return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          elevation: 16,
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.symmetric(horizontal: size.width * 0.08),
           child: Container(
-            width: screenWidth * 0.9,
-            constraints: BoxConstraints(maxWidth: 400),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
               color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
+                  color: Colors.black.withOpacity(0.15),
                   blurRadius: 20,
                   offset: Offset(0, 10),
+                  spreadRadius: 0,
                 ),
               ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Header section with improved design
+                // Header with gradient background
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.fromLTRB(32, 32, 32, 24),
+                  padding: EdgeInsets.fromLTRB(24, 32, 24, 20),
                   decoration: BoxDecoration(
-                    color: AppColors.darkGreen.withValues(alpha: 0.05),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.darkGreen.withOpacity(0.05),
+                        AppColors.darkGreen.withOpacity(0.025),
+                      ],
+                    ),
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(24),
                       topRight: Radius.circular(24),
@@ -77,55 +84,52 @@ class RescheduleAppointmentModal {
                   ),
                   child: Column(
                     children: [
-                      // Enhanced icon with gradient background
+                      // Animated reschedule icon
                       Container(
-                        width: 72,
-                        height: 72,
+                        width: 80,
+                        height: 80,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              AppColors.darkGreen,
-                              AppColors.darkGreen.withValues(alpha: 0.8),
-                            ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.darkGreen.withOpacity(0.2),
+                              AppColors.darkGreen.withOpacity(0.1),
+                            ],
                           ),
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.darkGreen.withValues(alpha: 0.3),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
+                              color: AppColors.darkGreen.withOpacity(0.2),
+                              blurRadius: 15,
+                              offset: Offset(0, 5),
                             ),
                           ],
                         ),
                         child: Icon(
                           Icons.schedule_rounded,
-                          size: 36,
-                          color: Colors.white,
+                          size: 40,
+                          color: AppColors.darkGreen,
                         ),
                       ),
-                      SizedBox(height: 16),
-
-                      // Enhanced title
+                      SizedBox(height: 20),
                       Text(
-                        'Reschedule Appointment',
+                        "Reschedule Appointment",
                         style: TextStyle(
                           fontFamily: 'Unbounded-Bold',
                           fontSize: 20,
-                          color: Colors.black87,
-                          letterSpacing: 0.5,
+                          color: AppColors.darkGreen,
+                          fontWeight: FontWeight.w700,
                         ),
                         textAlign: TextAlign.center,
                       ),
                       SizedBox(height: 8),
-
                       Text(
                         'Choose a new time that works for you',
                         style: TextStyle(
                           fontFamily: 'Outfit',
                           fontSize: 14,
-                          color: Colors.grey[600],
+                          color: AppColors.mediumGreen,
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -135,113 +139,118 @@ class RescheduleAppointmentModal {
 
                 // Content section
                 Padding(
-                  padding: EdgeInsets.all(32),
+                  padding: EdgeInsets.fromLTRB(24, 12, 24, 32),
                   child: Column(
                     children: [
-                      // Enhanced status container
+                      // Fee policy information
                       Container(
                         width: double.infinity,
-                        padding: EdgeInsets.all(20),
+                        padding: EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: statusColor.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(16),
+                          color:
+                              isWithin48Hours
+                                  ? Colors.orange.withOpacity(0.05)
+                                  : Colors.green.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: statusColor.withValues(alpha: 0.2),
-                            width: 1.5,
+                            color:
+                                isWithin48Hours
+                                    ? Colors.orange.withOpacity(0.2)
+                                    : Colors.green.withOpacity(0.2),
+                            width: 1,
                           ),
                         ),
-                        child: Column(
+                        child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: statusColor.withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Icon(
-                                    statusIcon,
-                                    color: statusColor,
-                                    size: 20,
-                                  ),
-                                ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    message,
+                            Icon(
+                              isWithin48Hours
+                                  ? Icons.warning_amber_outlined
+                                  : Icons.check_circle_outline,
+                              color:
+                                  isWithin48Hours
+                                      ? Colors.orange[700]
+                                      : Colors.green[700],
+                              size: 24,
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    isWithin48Hours
+                                        ? "Platform fee applies"
+                                        : "No additional fees",
                                     style: TextStyle(
                                       fontFamily: 'Outfit-Bold',
-                                      fontSize: 16,
-                                      color: statusColor,
-                                      letterSpacing: 0.3,
+                                      fontSize: 14,
+                                      color:
+                                          isWithin48Hours
+                                              ? Colors.orange[700]
+                                              : Colors.green[700],
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: 12),
-                            Text(
-                              feeInfo,
-                              style: TextStyle(
-                                fontFamily: 'Outfit',
-                                fontSize: 14,
-                                color: Colors.grey[700],
-                                height: 1.4,
+                                  SizedBox(height: 4),
+                                  Text(
+                                    isWithin48Hours
+                                        ? "Rescheduling within 48 hours will incur a platform fee of 10% of the service charges."
+                                        : "You can reschedule without any platform fee deduction since your appointment is more than 48 hours away.",
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Regular',
+                                      fontSize: 12,
+                                      color:
+                                          isWithin48Hours
+                                              ? Colors.orange[600]
+                                              : Colors.green[600],
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
+                      SizedBox(height: 20),
+
+                      // Main message
+                      Text(
+                        "Are you sure you want to proceed with rescheduling? You'll be able to select a new date and time.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Regular',
+                          fontSize: 14,
+                          color: AppColors.darkGray,
+                          height: 1.5,
+                        ),
+                      ),
                       SizedBox(height: 32),
 
-                      // Enhanced action buttons
-                      Row(
+                      // Action buttons
+                      Column(
                         children: [
-                          Expanded(
-                            child: SizedBox(
-                              height: 48,
-                              child: OutlinedButton(
-                                onPressed: () {
-                                  Navigator.of(context).pop();
-                                },
-                                style: OutlinedButton.styleFrom(
-                                  side: BorderSide(
-                                    color: Colors.grey[300]!,
-                                    width: 1.5,
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                  backgroundColor: Colors.grey[50],
+                          // Continue button (primary action)
+                          SizedBox(
+                            width: double.infinity,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    AppColors.darkGreen,
+                                    AppColors.darkGreen.withOpacity(0.9),
+                                  ],
                                 ),
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                    color: Colors.grey[700],
-                                    fontFamily: 'Outfit-SemiBold',
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.darkGreen.withOpacity(0.3),
+                                    blurRadius: 8,
+                                    offset: Offset(0, 4),
                                   ),
-                                ),
+                                ],
                               ),
-                            ),
-                          ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            child: SizedBox(
-                              height: 48,
                               child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.primaryButton,
-                                  elevation: 2,
-                                  shadowColor: AppColors.primaryButton
-                                      .withValues(alpha: 0.3),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-                                ),
                                 onPressed: () {
                                   Navigator.of(context).pop();
                                   Navigator.of(context).push(
@@ -275,14 +284,52 @@ class RescheduleAppointmentModal {
                                     ),
                                   );
                                 },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  padding: EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
                                 child: Text(
-                                  'Continue',
+                                  "Continue to Reschedule",
                                   style: TextStyle(
                                     fontFamily: 'Outfit-Bold',
+                                    fontSize: 16,
                                     color: Colors.white,
-                                    fontSize: 15,
-                                    letterSpacing: 0.5,
+                                    fontWeight: FontWeight.w600,
                                   ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 12),
+
+                          // Cancel button (secondary action)
+                          SizedBox(
+                            width: double.infinity,
+                            child: TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  side: BorderSide(
+                                    color: AppColors.gray.withOpacity(0.3),
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                "Cancel",
+                                style: TextStyle(
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 16,
+                                  color: AppColors.darkGray,
+                                  fontWeight: FontWeight.w500,
                                 ),
                               ),
                             ),

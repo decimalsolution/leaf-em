@@ -1,13 +1,10 @@
-import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/appointment_list_screen.dart';
+import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
-import 'package:leaf_em/screens/completed-appointment%20overview.dart';
-import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-review.dart';
-import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/widgets/appointment_card_widget.dart';
-import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -17,233 +14,87 @@ class CompletedAppointmnet extends StatefulWidget {
 }
 
 class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
-  bool isLoading = true;
-  String? errorMessage;
-  bool isCompleted = true;
-  List<Map<String, dynamic>> completedAppointments = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchCompletedAppointments();
-  }
-
-  Future<void> _fetchCompletedAppointments() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-    final result = await AppointmentService().fetchAppointments(
-      userType: 'plant_parent',
-      appointmentSlotStatus: 'completed',
-    );
-    if (result['success'] == true && result['data'] != null) {
-      final List<dynamic> data = result['data'];
-
-      setState(() {
-        completedAppointments =
-            data.map((json) => Map<String, dynamic>.from(json)).toList();
-        isCompleted = completedAppointments.isNotEmpty;
-        isLoading = false;
-      });
-    } else {
-      setState(() {
-        errorMessage = result['message'] ?? 'Failed to fetch appointments';
-        isLoading = false;
-        isCompleted = false;
-      });
-    }
-  }
+  List<CustomPopupMenuController> _controllers = [];
+  Key _appointmentListKey = UniqueKey();
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+    return AppointmentListScreen(
+      key: _appointmentListKey,
+      config: AppointmentListConfig(
+        title: 'Completed Appointment',
+        userType: 'plant_parent',
+        appointmentSlotStatus: 'completed',
+        primaryButtonText: 'Review & Tip',
+        secondaryButtonText: 'Book Again',
+        showChatButton: false,
+        showMoreMenu: true,
+        onPrimaryButtonPressed: (appointment) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => WriteReviewScreen(
+                    appointmentId: appointment['_id'].toString(),
+                    revieweeId: appointment['plant_sitter']['_id'].toString(),
+                    revieweeName:
+                        '${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}',
+                  ),
+            ),
+          );
+        },
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.darkGreen,
-        titleSpacing: -screenWidth * 0.03,
-        title: Text(
-          'Completed Appointment',
-          style: TextStyle(
-            fontSize: 20,
-            fontFamily: 'Unbounded-Bold',
-            color: AppColors.cream,
-          ),
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: AppColors.cream),
-          onPressed: () {
-            Navigator.pop(context);
+        onSecondaryButtonPressed: (appointment) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) =>
+                      Bookappointment(sitterId: appointment['plant_sitter_id']),
+            ),
+          );
+        },
+
+        // Custom popup menu builder for completed appointments
+        moreMenuBuilder: (appointmentId, index) {
+          // Ensure we have enough controllers for this index
+          while (_controllers.length <= index) {
+            _controllers.add(CustomPopupMenuController());
+          }
+
+          return AppointmentPopupMenus.buildCompletedAppointmentMenu(
+            context: context,
+            appointmentId: appointmentId,
+            controller: _controllers[index],
+          );
+        },
+
+        emptyStateConfig: EmptyStateConfig(
+          title: "No Appointments Yet",
+          subtitle:
+              "Your completed appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
+          imageAsset: 'assets/images/plant.png',
+          buttonText: 'FIND A SITTER',
+          buttonIconAsset: 'assets/icons/plant.svg',
+          onButtonPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => Bookappointment()),
+            );
           },
+          infoText: "Need help? Contact our support team",
+          infoIcon: Icons.info_outline,
         ),
       ),
-      body:
-          isLoading
-              ? Center(child: CircularProgressIndicator())
-              : errorMessage != null
-              ? Center(
-                child: Text(
-                  errorMessage!,
-                  style: TextStyle(fontFamily: 'Outfit'),
-                ),
-              )
-              : isCompleted
-              ? ListView.builder(
-                padding: EdgeInsets.all(screenWidth * 0.03),
-                itemCount: completedAppointments.length,
-                itemBuilder: (context, index) {
-                  final appointment = completedAppointments[index];
-                  final status = appointment['status'] ?? 'completed';
-                  final popupController = CustomPopupMenuController();
-
-                  print("appointment: $appointment");
-
-                  return AppointmentCardWidget(
-                    appointment: appointment,
-                    statusText: status == 'completed' ? 'COMPLETED' : '',
-                    statusColor: AppColors.darkGreen,
-                    statusBackgroundColor: Colors.green[100],
-                    statusBorderColor: Colors.transparent,
-                    primaryButtonText: 'REVIEW & TIP',
-                    secondaryButtonText: 'BOOK AGAIN',
-                    showChatButton: false,
-                    showMoreMenu: true,
-                    popupController: popupController,
-                    moreMenuWidget: Container(
-                      padding: EdgeInsets.symmetric(vertical: 8),
-                      width: 230,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              popupController.hideMenu();
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (_) => DisputeScreen(
-                                        appointmentId: appointment['_id'],
-                                      ),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.report_problem_outlined, size: 18),
-                                  SizedBox(width: 12),
-                                  Text(
-                                    'Dispute',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit',
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Divider(height: 1),
-                          InkWell(
-                            onTap: () {
-                              popupController.hideMenu();
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder:
-                                      (_) => CompletedAppointmentOverview(
-                                        appointmentId: appointment['_id'],
-                                      ),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 12,
-                              ),
-                              child: Row(
-                                children: [
-                                  Icon(Icons.visibility_outlined, size: 18),
-                                  SizedBox(width: 12),
-                                  Text(
-                                    'View Details',
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit',
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    onPrimaryButtonPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (_) => WriteReviewScreen(
-                                appointmentId: appointment['_id'].toString(),
-                                revieweeId:
-                                    appointment['plant_sitter']['_id']
-                                        .toString(),
-                                revieweeName:
-                                    '${appointment['plant_sitter']['first_name']} ${appointment['plant_sitter']['last_name']}',
-                              ),
-                        ),
-                      );
-                    },
-                    onSecondaryButtonPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (_) => Bookappointment(
-                                sitterId: appointment['plant_sitter_id'],
-                              ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              )
-              : EmptyState(
-                title: "No Appointments Yet",
-                subtitle:
-                    "Your completed appointments will appear here. Start by finding the perfect plant sitter for your green friends!",
-                imageAsset: 'assets/images/plant.png',
-                buttonText: 'FIND A SITTER',
-                buttonIconAsset: 'assets/icons/plant.svg',
-                onButtonPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => Bookappointment()),
-                  );
-                },
-                infoText: "Need help? Contact our support team",
-                infoIcon: Icons.info_outline,
-              ),
     );
+  }
+
+  @override
+  void dispose() {
+    // Clean up popup menu controllers
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    super.dispose();
   }
 }

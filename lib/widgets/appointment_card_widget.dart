@@ -27,6 +27,9 @@ class AppointmentCardWidget extends StatefulWidget {
   final AnimationController? buttonAnimationController;
   final Animation<double>? buttonAnimation;
   final bool? useDefaultChatFunctionality;
+  final double? primaryButtonFontSize;
+  final double? secondaryButtonFontSize;
+  final bool showRecurringIndicator;
 
   const AppointmentCardWidget({
     super.key,
@@ -49,6 +52,9 @@ class AppointmentCardWidget extends StatefulWidget {
     this.buttonAnimationController,
     this.buttonAnimation,
     this.useDefaultChatFunctionality = true,
+    this.primaryButtonFontSize = 14,
+    this.secondaryButtonFontSize = 14,
+    this.showRecurringIndicator = true,
   });
 
   @override
@@ -117,7 +123,21 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
   }
 
   String _getAppointmentNumber() {
-    return 'Appt. # ${widget.appointment['appointmentNo'] ?? (widget.appointment['_id'] != null ? widget.appointment['_id'].substring(0, 6) : '')}';
+    if (widget.appointment['appointmentNo'] != null) {
+      return 'Appt. # ${widget.appointment['appointmentNo']}';
+    }
+
+    final dynamic id = widget.appointment['_id'];
+    if (id is String && id.isNotEmpty) {
+      final int startIndex = id.length >= 10 ? id.length - 10 : 0;
+      return 'Appt. # ${id.substring(startIndex)}';
+    }
+
+    return 'Appt. #';
+  }
+
+  bool _isRecurringAppointment() {
+    return widget.appointment['is_recurring'] == true;
   }
 
   void _handleChatButtonPressed() {
@@ -207,16 +227,58 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       SizedBox(height: 2),
-                      Text(
-                        _getAppointmentNumber(),
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontFamily: 'Outfit',
-                          color: Colors.grey[600],
-                          height: 1.2,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      Row(
+                        children: [
+                          Text(
+                            _getAppointmentNumber(),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontFamily: 'Outfit',
+                              color: Colors.grey[600],
+                              height: 1.2,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (widget.showRecurringIndicator &&
+                              _isRecurringAppointment()) ...[
+                            SizedBox(width: 6),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.darkGreen.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: AppColors.darkGreen.withOpacity(0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.repeat,
+                                    size: 10,
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  SizedBox(width: 2),
+                                  Text(
+                                    'Recurring',
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      fontFamily: 'Outfit-SemiBold',
+                                      color: AppColors.darkGreen,
+                                      height: 1.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),
@@ -413,7 +475,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                           child: Text(
                             widget.primaryButtonText,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: widget.primaryButtonFontSize,
                               fontFamily: 'Outfit-SemiBold',
                               height: 1.2,
                             ),
@@ -441,7 +503,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                           child: Text(
                             widget.secondaryButtonText!,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: widget.secondaryButtonFontSize,
                               fontFamily: 'Outfit-SemiBold',
                               color: AppColors.darkGreen,
                               height: 1.2,

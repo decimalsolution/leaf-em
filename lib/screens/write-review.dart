@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/dialogue-boxes/submit-review.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 
 class WriteReviewScreen extends StatefulWidget {
   final String appointmentId;
@@ -243,43 +244,45 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
     return Column(
       children: [
         Container(
-          width: screenWidth * 0.25,
-          height: screenWidth * 0.25,
+          width: screenWidth * 0.22,
+          height: screenWidth * 0.22,
           decoration: BoxDecoration(
-            color: AppColors.cream,
-            borderRadius: BorderRadius.circular(16),
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              colors: [AppColors.lightGreen.withOpacity(0.15), AppColors.cream],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: AppColors.darkGreen.withOpacity(0.10),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Image.asset(
-              'assets/images/profile.png',
-              fit: BoxFit.contain,
-            ),
+          child: ClipOval(
+            child: Image.asset('assets/images/profile.png', fit: BoxFit.cover),
           ),
         ),
-        SizedBox(height: screenHeight * 0.02),
+        SizedBox(height: screenHeight * 0.018),
         Text(
           'How was your experience with',
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 15,
             fontFamily: 'Outfit-Regular',
             color: AppColors.gray,
+            letterSpacing: 0.1,
           ),
         ),
         SizedBox(height: 4),
         Text(
           widget.revieweeName,
           style: TextStyle(
-            fontSize: 20,
-            fontFamily: 'Outfit-SemiBold',
+            fontSize: 22,
+            fontFamily: 'Outfit-Bold',
             color: AppColors.darkGreen,
+            letterSpacing: 0.2,
           ),
         ),
       ],
@@ -298,7 +301,26 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
           child: GestureDetector(
             onTap: _isSubmitting ? null : () => _setRating(index + 1),
             child: Container(
-              padding: const EdgeInsets.all(8),
+              margin: const EdgeInsets.symmetric(horizontal: 6),
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color:
+                    index < _rating
+                        ? _starColorAnimations[index].value?.withOpacity(
+                              0.12,
+                            ) ??
+                            AppColors.lightGreen.withOpacity(0.12)
+                        : Colors.grey[100],
+                boxShadow: [
+                  if (index < _rating)
+                    BoxShadow(
+                      color: AppColors.lightGreen.withOpacity(0.10),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                ],
+              ),
               child: Icon(
                 index < _rating
                     ? Icons.star_rounded
@@ -309,7 +331,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
                         : index < _rating
                         ? _starColorAnimations[index].value ?? Colors.amber[600]
                         : Colors.grey[400],
-                size: screenWidth * 0.08,
+                size: screenWidth * 0.09,
               ),
             ),
           ),
@@ -334,14 +356,25 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
               ),
               if (_ratingError != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _ratingError!,
-                    style: TextStyle(
-                      color: AppColors.coral,
-                      fontSize: 14,
-                      fontFamily: 'Outfit-Regular',
-                    ),
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        color: AppColors.coral,
+                        size: 18,
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        _ratingError!,
+                        style: TextStyle(
+                          color: AppColors.coral,
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -373,84 +406,86 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
           ),
         ),
         const SizedBox(height: 16),
-        TextField(
+        CustomTextInput(
+          placeholder: 'Write your review here... *',
           controller: _feedbackController,
+          hasError: _feedbackError != null,
+          errorText: _feedbackError,
+          keyboardType: TextInputType.multiline,
           maxLines: 6,
-          style: TextStyle(
-            color: Colors.black87,
-            fontSize: 15,
-            fontFamily: 'Outfit-Regular',
-            height: 1.5,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Write your review here...',
-            hintStyle: TextStyle(
-              color: Colors.grey[500],
-              fontSize: 15,
-              fontFamily: 'Outfit-Regular',
-            ),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color:
-                    _feedbackError != null
-                        ? AppColors.coral
-                        : Colors.grey[300]!,
-                width: 1,
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color:
-                    _feedbackError != null
-                        ? AppColors.coral
-                        : AppColors.mediumGreen,
-                width: 2,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(
-                color:
-                    _feedbackError != null
-                        ? AppColors.coral
-                        : Colors.grey[300]!,
-                width: 1,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.coral, width: 1),
-            ),
-            contentPadding: const EdgeInsets.all(16),
-          ),
           enabled: !_isSubmitting,
+          onChanged: (val) => setState(() {}),
         ),
-        if (_feedbackError != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              _feedbackError!,
-              style: TextStyle(
-                color: AppColors.coral,
-                fontSize: 14,
-                fontFamily: 'Outfit-Regular',
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '${_feedbackController.text.length}/500 characters',
+                style: TextStyle(
+                  color:
+                      _feedbackController.text.length > 500
+                          ? AppColors.coral
+                          : Colors.grey[600],
+                  fontSize: 12,
+                  fontFamily: 'Outfit-Regular',
+                ),
               ),
             ),
-          ),
-        const SizedBox(height: 8),
-        Text(
-          '${_feedbackController.text.length}/500 characters',
-          style: TextStyle(
-            color: Colors.grey[600],
-            fontSize: 12,
-            fontFamily: 'Outfit-Regular',
-          ),
+          ],
         ),
       ],
+    );
+  }
+
+  Widget _buildTipsSection(double screenWidth) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(
+        top: screenWidth * 0.04,
+        bottom: screenWidth * 0.01,
+      ),
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [AppColors.lightGreen.withOpacity(0.10), AppColors.cream],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.15),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.lightbulb_outline_rounded,
+            color: AppColors.lightGreen,
+            size: 22,
+          ),
+          SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'Tips: Be honest, constructive, and specific. Reviews help others make better choices!',
+              style: TextStyle(
+                color: AppColors.darkGreen,
+                fontSize: 14,
+                fontFamily: 'Outfit-Regular',
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -460,74 +495,104 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
     final screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
-      appBar: AppBar(
-        titleSpacing: 0,
-        leading: Container(
-          margin: const EdgeInsets.only(left: 8),
-          child: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 20,
+      backgroundColor: AppColors.cream,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(56),
+        child: AppBar(
+          titleSpacing: 0,
+          leading: Container(
+            margin: const EdgeInsets.only(left: 8),
+            child: IconButton(
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: AppColors.darkGreen,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+          ),
+          title: Text(
+            'Write a Review',
+            style: TextStyle(
+              fontSize: 18,
+              fontFamily: 'Unbounded-Medium',
               color: AppColors.darkGreen,
             ),
-            onPressed: () => Navigator.pop(context),
+          ),
+          backgroundColor: Colors.white,
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Container(color: Colors.grey[200], height: 1),
           ),
         ),
-        title: Text(
-          'Write a Review',
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Unbounded-Medium',
-            color: AppColors.darkGreen,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        shadowColor: Colors.black12,
       ),
       body:
           _isLoadingReview
-              ? const Center(child: CircularProgressIndicator())
+              ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.lightGreen,
+                      ),
+                    ),
+                    SizedBox(height: 18),
+                    Text(
+                      'Loading review...',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 16,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ],
+                ),
+              )
               : GestureDetector(
                 onTap: () => FocusScope.of(context).unfocus(),
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(screenWidth * 0.04),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.08),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Profile Section
-                        Center(
-                          child: _buildProfileSection(
-                            screenWidth,
-                            screenHeight,
+                  child: Center(
+                    child: Container(
+                      width: double.infinity,
+                      constraints: BoxConstraints(maxWidth: 500),
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.07),
+                            blurRadius: 24,
+                            offset: const Offset(0, 8),
                           ),
-                        ),
-
-                        SizedBox(height: screenHeight * 0.04),
-
-                        // Rating Section
-                        _buildRatingSection(screenWidth),
-
-                        SizedBox(height: screenHeight * 0.04),
-
-                        // Feedback Section
-                        _buildFeedbackSection(screenWidth),
-                      ],
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Center(
+                            child: _buildProfileSection(
+                              screenWidth,
+                              screenHeight,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.03),
+                          Divider(
+                            color: Colors.grey[200],
+                            thickness: 1,
+                            height: 1,
+                          ),
+                          SizedBox(height: screenHeight * 0.03),
+                          _buildRatingSection(screenWidth),
+                          SizedBox(height: screenHeight * 0.03),
+                          _buildFeedbackSection(screenWidth),
+                          _buildTipsSection(screenWidth),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -544,7 +609,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
                   color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withOpacity(0.07),
                       blurRadius: 10,
                       offset: const Offset(0, -2),
                     ),
@@ -564,19 +629,21 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
                               vertical: screenHeight * 0.018,
                             ),
                             side: BorderSide(
-                              color: AppColors.mediumGreen,
+                              color: AppColors.lightGreen,
                               width: 1.5,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
+                            backgroundColor: Colors.white,
+                            foregroundColor: AppColors.lightGreen,
                           ),
                           child: Text(
                             'CANCEL',
                             style: TextStyle(
                               fontSize: 16,
                               fontFamily: 'Outfit-SemiBold',
-                              color: AppColors.mediumGreen,
+                              color: AppColors.lightGreen,
                             ),
                           ),
                         ),
@@ -596,6 +663,9 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
                           onPressed: _isSubmitting ? null : _submitReview,
                           isLoading: _isSubmitting,
                           height: screenHeight * 0.056,
+                          backgroundColor: AppColors.lightGreen,
+                          borderRadius: 12,
+                          textColor: Colors.white,
                         ),
                       ),
                     ],

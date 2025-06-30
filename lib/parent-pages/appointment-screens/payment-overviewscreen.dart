@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -199,7 +200,16 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) {
-                                  return const MainScreen(initialIndex: 3);
+                                  return ChatScreen(
+                                    receiverFirstName:
+                                        _appointmentData?['receiverFirstName'],
+                                    receiverLastName:
+                                        _appointmentData?['receiverLastName'],
+                                    receiverId: _appointmentData?['receiverId'],
+                                    appointmentId: widget.appointmentId,
+                                    appointmentSlotId:
+                                        _appointmentData?['appointmentSlotId'],
+                                  );
                                 },
                               ),
                             );

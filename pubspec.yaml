@@ -79,6 +79,9 @@ flutter:
     - family: Outfit
       fonts:
         - asset: assets/fonts/Outfit-Regular.ttf
+    - family: Outfit-Regular
+      fonts:
+        - asset: assets/fonts/Outfit-Regular.ttf
     - family: Outfit-Thin
       fonts:
         - asset: assets/fonts/Outfit-Thin.ttf
@@ -98,6 +101,9 @@ flutter:
       fonts:
         - asset: assets/fonts/Outfit-Light.ttf
     - family: Unbounded
+      fonts:
+        - asset: assets/fonts/Unbounded-Regular.ttf
+    - family: Unbounded-Regular
       fonts:
         - asset: assets/fonts/Unbounded-Regular.ttf
     - family: Unbounded-Bold

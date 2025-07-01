@@ -5,6 +5,7 @@ import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/widgets/reschedule_appointment_modal.dart';
 
 class SitterConfirmedAppointment extends StatefulWidget {
   const SitterConfirmedAppointment({super.key});
@@ -37,10 +38,24 @@ class _SitterConfirmedAppointmentState
         title: 'Confirmed Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'confirmed',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'RESCHEDULE',
+        secondaryButtonText: 'VIEW DETAILS',
         showChatButton: true,
         showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
+          RescheduleAppointmentModal.show(
+            context: context,
+            appointmentId: appointment['_id'] ?? '',
+            appointmentStartDateTime: DateTime.parse(
+              appointment['appointment_start_date'],
+            ),
+            appointmentEndDateTime: DateTime.parse(
+              appointment['appointment_end_date'],
+            ),
+            userType: 'sitter',
+          );
+        },
+        onSecondaryButtonPressed: (appointment) {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder:

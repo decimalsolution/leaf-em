@@ -2135,6 +2135,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
         _appointmentData?['summary']['status'] == 'requested' &&
         _appointmentData?['summary']['approvalStatus'] == 'pending' &&
         widget.userType == 'plant_sitter';
+
+    // Helper text for plant_parent if price has been changed by sitter
+    final showParentNegotiationHelper =
+        widget.userType == 'plant_parent' &&
+        _appointmentData?['summary'] != null &&
+        _appointmentData?['summary']['status'] == 'negotiated' &&
+        _appointmentData?['summary']['approvalStatus'] == 'pending' &&
+        _negotiations != null &&
+        _negotiations!.isNotEmpty;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2179,6 +2189,44 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               ),
           ],
         ),
+
+        // Helper text for plant_parent if price changed
+        if (showParentNegotiationHelper) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Color(0xFFFFF3E0), // light orange
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: Color(0xFFFFB300).withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  color: Color(0xFFFFB300), // amber
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'The sitter has requested a price change. The updated prices are shown below. Please review and accept or decline the new pricing.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontFamily: 'Outfit-Medium',
+                      color: Color(0xFF8D6E63),
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
 
         // Helpful message for editing when no changes have been made
         if (showEditIcon && !_saveChanges) ...[
@@ -2582,13 +2630,13 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 4),
               Text(
                 isRenegotiated
                     ? 'Sitter has requested a price change. Please review the request and accept or reject.'
                     : 'You can accept as is or negotiate the pricing',
                 style: TextStyle(
-                  fontSize: 14,
+                  fontSize: 13,
                   fontFamily: 'Outfit',
                   color: Colors.grey[600],
                 ),

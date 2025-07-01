@@ -277,26 +277,54 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       if (_searchQuery.isNotEmpty) {
         filtered =
             filtered.where((appointment) {
-              final plantName =
-                  appointment['plant_info']?['name']
-                      ?.toString()
-                      .toLowerCase() ??
-                  '';
-              final serviceType =
-                  appointment['service_info']?['service_name']
-                      ?.toString()
-                      .toLowerCase() ??
-                  '';
-              final sitterName =
-                  appointment['sitter_info']?['name']
-                      ?.toString()
-                      .toLowerCase() ??
-                  '';
               final searchLower = _searchQuery.toLowerCase();
 
-              return plantName.contains(searchLower) ||
-                  serviceType.contains(searchLower) ||
-                  sitterName.contains(searchLower);
+              // Get appointment number
+              String appointmentNumber = '';
+              if (appointment['appointmentNo'] != null) {
+                appointmentNumber =
+                    appointment['appointmentNo'].toString().toLowerCase();
+              } else {
+                final dynamic id = appointment['_id'];
+                if (id is String && id.isNotEmpty) {
+                  final int startIndex = id.length >= 10 ? id.length - 10 : 0;
+                  appointmentNumber = id.substring(startIndex).toLowerCase();
+                }
+              }
+
+              // Get name based on user type
+              String targetName = '';
+              if (widget.config.userType == 'plant_parent') {
+                // Plant parent searches for sitter name
+                if (appointment['plant_sitter'] != null) {
+                  final firstName =
+                      appointment['plant_sitter']['first_name']?.toString() ??
+                      '';
+                  final lastName =
+                      appointment['plant_sitter']['last_name']?.toString() ??
+                      '';
+                  targetName = '$firstName $lastName'.toLowerCase();
+                } else if (appointment['sitter_info']?['name'] != null) {
+                  targetName =
+                      appointment['sitter_info']['name']
+                          .toString()
+                          .toLowerCase();
+                }
+              } else {
+                // Plant sitter searches for parent name
+                if (appointment['plant_parent'] != null) {
+                  final firstName =
+                      appointment['plant_parent']['first_name']?.toString() ??
+                      '';
+                  final lastName =
+                      appointment['plant_parent']['last_name']?.toString() ??
+                      '';
+                  targetName = '$firstName $lastName'.toLowerCase();
+                }
+              }
+
+              return appointmentNumber.contains(searchLower) ||
+                  targetName.contains(searchLower);
             }).toList();
       }
 
@@ -335,26 +363,54 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
         if (_searchQuery.isNotEmpty) {
           filtered =
               filtered.where((appointment) {
-                final plantName =
-                    appointment['plant_info']?['name']
-                        ?.toString()
-                        .toLowerCase() ??
-                    '';
-                final serviceType =
-                    appointment['service_info']?['service_name']
-                        ?.toString()
-                        .toLowerCase() ??
-                    '';
-                final sitterName =
-                    appointment['sitter_info']?['name']
-                        ?.toString()
-                        .toLowerCase() ??
-                    '';
                 final searchLower = _searchQuery.toLowerCase();
 
-                return plantName.contains(searchLower) ||
-                    serviceType.contains(searchLower) ||
-                    sitterName.contains(searchLower);
+                // Get appointment number
+                String appointmentNumber = '';
+                if (appointment['appointmentNo'] != null) {
+                  appointmentNumber =
+                      appointment['appointmentNo'].toString().toLowerCase();
+                } else {
+                  final dynamic id = appointment['_id'];
+                  if (id is String && id.isNotEmpty) {
+                    final int startIndex = id.length >= 10 ? id.length - 10 : 0;
+                    appointmentNumber = id.substring(startIndex).toLowerCase();
+                  }
+                }
+
+                // Get name based on user type
+                String targetName = '';
+                if (widget.config.userType == 'plant_parent') {
+                  // Plant parent searches for sitter name
+                  if (appointment['plant_sitter'] != null) {
+                    final firstName =
+                        appointment['plant_sitter']['first_name']?.toString() ??
+                        '';
+                    final lastName =
+                        appointment['plant_sitter']['last_name']?.toString() ??
+                        '';
+                    targetName = '$firstName $lastName'.toLowerCase();
+                  } else if (appointment['sitter_info']?['name'] != null) {
+                    targetName =
+                        appointment['sitter_info']['name']
+                            .toString()
+                            .toLowerCase();
+                  }
+                } else {
+                  // Plant sitter searches for parent name
+                  if (appointment['plant_parent'] != null) {
+                    final firstName =
+                        appointment['plant_parent']['first_name']?.toString() ??
+                        '';
+                    final lastName =
+                        appointment['plant_parent']['last_name']?.toString() ??
+                        '';
+                    targetName = '$firstName $lastName'.toLowerCase();
+                  }
+                }
+
+                return appointmentNumber.contains(searchLower) ||
+                    targetName.contains(searchLower);
               }).toList();
         }
 
@@ -965,11 +1021,12 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                     AnimatedContainer(
                       duration: Duration(milliseconds: 300),
                       curve: Curves.easeInOut,
-                      height: _showSearchBar ? 60 : 0,
+                      height: _showSearchBar ? 64 : 0,
                       child:
                           _showSearchBar
                               ? Container(
                                 margin: EdgeInsets.only(top: 16),
+                                height: 52,
                                 decoration: BoxDecoration(
                                   color: Colors.grey[50],
                                   borderRadius: BorderRadius.circular(12),
@@ -982,47 +1039,50 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                                             : Colors.grey[300]!,
                                   ),
                                 ),
-                                child: TextField(
-                                  controller: _searchController,
-                                  onChanged: _performSearch,
-
-                                  style: TextStyle(
-                                    fontFamily: 'Outfit-Regular',
-                                    fontSize: 15,
-                                    height: 1.25,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Search appointments...',
-                                    hintStyle: TextStyle(
+                                child: Center(
+                                  child: TextField(
+                                    controller: _searchController,
+                                    onChanged: _performSearch,
+                                    textAlignVertical: TextAlignVertical.center,
+                                    style: TextStyle(
                                       fontFamily: 'Outfit-Regular',
-                                      color: Colors.grey[500],
                                       fontSize: 15,
                                     ),
-                                    prefixIcon: Icon(
-                                      Icons.search_rounded,
-                                      color: AppColors.darkGreen.withOpacity(
-                                        0.7,
+                                    decoration: InputDecoration(
+                                      hintText:
+                                          widget.config.userType ==
+                                                  'plant_parent'
+                                              ? 'Search # or sitter name'
+                                              : 'Search # or parent name',
+                                      hintStyle: TextStyle(
+                                        fontFamily: 'Outfit-Regular',
+                                        color: Colors.grey[500],
+                                        fontSize: 15,
                                       ),
-                                      size: 22,
-                                    ),
-                                    suffixIcon:
-                                        _searchQuery.isNotEmpty
-                                            ? IconButton(
-                                              icon: Icon(
-                                                Icons.clear_rounded,
-                                                size: 22,
-                                                color: Colors.grey[600],
-                                              ),
-                                              onPressed: () {
-                                                _searchController.clear();
-                                                _performSearch('');
-                                              },
-                                            )
-                                            : null,
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 16,
+                                      prefixIcon: Icon(
+                                        Icons.search_rounded,
+                                        color: AppColors.darkGreen.withOpacity(
+                                          0.7,
+                                        ),
+                                        size: 22,
+                                      ),
+                                      suffixIcon:
+                                          _searchQuery.isNotEmpty
+                                              ? IconButton(
+                                                icon: Icon(
+                                                  Icons.clear_rounded,
+                                                  size: 22,
+                                                  color: Colors.grey[600],
+                                                ),
+                                                onPressed: () {
+                                                  _searchController.clear();
+                                                  _performSearch('');
+                                                },
+                                              )
+                                              : null,
+                                      border: InputBorder.none,
+                                      contentPadding: EdgeInsets.zero,
+                                      isDense: true,
                                     ),
                                   ),
                                 ),

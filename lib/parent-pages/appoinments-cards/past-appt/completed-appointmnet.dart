@@ -56,16 +56,11 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
         },
 
         // Custom popup menu builder for completed appointments
-        moreMenuBuilder: (appointmentId, index) {
-          // Ensure we have enough controllers for this index
-          while (_controllers.length <= index) {
-            _controllers.add(CustomPopupMenuController());
-          }
-
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
           return AppointmentPopupMenus.buildCompletedAppointmentMenu(
             context: context,
             appointmentId: appointmentId,
-            controller: _controllers[index],
+            controller: controllers[index],
           );
         },
 

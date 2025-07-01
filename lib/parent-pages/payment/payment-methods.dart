@@ -16,6 +16,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
     with TickerProviderStateMixin {
   bool _isDeleting = false;
   bool isLoading = true;
+  String? _operationError;
   late AnimationController _animationController;
   late AnimationController _fadeAnimationController;
   late Animation<double> _fadeAnimation;
@@ -317,6 +318,60 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Error banner
+                if (_operationError != null) ...[
+                  Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.only(bottom: size.height * 0.02),
+                    padding: EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.coral.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.coral.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          color: AppColors.coral,
+                          size: 20,
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _operationError!,
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _operationError = null;
+                            });
+                          },
+                          icon: Icon(
+                            Icons.close,
+                            color: AppColors.coral,
+                            size: 20,
+                          ),
+                          constraints: BoxConstraints(
+                            minWidth: 32,
+                            minHeight: 32,
+                          ),
+                          padding: EdgeInsets.zero,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
                 // Simple header text
                 Text(
                   '${cards.length} Payment Method${cards.length == 1 ? '' : 's'}',
@@ -409,13 +464,29 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
         ),
       ),
       builder: (context) {
-        return AddCardBottomSheet(parentContext: context);
+        return AddCardBottomSheet(
+          parentContext: context,
+          onError: (String error) {
+            setState(() {
+              _operationError = error;
+            });
+          },
+          onSuccess: () {
+            setState(() {
+              _operationError = null;
+            });
+          },
+        );
       },
     );
   }
 
   Future<void> _setAsDefault(String cardId) async {
     try {
+      setState(() {
+        _operationError = null;
+      });
+
       final cardProvider = Provider.of<PaymentCardProvider>(
         context,
         listen: false,
@@ -430,12 +501,15 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
           isSuccess: true,
         );
       } else {
-        _showSnackBar(
-          'Failed to set payment method as default: ${result['message']}',
-        );
+        setState(() {
+          _operationError =
+              'Failed to set payment method as default: ${result['message']}';
+        });
       }
     } catch (e) {
-      _showSnackBar('Failed to set payment method as default: $e');
+      setState(() {
+        _operationError = 'Failed to set payment method as default: $e';
+      });
     }
   }
 
@@ -882,19 +956,26 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
 
                                             if (result['success'] == true) {
                                               Navigator.pop(context);
+                                              setState(() {
+                                                _operationError = null;
+                                              });
                                               _showSnackBar(
                                                 'Payment method deleted successfully',
                                                 isSuccess: true,
                                               );
                                             } else {
-                                              _showSnackBar(
-                                                'Failed to delete payment method: ${result['message']}',
-                                              );
+                                              Navigator.pop(context);
+                                              setState(() {
+                                                _operationError =
+                                                    'Failed to delete payment method: ${result['message']}';
+                                              });
                                             }
                                           } catch (e) {
-                                            _showSnackBar(
-                                              'Failed to delete payment method: $e',
-                                            );
+                                            Navigator.pop(context);
+                                            setState(() {
+                                              _operationError =
+                                                  'Failed to delete payment method: $e';
+                                            });
                                           } finally {
                                             setState(() {
                                               _isDeleting = false;

@@ -12,30 +12,10 @@ class RescheduleAppointmentModal {
     String? appointmentDateStr,
     String? appointmentStartTimeStr,
     String? appointmentEndTimeStr,
+    double? deductionAmount,
   }) async {
     DateTime now = DateTime.now();
     Duration difference = appointmentStartDateTime.difference(now);
-
-    String message = '';
-    String feeInfo = '';
-    Color statusColor = AppColors.darkGreen;
-    IconData statusIcon = Icons.check_circle_outline;
-
-    if (difference.inHours >= 48) {
-      message = 'No additional fees';
-      feeInfo =
-          'You can reschedule without any platform fee deduction. Are you sure you want to proceed?';
-      statusColor = AppColors.darkGreen;
-      statusIcon = Icons.check_circle_outline;
-    } else {
-      message = 'Platform fee applies';
-      feeInfo =
-          'Rescheduling within 48 hours will incur a platform fee. The platform fee is 10% of the service charges.';
-      statusColor = Colors.orange;
-      statusIcon = Icons.warning_amber_outlined;
-    }
-
-    final screenWidth = MediaQuery.of(context).size.width;
 
     final size = MediaQuery.of(context).size;
     bool isWithin48Hours = difference.inHours < 48;
@@ -192,20 +172,53 @@ class RescheduleAppointmentModal {
                                     ),
                                   ),
                                   SizedBox(height: 4),
-                                  Text(
-                                    isWithin48Hours
-                                        ? "Rescheduling within 48 hours will incur a platform fee of 10% of the service charges."
-                                        : "You can reschedule without any platform fee deduction since your appointment is more than 48 hours away.",
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Regular',
-                                      fontSize: 12,
-                                      color:
-                                          isWithin48Hours
-                                              ? Colors.orange[600]
-                                              : Colors.green[600],
-                                      height: 1.4,
-                                    ),
-                                  ),
+                                  isWithin48Hours &&
+                                          deductionAmount != null &&
+                                          deductionAmount > 0
+                                      ? RichText(
+                                        text: TextSpan(
+                                          style: TextStyle(
+                                            fontFamily: 'Outfit-Regular',
+                                            fontSize: 12,
+                                            color: Colors.orange[600],
+                                            height: 1.4,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text:
+                                                  "Rescheduling within 48 hours will incur a platform fee of ",
+                                            ),
+                                            TextSpan(
+                                              text:
+                                                  "\$${deductionAmount.toStringAsFixed(2)}",
+                                              style: TextStyle(
+                                                fontFamily: 'Outfit-Bold',
+                                                fontWeight: FontWeight.w700,
+                                                color: Colors.orange[700],
+                                                fontSize: 13,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text:
+                                                  " (10% of the service charges).",
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                      : Text(
+                                        isWithin48Hours
+                                            ? "Rescheduling within 48 hours will incur a platform fee of 10% of the service charges."
+                                            : "You can reschedule without any platform fee deduction since your appointment is more than 48 hours away.",
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Regular',
+                                          fontSize: 12,
+                                          color:
+                                              isWithin48Hours
+                                                  ? Colors.orange[600]
+                                                  : Colors.green[600],
+                                          height: 1.4,
+                                        ),
+                                      ),
                                 ],
                               ),
                             ),
@@ -280,6 +293,7 @@ class RescheduleAppointmentModal {
                                                     : appointmentEndDateTime
                                                         .toString(),
                                             userType: userType,
+                                            deductionAmount: deductionAmount,
                                           ),
                                     ),
                                   );

@@ -15,7 +15,15 @@ import 'dart:async';
 
 class AddCardBottomSheet extends StatefulWidget {
   final BuildContext parentContext;
-  const AddCardBottomSheet({super.key, required this.parentContext});
+  final Function(String)? onError;
+  final VoidCallback? onSuccess;
+
+  const AddCardBottomSheet({
+    super.key,
+    required this.parentContext,
+    this.onError,
+    this.onSuccess,
+  });
 
   @override
   _AddCardBottomSheetState createState() => _AddCardBottomSheetState();
@@ -36,6 +44,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   String? cardNumberError;
   String? expiryDateError;
   String? cvvError;
+  String? _formError; // Add form-level error state
 
   // Debounce timer for validation
   Timer? _validationTimer;
@@ -101,6 +110,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     if (cardHolderError != error) {
       setState(() {
         cardHolderError = error;
+        // Clear form error when user starts making changes
+        if (_formError != null) _formError = null;
       });
     }
   }
@@ -113,6 +124,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     if (cardNumberError != error) {
       setState(() {
         cardNumberError = error;
+        // Clear form error when user starts making changes
+        if (_formError != null) _formError = null;
       });
     }
   }
@@ -122,6 +135,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     if (expiryDateError != error) {
       setState(() {
         expiryDateError = error;
+        // Clear form error when user starts making changes
+        if (_formError != null) _formError = null;
       });
     }
   }
@@ -134,6 +149,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     if (cvvError != error) {
       setState(() {
         cvvError = error;
+        // Clear form error when user starts making changes
+        if (_formError != null) _formError = null;
       });
     }
   }
@@ -163,13 +180,11 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
 
     // Check terms acceptance
     if (!isCheckedTerms) {
-      ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Please accept the Terms of Service and Privacy Policy',
-          ),
-          backgroundColor: Colors.red,
-        ),
+      setState(() {
+        _formError = 'Please accept the Terms of Service and Privacy Policy';
+      });
+      widget.onError?.call(
+        'Please accept the Terms of Service and Privacy Policy',
       );
       return;
     }
@@ -179,8 +194,16 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
         cardNumberError != null ||
         expiryDateError != null ||
         cvvError != null) {
+      setState(() {
+        _formError = 'Please fix the errors above before proceeding';
+      });
       return;
     }
+
+    // Clear any form errors before proceeding
+    setState(() {
+      _formError = null;
+    });
 
     // Parse expiry date (MM/YY)
     String expMonth = '';
@@ -236,6 +259,8 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
 
         if (mounted) {
           Navigator.pop(context);
+          // Call success callback if provided
+          widget.onSuccess?.call();
           ScaffoldMessenger.of(widget.parentContext).showSnackBar(
             SnackBar(
               content: const Text('Card added successfully'),
@@ -245,22 +270,16 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
         }
       } else {
         if (mounted) {
-          ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-            SnackBar(
-              content: Text('Failed to add card: ${result['message']}'),
-              backgroundColor: Colors.red,
-            ),
-          );
+          Navigator.pop(context);
+          // Call error callback if provided
+          widget.onError?.call('Failed to add card: ${result['message']}');
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(widget.parentContext).showSnackBar(
-          SnackBar(
-            content: Text('Failed to add card: ${e.toString()}'),
-            backgroundColor: Colors.red,
-          ),
-        );
+        Navigator.pop(context);
+        // Call error callback if provided
+        widget.onError?.call('Failed to add card: ${e.toString()}');
       }
     } finally {
       if (mounted) {
@@ -375,6 +394,60 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                     ),
                   ),
                   SizedBox(height: screenHeight * 0.03),
+
+                  // Error banner
+                  if (_formError != null) ...[
+                    Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.only(bottom: screenHeight * 0.02),
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: AppColors.coral.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.coral.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: AppColors.coral,
+                            size: 20,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _formError!,
+                              style: TextStyle(
+                                color: AppColors.coral,
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Medium',
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _formError = null;
+                              });
+                            },
+                            icon: Icon(
+                              Icons.close,
+                              color: AppColors.coral,
+                              size: 20,
+                            ),
+                            constraints: BoxConstraints(
+                              minWidth: 32,
+                              minHeight: 32,
+                            ),
+                            padding: EdgeInsets.zero,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
 
                   // Card Holder Name
                   _buildInputField(

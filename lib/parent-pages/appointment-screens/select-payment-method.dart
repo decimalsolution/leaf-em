@@ -10,10 +10,13 @@ import 'package:provider/provider.dart';
 class SelectPaymentMethod extends StatefulWidget {
   final String appointmentId;
   final double totalAmount;
+  final bool isRescheduling;
+
   const SelectPaymentMethod({
     super.key,
     required this.appointmentId,
     required this.totalAmount,
+    this.isRescheduling = false,
   });
 
   @override
@@ -26,18 +29,18 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
   bool isLoading = true;
   bool isPaying = false;
   late AnimationController _animationController;
-  late Animation<double> _fadeAnimation;
 
   @override
   void initState() {
     super.initState();
+    print(
+      'SelectPaymentMethod initState - isRescheduling: ${widget.isRescheduling}',
+    );
     _animationController = AnimationController(
       duration: Duration(milliseconds: 800),
       vsync: this,
     );
-    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
-    );
+
     _fetchCards();
   }
 
@@ -213,7 +216,16 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
                             isPaying || selectedIndex == -1
                                 ? null
                                 : () async {
-                                  await _processPayment();
+                                  print(
+                                    'Button pressed - isRescheduling: ${widget.isRescheduling}',
+                                  );
+                                  if (widget.isRescheduling) {
+                                    print('selecting card for rescheduling');
+                                    await _selectCardForRescheduling();
+                                  } else {
+                                    print('processing payment');
+                                    await _processPayment();
+                                  }
                                 },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryButton,
@@ -239,6 +251,8 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
                                 : Text(
                                   selectedIndex == -1
                                       ? 'SELECT A PAYMENT METHOD'
+                                      : widget.isRescheduling
+                                      ? 'SELECT CARD'
                                       : 'CONFIRM PAYMENT',
                                   style: TextStyle(
                                     fontFamily: 'Outfit-Bold',
@@ -500,7 +514,30 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
     );
   }
 
+  Future<void> _selectCardForRescheduling() async {
+    print('_selectCardForRescheduling called');
+    setState(() {
+      isPaying = true;
+    });
+
+    final cardProvider = Provider.of<PaymentCardProvider>(
+      context,
+      listen: false,
+    );
+    final selectedCard = cardProvider.cards[selectedIndex];
+
+    print('Returning card data: ${selectedCard.maskedCardNumber}');
+
+    // Return the selected card data to the previous screen
+    Navigator.of(
+      context,
+    ).pop({'selectedCard': selectedCard, 'amount': widget.totalAmount});
+  }
+
   Future<void> _processPayment() async {
+    print(
+      '_processPayment called - this should NOT happen during rescheduling!',
+    );
     setState(() {
       isPaying = true;
     });

@@ -37,11 +37,27 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
         title: 'Confirmed Appointment',
         userType: 'plant_parent',
         appointmentSlotStatus: 'confirmed',
-        primaryButtonText: 'RESCHEDULE',
-        secondaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'Reschedule',
+        secondaryButtonText: 'View Details',
         showChatButton: true,
         showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
+          print(appointment);
+
+          // Extract sub_total and calculate 10% deduction amount
+          double deductionAmount = 0.0;
+          if (appointment['appointment_slot_service_summaries'] != null) {
+            List summaries = appointment['appointment_slot_service_summaries'];
+            var subTotalSummary = summaries.firstWhere(
+              (summary) => summary['type'] == 'sub_total',
+              orElse: () => null,
+            );
+            if (subTotalSummary != null) {
+              double subTotal = (subTotalSummary['value'] ?? 0).toDouble();
+              deductionAmount = subTotal * 0.10; // 10% of sub_total
+            }
+          }
+
           RescheduleAppointmentModal.show(
             context: context,
             appointmentId: appointment['_id'] ?? '',
@@ -52,6 +68,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
               appointment['appointment_end_date'],
             ),
             userType: 'parent',
+            deductionAmount: deductionAmount,
           );
         },
 
@@ -68,17 +85,12 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
         },
 
         // Custom popup menu builder for cancel functionality
-        moreMenuBuilder: (appointmentId, index) {
-          // Ensure we have enough controllers for this index
-          while (_controllers.length <= index) {
-            _controllers.add(CustomPopupMenuController());
-          }
-
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
           return AppointmentPopupMenus.buildCancelAppointmentMenu(
             context: context,
             appointmentId: appointmentId,
             index: index,
-            controllers: _controllers,
+            controllers: controllers,
             onAppointmentCancelled: _refreshAppointmentList,
           );
         },

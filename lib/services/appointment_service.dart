@@ -91,6 +91,7 @@ class AppointmentService {
   Future<Map<String, dynamic>> cancelAppointment(
     String appointmentId, {
     required String userType,
+    required bool rejectAll,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -98,7 +99,7 @@ class AppointmentService {
     }
     try {
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/cancel',
+        '$apiBaseUrl/appointments/$appointmentId/cancel?rejectAll=$rejectAll',
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -238,6 +239,7 @@ class AppointmentService {
     String appointmentId, {
     required String newApprovalStatus,
     required String userType,
+    required bool acceptAll,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -245,7 +247,7 @@ class AppointmentService {
     }
     try {
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/change-approval-status?userType=$userType',
+        '$apiBaseUrl/appointments/$appointmentId/change-approval-status?userType=$userType&acceptAll=$acceptAll',
         data: {'approval_status': newApprovalStatus},
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
@@ -743,6 +745,45 @@ class AppointmentService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to submit feedback',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Fetches recurring appointments by group ID from the /appointments/recurring-appointments/:recurring_group_id endpoint
+  Future<Map<String, dynamic>> fetchRecurringAppointments(
+    String recurringGroupId,
+  ) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/appointments/recurring-appointments/$recurringGroupId',
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ??
+              'Fetched recurring appointments successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ??
+              'Failed to fetch recurring appointments',
         };
       }
     } on DioException catch (e) {

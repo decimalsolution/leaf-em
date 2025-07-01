@@ -82,17 +82,12 @@ class _RequestedAppointmentNewState extends State<RequestedAppointmentNew> {
         },
 
         // Custom popup menu builder for cancel functionality
-        moreMenuBuilder: (appointmentId, index) {
-          // Ensure we have enough controllers
-          while (_controllers.length <= index) {
-            _controllers.add(CustomPopupMenuController());
-          }
-
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
           return AppointmentPopupMenus.buildCancelAppointmentMenu(
             context: context,
             appointmentId: appointmentId,
             index: index,
-            controllers: _controllers,
+            controllers: controllers,
             onAppointmentCancelled: _refreshAppointmentList,
           );
         },

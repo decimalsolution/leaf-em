@@ -37,7 +37,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
         title: 'Rescheduled Appointments',
         userType: 'plant_parent',
         appointmentSlotStatus: 'rescheduled',
-        primaryButtonText: '', // This will be set dynamically
+        primaryButtonText: 'View Details', // This will be set dynamically
         showChatButton: true,
         showMoreMenu: false, // This will be set dynamically
         onPrimaryButtonPressed: (appointment) {
@@ -91,13 +91,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
         },
 
         // Custom popup menu builder for rescheduled appointments
-        moreMenuBuilder: (appointmentId, index) {
-          // Only show cancel menu if rescheduled by parent
-          // This would need to be checked within the builder based on appointment data
-          while (_controllers.length <= index) {
-            _controllers.add(CustomPopupMenuController());
-          }
-
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
           return Container(
             width: 140,
             decoration: BoxDecoration(
@@ -115,7 +109,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
               color: Colors.transparent,
               child: InkWell(
                 onTap: () {
-                  _controllers[index].hideMenu();
+                  controllers[index].hideMenu();
                   _showCancelDialog(context);
                 },
                 child: Container(

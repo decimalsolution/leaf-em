@@ -100,30 +100,44 @@ class _CustomTextInputState extends State<CustomTextInput> {
               horizontal: screenWidth * 0.04,
             ),
             floatingLabelBehavior: FloatingLabelBehavior.never,
-            label: RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: widget.placeholder.replaceAll('*', '').trim(),
-                    style: TextStyle(
-                      color: AppColors.gray,
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Thin',
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  if (widget.placeholder.contains('*'))
-                    TextSpan(
-                      text: ' *',
+            alignLabelWithHint: widget.maxLines > 1 ? true : false,
+            label:
+                widget.placeholder.contains('*')
+                    ? RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: widget.placeholder.replaceAll('*', '').trim(),
+                            style: TextStyle(
+                              color: AppColors.gray,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Thin',
+                              fontWeight: FontWeight.w900,
+                              height: 1.0,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' *',
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              height: 1.0,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                    : Text(
+                      widget.placeholder,
                       style: TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                        color: AppColors.gray,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Thin',
+                        fontWeight: FontWeight.w900,
+                        height: 1.0,
                       ),
                     ),
-                ],
-              ),
-            ),
             constraints:
                 widget.applyConstraints == true
                     ? widget.maxLines == 1

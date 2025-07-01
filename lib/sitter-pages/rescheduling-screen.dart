@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/services/card_service.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 
 class ReschedulingScreen extends StatefulWidget {
   final String appointmentId;
@@ -9,6 +11,7 @@ class ReschedulingScreen extends StatefulWidget {
   final String appointmentStartTime;
   final String appointmentEndTime;
   final String userType; // 'sitter' or 'parent'
+  final double? deductionAmount;
 
   const ReschedulingScreen({
     super.key,
@@ -17,6 +20,7 @@ class ReschedulingScreen extends StatefulWidget {
     required this.appointmentStartTime,
     required this.appointmentEndTime,
     this.userType = 'sitter',
+    this.deductionAmount,
   });
 
   @override
@@ -38,6 +42,10 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   DateTime? _originalDate;
   TimeOfDay? _originalStartTime;
   TimeOfDay? _originalEndTime;
+
+  // Payment card information
+  dynamic _selectedCard;
+  double? _paymentAmount;
 
   // Animation controllers for enhanced UX
   late AnimationController _errorAnimationController;
@@ -171,14 +179,16 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
           timeString.contains('-')) {
         try {
           final dateTime = DateTime.parse(timeString);
-          int hour = dateTime.hour;
-          int minute = dateTime.minute;
+          // Convert to local time to handle timezone offset properly
+          final localDateTime = dateTime.toLocal();
+          int hour = localDateTime.hour;
+          int minute = localDateTime.minute;
           // Clamp hour and minute to valid TimeOfDay ranges
           if (hour < 0) hour = 0;
           if (hour > 23) hour = 23;
           if (minute < 0) minute = 0;
           if (minute > 59) minute = 59;
-          print('ISO parsed - hour: $hour, minute: $minute');
+          print('ISO parsed (local time) - hour: $hour, minute: $minute');
           return TimeOfDay(hour: hour, minute: minute);
         } catch (e) {
           print('Failed to parse as ISO datetime: $e');
@@ -470,6 +480,14 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     return time.format(context);
   }
 
+  String _toIso8601WithOffset(DateTime dateTime) {
+    final offset = dateTime.timeZoneOffset;
+    final sign = offset.isNegative ? '-' : '+';
+    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final minutes = (offset.inMinutes.abs() % 60).toString().padLeft(2, '0');
+    return '${dateTime.toIso8601String()}$sign$hours:$minutes';
+  }
+
   // Helper methods for user-specific content
   String get _appBarTitle {
     return 'Reschedule Appointment';
@@ -520,6 +538,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   }
 
   String get _buttonText {
+    if (_selectedCard != null) {
+      return 'Confirm & Reschedule';
+    }
     return 'Reschedule Appointment';
   }
 
@@ -557,12 +578,60 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       }
     }
 
+    // Check if rescheduling is within 48 hours of the original start time
+    if (_originalDate != null && _originalStartTime != null) {
+      final originalStartDateTime = DateTime(
+        _originalDate!.year,
+        _originalDate!.month,
+        _originalDate!.day,
+        _originalStartTime!.hour,
+        _originalStartTime!.minute,
+      );
+      final now = DateTime.now();
+      final isWithin48Hours =
+          originalStartDateTime.difference(now).inHours <= 48;
+      if (isWithin48Hours) {
+        // TODO: Set the correct totalAmount for the late reschedule fee
+        final totalAmount = widget.deductionAmount ?? 0.0; // Example: $10 fee
+        final paymentResult = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (context) => SelectPaymentMethod(
+                  appointmentId: widget.appointmentId,
+                  totalAmount: totalAmount,
+                  isRescheduling: true,
+                ),
+          ),
+        );
+        // If no card was selected, do not proceed
+        if (paymentResult == null || paymentResult['selectedCard'] == null) {
+          setState(() {
+            _isLoading = false;
+            _errorMessage =
+                'Payment method required to reschedule within 48 hours.';
+          });
+          _errorAnimationController.forward().then((_) {
+            _errorAnimationController.reverse();
+          });
+          return;
+        }
+
+        // Store the selected card data
+        setState(() {
+          _selectedCard = paymentResult['selectedCard'];
+          _paymentAmount = paymentResult['amount'];
+        });
+      }
+    }
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
     try {
+      // Proceed with rescheduling after successful payment (if required)
       // Compose ISO8601 start and end datetime strings
       final startDateTime = DateTime(
         _selectedDate!.year,
@@ -579,8 +648,11 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
         _endTime!.minute,
       );
       final body = {
-        'start_date': startDateTime.toIso8601String(),
-        'end_date': endDateTime.toIso8601String(),
+        'start_date': _toIso8601WithOffset(startDateTime),
+        'end_date': _toIso8601WithOffset(endDateTime),
+        if (_selectedCard != null) 'card_id': _selectedCard?.id,
+        if (_paymentAmount != null) 'amount': _paymentAmount,
+        if (_paymentAmount != null) 'currency': 'usd',
       };
       final service = AppointmentService();
       final result = await service.rescheduleAppointment(
@@ -678,8 +750,8 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
         title: Text(
           _appBarTitle,
           style: TextStyle(
-            fontSize: 20,
-            fontFamily: 'Outfit-Bold',
+            fontSize: 18,
+            fontFamily: 'Unbounded-Bold',
             color: Colors.white,
             letterSpacing: 0.5,
           ),
@@ -800,6 +872,154 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                   ),
 
                   SizedBox(height: screenHeight * 0.03),
+
+                  // Fee information section
+                  if (widget.deductionAmount != null &&
+                      widget.deductionAmount! > 0)
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(16),
+                      margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                      decoration: BoxDecoration(
+                        color: Colors.orange.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.orange.withOpacity(0.2),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.warning_amber_outlined,
+                            color: Colors.orange[700],
+                            size: 24,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Platform fee applies",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 14,
+                                    color: Colors.orange[700],
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                RichText(
+                                  text: TextSpan(
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Regular',
+                                      fontSize: 12,
+                                      color: Colors.orange[600],
+                                      height: 1.4,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text:
+                                            "Rescheduling within 48 hours will incur a platform fee of ",
+                                      ),
+                                      TextSpan(
+                                        text:
+                                            "\$${widget.deductionAmount!.toStringAsFixed(2)}",
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Bold',
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.orange[700],
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: " (10% of the service charges).",
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  // Selected payment card section
+                  if (_selectedCard != null)
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.all(16),
+                      margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                      decoration: BoxDecoration(
+                        color: Colors.green.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.green.withOpacity(0.2),
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.credit_card,
+                            color: Colors.green[700],
+                            size: 24,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Payment Method Selected",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 14,
+                                    color: Colors.green[700],
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  "${_selectedCard.maskedCardNumber} - ${_selectedCard.cardHolderName}",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 13,
+                                    color: Colors.green[600],
+                                  ),
+                                ),
+                                if (_paymentAmount != null) ...[
+                                  SizedBox(height: 4),
+                                  Text(
+                                    "Amount: \$${_paymentAmount!.toStringAsFixed(2)}",
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Bold',
+                                      fontSize: 13,
+                                      color: Colors.green[700],
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              setState(() {
+                                _selectedCard = null;
+                                _paymentAmount = null;
+                              });
+                            },
+                            icon: Icon(
+                              Icons.close,
+                              color: Colors.green[700],
+                              size: 20,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
 
                   // Date selection section
                   Text(

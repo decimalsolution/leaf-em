@@ -59,7 +59,7 @@ class PendingAppointments extends StatelessWidget {
             showChatButton: true,
             showMoreMenu: true,
             isPrimaryButtonEnabled: true,
-            moreMenuBuilder: (appointmentId, index, controllers) {
+            moreMenuBuilder: (appointmentId, index, controllers, appointment) {
               return AppointmentPopupMenus.buildCancelAppointmentMenu(
                 context: context,
                 appointmentId: appointmentId,

@@ -6,6 +6,9 @@ import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:leaf_em/widgets/reschedule_appointment_modal.dart';
+import 'package:leaf_em/widgets/appointment_popup_menus.dart';
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 
 class UpcomingAppointment extends StatefulWidget {
   const UpcomingAppointment({super.key});
@@ -17,6 +20,7 @@ class UpcomingAppointment extends StatefulWidget {
 class _UpcomingAppointmentState extends State<UpcomingAppointment> {
   int? checkInLoadingIndex;
   Key _appointmentListKey = UniqueKey();
+  List<CustomPopupMenuController> _controllers = [];
 
   // Method to refresh the appointment list after check-in
   void _refreshAppointmentList() {
@@ -462,7 +466,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
         primaryButtonText: 'CHECK IN',
         secondaryButtonText: 'VIEW DETAILS',
         showChatButton: true,
-        showMoreMenu: false,
+        showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
           // Use a simple index for now - this will be handled by the UI
           _handleCheckIn(appointment, 0);
@@ -476,6 +480,37 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                     userType: 'plant_sitter',
                   ),
             ),
+          );
+        },
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
+          print(appointment);
+          return AppointmentPopupMenus.buildUpcomingAppointmentMenu(
+            context: context,
+            appointmentId: appointmentId,
+            index: index,
+            controllers: controllers,
+            appointmentStartDateTime: DateTime.parse(
+              appointment['appointment_start_date'],
+            ),
+            appointmentEndDateTime: DateTime.parse(
+              appointment['appointment_end_date'],
+            ),
+            onReschedulePressed: (
+              appointmentId,
+              startDateTime,
+              endDateTime,
+              userType,
+            ) {
+              RescheduleAppointmentModal.show(
+                context: context,
+                appointmentId: appointmentId,
+                appointmentStartDateTime: startDateTime,
+                appointmentEndDateTime: endDateTime,
+                userType: userType,
+              ).then((_) => _refreshAppointmentList());
+            },
+            onAppointmentCancelled: _refreshAppointmentList,
+            userType: 'plant_sitter',
           );
         },
         emptyStateConfig: EmptyStateConfig(

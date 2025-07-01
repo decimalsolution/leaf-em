@@ -54,6 +54,12 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
 
   List<dynamic> _appointmentPlants = [];
 
+  // Recurring appointments state
+  List<Map<String, dynamic>>? _recurringAppointments;
+  bool _isLoadingRecurring = false;
+  String? _recurringError;
+  bool _isRecurringExpanded = false;
+
   @override
   void initState() {
     super.initState();
@@ -237,6 +243,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
           _currentAddress = formattedAddress;
           _isLoadingLocation = false;
         });
+
+        // Check if appointment is recurring and fetch recurring appointments
+        final isRecurring = data['isRecurring'] == true;
+        final recurringGroupId = data['recurringGroupId']?.toString();
+
+        if (isRecurring &&
+            recurringGroupId != null &&
+            recurringGroupId.isNotEmpty) {
+          await _fetchRecurringAppointments(recurringGroupId);
+        }
         if (!hasLatLng) {
           // Fallback to current location if lat/lng not present
           await _getCurrentLocation();
@@ -271,6 +287,39 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               negotiations.map((e) => Map<String, dynamic>.from(e)).toList();
         });
       }
+    }
+  }
+
+  Future<void> _fetchRecurringAppointments(String recurringGroupId) async {
+    setState(() {
+      _isLoadingRecurring = true;
+      _recurringError = null;
+    });
+
+    try {
+      final result = await AppointmentService().fetchRecurringAppointments(
+        recurringGroupId,
+      );
+
+      if (result['success'] == true) {
+        setState(() {
+          _recurringAppointments = List<Map<String, dynamic>>.from(
+            result['data'] ?? [],
+          );
+          _isLoadingRecurring = false;
+        });
+      } else {
+        setState(() {
+          _recurringError =
+              result['message'] ?? 'Failed to fetch recurring appointments';
+          _isLoadingRecurring = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _recurringError = e.toString();
+        _isLoadingRecurring = false;
+      });
     }
   }
 
@@ -964,7 +1013,472 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     );
   }
 
-  Future<void> _handleAccept() async {
+  void _showAcceptConfirmationDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black54,
+      builder: (BuildContext context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+        final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+        final availableHeight = screenHeight - keyboardHeight - 40;
+
+        // Determine the action type for appropriate messaging
+        final isNegotiation =
+            widget.userType == 'plant_parent' &&
+            _appointmentData?['summary']['status'] == 'negotiated';
+        final isNegotiating =
+            _saveChanges &&
+            _appointmentData?['summary']['status'] == 'requested' &&
+            widget.userType == 'plant_sitter';
+
+        // Check if this is a recurring appointment that should show options
+        final isRecurring = _appointmentData?['isRecurring'] == true;
+        final status = _appointmentData?['summary']['status'] ?? 'unknown';
+        final approvalStatus =
+            _appointmentData?['summary']['approvalStatus'] ?? 'unknown';
+        final showRecurringOptions =
+            isRecurring && status == 'requested' && approvalStatus == 'pending';
+
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(20),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: screenWidth * 0.9,
+              maxHeight: availableHeight,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 24,
+                  offset: Offset(0, 12),
+                ),
+              ],
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header with gradient background
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppColors.mediumGreen, AppColors.lightGreen],
+                      ),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
+                      ),
+                    ),
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        // Animated confirmation icon with layered design
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Container(
+                            margin: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isNegotiating
+                                  ? Icons.handshake_rounded
+                                  : Icons.check_circle_rounded,
+                              color: AppColors.mediumGreen,
+                              size: 32,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        // Title
+                        Text(
+                          isNegotiating
+                              ? 'Send Negotiation?'
+                              : isNegotiation
+                              ? 'Accept Negotiation?'
+                              : 'Accept Appointment?',
+                          style: TextStyle(
+                            fontFamily: 'Unbounded-Bold',
+                            fontSize: 20,
+                            color: Colors.white,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 6),
+                        // Subtitle
+                        Text(
+                          isNegotiating
+                              ? 'Your pricing changes will be sent to the parent'
+                              : isNegotiation
+                              ? 'Confirm the negotiated pricing'
+                              : 'Confirm this appointment request',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 16,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Content section
+                  Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Simplified info text without container
+                        Text(
+                          isNegotiating
+                              ? 'The parent will review your pricing changes and decide whether to accept or decline.'
+                              : isNegotiation
+                              ? 'By accepting, you agree to the negotiated pricing terms provided by the plant sitter.'
+                              : 'By accepting, you commit to providing the requested services at the agreed time and location.',
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            fontSize: 15,
+                            color: Colors.grey[700],
+                            height: 1.4,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+
+                        // Show recurring options info if applicable
+                        if (showRecurringOptions) ...[
+                          SizedBox(height: 20),
+                          Container(
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[50],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.grey[200]!,
+                                width: 1,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.repeat_rounded,
+                                      color: AppColors.mediumGreen,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Recurring Appointment Series',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-SemiBold',
+                                        fontSize: 14,
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Choose to accept just this appointment or all recurring appointments in the series.',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit',
+                                    fontSize: 13,
+                                    color: Colors.grey[600],
+                                    height: 1.3,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+
+                        SizedBox(height: 32),
+
+                        // Action buttons
+                        if (showRecurringOptions) ...[
+                          // Recurring appointment options
+                          Column(
+                            children: [
+                              // Accept all recurring appointments (Primary action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      AppColors.lightGreen,
+                                      AppColors.lightGreen.withOpacity(0.8),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.lightGreen.withOpacity(
+                                        0.3,
+                                      ),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: ElevatedButton(
+                                  onPressed:
+                                      _isAcceptLoading
+                                          ? null
+                                          : () async {
+                                            Navigator.of(context).pop();
+                                            await _handleAccept(
+                                              acceptAll: true,
+                                            );
+                                          },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: EdgeInsets.symmetric(vertical: 18),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.repeat_rounded, size: 20),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Accept All Recurring Appointments',
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Bold',
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Accept just this appointment (Secondary action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 16),
+                                child: OutlinedButton(
+                                  onPressed:
+                                      _isAcceptLoading
+                                          ? null
+                                          : () async {
+                                            Navigator.of(context).pop();
+                                            await _handleAccept(
+                                              acceptAll: false,
+                                            );
+                                          },
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 18),
+                                    side: BorderSide(
+                                      color: AppColors.lightGreen,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.event_rounded,
+                                        size: 18,
+                                        color: AppColors.lightGreen,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Accept Just This Appointment',
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-SemiBold',
+                                          fontSize: 15,
+                                          color: AppColors.lightGreen,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Cancel button (Tertiary action)
+                              Container(
+                                width: double.infinity,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ] else ...[
+                          // Standard accept/cancel buttons for non-recurring
+                          Column(
+                            children: [
+                              // Accept button (Primary action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      AppColors.lightGreen,
+                                      AppColors.lightGreen.withOpacity(0.8),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.lightGreen.withOpacity(
+                                        0.3,
+                                      ),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: StatefulBuilder(
+                                  builder: (context, setDialogState) {
+                                    return ElevatedButton(
+                                      onPressed:
+                                          _isAcceptLoading
+                                              ? null
+                                              : () async {
+                                                setDialogState(() {
+                                                  _isAcceptLoading = true;
+                                                });
+                                                Navigator.of(context).pop();
+                                                await _handleAccept();
+                                                setDialogState(() {
+                                                  _isAcceptLoading = false;
+                                                });
+                                              },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 18,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                        ),
+                                      ),
+                                      child:
+                                          _isAcceptLoading
+                                              ? SizedBox(
+                                                width: 22,
+                                                height: 22,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2.5,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(Colors.white),
+                                                ),
+                                              )
+                                              : Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    isNegotiating
+                                                        ? Icons.send_rounded
+                                                        : Icons.check_rounded,
+                                                    size: 20,
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    isNegotiating
+                                                        ? 'Send Negotiation'
+                                                        : isNegotiation
+                                                        ? 'Accept Negotiation'
+                                                        : 'Accept Appointment',
+                                                    style: TextStyle(
+                                                      fontFamily: 'Outfit-Bold',
+                                                      fontSize: 16,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              // Cancel button (Secondary action)
+                              Container(
+                                width: double.infinity,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handleAccept({bool acceptAll = false}) async {
     setState(() {
       _isAcceptLoading = true;
     });
@@ -1059,6 +1573,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
               widget.appointmentId,
               newApprovalStatus: 'accepted',
               userType: 'sitter',
+              acceptAll: acceptAll,
             );
         if (result['success'] == true) {
           setState(() {
@@ -1098,291 +1613,554 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     }
   }
 
+  Future<void> _handleRejectAppointment({bool rejectAll = false}) async {
+    setState(() {
+      _isRejectLoading = true;
+    });
+    try {
+      final result = await AppointmentService().cancelAppointment(
+        widget.appointmentId,
+        userType: 'sitter',
+        rejectAll: rejectAll,
+      );
+      if (result['success'] == true) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                rejectAll
+                    ? 'All recurring appointments rejected successfully'
+                    : 'Appointment rejected successfully',
+              ),
+              backgroundColor: Colors.red,
+              duration: Duration(seconds: 2),
+            ),
+          );
+          Future.delayed(const Duration(milliseconds: 500), () {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_sitter'),
+              ),
+            );
+          });
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                result['message'] ?? 'Failed to reject appointment',
+              ),
+              backgroundColor: Colors.red,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        }
+      }
+    } finally {
+      setState(() {
+        _isRejectLoading = false;
+      });
+    }
+  }
+
   void _handleReject() {
     showDialog(
       context: context,
       barrierDismissible: true,
+      barrierColor: Colors.black54,
       builder: (BuildContext context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+        final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+        final availableHeight = screenHeight - keyboardHeight - 40;
+
+        // Check if this is a recurring appointment that should show options
+        final isRecurring = _appointmentData?['isRecurring'] == true;
+        final status = _appointmentData?['summary']['status'] ?? 'unknown';
+        final approvalStatus =
+            _appointmentData?['summary']['approvalStatus'] ?? 'unknown';
+        final showRecurringOptions =
+            isRecurring && status == 'requested' && approvalStatus == 'pending';
+
         return Dialog(
           backgroundColor: Colors.transparent,
           insetPadding: EdgeInsets.all(20),
           child: Container(
+            constraints: BoxConstraints(
+              maxWidth: screenWidth * 0.9,
+              maxHeight: availableHeight,
+            ),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 20,
-                  offset: Offset(0, 8),
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 24,
+                  offset: Offset(0, 12),
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Header with gradient background
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(24),
-                      topRight: Radius.circular(24),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Header with gradient background
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.coral,
+                          AppColors.coral.withOpacity(0.8),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(24),
+                        topRight: Radius.circular(24),
+                      ),
+                    ),
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        // Animated rejection icon with layered design
+                        Container(
+                          width: 80,
+                          height: 80,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Container(
+                            margin: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.cancel_rounded,
+                              color: AppColors.coral,
+                              size: 32,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        // Title
+                        Text(
+                          'Reject Appointment?',
+                          style: TextStyle(
+                            fontFamily: 'Unbounded-Bold',
+                            fontSize: 20,
+                            color: Colors.white,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        SizedBox(height: 6),
+                        // Subtitle
+                        Text(
+                          'This action cannot be undone',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 16,
+                            color: Colors.white.withOpacity(0.9),
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
                     ),
                   ),
-                  padding: EdgeInsets.all(24),
-                  child: Column(
-                    children: [
-                      // Main icon with animated background
-                      Container(
-                        width: 80,
-                        height: 80,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [Colors.red, Colors.red.withOpacity(0.8)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.cancel_rounded,
-                          color: Colors.white,
-                          size: 40,
-                        ),
-                      ),
-                      SizedBox(height: 16),
-                      // Title
-                      Text(
-                        'Reject Appointment?',
-                        style: TextStyle(
-                          fontFamily: 'Unbounded-Bold',
-                          fontSize: 24,
-                          color: AppColors.darkGreen,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 8),
-                      // Subtitle
-                      Text(
-                        'This action cannot be undone',
-                        style: TextStyle(
-                          fontFamily: 'Outfit',
-                          fontSize: 16,
-                          color: AppColors.mediumGreen,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
 
-                // Content section
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: 24,
-                    right: 24,
-                    top: 0,
-                    bottom: 24,
-                  ),
-                  child: Column(
-                    children: [
-                      // Important notice
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.red.withOpacity(0.3),
-                            width: 1,
+                  // Content section
+                  Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Simplified warning text
+                        Text(
+                          'Rejecting will immediately cancel this appointment and notify the plant parent.',
+                          style: TextStyle(
+                            fontFamily: 'Outfit',
+                            fontSize: 15,
+                            color: Colors.grey[700],
+                            height: 1.4,
                           ),
+                          textAlign: TextAlign.center,
                         ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.warning_amber_rounded,
-                              color: Colors.red,
-                              size: 24,
-                            ),
-                            SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Rejecting will immediately cancel this appointment',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 14,
-                                  color: Colors.red[700],
-                                ),
+
+                        // Show recurring options info if applicable
+                        if (showRecurringOptions) ...[
+                          SizedBox(height: 20),
+                          Container(
+                            padding: EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey[50],
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.grey[200]!,
+                                width: 1,
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: 32),
-
-                      // Action buttons
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: OutlinedButton.styleFrom(
-                                padding: EdgeInsets.symmetric(vertical: 16),
-                                side: BorderSide(
-                                  color: AppColors.gray,
-                                  width: 1.5,
+                            child: Column(
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.repeat_rounded,
+                                      color: AppColors.coral,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      'Recurring Appointment Series',
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-SemiBold',
+                                        fontSize: 14,
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Choose to reject just this appointment or all recurring appointments in the series.',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit',
+                                    fontSize: 13,
+                                    color: Colors.grey[600],
+                                    height: 1.3,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                              ),
-                              child: Text(
-                                'No, Keep',
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                  color: AppColors.gray,
-                                ),
-                              ),
+                              ],
                             ),
                           ),
-                          SizedBox(width: 16),
-                          Expanded(
-                            flex: 1,
-                            child: StatefulBuilder(
-                              builder: (context, setDialogState) {
-                                return ElevatedButton(
+                        ],
+
+                        SizedBox(height: 32),
+
+                        // Action buttons
+                        if (showRecurringOptions) ...[
+                          // Recurring appointment options
+                          Column(
+                            children: [
+                              // Reject all recurring appointments (Primary destructive action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      AppColors.coral,
+                                      AppColors.coral.withOpacity(0.8),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.coral.withOpacity(0.3),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: ElevatedButton(
                                   onPressed:
                                       _isRejectLoading
                                           ? null
                                           : () async {
-                                            setDialogState(() {
-                                              _isRejectLoading = true;
-                                            });
-                                            try {
-                                              Navigator.of(context).pop();
-                                              final result =
-                                                  await AppointmentService()
-                                                      .cancelAppointment(
-                                                        widget.appointmentId,
-                                                        userType: 'sitter',
-                                                      );
-                                              if (result['success'] == true) {
-                                                if (mounted) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text(
-                                                        'Appointment rejected',
-                                                      ),
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                      duration: Duration(
-                                                        seconds: 2,
-                                                      ),
-                                                    ),
-                                                  );
-                                                  Future.delayed(
-                                                    const Duration(
-                                                      milliseconds: 500,
-                                                    ),
-                                                    () {
-                                                      Navigator.of(
+                                            Navigator.of(context).pop();
+                                            await _handleRejectAppointment(
+                                              rejectAll: true,
+                                            );
+                                          },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: EdgeInsets.symmetric(vertical: 18),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.repeat_rounded, size: 20),
+                                      SizedBox(width: 10),
+                                      Text(
+                                        'Reject All Recurring Appointments',
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Bold',
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Reject just this appointment (Secondary destructive action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 16),
+                                child: OutlinedButton(
+                                  onPressed:
+                                      _isRejectLoading
+                                          ? null
+                                          : () async {
+                                            Navigator.of(context).pop();
+                                            await _handleRejectAppointment(
+                                              rejectAll: false,
+                                            );
+                                          },
+                                  style: OutlinedButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 18),
+                                    side: BorderSide(
+                                      color: AppColors.coral,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.event_rounded,
+                                        size: 18,
+                                        color: AppColors.coral,
+                                      ),
+                                      SizedBox(width: 8),
+                                      Text(
+                                        'Reject Just This Appointment',
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-SemiBold',
+                                          fontSize: 15,
+                                          color: AppColors.coral,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              // Cancel button (Tertiary action)
+                              Container(
+                                width: double.infinity,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.symmetric(vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(14),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ] else ...[
+                          // Standard reject/cancel buttons for non-recurring
+                          Column(
+                            children: [
+                              // Reject button (Primary destructive action)
+                              Container(
+                                width: double.infinity,
+                                margin: EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      AppColors.coral,
+                                      AppColors.coral.withOpacity(0.8),
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.coral.withOpacity(0.3),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: StatefulBuilder(
+                                  builder: (context, setDialogState) {
+                                    return ElevatedButton(
+                                      onPressed:
+                                          _isRejectLoading
+                                              ? null
+                                              : () async {
+                                                setDialogState(() {
+                                                  _isRejectLoading = true;
+                                                });
+                                                try {
+                                                  Navigator.of(context).pop();
+                                                  final result =
+                                                      await AppointmentService()
+                                                          .cancelAppointment(
+                                                            widget
+                                                                .appointmentId,
+                                                            userType: 'sitter',
+                                                            rejectAll: false,
+                                                          );
+                                                  if (result['success'] ==
+                                                      true) {
+                                                    if (mounted) {
+                                                      ScaffoldMessenger.of(
                                                         context,
-                                                      ).pushReplacement(
-                                                        MaterialPageRoute(
-                                                          builder:
-                                                              (
-                                                                context,
-                                                              ) => PendingAppointments(
-                                                                userType:
-                                                                    'plant_sitter',
+                                                      ).showSnackBar(
+                                                        const SnackBar(
+                                                          content: Text(
+                                                            'Appointment rejected successfully',
+                                                          ),
+                                                          backgroundColor:
+                                                              Colors.red,
+                                                          duration: Duration(
+                                                            seconds: 2,
+                                                          ),
+                                                        ),
+                                                      );
+                                                      Future.delayed(
+                                                        const Duration(
+                                                          milliseconds: 500,
+                                                        ),
+                                                        () {
+                                                          Navigator.of(
+                                                            context,
+                                                          ).pushReplacement(
+                                                            MaterialPageRoute(
+                                                              builder:
+                                                                  (
+                                                                    context,
+                                                                  ) => PendingAppointments(
+                                                                    userType:
+                                                                        'plant_sitter',
+                                                                  ),
+                                                            ),
+                                                          );
+                                                        },
+                                                      );
+                                                    }
+                                                  } else {
+                                                    if (mounted) {
+                                                      ScaffoldMessenger.of(
+                                                        context,
+                                                      ).showSnackBar(
+                                                        SnackBar(
+                                                          content: Text(
+                                                            result['message'] ??
+                                                                'Failed to reject appointment',
+                                                          ),
+                                                          backgroundColor:
+                                                              Colors.red,
+                                                          duration:
+                                                              const Duration(
+                                                                seconds: 2,
                                                               ),
                                                         ),
                                                       );
-                                                    },
-                                                  );
+                                                    }
+                                                  }
+                                                } finally {
+                                                  setDialogState(() {
+                                                    _isRejectLoading = false;
+                                                  });
                                                 }
-                                              } else {
-                                                if (mounted) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        result['message'] ??
-                                                            'Failed to reject appointment',
-                                                      ),
-                                                      backgroundColor:
-                                                          Colors.red,
-                                                      duration: const Duration(
-                                                        seconds: 2,
-                                                      ),
+                                              },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.transparent,
+                                        foregroundColor: Colors.white,
+                                        elevation: 0,
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: 18,
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                        ),
+                                      ),
+                                      child:
+                                          _isRejectLoading
+                                              ? SizedBox(
+                                                width: 22,
+                                                height: 22,
+                                                child: CircularProgressIndicator(
+                                                  strokeWidth: 2.5,
+                                                  valueColor:
+                                                      AlwaysStoppedAnimation<
+                                                        Color
+                                                      >(Colors.white),
+                                                ),
+                                              )
+                                              : Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Icon(
+                                                    Icons.cancel_outlined,
+                                                    size: 20,
+                                                  ),
+                                                  SizedBox(width: 8),
+                                                  Text(
+                                                    'Yes, Reject',
+                                                    style: TextStyle(
+                                                      fontFamily: 'Outfit-Bold',
+                                                      fontSize: 16,
                                                     ),
-                                                  );
-                                                }
-                                              }
-                                            } finally {
-                                              setDialogState(() {
-                                                _isRejectLoading = false;
-                                              });
-                                            }
-                                          },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red,
-                                    foregroundColor: Colors.white,
+                                                  ),
+                                                ],
+                                              ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              // Cancel button (Secondary action)
+                              Container(
+                                width: double.infinity,
+                                child: TextButton(
+                                  onPressed: () => Navigator.of(context).pop(),
+                                  style: TextButton.styleFrom(
                                     padding: EdgeInsets.symmetric(vertical: 16),
-                                    elevation: 4,
-                                    shadowColor: Colors.red.withOpacity(0.3),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
                                   ),
-                                  child:
-                                      _isRejectLoading
-                                          ? SizedBox(
-                                            width: 20,
-                                            height: 20,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              valueColor:
-                                                  AlwaysStoppedAnimation<Color>(
-                                                    Colors.white,
-                                                  ),
-                                            ),
-                                          )
-                                          : Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Icon(
-                                                Icons.cancel_outlined,
-                                                size: 20,
-                                              ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                'Yes, Reject',
-                                                style: TextStyle(
-                                                  fontFamily: 'Outfit-Bold',
-                                                  fontSize: 16,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                );
-                              },
-                            ),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 16,
+                                      color: Colors.grey[600],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -1861,9 +2639,12 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                _buildPlantsSection(_appointmentPlants),
-                const SizedBox(height: 24),
+
+                if (_appointmentPlants.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _buildPlantsSection(_appointmentPlants),
+                  const SizedBox(height: 24),
+                ],
               ],
 
               if (_shouldShowEquipment()) ...[
@@ -1890,8 +2671,6 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 _buildEquipmentSection(),
                 const SizedBox(height: 24),
               ],
-
-              const SizedBox(height: 24),
 
               // Services
               Row(
@@ -2649,23 +3428,16 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: Colors.red[50],
+                    color: Colors.grey[50],
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.red[100]!),
+                    border: Border.all(color: Colors.grey[200]!),
                   ),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.red[100],
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Icon(
-                          Icons.warning_rounded,
-                          color: Colors.red[700],
-                          size: 16,
-                        ),
+                      Icon(
+                        Icons.info_outline_rounded,
+                        color: Colors.red[600],
+                        size: 20,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -2674,7 +3446,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                           style: TextStyle(
                             fontFamily: 'Outfit',
                             fontSize: 14,
-                            color: Colors.red[800],
+                            color: Colors.grey[700],
                             height: 1.4,
                           ),
                         ),
@@ -2746,22 +3518,25 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                         borderRadius: BorderRadius.circular(14),
                         gradient: LinearGradient(
                           colors: [
-                            AppColors.primaryButton,
-                            AppColors.primaryButton.withOpacity(0.8),
+                            AppColors.lightGreen,
+                            AppColors.lightGreen.withOpacity(0.8),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryButton.withOpacity(0.3),
+                            color: AppColors.lightGreen.withOpacity(0.3),
                             blurRadius: 12,
                             offset: const Offset(0, 6),
                           ),
                         ],
                       ),
                       child: ElevatedButton(
-                        onPressed: _isAcceptLoading ? null : _handleAccept,
+                        onPressed:
+                            _isAcceptLoading
+                                ? null
+                                : _showAcceptConfirmationDialog,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.transparent,
                           foregroundColor: Colors.white,
@@ -2922,7 +3697,12 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                 fontSize: isTotal ? 16 : 14,
                 fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
                 fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
-                color: isTotal ? AppColors.darkGreen : Colors.black87,
+                color:
+                    summaryType == 'platform_fee'
+                        ? Colors.red
+                        : isTotal
+                        ? AppColors.darkGreen
+                        : Colors.black87,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -2962,7 +3742,12 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     fontSize: isTotal ? 16 : 14,
                     fontWeight: isBold ? FontWeight.w600 : FontWeight.normal,
                     fontFamily: isTotal ? 'Outfit-SemiBold' : 'Outfit',
-                    color: isTotal ? AppColors.darkGreen : Colors.black87,
+                    color:
+                        summaryType == 'platform_fee'
+                            ? Colors.red
+                            : isTotal
+                            ? AppColors.darkGreen
+                            : Colors.black87,
                   ),
                 ),
             ],
@@ -3042,6 +3827,13 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
 
               SizedBox(height: screenHeight * 0.024),
 
+              // Recurring Appointments Timeline Section (Collapsible)
+              _buildRecurringAppointmentsAccordion(screenWidth, screenHeight),
+
+              // Add spacing only if recurring section is shown
+              if (_appointmentData?['isRecurring'] == true)
+                SizedBox(height: screenHeight * 0.024),
+
               // Action Button Section
               _buildActionSection(screenWidth, screenHeight),
             ],
@@ -3110,6 +3902,445 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
                     ),
                   ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------- Recurring Appointments Accordion Section -------------------
+  Widget _buildRecurringAppointmentsAccordion(
+    double screenWidth,
+    double screenHeight,
+  ) {
+    // Check if current appointment is recurring
+    final isRecurring = _appointmentData?['isRecurring'] == true;
+    final status = _appointmentData?['summary']['status'] ?? 'unknown';
+    final approvalStatus =
+        _appointmentData?['summary']['approvalStatus'] ?? 'unknown';
+
+    if (!isRecurring && status == 'requested' && approvalStatus == 'pending')
+      return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _isRecurringExpanded = !_isRecurringExpanded;
+            });
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: AppColors.mediumGreen.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    Icons.repeat_rounded,
+                    color: AppColors.mediumGreen,
+                    size: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Recurring Appointments Timeline',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Unbounded-Medium',
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                      if (!_isRecurringExpanded &&
+                          _recurringAppointments != null)
+                        Text(
+                          '${_recurringAppointments!.length} appointments in this series',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Outfit',
+                            color: Colors.grey[600],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: _isRecurringExpanded ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    Icons.keyboard_arrow_down,
+                    color: AppColors.mediumGreen,
+                    size: 24,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        ClipRect(
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            alignment: Alignment.topCenter,
+            heightFactor: _isRecurringExpanded ? 1.0 : 0.0,
+            child: Container(
+              margin: const EdgeInsets.only(top: 12),
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: _buildRecurringAppointmentsContent(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRecurringAppointmentsContent() {
+    if (_isLoadingRecurring) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(20.0),
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+
+    if (_recurringError != null) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Icon(Icons.error_outline, color: Colors.red[600], size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                _recurringError!,
+                style: TextStyle(
+                  color: Colors.red[600],
+                  fontSize: 14,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (_recurringAppointments == null || _recurringAppointments!.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          children: [
+            Icon(Icons.info_outline, color: Colors.grey[600], size: 20),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'No recurring appointments found',
+                style: TextStyle(
+                  color: Colors.grey[600],
+                  fontSize: 14,
+                  fontFamily: 'Outfit',
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Sort appointments by date
+    final sortedAppointments = List<Map<String, dynamic>>.from(
+      _recurringAppointments!,
+    )..sort((a, b) {
+      final aDate = DateTime.parse(a['start_date']);
+      final bDate = DateTime.parse(b['start_date']);
+      return aDate.compareTo(bDate);
+    });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Header
+        Row(
+          children: [
+            Icon(
+              Icons.schedule_rounded,
+              color: AppColors.mediumGreen,
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'All Recurring Appointments (${sortedAppointments.length})',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-SemiBold',
+                color: AppColors.mediumGreen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // Timeline
+        ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: sortedAppointments.length,
+          itemBuilder: (context, index) {
+            final appointment = sortedAppointments[index];
+
+            // Check if this is the current appointment by comparing dates
+            bool isCurrentAppointment = false;
+            if (_appointmentData != null) {
+              final currentStartDate =
+                  _appointmentData!['schedule']['startDate'];
+              final currentEndDate = _appointmentData!['schedule']['endDate'];
+
+              if (currentStartDate != null && currentEndDate != null) {
+                final currentStart = DateTime.parse(currentStartDate);
+                final currentEnd = DateTime.parse(currentEndDate);
+                final appointmentStart = DateTime.parse(
+                  appointment['start_date'],
+                );
+                final appointmentEnd = DateTime.parse(appointment['end_date']);
+
+                isCurrentAppointment =
+                    currentStart.isAtSameMomentAs(appointmentStart) &&
+                    currentEnd.isAtSameMomentAs(appointmentEnd);
+              }
+            }
+
+            return _buildRecurringAppointmentItem(
+              appointment,
+              index,
+              sortedAppointments.length,
+              isCurrentAppointment,
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildRecurringAppointmentItem(
+    Map<String, dynamic> appointment,
+    int index,
+    int totalCount,
+    bool isCurrentAppointment,
+  ) {
+    final startDate = DateTime.parse(appointment['start_date']);
+    final endDate = DateTime.parse(appointment['end_date']);
+
+    // Since we don't have detailed status info, we'll determine based on date and current appointment
+    final now = DateTime.now();
+    final isPast = startDate.isBefore(now);
+    final isToday =
+        startDate.day == now.day &&
+        startDate.month == now.month &&
+        startDate.year == now.year;
+
+    Color statusColor = AppColors.mediumGreen;
+    IconData statusIcon = Icons.schedule_rounded;
+    String statusText = 'Scheduled';
+
+    // Determine status based on date and current appointment
+    if (isCurrentAppointment) {
+      statusColor = AppColors.primaryButton;
+      statusIcon = Icons.play_circle_outline;
+      statusText = 'Current';
+    } else if (isPast) {
+      statusColor = Colors.grey;
+      statusIcon = Icons.history_rounded;
+      statusText = 'Past';
+    } else if (isToday) {
+      statusColor = Colors.orange;
+      statusIcon = Icons.today_rounded;
+      statusText = 'Today';
+    } else {
+      statusColor = AppColors.mediumGreen;
+      statusIcon = Icons.schedule_rounded;
+      statusText = 'Upcoming';
+    }
+
+    return Container(
+      margin: EdgeInsets.only(bottom: index < totalCount - 1 ? 16 : 0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Timeline indicator
+          Column(
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color:
+                      isCurrentAppointment
+                          ? AppColors.primaryButton
+                          : statusColor,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isCurrentAppointment
+                              ? AppColors.primaryButton
+                              : statusColor)
+                          .withOpacity(0.3),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  isCurrentAppointment ? Icons.location_on : statusIcon,
+                  size: 12,
+                  color: Colors.white,
+                ),
+              ),
+              if (index < totalCount - 1)
+                Container(width: 2, height: 40, color: Colors.grey[300]),
+            ],
+          ),
+          const SizedBox(width: 16),
+
+          // Appointment details
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color:
+                    isCurrentAppointment
+                        ? AppColors.primaryButton.withOpacity(0.1)
+                        : Colors.grey[50],
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color:
+                      isCurrentAppointment
+                          ? AppColors.primaryButton.withOpacity(0.3)
+                          : Colors.grey[200]!,
+                  width: 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Date and time
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.calendar_today_outlined,
+                        size: 16,
+                        color:
+                            isCurrentAppointment
+                                ? AppColors.primaryButton
+                                : Colors.grey[600],
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        DateFormat('MMM d, yyyy').format(startDate),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-SemiBold',
+                          color:
+                              isCurrentAppointment
+                                  ? AppColors.primaryButton
+                                  : Colors.black87,
+                        ),
+                      ),
+                      const Spacer(),
+                      if (isCurrentAppointment)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryButton,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'Current',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'Outfit-Bold',
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.access_time_outlined,
+                        size: 16,
+                        color: Colors.grey[600],
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${DateFormat('h:mm a').format(startDate)} - ${DateFormat('h:mm a').format(endDate)}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontFamily: 'Outfit',
+                          color: Colors.grey[700],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+
+                  // Status
+                  Row(
+                    children: [
+                      Icon(statusIcon, size: 14, color: statusColor),
+                      const SizedBox(width: 6),
+                      Text(
+                        statusText,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontFamily: 'Outfit-Medium',
+                          color: statusColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
         ],

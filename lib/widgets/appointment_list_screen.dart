@@ -21,12 +21,15 @@ class AppointmentTabConfig {
   final bool showChatButton;
   final bool showMoreMenu;
   final bool isPrimaryButtonEnabled;
+  final double primaryButtonFontSize;
+  final double secondaryButtonFontSize;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
   final Widget Function(
     String appointmentId,
     int index,
     List<CustomPopupMenuController> controllers,
+    Map<String, dynamic> appointment,
   )?
   moreMenuBuilder;
   final EmptyStateConfig emptyStateConfig;
@@ -45,6 +48,8 @@ class AppointmentTabConfig {
     this.showChatButton = true,
     this.showMoreMenu = false,
     this.isPrimaryButtonEnabled = true,
+    this.primaryButtonFontSize = 14,
+    this.secondaryButtonFontSize = 14,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
     this.moreMenuBuilder,
@@ -61,9 +66,17 @@ class AppointmentListConfig {
   final String? secondaryButtonText;
   final bool showChatButton;
   final bool showMoreMenu;
+  final double primaryButtonFontSize;
+  final double secondaryButtonFontSize;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
-  final Widget Function(String appointmentId, int index)? moreMenuBuilder;
+  final Widget Function(
+    String appointmentId,
+    int index,
+    List<CustomPopupMenuController> controllers,
+    Map<String, dynamic> appointment,
+  )?
+  moreMenuBuilder;
   final EmptyStateConfig emptyStateConfig;
   // Tab support
   final List<AppointmentTabConfig>? tabs;
@@ -78,6 +91,8 @@ class AppointmentListConfig {
     this.secondaryButtonText,
     this.showChatButton = true,
     this.showMoreMenu = false,
+    this.primaryButtonFontSize = 14,
+    this.secondaryButtonFontSize = 14,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
     this.moreMenuBuilder,
@@ -152,9 +167,10 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
   // Search and filter state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  String _sortBy = 'date'; // date, plant_name, service_type
+  String _sortBy = 'date'; // date, distance
   bool _sortAscending = false;
   bool _showSearchBar = false;
+  bool _showAdvancedFilters = false;
 
   // Recurring appointments grouping state
   bool _groupRecurringAppointments = false;
@@ -297,17 +313,11 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                 DateTime.now();
             comparison = dateA.compareTo(dateB);
             break;
-          case 'plant_name':
-            final nameA = a['plant_info']?['name']?.toString() ?? '';
-            final nameB = b['plant_info']?['name']?.toString() ?? '';
-            comparison = nameA.compareTo(nameB);
-            break;
-          case 'service_type':
-            final serviceA =
-                a['service_info']?['service_name']?.toString() ?? '';
-            final serviceB =
-                b['service_info']?['service_name']?.toString() ?? '';
-            comparison = serviceA.compareTo(serviceB);
+          case 'distance':
+            // Distance comparison - using sitter location data if available
+            final distanceA = a['distance_km']?.toDouble() ?? 0.0;
+            final distanceB = b['distance_km']?.toDouble() ?? 0.0;
+            comparison = distanceA.compareTo(distanceB);
             break;
         }
         return _sortAscending ? comparison : -comparison;
@@ -361,17 +371,11 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                   DateTime.now();
               comparison = dateA.compareTo(dateB);
               break;
-            case 'plant_name':
-              final nameA = a['plant_info']?['name']?.toString() ?? '';
-              final nameB = b['plant_info']?['name']?.toString() ?? '';
-              comparison = nameA.compareTo(nameB);
-              break;
-            case 'service_type':
-              final serviceA =
-                  a['service_info']?['service_name']?.toString() ?? '';
-              final serviceB =
-                  b['service_info']?['service_name']?.toString() ?? '';
-              comparison = serviceA.compareTo(serviceB);
+            case 'distance':
+              // Distance comparison - using sitter location data if available
+              final distanceA = a['distance_km']?.toDouble() ?? 0.0;
+              final distanceB = b['distance_km']?.toDouble() ?? 0.0;
+              comparison = distanceA.compareTo(distanceB);
               break;
           }
           return _sortAscending ? comparison : -comparison;
@@ -528,10 +532,13 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                     primaryAppointment['_id'],
                     index,
                     controllers,
+                    primaryAppointment,
                   ) ??
                   widget.config.moreMenuBuilder?.call(
                     primaryAppointment['_id'],
                     index,
+                    controllers,
+                    primaryAppointment,
                   ),
               popupController:
                   ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
@@ -578,15 +585,24 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
               showMoreMenu:
                   tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
               isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+              primaryButtonFontSize:
+                  tabConfig?.primaryButtonFontSize ??
+                  widget.config.primaryButtonFontSize,
+              secondaryButtonFontSize:
+                  tabConfig?.secondaryButtonFontSize ??
+                  widget.config.secondaryButtonFontSize,
               moreMenuWidget:
                   tabConfig?.moreMenuBuilder?.call(
                     appointment['_id'],
                     index,
                     controllers,
+                    appointment,
                   ) ??
                   widget.config.moreMenuBuilder?.call(
                     appointment['_id'],
                     index,
+                    controllers,
+                    appointment,
                   ),
               popupController:
                   ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
@@ -644,8 +660,14 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                   appointment['_id'],
                   index,
                   controllers,
+                  appointment,
                 ) ??
-                widget.config.moreMenuBuilder?.call(appointment['_id'], index),
+                widget.config.moreMenuBuilder?.call(
+                  appointment['_id'],
+                  index,
+                  controllers,
+                  appointment,
+                ),
             popupController:
                 ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
                         index < controllers.length)
@@ -695,9 +717,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
           widget.config.userType == 'plant_sitter' ? true : false;
     } else if (slotStatus == 'requested' && approvalStatus == 'accepted') {
       statusText = 'Payment Due';
-      statusColor = AppColors.green;
-      statusBackgroundColor = AppColors.green.withOpacity(0.1);
-      statusBorderColor = AppColors.green.withOpacity(0.3);
+      statusColor = AppColors.yellow;
+      statusBackgroundColor = AppColors.yellow.withOpacity(0.1);
+      statusBorderColor = AppColors.yellow.withOpacity(0.3);
       isPrimaryButtonEnabled = true;
     } else if (slotStatus == 'negotiated') {
       statusText = 'Negotiated';
@@ -809,292 +831,285 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Search and Filter Header
+        // Modern Search and Filter Header
         Container(
           margin: EdgeInsets.symmetric(
             horizontal: screenWidth * 0.03,
             vertical: screenHeight * 0.01,
           ),
-          padding: EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 10,
-                offset: Offset(0, 2),
+                color: AppColors.darkGreen.withOpacity(0.08),
+                blurRadius: 20,
+                offset: Offset(0, 4),
+                spreadRadius: 0,
               ),
             ],
           ),
           child: Column(
             children: [
-              // Top row with count and action buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              // Main header with search and quick actions
+              Container(
+                padding: EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    // Top row with count and search
+                    Row(
                       children: [
-                        Text(
-                          '$appointmentCount appointment${appointmentCount != 1 ? 's' : ''}',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontFamily: 'Outfit-Bold',
-                            color: AppColors.darkGreen,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkGreen.withOpacity(
+                                        0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '$appointmentCount',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Bold',
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'appointment${appointmentCount != 1 ? 's' : ''}',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Bold',
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 4),
+                              if (appointmentCount > 0)
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _searchQuery.isNotEmpty
+                                          ? Icons.filter_alt
+                                          : Icons.list_alt,
+                                      size: 14,
+                                      color: Colors.grey[600],
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      _searchQuery.isNotEmpty
+                                          ? 'Filtered results'
+                                          : 'All appointments',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        fontFamily: 'Outfit-Regular',
+                                        color: Colors.grey[600],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                            ],
                           ),
                         ),
-                        if (appointmentCount > 0)
-                          Text(
-                            _searchQuery.isNotEmpty
-                                ? 'Filtered results'
-                                : 'Total appointments',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontFamily: 'Outfit-Regular',
-                              color: Colors.grey[600],
-                            ),
+                        // Quick action buttons
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.circular(12),
                           ),
+                          child: Row(
+                            children: [
+                              // Search toggle
+                              _buildQuickActionButton(
+                                icon: Icons.search_rounded,
+                                isActive: _showSearchBar,
+                                onPressed: () {
+                                  setState(() {
+                                    _showSearchBar = !_showSearchBar;
+                                    if (!_showSearchBar) {
+                                      _searchController.clear();
+                                      _performSearch('');
+                                    }
+                                  });
+                                },
+                              ),
+                              // Advanced filters toggle
+                              _buildQuickActionButton(
+                                icon: Icons.tune_rounded,
+                                isActive: _showAdvancedFilters,
+                                onPressed: () {
+                                  setState(() {
+                                    _showAdvancedFilters =
+                                        !_showAdvancedFilters;
+                                  });
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                  ),
-                  // Action buttons
-                  Row(
-                    children: [
-                      // Group recurring toggle button
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color:
-                              _groupRecurringAppointments
-                                  ? AppColors.darkGreen
-                                  : AppColors.darkGreen.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.layers,
-                            size: 20,
-                            color:
-                                _groupRecurringAppointments
-                                    ? Colors.white
-                                    : AppColors.darkGreen,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _groupRecurringAppointments =
-                                  !_groupRecurringAppointments;
-                            });
-                          },
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      // Search toggle button
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color:
-                              _showSearchBar
-                                  ? AppColors.darkGreen
-                                  : AppColors.darkGreen.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: IconButton(
-                          icon: Icon(
-                            Icons.search,
-                            size: 20,
-                            color:
-                                _showSearchBar
-                                    ? Colors.white
-                                    : AppColors.darkGreen,
-                          ),
-                          onPressed: () {
-                            setState(() {
-                              _showSearchBar = !_showSearchBar;
-                              if (!_showSearchBar) {
-                                _searchController.clear();
-                                _performSearch('');
-                              }
-                            });
-                          },
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                      // Sort button
-                      Container(
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.darkGreen.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: PopupMenuButton<String>(
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.sort,
-                                  size: 16,
-                                  color: AppColors.darkGreen,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'Sort',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                    color: AppColors.darkGreen,
+                    // Search bar (conditionally shown with animation)
+                    AnimatedContainer(
+                      duration: Duration(milliseconds: 300),
+                      curve: Curves.easeInOut,
+                      height: _showSearchBar ? 60 : 0,
+                      child:
+                          _showSearchBar
+                              ? Container(
+                                margin: EdgeInsets.only(top: 16),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[50],
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color:
+                                        _searchQuery.isNotEmpty
+                                            ? AppColors.darkGreen.withOpacity(
+                                              0.3,
+                                            )
+                                            : Colors.grey[300]!,
                                   ),
                                 ),
-                                Icon(
-                                  _sortAscending
-                                      ? Icons.keyboard_arrow_up
-                                      : Icons.keyboard_arrow_down,
-                                  size: 16,
-                                  color: AppColors.darkGreen,
+                                child: TextField(
+                                  controller: _searchController,
+                                  onChanged: _performSearch,
+
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Regular',
+                                    fontSize: 15,
+                                    height: 1.25,
+                                  ),
+                                  decoration: InputDecoration(
+                                    hintText: 'Search appointments...',
+                                    hintStyle: TextStyle(
+                                      fontFamily: 'Outfit-Regular',
+                                      color: Colors.grey[500],
+                                      fontSize: 15,
+                                    ),
+                                    prefixIcon: Icon(
+                                      Icons.search_rounded,
+                                      color: AppColors.darkGreen.withOpacity(
+                                        0.7,
+                                      ),
+                                      size: 22,
+                                    ),
+                                    suffixIcon:
+                                        _searchQuery.isNotEmpty
+                                            ? IconButton(
+                                              icon: Icon(
+                                                Icons.clear_rounded,
+                                                size: 22,
+                                                color: Colors.grey[600],
+                                              ),
+                                              onPressed: () {
+                                                _searchController.clear();
+                                                _performSearch('');
+                                              },
+                                            )
+                                            : null,
+                                    border: InputBorder.none,
+                                    contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
+                                  ),
                                 ),
-                              ],
+                              )
+                              : SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+              // Advanced filters (collapsible)
+              AnimatedContainer(
+                duration: Duration(milliseconds: 400),
+                curve: Curves.easeInOut,
+                height: _showAdvancedFilters ? null : 0,
+                child:
+                    _showAdvancedFilters
+                        ? Container(
+                          decoration: BoxDecoration(
+                            color: Colors.grey[50],
+                            borderRadius: BorderRadius.only(
+                              bottomLeft: Radius.circular(16),
+                              bottomRight: Radius.circular(16),
                             ),
                           ),
-                          onSelected: (String value) {
-                            setState(() {
-                              if (value == _sortBy) {
-                                _sortAscending = !_sortAscending;
-                              } else {
-                                _sortBy = value;
-                                _sortAscending = false;
-                              }
-                              _applyFiltersAndSort();
-                            });
-                          },
-                          itemBuilder:
-                              (context) => [
-                                PopupMenuItem(
-                                  value: 'date',
-                                  child: Row(
+                          padding: EdgeInsets.all(20),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Section title
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.tune_rounded,
+                                    size: 18,
+                                    color: AppColors.darkGreen,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Advanced Filters',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Bold',
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 16),
+                              // Filter options - vertical layout to prevent overflow
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Sort options
+                                  _buildSortChipSelector(),
+                                  SizedBox(height: 12),
+                                  // Group recurring toggle
+                                  Row(
                                     children: [
-                                      Icon(Icons.calendar_today, size: 16),
-                                      SizedBox(width: 8),
                                       Text(
-                                        'Date',
+                                        'Options',
                                         style: TextStyle(
-                                          fontFamily: 'Outfit-Regular',
-                                        ),
-                                      ),
-                                      if (_sortBy == 'date') ...[
-                                        Spacer(),
-                                        Icon(
-                                          Icons.check,
-                                          size: 16,
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Medium',
                                           color: AppColors.darkGreen,
                                         ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'plant_name',
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.local_florist, size: 16),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Plant Name',
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Regular',
-                                        ),
                                       ),
-                                      if (_sortBy == 'plant_name') ...[
-                                        Spacer(),
-                                        Icon(
-                                          Icons.check,
-                                          size: 16,
-                                          color: AppColors.darkGreen,
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                                PopupMenuItem(
-                                  value: 'service_type',
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.build, size: 16),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        'Service Type',
-                                        style: TextStyle(
-                                          fontFamily: 'Outfit-Regular',
-                                        ),
+                                      SizedBox(width: 12),
+                                      _buildToggleChip(
+                                        label: 'Group Recurring',
+                                        icon: Icons.layers_rounded,
+                                        isActive: _groupRecurringAppointments,
+                                        onToggle: () {
+                                          setState(() {
+                                            _groupRecurringAppointments =
+                                                !_groupRecurringAppointments;
+                                          });
+                                        },
                                       ),
-                                      if (_sortBy == 'service_type') ...[
-                                        Spacer(),
-                                        Icon(
-                                          Icons.check,
-                                          size: 16,
-                                          color: AppColors.darkGreen,
-                                        ),
-                                      ],
                                     ],
                                   ),
-                                ),
-                              ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        )
+                        : SizedBox.shrink(),
               ),
-              // Search bar (conditionally shown)
-              if (_showSearchBar) ...[
-                SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.grey[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.grey[300]!),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    onChanged: _performSearch,
-                    style: TextStyle(
-                      fontFamily: 'Outfit-Regular',
-                      fontSize: 14,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Search by plant name, service, or sitter...',
-                      hintStyle: TextStyle(
-                        fontFamily: 'Outfit-Regular',
-                        color: Colors.grey[500],
-                        fontSize: 14,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: Colors.grey[500],
-                        size: 20,
-                      ),
-                      suffixIcon:
-                          _searchQuery.isNotEmpty
-                              ? IconButton(
-                                icon: Icon(Icons.clear, size: 20),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  _performSearch('');
-                                },
-                              )
-                              : null,
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 12,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
             ],
           ),
         ),
@@ -1129,8 +1144,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     }
 
     if (errorMessage != null) {
-      return Center(
-        child: Text(errorMessage, style: TextStyle(fontFamily: 'Outfit')),
+      return _buildErrorState(
+        errorMessage: errorMessage,
+        onRetry: () => _fetchTabAppointments(tabIndex),
       );
     }
 
@@ -1246,8 +1262,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     }
 
     if (errorMessage != null) {
-      return Center(
-        child: Text(errorMessage!, style: TextStyle(fontFamily: 'Outfit')),
+      return _buildErrorState(
+        errorMessage: errorMessage!,
+        onRetry: _fetchAppointments,
       );
     }
 
@@ -1262,6 +1279,137 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     return _buildEmptyState();
   }
 
+  Widget _buildErrorState({
+    required String errorMessage,
+    required VoidCallback onRetry,
+  }) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
+        child: Container(
+          padding: EdgeInsets.all(32),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.darkGreen.withOpacity(0.1),
+                blurRadius: 20,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Icon with subtle background
+              Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.coral.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.error_outline_rounded,
+                  size: 48,
+                  color: AppColors.coral,
+                ),
+              ),
+              SizedBox(height: 24),
+              // Main title
+              Text(
+                'Oops! Something went wrong',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+              SizedBox(height: 12),
+              // Subtitle
+              Text(
+                'We couldn\'t load your appointments right now.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Regular',
+                  color: Colors.grey[600],
+                  height: 1.4,
+                ),
+              ),
+              SizedBox(height: 16),
+              // Error message in a visible container
+              Container(
+                padding: EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.coral.withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.coral.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.info_outline, size: 18, color: AppColors.coral),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        errorMessage,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.coral,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 28),
+              // Enhanced retry button
+              Container(
+                width: double.infinity,
+                height: 48,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.darkGreen.withOpacity(0.2),
+                      blurRadius: 8,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ElevatedButton.icon(
+                  onPressed: onRetry,
+                  icon: Icon(Icons.refresh_rounded),
+                  label: Text('Try Again'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.darkGreen,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    textStyle: TextStyle(
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // Public method to refresh appointments
   Future<void> refreshAppointments() async {
     if (widget.config.showTabs && widget.config.tabs != null) {
@@ -1269,5 +1417,188 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     } else {
       await _fetchAppointments();
     }
+  }
+
+  // Helper method to build quick action buttons
+  Widget _buildQuickActionButton({
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      width: 40,
+      height: 40,
+      margin: EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: isActive ? AppColors.darkGreen : Colors.transparent,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: IconButton(
+        icon: Icon(
+          icon,
+          size: 20,
+          color: isActive ? Colors.white : AppColors.darkGreen.withOpacity(0.7),
+        ),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  // Helper method to build sort chip selector
+  Widget _buildSortChipSelector() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Sort By',
+          style: TextStyle(
+            fontSize: 14,
+            fontFamily: 'Outfit-Medium',
+            color: AppColors.darkGreen,
+          ),
+        ),
+        SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _buildSortChip(
+              label: 'Date',
+              icon: Icons.calendar_today_rounded,
+              value: 'date',
+            ),
+            _buildSortChip(
+              label: 'Distance',
+              icon: Icons.location_on_rounded,
+              value: 'distance',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  // Helper method to build individual sort chips
+  Widget _buildSortChip({
+    required String label,
+    required IconData icon,
+    required String value,
+  }) {
+    final isSelected = _sortBy == value;
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          if (_sortBy == value) {
+            _sortAscending = !_sortAscending;
+          } else {
+            _sortBy = value;
+            _sortAscending = false;
+          }
+          _applyFiltersAndSort();
+        });
+      },
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.darkGreen : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? AppColors.darkGreen : Colors.grey[300]!,
+          ),
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: AppColors.darkGreen.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
+                  : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: isSelected ? Colors.white : AppColors.darkGreen,
+            ),
+            SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontFamily: 'Outfit-Medium',
+                color: isSelected ? Colors.white : AppColors.darkGreen,
+              ),
+            ),
+            if (isSelected) ...[
+              SizedBox(width: 4),
+              Icon(
+                _sortAscending
+                    ? Icons.keyboard_arrow_up_rounded
+                    : Icons.keyboard_arrow_down_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Helper method to build toggle chips
+  Widget _buildToggleChip({
+    required String label,
+    required IconData icon,
+    required bool isActive,
+    required VoidCallback onToggle,
+  }) {
+    return GestureDetector(
+      onTap: onToggle,
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: isActive ? AppColors.darkGreen : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isActive ? AppColors.darkGreen : Colors.grey[300]!,
+          ),
+          boxShadow:
+              isActive
+                  ? [
+                    BoxShadow(
+                      color: AppColors.darkGreen.withOpacity(0.2),
+                      blurRadius: 4,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
+                  : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 18,
+              color: isActive ? Colors.white : AppColors.darkGreen,
+            ),
+            SizedBox(width: 8),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-Medium',
+                color: isActive ? Colors.white : AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

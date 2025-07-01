@@ -30,13 +30,12 @@ class _SitterCompletedAppointmentState
     }
   }
 
-  Widget _buildPopupMenu(String appointmentId, int index) {
-    // Ensure we have enough controllers for this index
-    while (_controllers.length <= index) {
-      _controllers.add(CustomPopupMenuController());
-    }
-
-    final popupController = _controllers[index];
+  Widget _buildPopupMenu(
+    String appointmentId,
+    int index,
+    List<CustomPopupMenuController> controllers,
+  ) {
+    final popupController = controllers[index];
 
     return Container(
       padding: EdgeInsets.symmetric(vertical: 8),
@@ -148,8 +147,8 @@ class _SitterCompletedAppointmentState
             ),
           );
         },
-        moreMenuBuilder: (appointmentId, index) {
-          return _buildPopupMenu(appointmentId, index);
+        moreMenuBuilder: (appointmentId, index, controllers, appointment) {
+          return _buildPopupMenu(appointmentId, index, controllers);
         },
         emptyStateConfig: EmptyStateConfig(
           title: "No Completed Appointments",

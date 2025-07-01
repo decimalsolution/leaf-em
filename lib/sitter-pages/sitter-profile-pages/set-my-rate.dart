@@ -1,11 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/services/service_location_service.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/auth_service.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
+import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+
+class DecimalTextInputFormatter extends TextInputFormatter {
+  DecimalTextInputFormatter({this.decimalRange = 2});
+
+  final int decimalRange;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String newText = newValue.text;
+
+    // Allow empty string
+    if (newText.isEmpty) {
+      return newValue;
+    }
+
+    // Check if it's a valid number format
+    if (!RegExp(r'^\d*\.?\d*$').hasMatch(newText)) {
+      return oldValue;
+    }
+
+    // Check decimal places
+    if (newText.contains('.')) {
+      List<String> parts = newText.split('.');
+      if (parts.length > 2) {
+        return oldValue;
+      }
+      if (parts.length == 2 && parts[1].length > decimalRange) {
+        return oldValue;
+      }
+    }
+
+    return newValue;
+  }
+}
 
 class ServiceOption {
   final String label;
@@ -280,6 +315,65 @@ class _SetMyRateState extends State<SetMyRate> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Widget _buildInfoBanner(Size size) {
+    return Container(
+      margin: EdgeInsets.all(size.width * 0.05),
+      padding: EdgeInsets.all(size.width * 0.04),
+      decoration: BoxDecoration(
+        color: AppColors.lightGreen.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              Icons.info_outline,
+              color: AppColors.lightGreen,
+              size: 18,
+            ),
+          ),
+          SizedBox(width: size.width * 0.03),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Important: Platform Fee Notice',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-SemiBold',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.005),
+                Text(
+                  'A 10% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
+                  style: TextStyle(
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Regular',
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -325,6 +419,7 @@ class _SetMyRateState extends State<SetMyRate> {
                 )
                 : Column(
                   children: [
+                    _buildInfoBanner(size),
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -636,8 +731,14 @@ class _SetMyRateState extends State<SetMyRate> {
             readOnly: !serviceOption.checked || _isSubmitting,
             enabled: serviceOption.checked && !_isSubmitting,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            maxLength: 7,
+            inputFormatters: [
+              DecimalTextInputFormatter(decimalRange: 2),
+              LengthLimitingTextInputFormatter(7),
+            ],
             decoration: InputDecoration(
               isDense: true,
+              counterText: '',
               contentPadding: EdgeInsets.symmetric(
                 vertical: size.height * 0.015,
                 horizontal: size.width * 0.03,

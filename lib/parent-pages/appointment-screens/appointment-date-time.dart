@@ -279,57 +279,27 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
                 // Header with close button
                 Container(
                   margin: EdgeInsets.only(bottom: 8),
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        Colors.black.withOpacity(0.8),
-                        Colors.black.withOpacity(0.6),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withOpacity(0.1),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          'Select Appointment Date',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontFamily: 'Outfit-SemiBold',
-                            color: Colors.white,
-                            letterSpacing: 0.5,
-                          ),
+                      Text(
+                        'Select Appointment Date',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontFamily: 'Outfit-SemiBold',
+                          color: Colors.white,
                         ),
                       ),
                       Material(
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(20),
                           child: Container(
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(0.2),
-                                width: 1,
-                              ),
+                              color: Colors.black.withOpacity(0.3),
+                              borderRadius: BorderRadius.circular(20),
                             ),
                             child: Icon(
                               Icons.close_rounded,

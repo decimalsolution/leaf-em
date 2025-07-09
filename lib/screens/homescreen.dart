@@ -43,6 +43,7 @@ class _HomescreenState extends State<Homescreen> {
   bool _hasInitializedSetupProgress = false;
   bool _hasInitializedUserRole = false;
   bool _hasInitializedStats = false;
+  bool _isRoleSwitching = false; // Add this loading state
 
   @override
   void initState() {
@@ -161,10 +162,12 @@ class _HomescreenState extends State<Homescreen> {
                         ? PlantSitterSection(
                           isParentViewingSitterSide:
                               !(user?.isOnboarded ?? false),
+                          isLoading: _isRoleSwitching, // Pass loading state
                         )
                         : PlantParentSection(
                           onTabChange: widget.onTabChange,
                           userType: '',
+                          isLoading: _isRoleSwitching, // Pass loading state
                         ),
                   ],
                 ),
@@ -354,7 +357,14 @@ class _HomescreenState extends State<Homescreen> {
     if (isPlantSitter == selectSitter) return;
     setState(() {
       isPlantSitter = selectSitter;
+      _isRoleSwitching = true; // Set loading state
     });
+
+    // Clear setup progress to prevent showing stale data
+    if (mounted) {
+      context.read<SetupProgressCubit>().setCompletedSteps([]);
+    }
+
     // Show loading dialog
     showDialog(
       context: context,
@@ -417,7 +427,12 @@ class _HomescreenState extends State<Homescreen> {
         ).showSnackBar(SnackBar(content: Text('Error switching role: $e')));
       }
     } finally {
-      if (mounted) Navigator.of(context, rootNavigator: true).pop();
+      if (mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        setState(() {
+          _isRoleSwitching = false; // Clear loading state
+        });
+      }
     }
     widget.onUserTypeChanged(isPlantSitter);
   }

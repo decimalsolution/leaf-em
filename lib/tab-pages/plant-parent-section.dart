@@ -20,11 +20,13 @@ import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 class PlantParentSection extends StatefulWidget {
   final Function(int) onTabChange;
   final String userType;
+  final bool isLoading; // Add loading parameter
 
   const PlantParentSection({
     super.key,
     required this.onTabChange,
     required this.userType,
+    this.isLoading = false, // Add loading parameter with default
   });
 
   @override
@@ -45,6 +47,11 @@ class _PlantParentSectionState extends State<PlantParentSection> {
           // Onboarding Checklist Card (moved above)
           BlocBuilder<SetupProgressCubit, List<String>>(
             builder: (context, completedSteps) {
+              // Don't show onboarding card during role switching
+              if (widget.isLoading) {
+                return SizedBox.shrink();
+              }
+
               final checklistItems = [
                 {
                   'title': 'Profile Information',

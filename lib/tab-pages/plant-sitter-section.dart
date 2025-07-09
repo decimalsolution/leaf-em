@@ -24,8 +24,13 @@ import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 // ignore: must_be_immutable
 class PlantSitterSection extends StatefulWidget {
   final bool isParentViewingSitterSide;
+  final bool isLoading; // Add loading parameter
 
-  const PlantSitterSection({super.key, this.isParentViewingSitterSide = false});
+  const PlantSitterSection({
+    super.key,
+    this.isParentViewingSitterSide = false,
+    this.isLoading = false, // Add loading parameter with default
+  });
 
   @override
   State<PlantSitterSection> createState() => _PlantSitterSectionState();
@@ -388,6 +393,11 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               // Onboarding Checklist Card
               BlocBuilder<SetupProgressCubit, List<String>>(
                 builder: (context, completedSteps) {
+                  // Don't show onboarding card during role switching
+                  if (widget.isLoading) {
+                    return SizedBox.shrink();
+                  }
+
                   final checklistItems = [
                     {
                       'title': 'Profile Information',

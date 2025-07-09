@@ -62,9 +62,8 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     super.initState();
 
     // Set this appointment as the currently active one to suppress notifications
-    if (widget.appointmentId != null) {
-      PushNotificationService.setCurrentActiveAppointment(widget.appointmentId);
-    }
+
+    PushNotificationService.setCurrentActiveAppointment(widget.appointmentId);
 
     _loadMessages();
     _fetchAppointmentStatus();

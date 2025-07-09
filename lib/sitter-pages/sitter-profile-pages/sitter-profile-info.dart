@@ -14,6 +14,7 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/aboutme-expanded.dart'
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-edit-profile.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-password-change.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/image_source_bottom_sheet.dart';
 
 class SitterProfileInfo extends StatefulWidget {
   const SitterProfileInfo({super.key});
@@ -48,106 +49,14 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
 
   void _showImageSourceActionSheet(String target) {
     _currentEditingTarget = target;
-    final double screenHeight = MediaQuery.of(context).size.height;
-    final double screenWidth = MediaQuery.of(context).size.width;
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(screenWidth * 0.05),
-        ),
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder:
-          (context) => Container(
-            height: screenHeight * 0.25,
-            padding: EdgeInsets.all(screenWidth * 0.05),
-            child: Column(
-              children: [
-                Container(
-                  width: screenWidth * 0.1,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.02),
-                Text(
-                  target == 'cover'
-                      ? 'Change Cover Photo'
-                      : 'Change Profile Photo',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontFamily: 'Unbounded-Bold',
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.03),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _buildImageSourceOption(
-                      Icons.camera_alt,
-                      'Camera',
-                      () => _pickImage(ImageSource.camera),
-                      screenWidth,
-                      screenHeight,
-                    ),
-                    _buildImageSourceOption(
-                      Icons.photo_library,
-                      'Gallery',
-                      () => _pickImage(ImageSource.gallery),
-                      screenWidth,
-                      screenHeight,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+          (context) => ImageSourceBottomSheet(
+            onSourceSelected: (source) => _pickImage(source),
           ),
-    );
-  }
-
-  Widget _buildImageSourceOption(
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-    double screenWidth,
-    double screenHeight,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: screenWidth * 0.3,
-        padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
-        decoration: BoxDecoration(
-          color: AppColors.lightGreen.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(screenWidth * 0.03),
-          border: Border.all(color: AppColors.lightGreen.withOpacity(0.3)),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: EdgeInsets.all(screenWidth * 0.03),
-              decoration: BoxDecoration(
-                color: AppColors.primaryButton,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: screenWidth * 0.06, color: Colors.white),
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit-Medium',
-                color: AppColors.darkGreen,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -449,32 +358,35 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
           child: Stack(
             alignment: Alignment.bottomRight,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 4),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: CircleAvatar(
-                  radius: screenWidth * 0.1,
-                  backgroundColor: Colors.white,
-                  backgroundImage:
-                      _profileImage != null
-                          ? FileImage(_profileImage!)
-                          : (user.profileImageId != null &&
-                                  user.profileImageId!.link.isNotEmpty
-                              ? NetworkImage(
-                                apiBaseUrl.replaceFirst('/api', '') +
-                                    user.profileImageId!.link,
-                              )
-                              : const AssetImage('assets/images/profile.png')
-                                  as ImageProvider),
+              GestureDetector(
+                onTap: () => _showImageSourceActionSheet('profile'),
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.2),
+                        blurRadius: 8,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: CircleAvatar(
+                    radius: screenWidth * 0.1,
+                    backgroundColor: Colors.white,
+                    backgroundImage:
+                        _profileImage != null
+                            ? FileImage(_profileImage!)
+                            : (user.profileImageId != null &&
+                                    user.profileImageId!.link.isNotEmpty
+                                ? NetworkImage(
+                                  apiBaseUrl.replaceFirst('/api', '') +
+                                      user.profileImageId!.link,
+                                )
+                                : const AssetImage('assets/images/profile.png')
+                                    as ImageProvider),
+                  ),
                 ),
               ),
               Positioned(

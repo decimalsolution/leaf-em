@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/services/unavailability_service.dart';
 
 class CustomCalendar extends StatefulWidget {
   final DateTime? selectedDate;
@@ -34,6 +35,9 @@ class _CustomCalendarState extends State<CustomCalendar>
   Map<String, bool> _availabilityCache = {};
   Map<String, bool> _loadingDates = {};
   DateTime? _hoveredDate;
+  bool _isLoadingMonth = false;
+
+  final UnavailabilityService _unavailabilityService = UnavailabilityService();
 
   @override
   void initState() {
@@ -71,12 +75,16 @@ class _CustomCalendarState extends State<CustomCalendar>
     _slideController.forward();
     _fadeController.forward();
 
-    // Pre-load availability for visible dates
-    _preloadAvailability();
+    // Load availability for the current month
+    _loadMonthAvailability();
   }
 
   @override
   void dispose() {
+    // Clear caches to prevent memory leaks
+    _availabilityCache.clear();
+    _loadingDates.clear();
+
     _pageController.dispose();
     _slideController.dispose();
     _fadeController.dispose();
@@ -87,14 +95,90 @@ class _CustomCalendarState extends State<CustomCalendar>
     return "${date.year}-${date.month}-${date.day}";
   }
 
-  Future<void> _preloadAvailability() async {
+  /// Loads availability for the current month using bulk API call
+  Future<void> _loadMonthAvailability() async {
+    if (!mounted) return;
+
+    // Set loading state
+    if (mounted) {
+      setState(() {
+        _isLoadingMonth = true;
+      });
+    }
+
     final firstDay = DateTime(_currentMonth.year, _currentMonth.month, 1);
     final lastDay = DateTime(_currentMonth.year, _currentMonth.month + 1, 0);
 
-    for (int day = 1; day <= lastDay.day; day++) {
-      final date = DateTime(_currentMonth.year, _currentMonth.month, day);
-      if (date.isAfter(DateTime.now().subtract(const Duration(days: 1)))) {
-        _checkDateAvailability(date, silent: true);
+    try {
+      final result = await _unavailabilityService.checkAvailabilityForDates(
+        sitterId: widget.sitterId,
+        startDate: firstDay,
+        endDate: lastDay,
+      );
+
+      if (!mounted) return;
+
+      if (result['success'] == true) {
+        final data = result['data'];
+        final List<dynamic> unavailableDates =
+            data['unavailability_dates'] ?? [];
+
+        // Update availability cache for the entire month
+        for (int day = 1; day <= lastDay.day; day++) {
+          final date = DateTime(_currentMonth.year, _currentMonth.month, day);
+          final dateKey = _getDateKey(date);
+
+          // Check if this date is in the unavailable list
+          final isUnavailable = unavailableDates.any((unavailableDate) {
+            if (unavailableDate is String) {
+              final parsedDate = DateTime.tryParse(unavailableDate);
+              return parsedDate != null && _isSameDate(parsedDate, date);
+            }
+            return false;
+          });
+
+          if (mounted) {
+            setState(() {
+              _availabilityCache[dateKey] = !isUnavailable;
+            });
+          }
+        }
+      } else {
+        // If bulk API fails, mark all dates as available (default behavior)
+        for (int day = 1; day <= lastDay.day; day++) {
+          final date = DateTime(_currentMonth.year, _currentMonth.month, day);
+          final dateKey = _getDateKey(date);
+
+          if (mounted) {
+            setState(() {
+              _availabilityCache[dateKey] = true;
+            });
+          }
+        }
+      }
+    } catch (e) {
+      // If API call fails, mark all dates as available (default behavior)
+      if (mounted) {
+        final lastDay = DateTime(
+          _currentMonth.year,
+          _currentMonth.month + 1,
+          0,
+        );
+        for (int day = 1; day <= lastDay.day; day++) {
+          final date = DateTime(_currentMonth.year, _currentMonth.month, day);
+          final dateKey = _getDateKey(date);
+
+          setState(() {
+            _availabilityCache[dateKey] = true;
+          });
+        }
+      }
+    } finally {
+      // Clear loading state
+      if (mounted) {
+        setState(() {
+          _isLoadingMonth = false;
+        });
       }
     }
   }
@@ -103,11 +187,13 @@ class _CustomCalendarState extends State<CustomCalendar>
     DateTime date, {
     bool silent = false,
   }) async {
+    if (!mounted) return; // Early return if widget is disposed
+
     final dateKey = _getDateKey(date);
 
     if (_availabilityCache.containsKey(dateKey)) return;
 
-    if (!silent) {
+    if (!silent && mounted) {
       setState(() {
         _loadingDates[dateKey] = true;
       });
@@ -118,15 +204,19 @@ class _CustomCalendarState extends State<CustomCalendar>
       final isAvailable =
           result['success'] == true && (result['data']?['available'] ?? false);
 
-      setState(() {
-        _availabilityCache[dateKey] = isAvailable;
-        _loadingDates.remove(dateKey);
-      });
+      if (mounted) {
+        setState(() {
+          _availabilityCache[dateKey] = isAvailable;
+          _loadingDates.remove(dateKey);
+        });
+      }
     } catch (e) {
-      setState(() {
-        _availabilityCache[dateKey] = false;
-        _loadingDates.remove(dateKey);
-      });
+      if (mounted) {
+        setState(() {
+          _availabilityCache[dateKey] = false;
+          _loadingDates.remove(dateKey);
+        });
+      }
     }
   }
 
@@ -166,27 +256,60 @@ class _CustomCalendarState extends State<CustomCalendar>
       return;
     }
 
-    // Check availability and call onDateSelected
-    _checkDateAvailability(date).then((_) {
-      widget.onDateSelected(date);
-    });
+    // Availability is already loaded from bulk API, just call onDateSelected
+    widget.onDateSelected(date);
   }
 
   void _changeMonth(int delta) {
-    setState(() {
-      _currentMonth = DateTime(
-        _currentMonth.year,
-        _currentMonth.month + delta,
-        1,
-      );
-    });
+    if (mounted) {
+      setState(() {
+        _currentMonth = DateTime(
+          _currentMonth.year,
+          _currentMonth.month + delta,
+          1,
+        );
+      });
+    }
+
+    // Clear old cache entries to prevent memory bloat
+    _clearOldCacheEntries();
 
     // Trigger slide animation
     _slideController.reset();
     _slideController.forward();
 
-    // Pre-load availability for new month
-    _preloadAvailability();
+    // Load availability for new month using bulk API
+    _loadMonthAvailability();
+  }
+
+  /// Clears cache entries that are not for the current month
+  void _clearOldCacheEntries() {
+    final currentMonthStart = DateTime(
+      _currentMonth.year,
+      _currentMonth.month,
+      1,
+    );
+    final currentMonthEnd = DateTime(
+      _currentMonth.year,
+      _currentMonth.month + 1,
+      0,
+    );
+
+    _availabilityCache.removeWhere((dateKey, _) {
+      final parts = dateKey.split('-');
+      if (parts.length == 3) {
+        final date = DateTime(
+          int.parse(parts[0]),
+          int.parse(parts[1]),
+          int.parse(parts[2]),
+        );
+        return date.isBefore(currentMonthStart) ||
+            date.isAfter(currentMonthEnd);
+      }
+      return false;
+    });
+
+    _loadingDates.clear(); // Clear any pending loading states
   }
 
   @override
@@ -245,7 +368,7 @@ class _CustomCalendarState extends State<CustomCalendar>
         children: [
           _buildNavigationButton(
             icon: Icons.chevron_left_rounded,
-            onTap: () => _changeMonth(-1),
+            onTap: _isLoadingMonth ? null : () => _changeMonth(-1),
           ),
           Expanded(
             child: Center(
@@ -275,7 +398,7 @@ class _CustomCalendarState extends State<CustomCalendar>
           ),
           _buildNavigationButton(
             icon: Icons.chevron_right_rounded,
-            onTap: () => _changeMonth(1),
+            onTap: _isLoadingMonth ? null : () => _changeMonth(1),
           ),
         ],
       ),
@@ -284,7 +407,7 @@ class _CustomCalendarState extends State<CustomCalendar>
 
   Widget _buildNavigationButton({
     required IconData icon,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
   }) {
     return Material(
       color: Colors.transparent,
@@ -294,10 +417,17 @@ class _CustomCalendarState extends State<CustomCalendar>
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.2),
+            color:
+                onTap == null
+                    ? Colors.white.withOpacity(0.1)
+                    : Colors.white.withOpacity(0.2),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(icon, color: Colors.white, size: 24),
+          child: Icon(
+            icon,
+            color: onTap == null ? Colors.white.withOpacity(0.5) : Colors.white,
+            size: 24,
+          ),
         ),
       ),
     );
@@ -310,12 +440,54 @@ class _CustomCalendarState extends State<CustomCalendar>
         children: [
           _buildWeekHeaders(size),
           SizedBox(height: size.height * 0.015),
-          SlideTransition(
-            position: _slideAnimation,
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: _buildDaysGrid(size),
-            ),
+          Stack(
+            children: [
+              SlideTransition(
+                position: _slideAnimation,
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: _buildDaysGrid(size),
+                ),
+              ),
+
+              // Loading overlay when month availability is being loaded
+              if (_isLoadingMonth)
+                Positioned.fill(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.6),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.mediumGreen.withOpacity(0.7),
+                              ),
+                              strokeWidth: 2,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Loading...',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Regular',
+                              color: AppColors.gray.withOpacity(0.8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),
@@ -438,9 +610,11 @@ class _CustomCalendarState extends State<CustomCalendar>
                       ? () => _onDateTap(date)
                       : null,
               onHover: (hovering) {
-                setState(() {
-                  _hoveredDate = hovering ? date : null;
-                });
+                if (mounted) {
+                  setState(() {
+                    _hoveredDate = hovering ? date : null;
+                  });
+                }
               },
               borderRadius: BorderRadius.circular(12),
               child: AnimatedContainer(

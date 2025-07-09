@@ -279,15 +279,37 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
                 // Header with close button
                 Container(
                   margin: EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.mediumGreen,
+                        AppColors.mediumGreen.withOpacity(0.5),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'Select Appointment Date',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Outfit-SemiBold',
-                          color: Colors.white,
+                      Expanded(
+                        child: Text(
+                          'Select Appointment Date',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-SemiBold',
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                       ),
                       Material(
@@ -298,8 +320,12 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
                           child: Container(
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.3),
+                              color: Colors.white.withOpacity(0.2),
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 1,
+                              ),
                             ),
                             child: Icon(
                               Icons.close_rounded,

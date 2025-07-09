@@ -5,7 +5,8 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/transaction_service.dart';
 
 class Wallet extends StatefulWidget {
-  const Wallet({super.key});
+  final bool showBackChevron;
+  const Wallet({super.key, this.showBackChevron = true});
 
   @override
   _WalletState createState() => _WalletState();
@@ -176,14 +177,17 @@ class _WalletState extends State<Wallet> {
         titleSpacing: size.width * -0.03,
         elevation: 0,
         backgroundColor: AppColors.darkGreen,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios,
-            size: size.width * 0.05,
-            color: Colors.white,
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
+        leading:
+            widget.showBackChevron
+                ? IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: size.width * 0.05,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                )
+                : null,
         title: Text(
           'Earnings',
           style: TextStyle(

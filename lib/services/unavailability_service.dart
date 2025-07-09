@@ -55,6 +55,52 @@ class UnavailabilityService {
     }
   }
 
+  /// Checks availability for a date range and returns unavailable dates
+  Future<Map<String, dynamic>> checkAvailabilityForDates({
+    required String sitterId,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final token = _storage.accessToken;
+    if (token == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/sitter-unavailability/check-availability-for-dates',
+        data: {
+          'sitter_id': sitterId,
+          'start_date': startDate.toIso8601String(),
+          'end_date': endDate.toIso8601String(),
+        },
+        options: _authHeaders(token),
+      );
+
+      if (response.statusCode == 200) {
+        final data =
+            response.data is String ? jsonDecode(response.data) : response.data;
+        return {
+          'success': true,
+          'data': data['data'] ?? data,
+          'message': data['message'] ?? 'Availability checked successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to check availability',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
   /// Fetches the sitter's unavailable dates
   Future<List<Map<String, dynamic>>> fetchUnavailableDates() async {
     final token = _storage.accessToken;

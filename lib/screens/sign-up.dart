@@ -811,10 +811,14 @@ Electronic Communications. You consent to receive electronic communications from
                 SizedBox(height: 32),
                 ButtonAble(
                   text: 'Create Account',
+                  // Trigger validation inside the handler instead of during
+                  // the widget build to avoid showing all errors immediately.
                   onPressed:
                       _isLoading
                           ? null
-                          : (_validateAllFields() ? _handleRegister : null),
+                          : () {
+                            _handleRegister();
+                          },
                   isLoading: _isLoading,
                   backgroundColor: AppColors.mediumGreen,
                   height: 56,

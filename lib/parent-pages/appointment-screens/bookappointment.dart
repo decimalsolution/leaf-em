@@ -51,13 +51,26 @@ class _BookappointmentState extends State<Bookappointment> {
   String sitterSearchQuery = '';
   bool _hasShownSitterDialog = false;
 
+  // New state flags
+  bool servicesLoaded = false;
+  bool addressesLoaded = false;
+
   @override
   void initState() {
     super.initState();
     print("sitterId: ${widget.sitterId}");
-    _fetchSitters();
     _fetchServices();
     _fetchAddresses();
+  }
+
+  // Helper to coordinate fetching sitters only when both filters are loaded and location is valid
+  void _tryFetchSitters() {
+    if (servicesLoaded && addressesLoaded && selectedLocation != "Location") {
+      _fetchSitters(
+        constantDetailsIds: selectedServices,
+        locationId: selectedLocation,
+      );
+    }
   }
 
   Future<void> _getCurrentLocation() async {
@@ -154,20 +167,21 @@ class _BookappointmentState extends State<Bookappointment> {
     }
   }
 
-  Future<void> _fetchSitters({List<String>? constantDetailsIds}) async {
+  Future<void> _fetchSitters({
+    List<String>? constantDetailsIds,
+    String? locationId,
+  }) async {
     setState(() {
       isSittersLoading = true;
       sittersError = null;
     });
     try {
       final result = await UsersService().fetchAllSitters(
-        // If no specific IDs are provided, fall back to the currently
-        // selected services so that sitters are always filtered based on
-        // the user's service preferences by default.
         constantDetailsIds:
             (constantDetailsIds != null && constantDetailsIds.isNotEmpty)
                 ? constantDetailsIds
                 : selectedServices,
+        locationId: locationId,
       );
       if (result['success'] == true && result['data'] != null) {
         final List<dynamic> data = result['data'];
@@ -176,7 +190,6 @@ class _BookappointmentState extends State<Bookappointment> {
           isSittersLoading = false;
         });
 
-        // Check if we need to show sitter dialog
         if (widget.sitterId != null && !_hasShownSitterDialog) {
           _hasShownSitterDialog = true;
           _checkSitterAvailability();
@@ -199,44 +212,42 @@ class _BookappointmentState extends State<Bookappointment> {
     setState(() {
       isServicesLoading = true;
       servicesError = null;
+      servicesLoaded = false;
     });
     try {
       final result = await ServiceLocationService().fetchServiceFilters();
       if (result['success'] == true && result['data'] != null) {
-        // If the API returns a list of service names directly
         if (result['data'] is List) {
           final services = result['data'];
           setState(() {
             availableServices = services;
             isServicesLoading = false;
-            // By default, check all services if none are selected
+            servicesLoaded = true;
             if (selectedServices.isEmpty && services.isNotEmpty) {
               selectedServices =
                   services.map<String>((s) => s["_id"] as String).toList();
             }
-
-            // After establishing the default selected services, immediately
-            // refetch sitters so the list respects these default filters.
-            if (mounted) {
-              _fetchSitters(constantDetailsIds: selectedServices);
-            }
           });
+          _tryFetchSitters();
         } else {
           setState(() {
             servicesError = 'Unexpected data format';
             isServicesLoading = false;
+            servicesLoaded = false;
           });
         }
       } else {
         setState(() {
           servicesError = result['message'] ?? 'Failed to fetch services';
           isServicesLoading = false;
+          servicesLoaded = false;
         });
       }
     } catch (e) {
       setState(() {
         servicesError = e.toString();
         isServicesLoading = false;
+        servicesLoaded = false;
       });
     }
   }
@@ -245,6 +256,7 @@ class _BookappointmentState extends State<Bookappointment> {
     setState(() {
       isAddressesLoading = true;
       addressesError = null;
+      addressesLoaded = false;
     });
     try {
       final userState = context.read<UserBloc>().state;
@@ -252,6 +264,7 @@ class _BookappointmentState extends State<Bookappointment> {
         setState(() {
           addressesError = 'User not loaded';
           isAddressesLoading = false;
+          addressesLoaded = false;
         });
         return;
       }
@@ -261,7 +274,7 @@ class _BookappointmentState extends State<Bookappointment> {
       setState(() {
         userAddresses = filteredAddresses;
         isAddressesLoading = false;
-        // Set default selectedLocation to first address id if available
+        addressesLoaded = true;
         if (userAddresses.isNotEmpty &&
             (selectedLocation == "Location" ||
                 userAddresses.every((a) => a.id != selectedLocation))) {
@@ -269,10 +282,12 @@ class _BookappointmentState extends State<Bookappointment> {
           ServiceSelectionState().selectedLocation = userAddresses.first.id;
         }
       });
+      _tryFetchSitters();
     } catch (e) {
       setState(() {
         addressesError = e.toString();
         isAddressesLoading = false;
+        addressesLoaded = false;
       });
     }
   }
@@ -644,6 +659,10 @@ class _BookappointmentState extends State<Bookappointment> {
                         currentLocation = null;
                       }
                     });
+                    // Only fetch sitters if both filters are loaded and location is valid
+                    if (value != null && value != "Location") {
+                      _tryFetchSitters();
+                    }
                   },
                   selectedRatingFilter: selectedRatingFilter!,
                   onRatingFilterChanged: (value) {
@@ -658,7 +677,10 @@ class _BookappointmentState extends State<Bookappointment> {
                     setState(() {
                       selectedServices = updatedServices;
                     });
-                    _fetchSitters(constantDetailsIds: updatedServices);
+                    // Only fetch sitters if both filters are loaded and location is valid
+                    if (selectedLocation != "Location") {
+                      _tryFetchSitters();
+                    }
                   },
                   onSearchChanged: (value) {
                     setState(() {

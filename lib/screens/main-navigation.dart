@@ -72,7 +72,7 @@ class _MainScreenState extends State<MainScreen> {
         initialIsPlantSitter: true,
       ),
       AppointmentSitter(),
-      Wallet(),
+      Wallet(showBackChevron: false),
       const Chats(),
       SitterProfile(),
     ];

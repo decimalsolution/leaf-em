@@ -41,6 +41,7 @@ class UsersService {
 
   Future<Map<String, dynamic>> fetchAllSitters({
     List<String>? constantDetailsIds,
+    String? locationId,
   }) async {
     try {
       final accessToken = _storage.accessToken;
@@ -48,10 +49,20 @@ class UsersService {
         return {'success': false, 'message': 'No access token'};
       }
       String url = '$apiBaseUrl/users/plant-sitters';
+
+      List<String> queryParams = [];
       if (constantDetailsIds != null && constantDetailsIds.isNotEmpty) {
         final ids = constantDetailsIds.join(',');
-        url += '?constantDetailsIds=$ids';
+        queryParams.add('constantDetailsIds=$ids');
       }
+      if (locationId != null) {
+        queryParams.add('locationId=$locationId');
+      }
+
+      print(queryParams);
+
+      url += '?${queryParams.join('&')}';
+
       final response = await _dio.get(
         url,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),

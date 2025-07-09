@@ -75,7 +75,7 @@ class _SelectPlantsState extends State<SelectPlants> {
                 padding: EdgeInsets.all(size.width * 0.04),
                 child: AppointmentHeader(
                   title: 'SELECT PLANTS',
-                  currentStep: 3,
+                  currentStep: 4,
                   totalSteps: 6,
                   screenHeight: size.height,
                   icon: Icons.local_florist,

@@ -17,6 +17,7 @@ class User {
   final String? aboutMe;
   final int? experience;
   final Media? profileImageId;
+  final Media? backgroundImageId;
   final DateTime? passwordResetAt;
   final bool isActive;
   final bool? isOnline;
@@ -59,6 +60,7 @@ class User {
     this.aboutMe,
     this.experience,
     this.profileImageId,
+    this.backgroundImageId,
     this.passwordResetAt,
     required this.isActive,
     this.isOnline,
@@ -114,6 +116,11 @@ class User {
       profileImageId:
           json['profile_image_id'] != null && json['profile_image_id'] is Map
               ? Media.fromJson(json['profile_image_id'])
+              : null,
+      backgroundImageId:
+          json['background_image_id'] != null &&
+                  json['background_image_id'] is Map
+              ? Media.fromJson(json['background_image_id'])
               : null,
       passwordResetAt:
           json['password_reset_at'] != null
@@ -189,6 +196,7 @@ class User {
       'about_me': aboutMe,
       'experience': experience,
       'profile_image_id': profileImageId,
+      'background_image_id': backgroundImageId,
       'password_reset_at': passwordResetAt,
     };
   }

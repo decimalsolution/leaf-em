@@ -93,10 +93,11 @@ class _CustomTextInputState extends State<CustomTextInput> {
             fontSize: 16,
             fontFamily: 'Outfit-Thin',
             fontWeight: FontWeight.w900,
+            height: 1.4, // Increased line height for better text visibility
           ),
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.02,
+              vertical: screenHeight * 0.018, // Increased vertical padding
               horizontal: screenWidth * 0.04,
             ),
             floatingLabelBehavior: FloatingLabelBehavior.never,
@@ -113,7 +114,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                               fontSize: 16,
                               fontFamily: 'Outfit-Thin',
                               fontWeight: FontWeight.w900,
-                              height: 1.0,
+                              height: 1.4, // Improved line height
                             ),
                           ),
                           TextSpan(
@@ -122,7 +123,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                               color: AppColors.coral,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              height: 1.0,
+                              height: 1.4, // Improved line height
                             ),
                           ),
                         ],
@@ -135,20 +136,17 @@ class _CustomTextInputState extends State<CustomTextInput> {
                         fontSize: 16,
                         fontFamily: 'Outfit-Thin',
                         fontWeight: FontWeight.w900,
-                        height: 1.0,
+                        height: 1.4, // Improved line height
                       ),
                     ),
+            // Removed restrictive height constraints to prevent text cutoff
             constraints:
                 widget.applyConstraints == true
-                    ? widget.maxLines == 1
-                        ? BoxConstraints(
-                          maxHeight: screenHeight * 0.06,
-                          maxWidth: screenWidth * 0.88,
-                        )
-                        : BoxConstraints(
-                          minHeight: screenHeight * 0.06,
-                          maxWidth: screenWidth * 0.88,
-                        )
+                    ? BoxConstraints(
+                      minHeight:
+                          screenHeight * 0.055, // Set minimum height only
+                      maxWidth: screenWidth * 0.88,
+                    )
                     : null,
             filled: true,
             fillColor:
@@ -181,7 +179,7 @@ class _CustomTextInputState extends State<CustomTextInput> {
                 width: screenWidth * 0.003,
               ),
             ),
-            isDense: true,
+            // Removed isDense to allow proper height allocation
           ),
         ),
         if (widget.hasError && widget.errorText != null)

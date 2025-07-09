@@ -1,12 +1,23 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:leaf_em/app-colors.dart';
 
 class ImageSourceBottomSheet extends StatelessWidget {
-  final void Function(ImageSource source) onSourceSelected;
+  final void Function(File imageFile) onImageSelected;
+  final bool enableCropping;
+  final String cropTitle;
+  final CropAspectRatio? aspectRatio;
 
-  const ImageSourceBottomSheet({Key? key, required this.onSourceSelected})
-    : super(key: key);
+  const ImageSourceBottomSheet({
+    Key? key,
+    required this.onImageSelected,
+    this.enableCropping = false,
+    this.cropTitle = 'Crop Image',
+    this.aspectRatio,
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +72,9 @@ class ImageSourceBottomSheet extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Choose how you\'d like to add photos',
+                enableCropping
+                    ? 'Choose how you\'d like to add photos (with cropping)'
+                    : 'Choose how you\'d like to add photos',
                 style: TextStyle(
                   fontSize: 14,
                   color: Colors.grey[600],
@@ -76,11 +89,12 @@ class ImageSourceBottomSheet extends StatelessWidget {
                       context,
                       icon: Icons.camera_alt_outlined,
                       label: 'Camera',
-                      description: 'Take new photos',
+                      description:
+                          enableCropping ? 'Take & crop' : 'Take new photos',
                       gradient: [AppColors.mediumGreen, AppColors.lightGreen],
                       onTap: () {
                         Navigator.of(context).pop();
-                        onSourceSelected(ImageSource.camera);
+                        _handleImageSelection(ImageSource.camera);
                       },
                     ),
                   ),
@@ -90,11 +104,12 @@ class ImageSourceBottomSheet extends StatelessWidget {
                       context,
                       icon: Icons.photo_library_outlined,
                       label: 'Gallery',
-                      description: 'Choose existing',
+                      description:
+                          enableCropping ? 'Choose & crop' : 'Choose existing',
                       gradient: [AppColors.sage, AppColors.lightGreen],
                       onTap: () {
                         Navigator.of(context).pop();
-                        onSourceSelected(ImageSource.gallery);
+                        _handleImageSelection(ImageSource.gallery);
                       },
                     ),
                   ),
@@ -106,6 +121,66 @@ class ImageSourceBottomSheet extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _handleImageSelection(ImageSource source) async {
+    try {
+      final ImagePicker picker = ImagePicker();
+      final XFile? image = await picker.pickImage(source: source);
+
+      if (image != null) {
+        File imageFile = File(image.path);
+
+        if (enableCropping) {
+          final croppedFile = await _cropImage(imageFile);
+          if (croppedFile != null) {
+            onImageSelected(croppedFile);
+          }
+        } else {
+          onImageSelected(imageFile);
+        }
+      }
+    } catch (e) {
+      print('Error selecting image: $e');
+    }
+  }
+
+  Future<File?> _cropImage(File imageFile) async {
+    try {
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: imageFile.path,
+        aspectRatio: aspectRatio,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: cropTitle,
+            toolbarColor: AppColors.darkGreen,
+            toolbarWidgetColor: Colors.white,
+            activeControlsWidgetColor: AppColors.primaryButton,
+            backgroundColor: Colors.white,
+            cropGridColor: AppColors.lightGreen,
+            cropFrameColor: AppColors.darkGreen,
+            dimmedLayerColor: Colors.black.withOpacity(0.8),
+            statusBarColor: AppColors.darkGreen,
+            lockAspectRatio: aspectRatio != null,
+          ),
+          IOSUiSettings(
+            title: cropTitle,
+            doneButtonTitle: 'Done',
+            cancelButtonTitle: 'Cancel',
+            aspectRatioLockEnabled: aspectRatio != null,
+            resetAspectRatioEnabled: false,
+            rotateButtonsHidden: false,
+          ),
+        ],
+      );
+
+      if (croppedFile != null) {
+        return File(croppedFile.path);
+      }
+    } catch (e) {
+      print('Error cropping image: $e');
+    }
+    return null;
   }
 
   Widget _buildImageSourceOption(

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
+import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/services/service_location_service.dart';
 
 class ViewSitterProfile extends StatefulWidget {
   final User sitter;
@@ -554,7 +554,7 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                   MaterialPageRoute(
                     builder:
                         (context) =>
-                            RequestServices(sitterId: widget.sitter.id),
+                            AppointmentDateTime(sitterId: widget.sitter.id),
                   ),
                 );
               },

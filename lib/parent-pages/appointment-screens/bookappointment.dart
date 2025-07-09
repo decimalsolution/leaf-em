@@ -7,6 +7,7 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/address.dart';
 import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/request-services.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/view-sitter-profile.dart';
 import 'package:leaf_em/services/address_service.dart';
@@ -479,7 +480,7 @@ class _BookappointmentState extends State<Bookappointment> {
                             MaterialPageRoute(
                               builder:
                                   (context) =>
-                                      RequestServices(sitterId: sitter.id),
+                                      AppointmentDateTime(sitterId: sitter.id),
                             ),
                           );
                         },
@@ -702,7 +703,8 @@ class _BookappointmentState extends State<Bookappointment> {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder:
-                              (context) => RequestServices(sitterId: sitter.id),
+                              (context) =>
+                                  AppointmentDateTime(sitterId: sitter.id),
                         ),
                       );
                     },

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
@@ -30,7 +30,6 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
   bool isUpdatingAvailability = false;
   File? _coverImage;
   File? _profileImage;
-  final ImagePicker _picker = ImagePicker();
   String _currentEditingTarget = '';
   late User user;
   final FileService _fileService = FileService();
@@ -55,75 +54,68 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
       isScrollControlled: true,
       builder:
           (context) => ImageSourceBottomSheet(
-            onSourceSelected: (source) => _pickImage(source),
+            onImageSelected: (imageFile) => _handleImageSelected(imageFile),
+            enableCropping: true,
+            cropTitle:
+                target == 'cover' ? 'Crop Cover Photo' : 'Crop Profile Picture',
+            aspectRatio:
+                target == 'profile'
+                    ? CropAspectRatio(
+                      ratioX: 1,
+                      ratioY: 1,
+                    ) // Square for profile
+                    : CropAspectRatio(ratioX: 16, ratioY: 9), // 16:9 for cover
           ),
     );
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final XFile? image = await _picker.pickImage(source: source);
-    if (image != null) {
-      setState(() {
-        if (_currentEditingTarget == 'cover') {
-          _coverImage = File(image.path);
-        } else if (_currentEditingTarget == 'profile') {
-          _profileImage = File(image.path);
-        }
-      });
+  Future<void> _handleImageSelected(File imageFile) async {
+    setState(() {
+      if (_currentEditingTarget == 'cover') {
+        _coverImage = imageFile;
+      } else if (_currentEditingTarget == 'profile') {
+        _profileImage = imageFile;
+      }
+    });
 
-      if (_currentEditingTarget == 'profile') {
-        final uploadResult = await _fileService.uploadFiles([File(image.path)]);
-        if (uploadResult['success'] == true &&
-            uploadResult['data'] != null &&
-            uploadResult['data'] is List &&
-            uploadResult['data'].isNotEmpty) {
-          final String fileId =
-              uploadResult['data'][0]['_id'] ??
-              uploadResult['data'][0]['id'] ??
-              '';
+    if (_currentEditingTarget == 'profile') {
+      final uploadResult = await _fileService.uploadFiles([imageFile]);
+      if (uploadResult['success'] == true &&
+          uploadResult['data'] != null &&
+          uploadResult['data'] is List &&
+          uploadResult['data'].isNotEmpty) {
+        final String fileId =
+            uploadResult['data'][0]['_id'] ??
+            uploadResult['data'][0]['id'] ??
+            '';
 
-          if (fileId.isNotEmpty) {
-            final updateResult = await _authService.updateProfile({
-              'profile_image_id': fileId,
-            });
-            if (updateResult['success'] == true &&
-                updateResult['data'] != null) {
-              final updatedUser = User.fromJson(updateResult['data']);
-              if (mounted) {
-                context.read<UserBloc>().add(SetUser(updatedUser));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Profile picture updated successfully'),
-                    backgroundColor: AppColors.primaryButton,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
+        if (fileId.isNotEmpty) {
+          final updateResult = await _authService.updateProfile({
+            'profile_image_id': fileId,
+          });
+          if (updateResult['success'] == true && updateResult['data'] != null) {
+            final updatedUser = User.fromJson(updateResult['data']);
+            if (mounted) {
+              context.read<UserBloc>().add(SetUser(updatedUser));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Profile picture updated successfully'),
+                  backgroundColor: AppColors.primaryButton,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                );
-              }
-            } else {
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      updateResult['message'] ??
-                          'Failed to update profile with new image',
-                    ),
-                    backgroundColor: AppColors.coral,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                );
-              }
+                ),
+              );
             }
           } else {
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('Failed to get uploaded image id'),
+                  content: Text(
+                    updateResult['message'] ??
+                        'Failed to update profile with new image',
+                  ),
                   backgroundColor: AppColors.coral,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
@@ -137,9 +129,7 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  uploadResult['message'] ?? 'Failed to upload image',
-                ),
+                content: Text('Failed to get uploaded image id'),
                 backgroundColor: AppColors.coral,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
@@ -149,9 +139,100 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
             );
           }
         }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                uploadResult['message'] ?? 'Failed to upload image',
+              ),
+              backgroundColor: AppColors.coral,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+        }
+      }
+    } else if (_currentEditingTarget == 'cover') {
+      final uploadResult = await _fileService.uploadFiles([imageFile]);
+      if (uploadResult['success'] == true &&
+          uploadResult['data'] != null &&
+          uploadResult['data'] is List &&
+          uploadResult['data'].isNotEmpty) {
+        final String fileId =
+            uploadResult['data'][0]['_id'] ??
+            uploadResult['data'][0]['id'] ??
+            '';
+
+        if (fileId.isNotEmpty) {
+          final updateResult = await _authService.updateProfile({
+            'background_image_id': fileId,
+          });
+          if (updateResult['success'] == true && updateResult['data'] != null) {
+            final updatedUser = User.fromJson(updateResult['data']);
+            if (mounted) {
+              context.read<UserBloc>().add(SetUser(updatedUser));
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Cover photo updated successfully'),
+                  backgroundColor: AppColors.primaryButton,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              );
+            }
+          } else {
+            if (mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    updateResult['message'] ??
+                        'Failed to update profile with new cover photo',
+                  ),
+                  backgroundColor: AppColors.coral,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              );
+            }
+          }
+        } else {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Failed to get uploaded cover photo id'),
+                backgroundColor: AppColors.coral,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            );
+          }
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                uploadResult['message'] ?? 'Failed to upload cover photo',
+              ),
+              backgroundColor: AppColors.coral,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+          );
+        }
       }
     }
-    Navigator.pop(context);
   }
 
   Future<void> _updateAvailabilityStatus(bool isActive) async {
@@ -306,43 +387,54 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
       clipBehavior: Clip.none,
       children: [
         // Cover Image
-        Container(
-          height: screenHeight * 0.25,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image:
-                  _coverImage != null
-                      ? FileImage(_coverImage!)
-                      : const AssetImage('assets/images/manageAccount.png')
-                          as ImageProvider,
-              fit: BoxFit.cover,
-            ),
-          ),
+        GestureDetector(
+          onTap: () => _showImageSourceActionSheet('cover'),
           child: Container(
+            height: screenHeight * 0.25,
+            width: double.infinity,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black.withOpacity(0.3)],
+              image: DecorationImage(
+                image:
+                    _coverImage != null
+                        ? FileImage(_coverImage!)
+                        : (user.backgroundImageId != null &&
+                                user.backgroundImageId!.link.isNotEmpty
+                            ? NetworkImage(
+                              apiBaseUrl.replaceFirst('/api', '') +
+                                  user.backgroundImageId!.link,
+                            )
+                            : const AssetImage(
+                                  'assets/images/manageAccount.png',
+                                )
+                                as ImageProvider),
+                fit: BoxFit.cover,
               ),
             ),
-            child: Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.04),
-                child: GestureDetector(
-                  onTap: () => _showImageSourceActionSheet('cover'),
-                  child: Container(
-                    padding: EdgeInsets.all(screenWidth * 0.02),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.camera_alt,
-                      color: Colors.white,
-                      size: screenWidth * 0.05,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withOpacity(0.3)],
+                ),
+              ),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: Padding(
+                  padding: EdgeInsets.all(screenWidth * 0.04),
+                  child: GestureDetector(
+                    onTap: () => _showImageSourceActionSheet('cover'),
+                    child: Container(
+                      padding: EdgeInsets.all(screenWidth * 0.02),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.camera_alt,
+                        color: Colors.white,
+                        size: screenWidth * 0.05,
+                      ),
                     ),
                   ),
                 ),

@@ -6,7 +6,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:dio/dio.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:leaf_em/services/service_area_service.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';

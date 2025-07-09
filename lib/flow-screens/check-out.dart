@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:leaf_em/dialogue-boxes/check-out-dialog.dart';
@@ -41,7 +41,6 @@ class ImageItem {
 class _CheckOutScreenState extends State<CheckOutScreen>
     with TickerProviderStateMixin {
   final List<ImageItem> _images = [];
-  final ImagePicker _picker = ImagePicker();
   bool _isLoading = false;
   String? _errorMessage;
   late AnimationController _successAnimationController;
@@ -88,56 +87,30 @@ class _CheckOutScreenState extends State<CheckOutScreen>
       isScrollControlled: true,
       builder: (BuildContext context) {
         return ImageSourceBottomSheet(
-          onSourceSelected: (source) {
-            _getImage(source);
-          },
+          onImageSelected: (imageFile) => _handleImageSelected(imageFile),
+          enableCropping: false,
+          cropTitle: 'Service Photo',
+          aspectRatio: CropAspectRatio(ratioX: 1, ratioY: 1),
         );
       },
     );
   }
 
-  Future<void> _getImage(ImageSource source) async {
-    if (source == ImageSource.gallery) {
-      final List<XFile>? pickedFiles = await _picker.pickMultiImage();
-      if (pickedFiles != null && pickedFiles.isNotEmpty) {
-        for (final pickedFile in pickedFiles) {
-          final File imageFile = File(pickedFile.path);
-          final String fileName = path.basename(imageFile.path);
-          final int fileSize = await imageFile.length();
-          final String formattedSize = _formatFileSize(fileSize);
+  Future<void> _handleImageSelected(File imageFile) async {
+    final String fileName = path.basename(imageFile.path);
+    final int fileSize = await imageFile.length();
+    final String formattedSize = _formatFileSize(fileSize);
 
-          final newImage = ImageItem(
-            file: imageFile,
-            fileName: fileName,
-            fileSize: formattedSize,
-          );
-          setState(() {
-            _images.add(newImage);
-          });
-          _successAnimationController.reset();
-          _successAnimationController.forward();
-        }
-      }
-    } else {
-      final pickedFile = await _picker.pickImage(source: source);
-      if (pickedFile != null) {
-        final File imageFile = File(pickedFile.path);
-        final String fileName = path.basename(imageFile.path);
-        final int fileSize = await imageFile.length();
-        final String formattedSize = _formatFileSize(fileSize);
-
-        final newImage = ImageItem(
-          file: imageFile,
-          fileName: fileName,
-          fileSize: formattedSize,
-        );
-        setState(() {
-          _images.add(newImage);
-        });
-        _successAnimationController.reset();
-        _successAnimationController.forward();
-      }
-    }
+    final newImage = ImageItem(
+      file: imageFile,
+      fileName: fileName,
+      fileSize: formattedSize,
+    );
+    setState(() {
+      _images.add(newImage);
+    });
+    _successAnimationController.reset();
+    _successAnimationController.forward();
   }
 
   String _formatFileSize(int bytes) {

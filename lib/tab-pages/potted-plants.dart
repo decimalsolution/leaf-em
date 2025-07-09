@@ -79,11 +79,11 @@ class _PottedPlantsState extends State<PottedPlants> {
 
     List<dynamic> indoorPottedServicesList =
         widget.allServices
-            .where((service) => service['_id'] == 'indoor potted')
+            .where((service) => service['_id'] == 'indoor-potted')
             .toList();
     List<dynamic> outdoorPottedServicesList =
         widget.allServices
-            .where((service) => service['_id'] == 'outdoor potted')
+            .where((service) => service['_id'] == 'outdoor-potted')
             .toList();
     indoorPottedServices =
         indoorPottedServicesList.isNotEmpty

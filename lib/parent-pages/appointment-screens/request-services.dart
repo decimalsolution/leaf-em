@@ -9,8 +9,7 @@ import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/services/service_location_service.dart';
 
 class RequestServices extends StatefulWidget {
-  final String sitterId;
-  const RequestServices({super.key, required this.sitterId});
+  const RequestServices({super.key});
 
   @override
   State<RequestServices> createState() => _RequestServicesState();
@@ -30,7 +29,6 @@ class _RequestServicesState extends State<RequestServices> {
   @override
   void initState() {
     super.initState();
-    ServiceSelectionState().sitterId = widget.sitterId;
     final hasPottedSelection =
         ServiceSelectionState().selectedPottedOption != null;
     if (hasPottedSelection) {
@@ -39,22 +37,22 @@ class _RequestServicesState extends State<RequestServices> {
     _fetchSitterServices();
   }
 
-  @override
-  void dispose() {
-    ServiceSelectionState().clearSelections();
-    super.dispose();
-  }
-
   Future<void> _fetchSitterServices() async {
     setState(() {
       isLoadingServices = true;
       servicesError = null;
     });
     final result = await _serviceLocationService
-        .fetchGroupedServiceLocationsForSitter(widget.sitterId);
+        .fetchGroupedServiceLocationsForSitter(
+          ServiceSelectionState().sitterId,
+        );
 
     if (result['success'] == true) {
       List<dynamic> sitterServicesList = result['data'];
+
+      print("sitterServicesList");
+      print(sitterServicesList);
+
       List<dynamic> sitterServicesPottedList =
           sitterServicesList
               .where((service) => service['type'] == 'plant')
@@ -64,18 +62,27 @@ class _RequestServicesState extends State<RequestServices> {
               .where((service) => service['type'] == 'square-feet')
               .toList();
 
+      // print(sitterServicesPottedList);
+
+      List<dynamic> sitterServicesPottedListForWatering =
+          sitterServicesPottedList.isEmpty
+              ? []
+              : sitterServicesPottedList
+                  .where((service) => service['_id'] == 'plant')
+                  .toList()[0]['locations'];
+      List<dynamic> sitterServicesPottedListForPotted =
+          sitterServicesBedGardenList.isEmpty
+              ? []
+              : sitterServicesBedGardenList
+                  .where((service) => service['_id'] == 'square-feet')
+                  .toList()[0]['locations'];
+
       if (!mounted) return;
 
       setState(() {
         sitterServices = sitterServicesList;
-        sitterServicesPotted =
-            sitterServicesPottedList.isEmpty
-                ? []
-                : sitterServicesPottedList[0]['locations'];
-        sitterServicesBedGarden =
-            sitterServicesBedGardenList.isEmpty
-                ? []
-                : sitterServicesBedGardenList[0]['locations'];
+        sitterServicesPotted = sitterServicesPottedListForWatering;
+        sitterServicesBedGarden = sitterServicesPottedListForPotted;
         isLoadingServices = false;
       });
     } else {
@@ -103,7 +110,7 @@ class _RequestServicesState extends State<RequestServices> {
               children: [
                 AppointmentHeader(
                   title: 'REQUEST SERVICES',
-                  currentStep: 2,
+                  currentStep: 3,
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.settings,

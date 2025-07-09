@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/summary.dart';
 import 'package:leaf_em/widgets/appointment_header.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
@@ -681,7 +682,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment>
                 padding: EdgeInsets.all(screenWidth * 0.03),
                 child: AppointmentHeader(
                   title: 'EQUIPMENT/CHEMICALS',
-                  currentStep: 4,
+                  currentStep: 5,
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.build_rounded,
@@ -772,9 +773,7 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment>
                             _customEquipment,
                           );
                           Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) => AppointmentDateTime(),
-                            ),
+                            MaterialPageRoute(builder: (context) => Summary()),
                           );
                         },
                       ),

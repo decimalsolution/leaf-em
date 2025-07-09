@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/chats/archived-chats.dart';
-import 'package:leaf_em/screens/chats/chatscreen.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/models/media.dart';
-import 'package:leaf_em/services/chat_service.dart';
-import 'package:leaf_em/services/app_initializer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
-import 'package:leaf_em/bloc/chat/chat_state.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
+import 'package:leaf_em/bloc/chat/chat_state.dart';
+import 'package:leaf_em/models/media.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
+import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/utils/content_filter.dart';
+import 'package:leaf_em/screens/chats/archived-chats.dart';
 
 class Chats extends StatefulWidget {
   const Chats({super.key});
@@ -74,9 +71,13 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
 
   void _archiveChat(int index, List<Map<String, dynamic>> chatList) {
     // TODO: Implement archive functionality with global state
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Archive feature coming soon')),
-    );
+    final chat = chatList[index];
+    final String appointmentId = chat['appointmentId'];
+    context.read<ChatBloc>().add(ArchiveChat(appointmentId: appointmentId));
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Chat archived')));
   }
 
   String _getStatusText(String status) {
@@ -609,10 +610,12 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                   ),
                   trailing: Icon(Icons.chevron_right, color: Colors.grey[600]),
                   onTap: () async {
-                    // TODO: Implement archived chats screen for new data structure
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Archived chats feature coming soon'),
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder:
+                            (_) => ArchivedChatsScreen(
+                              archivedChats: archivedChats,
+                            ),
                       ),
                     );
                   },

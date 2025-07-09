@@ -24,6 +24,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ClearChatList>(_onClearChatList);
     on<ChatMessageDeleted>(_onChatMessageDeleted);
     on<ChatMessageUpdated>(_onChatMessageUpdated);
+    // Archive / Unarchive
+    on<ArchiveChat>(_onArchiveChat);
+    on<UnarchiveChat>(_onUnarchiveChat);
   }
 
   void _onInitializeGlobalSocketListener(
@@ -647,5 +650,70 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       emit(currentState.copyWith(messages: updatedMessages));
     }
+  }
+
+  // Moves a chat from the active list to the archived list.
+  void _onArchiveChat(ArchiveChat event, Emitter<ChatState> emit) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    // Make mutable copies
+    final List<Map<String, dynamic>> active = List<Map<String, dynamic>>.from(
+      currentState.chatList,
+    );
+    final List<Map<String, dynamic>> archived = List<Map<String, dynamic>>.from(
+      currentState.archivedChats,
+    );
+
+    // Locate chat by appointmentId
+    final int index = active.indexWhere(
+      (c) => c['appointmentId'] == event.appointmentId,
+    );
+
+    if (index == -1) return; // nothing to archive
+
+    // Remove from active and prepend to archived (most recent first)
+    final chat = active.removeAt(index);
+    archived.insert(0, chat);
+
+    emit(currentState.copyWith(chatList: active, archivedChats: archived));
+  }
+
+  // Moves a chat from the archived list back to the active list.
+  void _onUnarchiveChat(UnarchiveChat event, Emitter<ChatState> emit) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    final List<Map<String, dynamic>> active = List<Map<String, dynamic>>.from(
+      currentState.chatList,
+    );
+    final List<Map<String, dynamic>> archived = List<Map<String, dynamic>>.from(
+      currentState.archivedChats,
+    );
+
+    final int index = archived.indexWhere(
+      (c) => c['appointmentId'] == event.appointmentId,
+    );
+
+    if (index == -1) return; // nothing to unarchive
+
+    final chat = archived.removeAt(index);
+    // Prepend back to active list and resort by last activity time.
+    active.insert(0, chat);
+
+    // Ensure list is still sorted.
+    active.sort((a, b) {
+      final timeA =
+          DateTime.tryParse(a['lastMessageTime'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      final timeB =
+          DateTime.tryParse(b['lastMessageTime'] ?? '') ??
+          DateTime.fromMillisecondsSinceEpoch(0);
+      return timeB.compareTo(timeA);
+    });
+
+    emit(currentState.copyWith(chatList: active, archivedChats: archived));
   }
 }

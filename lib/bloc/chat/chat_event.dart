@@ -101,3 +101,13 @@ class ChatMessageUpdated extends ChatEvent {
     required this.updatedContent,
   });
 }
+
+class ArchiveChat extends ChatEvent {
+  final String appointmentId;
+  ArchiveChat({required this.appointmentId});
+}
+
+class UnarchiveChat extends ChatEvent {
+  final String appointmentId;
+  UnarchiveChat({required this.appointmentId});
+}

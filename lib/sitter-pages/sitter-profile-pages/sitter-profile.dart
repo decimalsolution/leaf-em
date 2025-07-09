@@ -93,6 +93,8 @@ class _SitterProfileState extends State<SitterProfile> {
 
               // Version info
               ProfileComponents.buildVersionInfo(context),
+              SizedBox(height: screenHeight * 0.01),
+              ProfileComponents.buildCreditInfo(context),
               SizedBox(height: screenHeight * 0.02),
             ],
           ),

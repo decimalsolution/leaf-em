@@ -171,6 +171,47 @@ class ProfileComponents {
     );
   }
 
+  static Widget buildCreditInfo(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: screenWidth * 0.04,
+        vertical: screenHeight * 0.012,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.lightGreen.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            'Designed & developed with',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit-Regular',
+              color: AppColors.darkGreen,
+            ),
+          ),
+          SizedBox(width: screenWidth * 0.01),
+          Icon(Icons.favorite, color: AppColors.coral, size: 14),
+          SizedBox(width: screenWidth * 0.01),
+          Text(
+            'Decimal Solution',
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.mediumGreen,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static void showLogoutDialog({
     required BuildContext context,
     bool isParent = false,

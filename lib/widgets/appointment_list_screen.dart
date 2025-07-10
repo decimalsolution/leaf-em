@@ -1,14 +1,17 @@
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/widgets/appointment_card_widget.dart';
-import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
-import 'package:leaf_em/widgets/grouped_recurring_card.dart';
-import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
-import 'appointment_list_models.dart';
-export 'appointment_list_models.dart';
+import 'package:leaf_em/widgets/empty-state.dart';
+
 import 'appointment_list_header.dart';
+import 'appointment_list_models.dart';
+import 'appointment_list_view.dart';
+import 'awesome_loader.dart';
+import 'error_state_widget.dart';
+
+export 'appointment_list_models.dart';
 
 class AppointmentListScreen extends StatefulWidget {
   final AppointmentListConfig config;
@@ -16,11 +19,11 @@ class AppointmentListScreen extends StatefulWidget {
   final VoidCallback? onBackPressed;
 
   const AppointmentListScreen({
-    Key? key,
+    super.key,
     required this.config,
     this.showBackButton = true,
     this.onBackPressed,
-  }) : super(key: key);
+  });
 
   @override
   State<AppointmentListScreen> createState() => _AppointmentListScreenState();
@@ -126,37 +129,6 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       _searchQuery = query;
       _applyFiltersAndSort();
     });
-  }
-
-  Map<String, List<Map<String, dynamic>>> _groupAppointmentsByRecurringId(
-    List<Map<String, dynamic>> appointments,
-  ) {
-    final Map<String, List<Map<String, dynamic>>> grouped = {};
-    final List<Map<String, dynamic>> nonRecurring = [];
-
-    for (final appointment in appointments) {
-      final isRecurring = appointment['is_recurring'] == true;
-      final recurringGroupId = appointment['recurring_group_id']?.toString();
-
-      if (isRecurring &&
-          recurringGroupId != null &&
-          recurringGroupId.isNotEmpty) {
-        if (!grouped.containsKey(recurringGroupId)) {
-          grouped[recurringGroupId] = [];
-        }
-        grouped[recurringGroupId]!.add(appointment);
-      } else {
-        nonRecurring.add(appointment);
-      }
-    }
-
-    // Add non-recurring appointments as individual groups
-    for (final appointment in nonRecurring) {
-      final uniqueKey = 'single_${appointment['_id']}';
-      grouped[uniqueKey] = [appointment];
-    }
-
-    return grouped;
   }
 
   void _applyFiltersAndSort() {
@@ -435,335 +407,6 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     }
   }
 
-  Widget _buildAppointmentListView({
-    required List<Map<String, dynamic>> displayAppointments,
-    required List<CustomPopupMenuController> controllers,
-    required AppointmentTabConfig? tabConfig,
-    int? tabIndex,
-    required double screenWidth,
-    required double screenHeight,
-  }) {
-    if (_groupRecurringAppointments) {
-      // Group appointments by recurring_group_id
-      final groupedAppointments = _groupAppointmentsByRecurringId(
-        displayAppointments,
-      );
-      final groupEntries = groupedAppointments.entries.toList();
-
-      return RefreshIndicator(
-        onRefresh: refreshAppointments,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.03,
-            vertical: screenHeight * 0.01,
-          ),
-          itemCount: groupEntries.length,
-          itemBuilder: (context, index) {
-            final entry = groupEntries[index];
-            final appointmentGroup = entry.value;
-
-            // Check if this is a recurring group (more than 1 appointment)
-            final isRecurringGroup =
-                appointmentGroup.length > 1 &&
-                appointmentGroup.first['is_recurring'] == true;
-
-            if (isRecurringGroup) {
-              // Use the first appointment for status calculation
-              final primaryAppointment = appointmentGroup.first;
-              final statusData = _calculateAppointmentStatus(
-                primaryAppointment,
-                tabConfig,
-              );
-
-              return GroupedRecurringCard(
-                appointments: appointmentGroup,
-                statusText: statusData['statusText'],
-                statusColor: statusData['statusColor'],
-                statusBackgroundColor: statusData['statusBackgroundColor'],
-                statusBorderColor: statusData['statusBorderColor'],
-                primaryButtonText:
-                    tabConfig?.primaryButtonText ??
-                    widget.config.primaryButtonText,
-                secondaryButtonText:
-                    tabConfig?.secondaryButtonText ??
-                    widget.config.secondaryButtonText,
-                showChatButton:
-                    tabConfig?.showChatButton ?? widget.config.showChatButton,
-                showMoreMenu:
-                    tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
-                showPrimaryButton: true,
-                isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-                moreMenuWidget:
-                    tabConfig?.moreMenuBuilder?.call(
-                      primaryAppointment['_id'],
-                      index,
-                      controllers,
-                      primaryAppointment,
-                    ) ??
-                    widget.config.moreMenuBuilder?.call(
-                      primaryAppointment['_id'],
-                      index,
-                      controllers,
-                      primaryAppointment,
-                    ),
-                popupController:
-                    ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
-                            index < controllers.length)
-                        ? controllers[index]
-                        : null,
-                buttonAnimationController: _buttonAnimationController,
-                buttonAnimation: _buttonAnimation,
-                onPrimaryButtonPressed:
-                    () => (tabConfig?.onPrimaryButtonPressed ??
-                        widget.config.onPrimaryButtonPressed)(
-                      primaryAppointment,
-                    ),
-                onSecondaryButtonPressed:
-                    (tabConfig?.onSecondaryButtonPressed ??
-                                widget.config.onSecondaryButtonPressed) !=
-                            null
-                        ? () => (tabConfig?.onSecondaryButtonPressed ??
-                            widget.config.onSecondaryButtonPressed)!(
-                          primaryAppointment,
-                        )
-                        : null,
-              );
-            } else {
-              // Single appointment - use regular card
-              final appointment = appointmentGroup.first;
-              final statusData = _calculateAppointmentStatus(
-                appointment,
-                tabConfig,
-              );
-
-              return AppointmentCardWidget(
-                appointment: appointment,
-                statusText: statusData['statusText'],
-                statusColor: statusData['statusColor'],
-                statusBackgroundColor: statusData['statusBackgroundColor'],
-                statusBorderColor: statusData['statusBorderColor'],
-                primaryButtonText:
-                    tabConfig?.primaryButtonText ??
-                    widget.config.primaryButtonText,
-                secondaryButtonText:
-                    tabConfig?.secondaryButtonText ??
-                    widget.config.secondaryButtonText,
-                showChatButton:
-                    tabConfig?.showChatButton ?? widget.config.showChatButton,
-                showMoreMenu:
-                    tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
-                isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-                primaryButtonFontSize:
-                    tabConfig?.primaryButtonFontSize ??
-                    widget.config.primaryButtonFontSize,
-                secondaryButtonFontSize:
-                    tabConfig?.secondaryButtonFontSize ??
-                    widget.config.secondaryButtonFontSize,
-                moreMenuWidget:
-                    tabConfig?.moreMenuBuilder?.call(
-                      appointment['_id'],
-                      index,
-                      controllers,
-                      appointment,
-                    ) ??
-                    widget.config.moreMenuBuilder?.call(
-                      appointment['_id'],
-                      index,
-                      controllers,
-                      appointment,
-                    ),
-                popupController:
-                    ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
-                            index < controllers.length)
-                        ? controllers[index]
-                        : null,
-                buttonAnimationController: _buttonAnimationController,
-                buttonAnimation: _buttonAnimation,
-                onPrimaryButtonPressed:
-                    () => (tabConfig?.onPrimaryButtonPressed ??
-                        widget.config.onPrimaryButtonPressed)(appointment),
-                onSecondaryButtonPressed:
-                    (tabConfig?.onSecondaryButtonPressed ??
-                                widget.config.onSecondaryButtonPressed) !=
-                            null
-                        ? () => (tabConfig?.onSecondaryButtonPressed ??
-                            widget.config.onSecondaryButtonPressed)!(
-                          appointment,
-                        )
-                        : null,
-              );
-            }
-          },
-        ),
-      );
-    } else {
-      // Regular list view without grouping
-      return RefreshIndicator(
-        onRefresh: refreshAppointments,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.03,
-            vertical: screenHeight * 0.01,
-          ),
-          itemCount: displayAppointments.length,
-          itemBuilder: (context, index) {
-            final appointment = displayAppointments[index];
-            final statusData = _calculateAppointmentStatus(
-              appointment,
-              tabConfig,
-            );
-
-            return AppointmentCardWidget(
-              appointment: appointment,
-              statusText: statusData['statusText'],
-              statusColor: statusData['statusColor'],
-              statusBackgroundColor: statusData['statusBackgroundColor'],
-              statusBorderColor: statusData['statusBorderColor'],
-              primaryButtonText:
-                  tabConfig?.primaryButtonText ??
-                  widget.config.primaryButtonText,
-              secondaryButtonText:
-                  tabConfig?.secondaryButtonText ??
-                  widget.config.secondaryButtonText,
-              showChatButton:
-                  tabConfig?.showChatButton ?? widget.config.showChatButton,
-              showMoreMenu:
-                  tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
-              isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-              moreMenuWidget:
-                  tabConfig?.moreMenuBuilder?.call(
-                    appointment['_id'],
-                    index,
-                    controllers,
-                    appointment,
-                  ) ??
-                  widget.config.moreMenuBuilder?.call(
-                    appointment['_id'],
-                    index,
-                    controllers,
-                    appointment,
-                  ),
-              popupController:
-                  ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
-                          index < controllers.length)
-                      ? controllers[index]
-                      : null,
-              buttonAnimationController: _buttonAnimationController,
-              buttonAnimation: _buttonAnimation,
-              onPrimaryButtonPressed:
-                  () => (tabConfig?.onPrimaryButtonPressed ??
-                      widget.config.onPrimaryButtonPressed)(appointment),
-              onSecondaryButtonPressed:
-                  (tabConfig?.onSecondaryButtonPressed ??
-                              widget.config.onSecondaryButtonPressed) !=
-                          null
-                      ? () => (tabConfig?.onSecondaryButtonPressed ??
-                          widget.config.onSecondaryButtonPressed)!(appointment)
-                      : null,
-            );
-          },
-        ),
-      );
-    }
-  }
-
-  Map<String, dynamic> _calculateAppointmentStatus(
-    Map<String, dynamic> appointment,
-    AppointmentTabConfig? tabConfig,
-  ) {
-    // Dynamic status configuration for all appointments
-    String statusText = '';
-    Color? statusColor;
-    Color? statusBackgroundColor;
-    Color? statusBorderColor;
-    bool isPrimaryButtonEnabled = tabConfig?.isPrimaryButtonEnabled ?? true;
-
-    // Extract status fields
-    final slot = appointment['appointment_slots'] ?? {};
-    final approvalStatus = slot['approval_status'] ?? '';
-    final slotStatus = slot['status'] ?? '';
-
-    // Compute status and colors for all appointment types
-    if (slotStatus == 'requested' && approvalStatus == 'pending') {
-      statusText = 'Pending';
-      statusColor = AppColors.yellow;
-      statusBackgroundColor = AppColors.yellow.withOpacity(0.1);
-      statusBorderColor = AppColors.yellow.withOpacity(0.3);
-      isPrimaryButtonEnabled =
-          widget.config.userType == 'plant_sitter' ? true : false;
-    } else if (slotStatus == 'requested' && approvalStatus == 'accepted') {
-      statusText = 'Payment Due';
-      statusColor = AppColors.yellow;
-      statusBackgroundColor = AppColors.yellow.withOpacity(0.1);
-      statusBorderColor = AppColors.yellow.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'negotiated') {
-      statusText = 'Negotiated';
-      statusColor = Colors.blue[700];
-      statusBackgroundColor = Colors.blue[200];
-      statusBorderColor = Colors.blue[300];
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'confirmed') {
-      statusText = 'Confirmed';
-      statusColor = AppColors.lightGreen;
-      statusBackgroundColor = AppColors.lightGreen.withOpacity(0.15);
-      statusBorderColor = AppColors.lightGreen.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'rejected') {
-      statusText = 'Rejected';
-      statusColor = AppColors.coral;
-      statusBackgroundColor = AppColors.coral.withOpacity(0.1);
-      statusBorderColor = AppColors.coral.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'refunded') {
-      statusText = 'Refunded';
-      statusColor = AppColors.yellow;
-      statusBackgroundColor = AppColors.yellow.withOpacity(0.1);
-      statusBorderColor = AppColors.yellow.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'completed') {
-      statusText = 'Completed';
-      statusColor = AppColors.lightGreen;
-      statusBackgroundColor = AppColors.lightGreen.withOpacity(0.15);
-      statusBorderColor = AppColors.lightGreen.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'cancelled') {
-      statusText = 'Cancelled';
-      statusColor = AppColors.coral;
-      statusBackgroundColor = AppColors.coral.withOpacity(0.1);
-      statusBorderColor = AppColors.coral.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'rescheduled') {
-      statusText = 'Rescheduled';
-      statusColor = AppColors.coral;
-      statusBackgroundColor = AppColors.coral.withOpacity(0.1);
-      statusBorderColor = AppColors.coral.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'missed') {
-      statusText = 'Missed';
-      statusColor = AppColors.coral;
-      statusBackgroundColor = AppColors.coral.withOpacity(0.1);
-      statusBorderColor = AppColors.coral.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    } else if (slotStatus == 'current') {
-      statusText = 'In Progress';
-      statusColor = AppColors.teal;
-      statusBackgroundColor = AppColors.teal.withOpacity(0.1);
-      statusBorderColor = AppColors.teal.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
-    }
-
-    return {
-      'statusText': statusText,
-      'statusColor': statusColor,
-      'statusBackgroundColor': statusBackgroundColor,
-      'statusBorderColor': statusBorderColor,
-      'isPrimaryButtonEnabled': isPrimaryButtonEnabled,
-    };
-  }
-
   Widget _buildEmptyState({EmptyStateConfig? customConfig}) {
     final config = customConfig ?? widget.config.emptyStateConfig;
 
@@ -864,7 +507,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
         ),
         // Appointment list
         Expanded(
-          child: _buildAppointmentListView(
+          child: AppointmentListView(
             displayAppointments:
                 tabIndex != null
                     ? (_filteredAppointmentsTabs[tabIndex] ?? [])
@@ -872,8 +515,11 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
             controllers: controllers,
             tabConfig: tabConfig,
             tabIndex: tabIndex,
-            screenWidth: screenWidth,
-            screenHeight: screenHeight,
+            parentConfig: widget.config,
+            groupRecurringAppointments: _groupRecurringAppointments,
+            buttonAnimationController: _buttonAnimationController,
+            buttonAnimation: _buttonAnimation,
+            onRefresh: refreshAppointments,
           ),
         ),
       ],
@@ -889,7 +535,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     final controllers = _controllersTabs[tabIndex] ?? [];
 
     if (isLoading) {
-      return _buildAwesomeLoader();
+      return const AwesomeLoader(message: 'Loading appointments...');
     }
 
     if (errorMessage != null) {
@@ -1007,7 +653,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
   Widget _buildSingleTabContent() {
     if (isLoading) {
-      return _buildAwesomeLoader();
+      return const AwesomeLoader(message: 'Loading appointments...');
     }
 
     if (errorMessage != null) {
@@ -1032,176 +678,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     required String errorMessage,
     required VoidCallback onRetry,
   }) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.06),
-        child: Container(
-          padding: EdgeInsets.all(32),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.darkGreen.withOpacity(0.1),
-                blurRadius: 20,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Icon with subtle background
-              Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.coral.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.error_outline_rounded,
-                  size: 48,
-                  color: AppColors.coral,
-                ),
-              ),
-              SizedBox(height: 24),
-              // Main title
-              Text(
-                'Oops! Something went wrong',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontFamily: 'Outfit-Bold',
-                  color: AppColors.darkGreen,
-                ),
-              ),
-              SizedBox(height: 12),
-              // Subtitle
-              Text(
-                'We couldn\'t load your appointments right now.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Outfit-Regular',
-                  color: Colors.grey[600],
-                  height: 1.4,
-                ),
-              ),
-              SizedBox(height: 16),
-              // Error message in a visible container
-              Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.coral.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.coral.withOpacity(0.2),
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.info_outline, size: 18, color: AppColors.coral),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        errorMessage,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.coral,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 28),
-              // Enhanced retry button
-              Container(
-                width: double.infinity,
-                height: 48,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.darkGreen.withOpacity(0.2),
-                      blurRadius: 8,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton.icon(
-                  onPressed: onRetry,
-                  icon: Icon(Icons.refresh_rounded),
-                  label: Text('Try Again'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.darkGreen,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    textStyle: TextStyle(
-                      fontFamily: 'Outfit-Medium',
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Stylish full-screen loader inspired by BookAppointment sitter loader
-  Widget _buildAwesomeLoader({String message = 'Loading appointments...'}) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Center(
-      child: Container(
-        padding: EdgeInsets.all(screenHeight * 0.025),
-
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Gradient circular progress container
-            Container(
-              width: screenHeight * 0.07,
-              height: screenHeight * 0.07,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.lightGreen, AppColors.mediumGreen],
-                ),
-                shape: BoxShape.circle,
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(screenHeight * 0.015),
-                child: const CircularProgressIndicator(
-                  color: Colors.white,
-                  strokeWidth: 3,
-                ),
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.015),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: screenHeight * 0.02,
-                color: AppColors.darkGreen,
-                fontFamily: 'Outfit-SemiBold',
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return ErrorStateWidget(errorMessage: errorMessage, onRetry: onRetry);
   }
 
   // Public method to refresh appointments
@@ -1211,188 +688,5 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     } else {
       await _fetchAppointments(showFullLoader: false);
     }
-  }
-
-  // Helper method to build quick action buttons
-  Widget _buildQuickActionButton({
-    required IconData icon,
-    required bool isActive,
-    required VoidCallback onPressed,
-  }) {
-    return Container(
-      width: 40,
-      height: 40,
-      margin: EdgeInsets.all(2),
-      decoration: BoxDecoration(
-        color: isActive ? AppColors.darkGreen : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: IconButton(
-        icon: Icon(
-          icon,
-          size: 20,
-          color: isActive ? Colors.white : AppColors.darkGreen.withOpacity(0.7),
-        ),
-        onPressed: onPressed,
-      ),
-    );
-  }
-
-  // Helper method to build sort chip selector
-  Widget _buildSortChipSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Sort By',
-          style: TextStyle(
-            fontSize: 14,
-            fontFamily: 'Outfit-Medium',
-            color: AppColors.darkGreen,
-          ),
-        ),
-        SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _buildSortChip(
-              label: 'Date',
-              icon: Icons.calendar_today_rounded,
-              value: 'date',
-            ),
-            _buildSortChip(
-              label: 'Distance',
-              icon: Icons.location_on_rounded,
-              value: 'distance',
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  // Helper method to build individual sort chips
-  Widget _buildSortChip({
-    required String label,
-    required IconData icon,
-    required String value,
-  }) {
-    final isSelected = _sortBy == value;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          if (_sortBy == value) {
-            _sortAscending = !_sortAscending;
-          } else {
-            _sortBy = value;
-            _sortAscending = false;
-          }
-          _applyFiltersAndSort();
-        });
-      },
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.darkGreen : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isSelected ? AppColors.darkGreen : Colors.grey[300]!,
-          ),
-          boxShadow:
-              isSelected
-                  ? [
-                    BoxShadow(
-                      color: AppColors.darkGreen.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: isSelected ? Colors.white : AppColors.darkGreen,
-            ),
-            SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontFamily: 'Outfit-Medium',
-                color: isSelected ? Colors.white : AppColors.darkGreen,
-              ),
-            ),
-            if (isSelected) ...[
-              SizedBox(width: 4),
-              Icon(
-                _sortAscending
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  // Helper method to build toggle chips
-  Widget _buildToggleChip({
-    required String label,
-    required IconData icon,
-    required bool isActive,
-    required VoidCallback onToggle,
-  }) {
-    return GestureDetector(
-      onTap: onToggle,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive ? AppColors.darkGreen : Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isActive ? AppColors.darkGreen : Colors.grey[300]!,
-          ),
-          boxShadow:
-              isActive
-                  ? [
-                    BoxShadow(
-                      color: AppColors.darkGreen.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 18,
-              color: isActive ? Colors.white : AppColors.darkGreen,
-            ),
-            SizedBox(width: 8),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit-Medium',
-                color: isActive ? Colors.white : AppColors.darkGreen,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

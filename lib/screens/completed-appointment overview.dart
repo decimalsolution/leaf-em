@@ -6,6 +6,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/image_gallery_modal.dart';
 import 'package:intl/intl.dart';
+import 'package:leaf_em/services/pdf_service.dart';
 
 class CompletedAppointmentOverview extends StatefulWidget {
   final String appointmentId;
@@ -757,76 +758,25 @@ Thank you for using LeafEm! 🌱
     }
   }
 
-  void _downloadAppointmentDetails(Map<String, dynamic>? data) {
+  void _downloadAppointmentDetails(Map<String, dynamic>? data) async {
     try {
       if (data == null) return;
 
-      final plantSitter = data['plantSitter'] ?? {};
-      final services = data['services'] ?? [];
-      final totals = data['totals'] ?? {};
-      final fees = data['fees'] ?? {};
-      final appointmentDate =
-          data['schedule']?['startDate'] != null
-              ? DateFormat(
-                'MMM d, yyyy',
-              ).format(DateTime.parse(data['schedule']['startDate']))
-              : '';
-      final appointmentTime =
-          (data['schedule']?['startDate'] != null &&
-                  data['schedule']?['endDate'] != null)
-              ? "${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['endDate']))}"
-              : '';
+      await PDFService.generateAppointmentPDF(data);
 
-      String downloadText = '''
-=================================
-    LEAFEM APPOINTMENT RECEIPT
-=================================
-
-APPOINTMENT DETAILS
--------------------
-Date: $appointmentDate
-Time: $appointmentTime
-Status: Completed
-Appointment ID: ${data['id'] ?? 'N/A'}
-
-PLANT SITTER
-------------
-Name: ${plantSitter['firstName'] ?? ''} ${plantSitter['lastName'] ?? ''}
-Email: ${plantSitter['email'] ?? 'N/A'}
-
-SERVICES PROVIDED
------------------
-${services.map((service) => '${service['label']}${service['unit'] != null ? ' (${service['unit']})' : ''}\nQuantity: ${service['quantity'] ?? 1}\nAmount: \$${(service['total'] ?? 0).toStringAsFixed(2)}\n').join('\n')}
-
-PAYMENT SUMMARY
----------------
-Subtotal: \$${(totals['subTotal'] ?? 0).toStringAsFixed(2)}
-Platform Fee: \$${(fees['platformFee'] ?? 0).toStringAsFixed(2)}
--------------------
-Total: \$${(totals['total'] ?? 0).toStringAsFixed(2)}
-
-=================================
-        Thank you for using
-            LeafEm! 🌱
-=================================
-      ''';
-
-      // Copy to clipboard as a simple download alternative
-      Clipboard.setData(ClipboardData(text: downloadText));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Receipt copied to clipboard! You can paste it in any text app to save.',
-          ),
+          content: const Text('PDF generated successfully!'),
           backgroundColor: AppColors.mediumGreen,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 4),
         ),
       );
     } catch (e) {
+      print(e);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Error downloading appointment details'),
+          content: Text('Error generating PDF'),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),

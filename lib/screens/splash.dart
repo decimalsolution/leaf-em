@@ -18,53 +18,14 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        body: DecoratedBox(
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/images/splashBackground.png"),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/images/splashIcon@4x.png',
-                  width: size.width * 0.4,
-                  fit: BoxFit.contain,
-                ),
-                SizedBox(height: size.height * 0.04),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.25),
-                  child: Container(
-                    width: size.width * 0.6,
-                    height: size.height * 0.06,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(size.width * 0.03),
-                      color: Color(0xFFed6653),
-                    ),
-                    child: Center(
-                      child: Text(
-                        'WATER MY PLANTS',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: Colors.white,
-                          fontFamily: 'Outfit-Bold',
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        body: Image.asset(
+          "assets/images/launch_screen_compressed.jpg",
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
         ),
       ),
     );

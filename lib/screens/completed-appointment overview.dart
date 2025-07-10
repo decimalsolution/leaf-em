@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
@@ -7,6 +8,8 @@ import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/image_gallery_modal.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/services/pdf_service.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:open_file/open_file.dart';
 
 class CompletedAppointmentOverview extends StatefulWidget {
   final String appointmentId;
@@ -27,6 +30,8 @@ class _CompletedAppointmentOverviewState
   Map<String, dynamic>? _appointmentData;
   List<dynamic>? _checkoutImages;
   bool _isLoading = true;
+  bool _isGeneratingPdf = false; // Add this line
+  bool _isSharing = false; // Add this line
   String? _error;
   LatLng? _currentLatLng;
   String? _currentAddress;
@@ -655,16 +660,9 @@ class _CompletedAppointmentOverviewState
       child: Row(
         children: [
           Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () => _shareAppointmentDetails(data),
-              icon: Icon(Icons.share_outlined, color: AppColors.darkGreen),
-              label: Text(
-                'SHARE',
-                style: TextStyle(
-                  color: AppColors.darkGreen,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
+            child: OutlinedButton(
+              onPressed:
+                  _isSharing ? null : () => _shareAppointmentDetails(data),
               style: OutlinedButton.styleFrom(
                 side: BorderSide(color: AppColors.darkGreen),
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
@@ -672,20 +670,57 @@ class _CompletedAppointmentOverviewState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
+              child:
+                  _isSharing
+                      ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                AppColors.darkGreen,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'SHARING...',
+                            style: TextStyle(
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ],
+                      )
+                      : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.share_outlined,
+                            color: AppColors.darkGreen,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'SHARE',
+                            style: TextStyle(
+                              color: AppColors.darkGreen,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ],
+                      ),
             ),
           ),
           SizedBox(width: screenWidth * 0.03),
           Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () => _downloadAppointmentDetails(data),
-              icon: const Icon(Icons.download_outlined, color: Colors.white),
-              label: const Text(
-                'DOWNLOAD',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
+            child: ElevatedButton(
+              onPressed:
+                  _isGeneratingPdf
+                      ? null
+                      : () => _downloadAppointmentDetails(data),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primaryButton,
                 padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
@@ -693,6 +728,45 @@ class _CompletedAppointmentOverviewState
                   borderRadius: BorderRadius.circular(12),
                 ),
               ),
+              child:
+                  _isGeneratingPdf
+                      ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'GENERATING...',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ],
+                      )
+                      : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.download_outlined, color: Colors.white),
+                          SizedBox(width: 8),
+                          Text(
+                            'DOWNLOAD',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontFamily: 'Outfit-Medium',
+                            ),
+                          ),
+                        ],
+                      ),
             ),
           ),
         ],
@@ -700,26 +774,53 @@ class _CompletedAppointmentOverviewState
     );
   }
 
-  void _shareAppointmentDetails(Map<String, dynamic>? data) {
+  void _shareAppointmentDetails(Map<String, dynamic>? data) async {
     try {
       if (data == null) return;
 
-      final plantSitter = data['plantSitter'] ?? {};
-      final services = data['services'] ?? [];
-      final totals = data['totals'] ?? {};
-      final appointmentDate =
-          data['schedule']?['startDate'] != null
-              ? DateFormat(
-                'MMM d, yyyy',
-              ).format(DateTime.parse(data['schedule']['startDate']))
-              : '';
-      final appointmentTime =
-          (data['schedule']?['startDate'] != null &&
-                  data['schedule']?['endDate'] != null)
-              ? "${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['endDate']))}"
-              : '';
+      setState(() {
+        _isSharing = true;
+      });
 
-      String shareText = '''
+      // Add checkout images and API base URL to the data
+      final Map<String, dynamic> pdfData = {
+        ...data,
+        'checkoutImages': _checkoutImages,
+        'apiBaseUrl': apiBaseUrl,
+      };
+
+      // Generate the PDF file path
+      final String? pdfPath = await PDFService.generateAppointmentPDF(pdfData);
+
+      if (pdfPath != null && mounted) {
+        // Share the PDF file
+        try {
+          final file = XFile(pdfPath);
+          await Share.shareXFiles(
+            [file],
+            subject: 'LeafEm - Appointment Summary',
+            text:
+                'Here is your appointment summary from LeafEm for Appointment ID: ${data['_id'] ?? data['id']}',
+          );
+        } catch (shareError) {
+          print('Error sharing file: $shareError');
+          // Fallback to clipboard if sharing fails
+          final plantSitter = data['plantSitter'] ?? {};
+          final services = data['services'] ?? [];
+          final totals = data['totals'] ?? {};
+          final appointmentDate =
+              data['schedule']?['startDate'] != null
+                  ? DateFormat(
+                    'MMM d, yyyy',
+                  ).format(DateTime.parse(data['schedule']['startDate']))
+                  : '';
+          final appointmentTime =
+              (data['schedule']?['startDate'] != null &&
+                      data['schedule']?['endDate'] != null)
+                  ? "${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['endDate']))}"
+                  : '';
+
+          String shareText = '''
 🌱 LeafEm - Completed Appointment Summary
 
 📅 Date: $appointmentDate
@@ -732,29 +833,37 @@ ${services.map((service) => '• ${service['label']} - \$${(service['total'] ?? 
 💰 Total Amount: \$${(totals['total'] ?? 0).toStringAsFixed(2)}
 
 Thank you for using LeafEm! 🌱
-      ''';
+          ''';
 
-      // Use platform sharing
-      final box = context.findRenderObject() as RenderBox?;
-      if (box != null) {
-        // Since share_plus might not be available, we'll copy to clipboard
-        Clipboard.setData(ClipboardData(text: shareText));
+          await Clipboard.setData(ClipboardData(text: shareText));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: const Text('Appointment details copied to clipboard!'),
+                backgroundColor: AppColors.mediumGreen,
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      print('Error in _shareAppointmentDetails: $e');
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('Appointment details copied to clipboard!'),
-            backgroundColor: AppColors.mediumGreen,
+          const SnackBar(
+            content: Text('Error sharing appointment details'),
+            backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error sharing appointment details'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSharing = false;
+        });
+      }
     }
   }
 
@@ -762,25 +871,49 @@ Thank you for using LeafEm! 🌱
     try {
       if (data == null) return;
 
-      await PDFService.generateAppointmentPDF(data);
+      setState(() {
+        _isGeneratingPdf = true;
+      });
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('PDF generated successfully!'),
-          backgroundColor: AppColors.mediumGreen,
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 4),
-        ),
-      );
+      // Add checkout images and API base URL to the data
+      final Map<String, dynamic> pdfData = {
+        ...data,
+        'checkoutImages': _checkoutImages,
+        'apiBaseUrl': apiBaseUrl,
+      };
+
+      final String? pdfPath = await PDFService.generateAppointmentPDF(pdfData);
+
+      if (pdfPath != null && mounted) {
+        // Open the generated PDF file
+        await OpenFile.open(pdfPath);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('PDF generated successfully!'),
+            backgroundColor: AppColors.mediumGreen,
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
     } catch (e) {
       print(e);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Error generating PDF'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Error generating PDF'),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isGeneratingPdf = false;
+        });
+      }
     }
   }
 

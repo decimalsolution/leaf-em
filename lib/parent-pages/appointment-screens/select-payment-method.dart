@@ -4,6 +4,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.da
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/services/card_service.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:provider/provider.dart';
 
@@ -417,24 +418,9 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryButton),
-          ),
-          SizedBox(height: 16),
-          Text(
-            'Loading payment methods...',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.mediumGreen,
-            ),
-          ),
-        ],
-      ),
+    return AwesomeLoader(
+      message: 'Loading payment methods...',
+      loadingColors: [AppColors.coral, AppColors.primaryButton],
     );
   }
 

@@ -392,53 +392,69 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
           child: Container(
             height: screenHeight * 0.25,
             width: double.infinity,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                image:
-                    _coverImage != null
-                        ? FileImage(_coverImage!)
-                        : (user.backgroundImageId != null &&
-                                user.backgroundImageId!.link.isNotEmpty
-                            ? NetworkImage(
-                              apiBaseUrl.replaceFirst('/api', '') +
-                                  user.backgroundImageId!.link,
-                            )
-                            : const AssetImage(
-                                  'assets/images/manageAccount.png',
-                                )
-                                as ImageProvider),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withOpacity(0.3)],
-                ),
-              ),
-              child: Align(
-                alignment: Alignment.topRight,
-                child: Padding(
-                  padding: EdgeInsets.all(screenWidth * 0.04),
-                  child: GestureDetector(
-                    onTap: () => _showImageSourceActionSheet('cover'),
-                    child: Container(
-                      padding: EdgeInsets.all(screenWidth * 0.02),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        Icons.camera_alt,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (_coverImage != null)
+                  Image.file(_coverImage!, fit: BoxFit.cover)
+                else if (user.backgroundImageId != null &&
+                    user.backgroundImageId!.link.isNotEmpty)
+                  Image.network(
+                    apiBaseUrl.replaceFirst('/api', '') +
+                        user.backgroundImageId!.link,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
                         color: Colors.white,
-                        size: screenWidth * 0.05,
+                        child: Image.asset(
+                          'assets/images/manageAccount.png',
+                          fit: BoxFit.cover,
+                        ),
+                      );
+                    },
+                  )
+                else
+                  Container(
+                    color: Colors.white,
+                    child: Image.asset(
+                      'assets/images/manageAccount.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.3),
+                      ],
+                    ),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Padding(
+                    padding: EdgeInsets.all(screenWidth * 0.04),
+                    child: GestureDetector(
+                      onTap: () => _showImageSourceActionSheet('cover'),
+                      child: Container(
+                        padding: EdgeInsets.all(screenWidth * 0.02),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.5),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.camera_alt,
+                          color: Colors.white,
+                          size: screenWidth * 0.05,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
@@ -464,20 +480,37 @@ class _SitterProfileInfoState extends State<SitterProfileInfo> {
                       ),
                     ],
                   ),
-                  child: CircleAvatar(
-                    radius: screenWidth * 0.1,
-                    backgroundColor: Colors.white,
-                    backgroundImage:
-                        _profileImage != null
-                            ? FileImage(_profileImage!)
-                            : (user.profileImageId != null &&
-                                    user.profileImageId!.link.isNotEmpty
-                                ? NetworkImage(
-                                  apiBaseUrl.replaceFirst('/api', '') +
-                                      user.profileImageId!.link,
-                                )
-                                : const AssetImage('assets/images/profile.png')
-                                    as ImageProvider),
+                  child: ClipOval(
+                    child: Container(
+                      width: screenWidth * 0.2,
+                      height: screenWidth * 0.2,
+                      child:
+                          _profileImage != null
+                              ? Image.file(_profileImage!, fit: BoxFit.cover)
+                              : (user.profileImageId != null &&
+                                  user.profileImageId!.link.isNotEmpty)
+                              ? Image.network(
+                                apiBaseUrl.replaceFirst('/api', '') +
+                                    user.profileImageId!.link,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.white,
+                                    child: Image.asset(
+                                      'assets/images/profile.png',
+                                      fit: BoxFit.cover,
+                                    ),
+                                  );
+                                },
+                              )
+                              : Container(
+                                color: Colors.white,
+                                child: Image.asset(
+                                  'assets/images/profile.png',
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                    ),
                   ),
                 ),
               ),

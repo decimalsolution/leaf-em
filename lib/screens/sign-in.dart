@@ -111,7 +111,11 @@ class _SignInState extends State<SignIn> {
         signInDelay: Duration.zero,
         loadFromStorage: false,
       );
-      _showSuccessDialog();
+
+      // Only show success dialog if user is not onboarded
+      if (!user.isOnboarded) {
+        _showSuccessDialog();
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(result['message'] ?? 'Login failed')),
@@ -187,7 +191,10 @@ class _SignInState extends State<SignIn> {
           loadFromStorage: false,
         );
 
-        _showSuccessDialog();
+        // Only show success dialog if user is not onboarded
+        if (!user.isOnboarded) {
+          _showSuccessDialog();
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(result['message'] ?? 'Google login failed')),
@@ -245,7 +252,10 @@ class _SignInState extends State<SignIn> {
             loadFromStorage: false,
           );
 
-          _showSuccessDialog();
+          // Only show success dialog if user is not onboarded
+          if (!user.isOnboarded) {
+            _showSuccessDialog();
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -326,7 +336,10 @@ class _SignInState extends State<SignIn> {
           loadFromStorage: false,
         );
 
-        _showSuccessDialog();
+        // Only show success dialog if user is not onboarded
+        if (!user.isOnboarded) {
+          _showSuccessDialog();
+        }
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(result['message'] ?? 'Apple login failed')),

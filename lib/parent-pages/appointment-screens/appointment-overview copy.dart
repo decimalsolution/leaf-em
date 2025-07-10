@@ -85,7 +85,6 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
       _appointmentError = null;
     });
     try {
-      // TODO: Replace 'your-appointment-id' with actual ID as needed
       final result = await AppointmentService().fetchAppointmentById(
         widget.appointmentId,
         userType: 'parent',

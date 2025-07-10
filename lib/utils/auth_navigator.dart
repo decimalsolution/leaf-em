@@ -114,7 +114,9 @@ Future<void> checkAuthAndNavigate(
             );
             return;
           }
-          if (currentUser.recentAttempts >= 30) {
+
+          // TODO: Fix this and make it dynamic
+          if (currentUser.recentAttempts >= 6) {
             final unlockTime =
                 currentUser.lastAttemptTime != null
                     ? currentUser.lastAttemptTime!.add(Duration(hours: 12))

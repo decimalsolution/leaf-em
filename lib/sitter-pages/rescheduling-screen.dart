@@ -591,7 +591,6 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       final isWithin48Hours =
           originalStartDateTime.difference(now).inHours <= 48;
       if (isWithin48Hours) {
-        // TODO: Set the correct totalAmount for the late reschedule fee
         final totalAmount = widget.deductionAmount ?? 0.0; // Example: $10 fee
         final paymentResult = await Navigator.push(
           context,

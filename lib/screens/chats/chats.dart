@@ -10,6 +10,7 @@ import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/utils/content_filter.dart';
 import 'package:leaf_em/screens/chats/archived-chats.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class Chats extends StatefulWidget {
   const Chats({super.key});
@@ -696,28 +697,7 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
         },
         builder: (context, state) {
           if (state is ChatLoading) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.darkGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'Loading chats...',
-                    style: TextStyle(
-                      color: Colors.grey[600],
-                      fontSize: 16,
-                      fontFamily: 'Outfit',
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            );
+            return AwesomeLoader(message: 'Loading chats...');
           } else if (state is ChatError) {
             return Center(
               child: Column(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:provider/provider.dart';
 
@@ -141,40 +142,7 @@ class _PaymentMethodsScreenState extends State<PaymentMethods>
   }
 
   Widget _buildLoadingState(Size size) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: EdgeInsets.all(size.width * 0.05),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.mediumGreen.withOpacity(0.2),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ],
-            ),
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.mediumGreen),
-              strokeWidth: 3,
-            ),
-          ),
-          SizedBox(height: size.height * 0.03),
-          Text(
-            'Loading payment methods...',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.darkGray,
-            ),
-          ),
-        ],
-      ),
-    );
+    return AwesomeLoader(message: 'Loading payment methods...');
   }
 
   Widget _buildEmptyState(Size size) {

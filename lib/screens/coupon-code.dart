@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:ticket_clippers/ticket_clippers.dart';
 
 class CouponCode extends StatefulWidget {
@@ -79,9 +80,7 @@ class _CouponCodeState extends State<CouponCode> {
       ),
       body:
           isLoading
-              ? Center(
-                child: CircularProgressIndicator(color: AppColors.darkGreen),
-              )
+              ? AwesomeLoader(message: 'Loading coupons...')
               : ListView.builder(
                 padding: EdgeInsets.all(screenWidth * 0.04),
                 itemCount: coupons.length,

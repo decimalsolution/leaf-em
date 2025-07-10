@@ -174,7 +174,7 @@ class _WalletState extends State<Wallet> {
       backgroundColor: AppColors.cream,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        titleSpacing: size.width * -0.03,
+        titleSpacing: widget.showBackChevron ? size.width * -0.03 : 0,
         elevation: 0,
         backgroundColor: AppColors.darkGreen,
         leading:
@@ -196,6 +196,7 @@ class _WalletState extends State<Wallet> {
             fontFamily: 'Unbounded-Bold',
           ),
         ),
+        centerTitle: true,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(0),
           child: Container(

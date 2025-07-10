@@ -92,6 +92,7 @@ class AppointmentService {
     String appointmentId, {
     required String userType,
     required bool rejectAll,
+    String? cancellationReason,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -100,6 +101,10 @@ class AppointmentService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/cancel?rejectAll=$rejectAll',
+        data:
+            cancellationReason != null
+                ? {'cancellation_reason': cancellationReason}
+                : null,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {

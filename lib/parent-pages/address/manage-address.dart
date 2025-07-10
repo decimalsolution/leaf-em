@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/add-address.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/address_service.dart';
 import 'package:leaf_em/models/address.dart';
@@ -270,40 +271,7 @@ class _ManageAddressState extends State<ManageAddress>
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.mediumGreen.withOpacity(0.2),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ],
-            ),
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.mediumGreen),
-              strokeWidth: 3,
-            ),
-          ),
-          SizedBox(height: 24),
-          Text(
-            'Loading your addresses...',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.darkGray,
-            ),
-          ),
-        ],
-      ),
-    );
+    return AwesomeLoader(message: 'Loading your addresses...');
   }
 
   Widget _buildErrorState(double screenWidth, double screenHeight) {

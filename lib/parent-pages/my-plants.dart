@@ -8,6 +8,7 @@ import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/plant-models/plant-details.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class MyPlants extends StatefulWidget {
   const MyPlants({super.key});
@@ -355,40 +356,7 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
   }
 
   Widget _buildLoadingState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.mediumGreen.withOpacity(0.2),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ],
-            ),
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.mediumGreen),
-              strokeWidth: 3,
-            ),
-          ),
-          SizedBox(height: 24),
-          Text(
-            'Loading your plants...',
-            style: TextStyle(
-              fontSize: 16,
-              fontFamily: 'Outfit-Medium',
-              color: AppColors.darkGray,
-            ),
-          ),
-        ],
-      ),
-    );
+    return AwesomeLoader(message: 'Loading your plants...');
   }
 
   Widget _buildErrorState(Size size) {

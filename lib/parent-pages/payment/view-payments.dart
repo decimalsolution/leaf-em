@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:intl/intl.dart';
@@ -838,27 +839,7 @@ class _ViewPaymentsState extends State<ViewPayments>
       ),
       body:
           isLoading
-              ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.darkGreen,
-                      ),
-                    ),
-                    SizedBox(height: size.height * 0.02),
-                    Text(
-                      'Loading payments...',
-                      style: TextStyle(
-                        color: AppColors.gray,
-                        fontSize: 14,
-                        fontFamily: 'Outfit-Regular',
-                      ),
-                    ),
-                  ],
-                ),
-              )
+              ? AwesomeLoader(message: 'Loading payments...')
               : errorMessage != null
               ? Center(
                 child: Column(

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-date-time.dart';
+import 'package:leaf_em/services/review_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:timeago/timeago.dart' as timeago;
 
 class ViewSitterProfile extends StatefulWidget {
   final User sitter;
@@ -17,14 +20,19 @@ class ViewSitterProfile extends StatefulWidget {
 class _ViewSitterProfileState extends State<ViewSitterProfile> {
   final ServiceLocationService _serviceLocationService =
       ServiceLocationService();
+  final ReviewService _reviewService = ReviewService();
   List<dynamic>? sitterPrices;
+  List<dynamic>? sitterReviews;
   bool isLoadingPrices = false;
+  bool isLoadingReviews = false;
   String? pricesError;
+  String? reviewsError;
 
   @override
   void initState() {
     super.initState();
     _fetchSitterPrices();
+    _fetchSitterReviews();
   }
 
   Future<void> _fetchSitterPrices() async {
@@ -50,6 +58,29 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
     }
   }
 
+  Future<void> _fetchSitterReviews() async {
+    setState(() {
+      isLoadingReviews = true;
+      reviewsError = null;
+    });
+
+    final result = await _reviewService.getUserReviews(widget.sitter.id!);
+    if (result['success'] == true) {
+      if (!mounted) return;
+      setState(() {
+        sitterReviews = result['data'];
+        isLoadingReviews = false;
+      });
+    } else {
+      if (!mounted) return;
+      setState(() {
+        reviewsError = result['message'] ?? 'Failed to fetch reviews';
+        isLoadingReviews = false;
+      });
+      print('Error fetching reviews: ${result['message']}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -65,102 +96,193 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
             : 'N/A';
     String sitterPhone = widget.sitter.phoneNumber ?? 'N/A';
     double sitterRating = widget.sitter.avgRating ?? 0.0;
-    ImageProvider sitterImage =
-        widget.sitter.profileImageId != null &&
-                widget.sitter.profileImageId!.link.isNotEmpty
-            ? NetworkImage(widget.sitter.profileImageId!.link)
-            : AssetImage('assets/images/profile.png');
 
     return DefaultTabController(
       length: 3,
       initialIndex: 0,
       child: Scaffold(
         backgroundColor: const Color(0xFFFAFAFA),
-        appBar: AppBar(
-          titleSpacing: 0,
-          leading: Container(
-            margin: const EdgeInsets.only(left: 8),
-            child: IconButton(
-              icon: Icon(
-                Icons.arrow_back_ios_new,
-                size: 20,
-                color: AppColors.darkGreen,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          title: Text(
-            'Sitter Profile Details',
-            style: TextStyle(
-              fontSize: 20,
-              fontFamily: 'Unbounded-Bold',
-              color: AppColors.darkGreen,
-            ),
-          ),
-          backgroundColor: Colors.white,
-          elevation: 0,
-          shadowColor: Colors.black12,
-        ),
         body: SafeArea(
           child: Column(
             children: [
-              // Profile Header
-              Container(
-                width: double.infinity,
-                color: Colors.white,
-                padding: EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    Row(
+              // Cover Image and Profile Section
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // Cover Image
+                  Container(
+                    height: screenHeight * 0.3,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      image: DecorationImage(
+                        image:
+                            widget.sitter.backgroundImageId != null &&
+                                    widget
+                                        .sitter
+                                        .backgroundImageId!
+                                        .link
+                                        .isNotEmpty
+                                ? NetworkImage(
+                                  apiBaseUrl.replaceFirst('/api', '') +
+                                      widget.sitter.backgroundImageId!.link,
+                                )
+                                : AssetImage('assets/images/manageAccount.png')
+                                    as ImageProvider,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.center,
+                      ),
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
                       children: [
-                        CircleAvatar(
-                          radius: 40,
-                          backgroundImage: sitterImage,
-                          backgroundColor: AppColors.lightGreen.withOpacity(
-                            0.2,
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.transparent,
+                                Colors.black.withOpacity(0.5),
+                              ],
+                            ),
                           ),
                         ),
-                        SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                sitterName.isNotEmpty
-                                    ? sitterName
-                                    : 'Sitter Name',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  fontFamily: 'Unbounded-Medium',
-                                  color: AppColors.darkGreen,
-                                ),
+                        // Back Button
+                        Positioned(
+                          top: 16,
+                          left: 16,
+                          child: GestureDetector(
+                            onTap: () => Navigator.of(context).pop(),
+                            child: Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.5),
+                                shape: BoxShape.circle,
                               ),
-                              SizedBox(height: 8),
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.star,
-                                    color: Colors.orange,
-                                    size: 18,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    sitterRating.toStringAsFixed(1),
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Medium',
-                                      color: Colors.black87,
-                                    ),
-                                  ),
-                                ],
+                              child: Icon(
+                                Icons.arrow_back_ios_new,
+                                color: Colors.white,
+                                size: 20,
                               ),
-                            ],
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+
+                  // Profile Info Overlay
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.black.withOpacity(0.8),
+                          ],
+                        ),
+                      ),
+                      padding: EdgeInsets.all(20),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 3),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: CircleAvatar(
+                              radius: 35,
+                              backgroundImage:
+                                  widget.sitter.profileImageId != null &&
+                                          widget
+                                              .sitter
+                                              .profileImageId!
+                                              .link
+                                              .isNotEmpty
+                                      ? NetworkImage(
+                                        apiBaseUrl.replaceFirst('/api', '') +
+                                            widget.sitter.profileImageId!.link,
+                                      )
+                                      : AssetImage('assets/images/profile.png')
+                                          as ImageProvider,
+                              backgroundColor: AppColors.lightGreen.withOpacity(
+                                0.2,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  sitterName.isNotEmpty
+                                      ? sitterName
+                                      : 'Sitter Name',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontFamily: 'Unbounded-Bold',
+                                    color: Colors.white,
+                                    shadows: [
+                                      Shadow(
+                                        offset: Offset(0, 1),
+                                        blurRadius: 3,
+                                        color: Colors.black.withOpacity(0.3),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.star,
+                                      color: Colors.orange,
+                                      size: 18,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      sitterRating.toStringAsFixed(1),
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontFamily: 'Outfit-Medium',
+                                        color: Colors.white,
+                                        shadows: [
+                                          Shadow(
+                                            offset: Offset(0, 1),
+                                            blurRadius: 2,
+                                            color: Colors.black.withOpacity(
+                                              0.3,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
 
               // Tab Bar
@@ -183,8 +305,6 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                 ),
               ),
 
-              SizedBox(height: 8),
-
               // Tab Content
               Expanded(
                 child: TabBarView(
@@ -205,6 +325,37 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                     // PRICES TAB
                     _buildPricesTab(screenWidth, screenHeight),
                   ],
+                ),
+              ),
+
+              // Send Request Button
+              Container(
+                padding: EdgeInsets.all(screenWidth * 0.04),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: Offset(0, -2),
+                    ),
+                  ],
+                ),
+                child: SafeArea(
+                  child: CustomButton(
+                    text: 'SEND A REQUEST',
+                    onPressed: () {
+                      ServiceSelectionState().sitterId = widget.sitter.id;
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder:
+                              (context) => AppointmentDateTime(
+                                sitterId: widget.sitter.id,
+                              ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ],
@@ -240,13 +391,13 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
             Icons.work_outline,
             screenWidth,
           ),
-          SizedBox(height: 16),
-          _buildInfoCard(
-            'Contact Information',
-            'Email: $sitterEmail\nPhone: $sitterPhone',
-            Icons.contact_phone_outlined,
-            screenWidth,
-          ),
+          // SizedBox(height: 16),
+          // _buildInfoCard(
+          //   'Contact Information',
+          //   'Email: $sitterEmail\nPhone: $sitterPhone',
+          //   Icons.contact_phone_outlined,
+          //   screenWidth,
+          // ),
           SizedBox(height: 20),
         ],
       ),
@@ -313,30 +464,66 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
   }
 
   Widget _buildReviewsTab(double screenWidth, double screenHeight) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.all(screenWidth * 0.04),
-      child: Column(
-        children: [
-          _buildReviewCard(
-            name: 'Daniel Galbraith',
-            rating: 5.0,
-            comment:
-                'Great to work with! Very professional and took excellent care of my plants.',
-            timeAgo: '2 weeks ago',
-            screenWidth: screenWidth,
+    return isLoadingReviews
+        ? Center(child: CircularProgressIndicator(color: AppColors.mediumGreen))
+        : reviewsError != null
+        ? Center(
+          child: Padding(
+            padding: EdgeInsets.all(screenWidth * 0.04),
+            child: Text(
+              reviewsError!,
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.coral,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
-          SizedBox(height: 16),
-          _buildReviewCard(
-            name: 'Sarah Johnson',
-            rating: 5.0,
-            comment: 'Excellent service! My plants have never looked better.',
-            timeAgo: '1 month ago',
-            screenWidth: screenWidth,
+        )
+        : sitterReviews == null || (sitterReviews as List).isEmpty
+        ? Center(
+          child: Padding(
+            padding: EdgeInsets.all(screenWidth * 0.04),
+            child: Text(
+              'No reviews yet.',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Medium',
+                color: AppColors.gray,
+              ),
+            ),
           ),
-          SizedBox(height: 20),
-        ],
-      ),
-    );
+        )
+        : SingleChildScrollView(
+          padding: EdgeInsets.all(screenWidth * 0.04),
+          child: Column(
+            children: [
+              ...sitterReviews!.map(
+                (review) => _buildReviewCard(
+                  name:
+                      review['reviewer']['first_name'] != null
+                          ? '${review['reviewer']['first_name']} ${review['reviewer']['last_name'] ?? ''}'
+                          : 'Anonymous',
+                  rating: (review['rating'] ?? 0.0).toDouble(),
+                  comment: review['review'] ?? 'No comment',
+                  timeAgo: timeago.format(DateTime.parse(review['created_at'])),
+                  profileImage:
+                      review['reviewer']['profile_image_id'] != null &&
+                              review['reviewer']['profile_image_id']['link']
+                                  .isNotEmpty
+                          ? NetworkImage(
+                            apiBaseUrl.replaceFirst('/api', '') +
+                                review['reviewer']['profile_image_id']['link'],
+                          )
+                          : null,
+                  screenWidth: screenWidth,
+                ),
+              ),
+              SizedBox(height: 20),
+            ],
+          ),
+        );
   }
 
   Widget _buildReviewCard({
@@ -345,8 +532,10 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
     required String comment,
     required String timeAgo,
     required double screenWidth,
+    ImageProvider? profileImage,
   }) {
     return Container(
+      margin: EdgeInsets.only(bottom: 16),
       padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -366,7 +555,9 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundImage: AssetImage('assets/images/profile.png'),
+                backgroundImage:
+                    profileImage ??
+                    AssetImage('assets/images/profile.png') as ImageProvider,
                 backgroundColor: AppColors.lightGreen.withOpacity(0.2),
               ),
               SizedBox(width: 12),
@@ -530,36 +721,6 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                       );
                     },
                   ),
-        ),
-
-        // Send Request Button
-        Container(
-          padding: EdgeInsets.all(screenWidth * 0.04),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: Offset(0, -2),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            child: CustomButton(
-              text: 'SEND A REQUEST',
-              onPressed: () {
-                ServiceSelectionState().sitterId = widget.sitter.id;
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder:
-                        (context) =>
-                            AppointmentDateTime(sitterId: widget.sitter.id),
-                  ),
-                );
-              },
-            ),
-          ),
         ),
       ],
     );

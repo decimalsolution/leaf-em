@@ -1,30 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class DisputeLoadingState extends StatelessWidget {
   const DisputeLoadingState({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.darkGreen),
-          ),
-          SizedBox(height: 16),
-          Text(
-            'Loading disputes...',
-            style: TextStyle(
-              fontFamily: 'Outfit-Medium',
-              fontSize: 16,
-              color: AppColors.darkGreen,
-            ),
-          ),
-        ],
-      ),
-    );
+    return AwesomeLoader(message: 'Loading disputes...');
   }
 }
 

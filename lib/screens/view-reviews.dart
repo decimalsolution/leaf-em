@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class ViewEditReviews extends StatefulWidget {
   final bool isParent;
@@ -599,7 +600,7 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
       ),
       body:
           _isLoading
-              ? const Center(child: CircularProgressIndicator())
+              ? AwesomeLoader(message: 'Loading reviews...')
               : _errorMessage != null
               ? Center(
                 child: Container(

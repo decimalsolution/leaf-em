@@ -739,16 +739,21 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                           selectedGenders.clear();
                         } else {
                           selectedGenders.clear();
-                          selectedGenders.addAll(
-                            genderOptions.where((opt) => opt != "Select All"),
-                          );
+                          selectedGenders.addAll(genderOptions);
                         }
                         isGenderDropdownOpen = false;
                       } else {
                         if (isSelected) {
                           selectedGenders.remove(option);
+                          selectedGenders.remove("Select All");
                         } else {
                           selectedGenders.add(option);
+                          // Check if all non-Select All options are selected
+                          if (genderOptions
+                              .where((opt) => opt != "Select All")
+                              .every((opt) => selectedGenders.contains(opt))) {
+                            selectedGenders.add("Select All");
+                          }
                         }
                       }
                       _validateGender();

@@ -247,17 +247,33 @@ class _AvailabilityState extends State<Availability>
       });
 
       final res = await _unavailabilityService.addUnavailableDate(date);
-      final String id = res['_id']?.toString() ?? res['id']?.toString() ?? '';
+      print('Unavailability Response: $res'); // Debug log
+
+      String? id;
+      if (res is Map<String, dynamic>) {
+        // Try different possible response structures
+        id =
+            res['_id']?.toString() ??
+            res['id']?.toString() ??
+            res['data']?['_id']?.toString() ??
+            res['data']?['id']?.toString();
+      }
+
+      if (id == null) {
+        print('Warning: Could not extract ID from response: $res');
+        throw Exception('Failed to get unavailability ID from response');
+      }
 
       if (mounted) {
         setState(() {
-          _unavailabilityIds[date] = id;
+          _unavailabilityIds[date] = id!;
         });
         _hideLoadingDialog();
         _showSnackBar('Date marked as unavailable successfully!');
         _performHapticFeedback();
       }
     } catch (e) {
+      print('Error adding unavailable date: $e');
       // Revert optimistic update
       if (mounted) {
         setState(() {
@@ -898,45 +914,45 @@ class _AvailabilityState extends State<Availability>
                                   color: AppColors.darkGreen,
                                 ),
                               ),
-                              if (_unavailableDates.isNotEmpty)
-                                TextButton.icon(
-                                  onPressed: () async {
-                                    try {
-                                      // Delete each date from backend
-                                      for (final date in List<DateTime>.from(
-                                        _unavailableDates,
-                                      )) {
-                                        final id = _unavailabilityIds[date];
-                                        if (id != null) {
-                                          await _unavailabilityService
-                                              .deleteUnavailableDate(id);
-                                        }
-                                      }
-                                    } catch (e) {
-                                      print(
-                                        'Failed to clear unavailable dates: $e',
-                                      );
-                                    } finally {
-                                      setState(() {
-                                        _unavailableDates.clear();
-                                        _unavailabilityIds.clear();
-                                      });
-                                    }
-                                  },
-                                  icon: Icon(
-                                    Icons.clear_all,
-                                    color: AppColors.coral,
-                                    size: 18,
-                                  ),
-                                  label: Text(
-                                    'Clear All',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontFamily: 'Outfit-Medium',
-                                      color: AppColors.coral,
-                                    ),
-                                  ),
-                                ),
+                              // if (_unavailableDates.isNotEmpty)
+                              //   TextButton.icon(
+                              //     onPressed: () async {
+                              //       try {
+                              //         // Delete each date from backend
+                              //         for (final date in List<DateTime>.from(
+                              //           _unavailableDates,
+                              //         )) {
+                              //           final id = _unavailabilityIds[date];
+                              //           if (id != null) {
+                              //             await _unavailabilityService
+                              //                 .deleteUnavailableDate(id);
+                              //           }
+                              //         }
+                              //       } catch (e) {
+                              //         print(
+                              //           'Failed to clear unavailable dates: $e',
+                              //         );
+                              //       } finally {
+                              //         setState(() {
+                              //           _unavailableDates.clear();
+                              //           _unavailabilityIds.clear();
+                              //         });
+                              //       }
+                              //     },
+                              //     icon: Icon(
+                              //       Icons.clear_all,
+                              //       color: AppColors.coral,
+                              //       size: 18,
+                              //     ),
+                              //     label: Text(
+                              //       'Clear All',
+                              //       style: TextStyle(
+                              //         fontSize: 14,
+                              //         fontFamily: 'Outfit-Medium',
+                              //         color: AppColors.coral,
+                              //       ),
+                              //     ),
+                              //   ),
                             ],
                           ),
 

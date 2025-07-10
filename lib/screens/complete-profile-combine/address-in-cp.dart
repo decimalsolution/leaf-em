@@ -53,7 +53,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   GoogleMapController? _mapController;
   LatLng? _currentPosition;
   LatLng? _selectedPosition;
-  double _radius = 8046.7;
+  double _radius = 5; // Initialize in miles, default to 5 miles
   bool _mapInitialized = false;
   Map<String, dynamic>? _pendingServiceAreaData;
 
@@ -75,6 +75,60 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   bool _isPrefillingAddress = false;
 
   final AuthService _authService = AuthService();
+
+  // Add the valid states list at the class level
+  final List<String> validStates = [
+    'Alabama',
+    'Alaska',
+    'Arizona',
+    'Arkansas',
+    'California',
+    'Colorado',
+    'Connecticut',
+    'Delaware',
+    'Florida',
+    'Georgia',
+    'Hawaii',
+    'Idaho',
+    'Illinois',
+    'Indiana',
+    'Iowa',
+    'Kansas',
+    'Kentucky',
+    'Louisiana',
+    'Maine',
+    'Maryland',
+    'Massachusetts',
+    'Michigan',
+    'Minnesota',
+    'Mississippi',
+    'Missouri',
+    'Montana',
+    'Nebraska',
+    'Nevada',
+    'New Hampshire',
+    'New Jersey',
+    'New Mexico',
+    'New York',
+    'North Carolina',
+    'North Dakota',
+    'Ohio',
+    'Oklahoma',
+    'Oregon',
+    'Pennsylvania',
+    'Rhode Island',
+    'South Carolina',
+    'South Dakota',
+    'Tennessee',
+    'Texas',
+    'Utah',
+    'Vermont',
+    'Virginia',
+    'Washington',
+    'West Virginia',
+    'Wisconsin',
+    'Wyoming',
+  ];
 
   // Validation functions
   bool _validateAllFields() {
@@ -164,8 +218,13 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     ),
   };
 
-  double milesToMeters(double miles) => miles * 1609.34;
-  double metersToMiles(double meters) => meters / 1609.34;
+  double metersToMiles(double meters) {
+    return meters / 1609.34;
+  }
+
+  double milesToMeters(double miles) {
+    return miles * 1609.34;
+  }
 
   @override
   void initState() {
@@ -176,6 +235,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       _getCurrentLocation();
       setState(() {
         _isPrefillingAddress = true;
+        _radius = 5.0; // Initialize to 5 miles
       });
       _fetchAndPrefillServiceArea();
     }
@@ -273,7 +333,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       setState(() {
         _currentPosition = LatLng(position.latitude, position.longitude);
         _selectedPosition = _currentPosition;
-        _radius = milesToMeters(5);
+        _radius = 5.0; // Set to 5 miles
         _updateAddressFromLatLng(_currentPosition!);
         _updateMarker(_currentPosition!);
       });
@@ -352,7 +412,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
           street2Controller.text = street2;
           cityController.text = city;
           zipCodeController.text = zip;
-          selectedState = state;
+          // Validate state before setting it
+          selectedState = validStates.contains(state) ? state : null;
+          if (selectedState == null && state.isNotEmpty) {
+            print("Warning: Received invalid state from geocoding: $state");
+          }
         });
       } else {
         throw Exception('Failed to reverse geocode');
@@ -483,13 +547,15 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
   void _applyServiceAreaPrefill(Map<String, dynamic> data) {
     setState(() {
       locationController.text = data['address_name'] ?? '';
-      selectedState = data['state'] ?? null;
+      // Validate state before setting it
+      final fetchedState = data['state'] ?? '';
+      selectedState = validStates.contains(fetchedState) ? fetchedState : null;
       cityController.text = data['city'] ?? '';
       zipCodeController.text = data['postal_code'] ?? '';
       street1Controller.text = data['street_address'] ?? '';
       street2Controller.text = data['street2'] ?? '';
       addnewaddressController.text = data['address'] ?? '';
-      // Apartment and entry instructions are not used for sitters
+
       if (data['lat'] != null && data['lng'] != null) {
         final lat = double.tryParse(data['lat'].toString());
         final lng = double.tryParse(data['lng'].toString());
@@ -505,11 +571,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
           }
         }
       }
+
+      // Handle radius in miles
       if (data['radius'] != null) {
-        final radiusMiles = double.tryParse(data['radius'].toString());
-        if (radiusMiles != null) {
-          _radius = milesToMeters(radiusMiles);
+        final radius = double.tryParse(data['radius'].toString());
+        if (radius != null) {
+          _radius = radius.clamp(0.0, 50.0); // Ensure radius is within bounds
+        } else {
+          _radius = 5.0; // Default to 5 miles if parsing fails
         }
+      } else {
+        _radius = 5.0; // Default to 5 miles if no radius data
       }
     });
   }
@@ -534,7 +606,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                 Circle(
                   circleId: CircleId('serviceArea'),
                   center: selectedPosition,
-                  radius: radius,
+                  radius: milesToMeters(
+                    radius,
+                  ), // Convert miles to meters for the circle
                   fillColor: Colors.green.withOpacity(0.3),
                   strokeWidth: 2,
                   strokeColor: Colors.green,
@@ -548,6 +622,131 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
         Factory<OneSequenceGestureRecognizer>(() => EagerGestureRecognizer()),
       },
+    );
+  }
+
+  Widget _buildFieldLabel(String label, bool isRequired) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.darkGreen,
+            ),
+          ),
+          if (isRequired)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-SemiBold',
+                color: AppColors.coral,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRadiusSlider(double screenWidth, double screenHeight) {
+    return Container(
+      padding: EdgeInsets.all(screenWidth * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.1),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: AppColors.lightGreen.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.location_on,
+                  color: AppColors.darkGreen,
+                  size: 16,
+                ),
+              ),
+              SizedBox(width: 8),
+              Text(
+                "Service Radius: ${_radius.toStringAsFixed(0)} miles",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              trackHeight: 4.0,
+              thumbShape: RoundSliderThumbShape(enabledThumbRadius: 8.0),
+              overlayShape: RoundSliderOverlayShape(overlayRadius: 16.0),
+              activeTrackColor: AppColors.lightGreen,
+              inactiveTrackColor: AppColors.neutralBeige,
+              thumbColor: AppColors.darkGreen,
+              overlayColor: AppColors.lightGreen.withOpacity(0.3),
+            ),
+            child: Slider(
+              value: _radius,
+              min: 0,
+              max: 50,
+              divisions: 50,
+              onChanged: (newMiles) {
+                setState(() {
+                  _radius = newMiles;
+                });
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _buildTickLabel("0"),
+                _buildTickLabel("10"),
+                _buildTickLabel("20"),
+                _buildTickLabel("30"),
+                _buildTickLabel("40"),
+                _buildTickLabel("50"),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTickLabel(String value) {
+    return Text(
+      "$value mi",
+      style: TextStyle(
+        fontSize: 10,
+        color: AppColors.gray,
+        fontFamily: 'Outfit-Regular',
+      ),
     );
   }
 
@@ -609,8 +808,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                        vertical: screenHeight * 0.02,
+                        horizontal: screenWidth * 0.04,
+                        vertical: screenHeight * 0.01,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -618,30 +817,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Row(
-                                children: [
-                                  Text(
-                                    '* ',
-                                    style: TextStyle(
-                                      color: AppColors.coral,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Indicates a required field',
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Regular',
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.015),
+                              _buildFieldLabel('Location Name', true),
+                              SizedBox(height: 8),
                               CustomTextInput(
                                 controller: locationController,
-                                placeholder: 'Enter Location (Home/Office)*',
+                                placeholder: 'Enter Location (Home/Office)',
                                 maxLines: 1,
                                 keyboardType: TextInputType.text,
                                 hasError: _locationError != null,
@@ -650,62 +830,13 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   _validateLocation(value);
                                 },
                               ),
-                              SizedBox(height: screenHeight * 0.015),
+                              SizedBox(height: screenHeight * 0.01),
+                              _buildFieldLabel('State', true),
+                              SizedBox(height: 8),
                               CustomSearchableDropdown(
-                                hintText: 'Select States *',
-                                items: [
-                                  'Alabama',
-                                  'Alaska',
-                                  'Arizona',
-                                  'Arkansas',
-                                  'California',
-                                  'Colorado',
-                                  'Connecticut',
-                                  'Delaware',
-                                  'Florida',
-                                  'Georgia',
-                                  'Hawaii',
-                                  'Idaho',
-                                  'Illinois',
-                                  'Indiana',
-                                  'Iowa',
-                                  'Kansas',
-                                  'Kentucky',
-                                  'Louisiana',
-                                  'Maine',
-                                  'Maryland',
-                                  'Massachusetts',
-                                  'Michigan',
-                                  'Minnesota',
-                                  'Mississippi',
-                                  'Missouri',
-                                  'Montana',
-                                  'Nebraska',
-                                  'Nevada',
-                                  'New Hampshire',
-                                  'New Jersey',
-                                  'New Mexico',
-                                  'New York',
-                                  'North Carolina',
-                                  'North Dakota',
-                                  'Ohio',
-                                  'Oklahoma',
-                                  'Oregon',
-                                  'Pennsylvania',
-                                  'Rhode Island',
-                                  'South Carolina',
-                                  'South Dakota',
-                                  'Tennessee',
-                                  'Texas',
-                                  'Utah',
-                                  'Vermont',
-                                  'Virginia',
-                                  'Washington',
-                                  'West Virginia',
-                                  'Wisconsin',
-                                  'Wyoming',
-                                ],
-                                // selectedItems: [],
+                                hintText: 'Select States',
+                                items:
+                                    validStates, // Use the validStates list here
                                 initialValue: selectedState,
                                 hasError: _stateError != null,
                                 errorText: _stateError,
@@ -716,10 +847,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   _validateState(value!);
                                 },
                               ),
-                              SizedBox(height: screenHeight * 0.015),
+                              SizedBox(height: screenHeight * 0.01),
+                              _buildFieldLabel('City', true),
+                              SizedBox(height: 8),
                               CustomTextInput(
                                 controller: cityController,
-                                placeholder: 'Enter City*',
+                                placeholder: 'Enter City',
                                 maxLines: 1,
                                 keyboardType: TextInputType.text,
                                 hasError: _cityError != null,
@@ -728,10 +861,12 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   _validateCity(value);
                                 },
                               ),
-                              SizedBox(height: screenHeight * 0.015),
+                              SizedBox(height: screenHeight * 0.01),
+                              _buildFieldLabel('Zip Code', true),
+                              SizedBox(height: 8),
                               CustomTextInput(
                                 controller: zipCodeController,
-                                placeholder: 'Enter Zip Code*',
+                                placeholder: 'Enter Zip Code',
                                 maxLines: 1,
                                 keyboardType: TextInputType.number,
                                 inputFormatters: [
@@ -743,9 +878,11 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   _validateZipCode(value);
                                 },
                               ),
-                              SizedBox(height: screenHeight * 0.015),
+                              SizedBox(height: screenHeight * 0.01),
+                              _buildFieldLabel('Street Address 1', true),
+                              SizedBox(height: 8),
                               CustomTextInput(
-                                placeholder: 'Enter Street 1*',
+                                placeholder: 'Enter Street Address',
                                 maxLines: 1,
                                 keyboardType: TextInputType.text,
                                 controller: street1Controller,
@@ -755,17 +892,22 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                   _validateStreet1(value);
                                 },
                               ),
-                              SizedBox(height: screenHeight * 0.015),
+                              SizedBox(height: screenHeight * 0.01),
+                              _buildFieldLabel('Street Address 2', false),
+                              SizedBox(height: 8),
                               CustomTextInput(
-                                placeholder: 'Enter Street 2',
+                                placeholder:
+                                    'Enter Additional Address Info (Optional)',
                                 maxLines: 1,
                                 keyboardType: TextInputType.text,
                                 controller: street2Controller,
                               ),
                               if (widget.userType == 'Plant Parent') ...[
-                                SizedBox(height: screenHeight * 0.015),
+                                SizedBox(height: screenHeight * 0.01),
+                                _buildFieldLabel('Apartment Number', true),
+                                SizedBox(height: 8),
                                 CustomTextInput(
-                                  placeholder: 'Apartment Number*',
+                                  placeholder: 'Enter Apartment Number',
                                   maxLines: 1,
                                   controller: apartmentNumberController,
                                   keyboardType: TextInputType.number,
@@ -775,67 +917,24 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                     _validateApartmentNumber(value);
                                   },
                                 ),
-                                SizedBox(height: screenHeight * 0.015),
-                                Text(
-                                  'Entry Instructions',
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.015),
-                                TextField(
+                                SizedBox(height: screenHeight * 0.01),
+                                _buildFieldLabel('Entry Instructions', true),
+                                SizedBox(height: 8),
+                                CustomTextInput(
                                   controller: entryInstructionsController,
                                   maxLines: 3,
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 20,
-                                    fontFamily: 'Outfit-Thin',
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                  decoration: InputDecoration(
-                                    filled: true,
-                                    fillColor: Colors.white,
-                                    hintText:
-                                        'Let your sitter know how to get into your home/office...',
-                                    hintStyle: TextStyle(
-                                      color: Color(0xff6C6963),
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Thin',
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                  ),
+                                  keyboardType: TextInputType.multiline,
+                                  placeholder:
+                                      'Let your sitter know how to get into your home/office...',
+                                  hasError: _entryInstructionsError != null,
+                                  errorText: _entryInstructionsError,
+                                  onChanged: (value) {
+                                    _validateEntryInstructions(value);
+                                  },
                                 ),
-                                SizedBox(height: screenHeight * 0.015),
+                                SizedBox(height: screenHeight * 0.01),
                                 SizedBox(
-                                  height: screenHeight * 0.3,
+                                  height: screenHeight * 0.25,
                                   child:
                                       _selectedPosition == null
                                           ? Center(
@@ -864,135 +963,25 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                 ),
                               ],
                               if (widget.userType != 'Plant Parent') ...[
-                                SizedBox(height: screenHeight * 0.015),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Radius: ${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontFamily: 'Outfit-Regular',
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    SliderTheme(
-                                      data: SliderTheme.of(context).copyWith(
-                                        trackHeight: 4.0,
-                                        thumbShape: RoundSliderThumbShape(
-                                          enabledThumbRadius: 8.0,
-                                        ),
-                                        overlayShape: RoundSliderOverlayShape(
-                                          overlayRadius: 16.0,
-                                        ),
-                                        tickMarkShape: RoundSliderTickMarkShape(
-                                          tickMarkRadius: 2.0,
-                                        ),
-                                        showValueIndicator:
-                                            ShowValueIndicator.always,
-                                      ),
-                                      child: Slider(
-                                        value: metersToMiles(_radius),
-                                        min: 0,
-                                        max: 50,
-                                        divisions: 50,
-                                        activeColor: AppColors.primaryButton,
-                                        label:
-                                            "${metersToMiles(_radius).toStringAsFixed(0)} miles",
-                                        onChanged: (newMiles) {
-                                          setState(() {
-                                            _radius = milesToMeters(newMiles);
-                                          });
-                                        },
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16.0,
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          _buildTickLabel("0"),
-                                          _buildTickLabel("10"),
-                                          _buildTickLabel("20"),
-                                          _buildTickLabel("30"),
-                                          _buildTickLabel("40"),
-                                          _buildTickLabel("50"),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                SizedBox(height: screenHeight * 0.01),
+                                _buildRadiusSlider(screenWidth, screenHeight),
                                 SizedBox(height: screenHeight * 0.02),
-                                TextField(
-                                  controller: addnewaddressController,
-                                  keyboardType: TextInputType.streetAddress,
+                                _buildFieldLabel('Search Address', true),
+                                SizedBox(height: 8),
+                                CustomTextInput(
+                                  placeholder: 'Search service area address',
+                                  keyboardType: TextInputType.text,
                                   maxLines: 1,
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Thin',
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Search service area address',
-                                    hintStyle: TextStyle(
-                                      color: AppColors.gray,
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Thin',
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: AppColors.darkGreen,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    errorBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        screenWidth * 0.035,
-                                      ),
-                                      borderSide: BorderSide(
-                                        color: Colors.red,
-                                        width: screenWidth * 0.003,
-                                      ),
-                                    ),
-                                    contentPadding: EdgeInsets.symmetric(
-                                      horizontal: screenWidth * 0.04,
-                                      vertical: screenHeight * 0.015,
-                                    ),
-                                    suffixIcon: Icon(Icons.search),
-                                  ),
-                                  onSubmitted: (value) {
-                                    _searchAddress(value);
+                                  controller: addnewaddressController,
+                                  onChanged: (value) {
+                                    if (value.isNotEmpty) {
+                                      _searchAddress(value);
+                                    }
                                   },
                                 ),
-                                SizedBox(height: screenHeight * 0.015),
+                                SizedBox(height: screenHeight * 0.01),
                                 SizedBox(
-                                  height: screenHeight * 0.3,
+                                  height: screenHeight * 0.25,
                                   child:
                                       _selectedPosition == null
                                           ? Center(
@@ -1010,6 +999,10 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                                             onTap: (position) {
                                               setState(() {
                                                 _selectedPosition = position;
+                                                print(
+                                                  "Selected position: " +
+                                                      position.toString(),
+                                                );
                                                 _updateAddressFromLatLng(
                                                   position,
                                                 );
@@ -1043,8 +1036,8 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                       right: screenWidth * 0.03,
                       bottom:
                           MediaQuery.of(context).viewInsets.bottom > 0
-                              ? screenHeight * 0.02
-                              : screenHeight * 0.02,
+                              ? screenHeight * 0.01
+                              : screenHeight * 0.01,
                     ),
                     child: CustomButton(
                       text: 'NEXT',
@@ -1070,13 +1063,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     );
   }
 
-  Widget _buildTickLabel(String value) {
-    return Text(
-      "$value mi",
-      style: TextStyle(fontSize: 12, color: Colors.grey),
-    );
-  }
-
   Future<void> _handleNextPressed() async {
     if (_validateAllFields()) {
       setState(() {
@@ -1094,7 +1080,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         'special_instructions': entryInstructionsController.text,
         'lat': _selectedPosition?.latitude,
         'lng': _selectedPosition?.longitude,
-        'radius': metersToMiles(_radius),
+        'radius': _radius, // Already in miles, no conversion needed
         'address':
             '${street1Controller.text} ${street2Controller.text} ${apartmentNumberController.text}',
         'country': 'US',

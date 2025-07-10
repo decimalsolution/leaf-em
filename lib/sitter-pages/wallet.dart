@@ -653,49 +653,51 @@ class _WalletState extends State<Wallet> {
   }
 
   Widget _buildEmptyState(Size size) {
-    return Container(
-      padding: EdgeInsets.all(size.width * 0.06),
-      child: Column(
-        children: [
-          SizedBox(height: size.height * 0.025),
-          Container(
-            width: size.width * 0.15,
-            height: size.width * 0.15,
-            decoration: BoxDecoration(
-              color: AppColors.lightGreen.withOpacity(0.1),
-              shape: BoxShape.circle,
+    return Center(
+      child: Container(
+        height: size.height * 0.3,
+        padding: EdgeInsets.all(size.width * 0.06),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: size.width * 0.15,
+              height: size.width * 0.15,
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.search_off,
+                size: size.width * 0.08,
+                color: AppColors.mediumGreen,
+              ),
             ),
-            child: Icon(
-              Icons.search_off,
-              size: size.width * 0.08,
-              color: AppColors.mediumGreen,
+            SizedBox(height: size.height * 0.02),
+            Text(
+              "No earnings found",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Unbounded-SemiBold',
+                color: AppColors.darkGreen,
+              ),
             ),
-          ),
-          SizedBox(height: size.height * 0.02),
-          Text(
-            "No earnings found",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 18,
-              fontFamily: 'Unbounded-SemiBold',
-              color: AppColors.darkGreen,
+            SizedBox(height: size.height * 0.008),
+            Text(
+              dateController.text.isEmpty
+                  ? "Complete appointments to start earning!"
+                  : "No earnings found for the selected date.\nTry selecting a different date.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontFamily: 'Outfit-Regular',
+                color: AppColors.gray,
+                height: 1.3,
+              ),
             ),
-          ),
-          SizedBox(height: size.height * 0.008),
-          Text(
-            dateController.text.isEmpty
-                ? "Complete appointments to start earning!"
-                : "No earnings found for the selected date.\nTry selecting a different date.",
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 12,
-              fontFamily: 'Outfit-Regular',
-              color: AppColors.gray,
-              height: 1.3,
-            ),
-          ),
-          SizedBox(height: size.height * 0.025),
-        ],
+          ],
+        ),
       ),
     );
   }

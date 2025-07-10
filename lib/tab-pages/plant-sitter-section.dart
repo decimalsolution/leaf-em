@@ -38,6 +38,7 @@ class PlantSitterSection extends StatefulWidget {
 
 class _PlantSitterSectionState extends State<PlantSitterSection> {
   User? user;
+  bool _isLoading = false; // Add loading state
 
   @override
   void initState() {
@@ -66,7 +67,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppColors.primaryButton.withOpacity(0.1),
+                      AppColors.mediumGreen.withOpacity(0.1),
                       AppColors.lightGreen.withOpacity(0.1),
                     ],
                   ),
@@ -78,11 +79,11 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     Icon(
                       Icons.eco,
                       size: size.width * 0.12,
-                      color: AppColors.primaryButton,
+                      color: AppColors.mediumGreen,
                     ),
                     SizedBox(height: size.height * 0.015),
                     Text(
-                      "Welcome to the Sitter Side!",
+                      "Join Our Plant Care Community!",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 20,
@@ -92,7 +93,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     ),
                     SizedBox(height: size.height * 0.01),
                     Text(
-                      "Turn your love for plants into income",
+                      "Share your plant expertise and earn while nurturing others' green spaces",
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -104,11 +105,25 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     Container(
                       width: double.infinity,
                       child: ElevatedButton(
-                        onPressed: () {
-                          checkAuthAndNavigate(context);
-                        },
+                        onPressed:
+                            _isLoading
+                                ? null
+                                : () async {
+                                  setState(() {
+                                    _isLoading = true;
+                                  });
+                                  try {
+                                    await checkAuthAndNavigate(context);
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isLoading = false;
+                                      });
+                                    }
+                                  }
+                                },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primaryButton,
+                          backgroundColor: AppColors.mediumGreen,
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
                             vertical: size.height * 0.02,
@@ -120,13 +135,23 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                           ),
                           elevation: 2,
                         ),
-                        child: Text(
-                          'Get Started as a Sitter',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Outfit-SemiBold',
-                          ),
-                        ),
+                        child:
+                            _isLoading
+                                ? SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : Text(
+                                  'Get Started as a Sitter',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-SemiBold',
+                                  ),
+                                ),
                       ),
                     ),
                   ],

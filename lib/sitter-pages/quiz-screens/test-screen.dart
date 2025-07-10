@@ -791,10 +791,10 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
                               isPassing
                                   ? 'Excellent! You\'ve passed the quiz and can now receive appointments.'
                                   : _currentAttempts > 0
-                                  ? 'You need 80% to get appointments.\n$_currentAttempts attempts left, $_totalAttempts total remaining.'
+                                  ? 'You need 80% to get appointments.\n$_currentAttempts attempts done, ${_totalAllowedRecentAttempts - _recentAttempts} total remaining.'
                                   : _totalAttempts <= 0
                                   ? 'All 6 quiz attempts used. Contact support for assistance.'
-                                  : 'You need 80% to get appointments.\nNo attempts left for 12 hours. ($_totalAttempts total remaining)',
+                                  : 'You need 80% to get appointments.\nNo attempts left for 12 hours. (${_totalAttempts - _currentAttempts} total remaining)',
                               style: TextStyle(
                                 color:
                                     isPassing
@@ -885,30 +885,30 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
 
                           SizedBox(height: 8),
 
-                          TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder:
-                                      (context) => QuizDetails(
-                                        questions: _questions,
-                                        userAnswers: _userAnswers,
-                                      ),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              'View Detailed Results',
-                              style: TextStyle(
-                                color: AppColors.darkGreen,
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.darkGreen,
-                                fontFamily: 'Outfit-Bold',
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
+                          // TextButton(
+                          //   onPressed: () {
+                          //     Navigator.pop(context);
+                          //     Navigator.of(context).push(
+                          //       MaterialPageRoute(
+                          //         builder:
+                          //             (context) => QuizDetails(
+                          //               questions: _questions,
+                          //               userAnswers: _userAnswers,
+                          //             ),
+                          //       ),
+                          //     );
+                          //   },
+                          //   child: Text(
+                          //     'View Detailed Results',
+                          //     style: TextStyle(
+                          //       color: AppColors.darkGreen,
+                          //       decoration: TextDecoration.underline,
+                          //       decorationColor: AppColors.darkGreen,
+                          //       fontFamily: 'Outfit-Bold',
+                          //       fontSize: 12,
+                          //     ),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),

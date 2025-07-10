@@ -12,6 +12,8 @@ import 'package:leaf_em/services/card_service.dart';
 import 'package:leaf_em/services/stripe_service.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'dart:async';
+import 'dart:math';
+import 'package:url_launcher/url_launcher.dart';
 
 class AddCardBottomSheet extends StatefulWidget {
   final BuildContext parentContext;
@@ -60,11 +62,30 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     _cardNumberController.addListener(() {
       final text = _cardNumberController.text.replaceAll(' ', '');
       if (text.length <= 16) {
+        final oldText = _cardNumberController.text;
+        final oldSelection = _cardNumberController.selection;
         final formatted = CardValidator.formatCardNumber(text);
-        if (formatted != _cardNumberController.text) {
+
+        if (formatted != oldText) {
+          // Calculate new cursor position
+          final oldSpacesBeforeCursor =
+              ' '.allMatches(oldText.substring(0, oldSelection.start)).length;
+          final newSpacesBeforeCursor =
+              ' '
+                  .allMatches(
+                    formatted.substring(
+                      0,
+                      min(oldSelection.start, formatted.length),
+                    ),
+                  )
+                  .length;
+          final cursorOffset = newSpacesBeforeCursor - oldSpacesBeforeCursor;
+
           _cardNumberController.value = TextEditingValue(
             text: formatted,
-            selection: TextSelection.collapsed(offset: formatted.length),
+            selection: TextSelection.collapsed(
+              offset: min(oldSelection.start + cursorOffset, formatted.length),
+            ),
           );
         }
       }
@@ -76,13 +97,30 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
       String text = _expiryDateController.text.replaceAll('/', '');
       if (text.length > 4) text = text.substring(0, 4);
       String formatted = text;
+      final oldText = _expiryDateController.text;
+      final oldSelection = _expiryDateController.selection;
+
       if (text.length > 2) {
         formatted = '${text.substring(0, 2)}/${text.substring(2)}';
       }
-      if (formatted != _expiryDateController.text) {
+
+      if (formatted != oldText) {
+        // Calculate new cursor position
+        final oldSlashBeforeCursor =
+            oldText.substring(0, oldSelection.start).contains('/') ? 1 : 0;
+        final newSlashBeforeCursor =
+            formatted
+                    .substring(0, min(oldSelection.start, formatted.length))
+                    .contains('/')
+                ? 1
+                : 0;
+        final cursorOffset = newSlashBeforeCursor - oldSlashBeforeCursor;
+
         _expiryDateController.value = TextEditingValue(
           text: formatted,
-          selection: TextSelection.collapsed(offset: formatted.length),
+          selection: TextSelection.collapsed(
+            offset: min(oldSelection.start + cursorOffset, formatted.length),
+          ),
         );
       }
       _debouncedValidation(() => _validateExpiryDate());
@@ -326,6 +364,38 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
         SizedBox(height: screenHeight * 0.015),
       ],
     );
+  }
+
+  void _openTermsOfService() async {
+    final Uri url = Uri.parse('https://leafemapp.com/terms-conditions/');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open Terms of Service'),
+            backgroundColor: AppColors.coral,
+          ),
+        );
+      }
+    }
+  }
+
+  void _openPrivacyPolicy() async {
+    final Uri url = Uri.parse('https://leafemapp.com/privacy-policy/');
+    if (await canLaunchUrl(url)) {
+      await launchUrl(url, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not open Privacy Policy'),
+            backgroundColor: AppColors.coral,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -602,21 +672,40 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
                                 color: Colors.black,
                               ),
                               children: [
-                                TextSpan(
-                                  text: "Terms of Service",
-                                  style: TextStyle(
-                                    color: AppColors.coral,
-                                    decoration: TextDecoration.underline,
-                                    fontWeight: FontWeight.w500,
+                                WidgetSpan(
+                                  child: GestureDetector(
+                                    onTap: _openTermsOfService,
+                                    child: Text(
+                                      "Terms of Service",
+                                      style: TextStyle(
+                                        color: AppColors.coral,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'Outfit-Medium',
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                const TextSpan(text: " and "),
                                 TextSpan(
-                                  text: "Privacy Policy",
+                                  text: " and ",
                                   style: TextStyle(
-                                    color: AppColors.coral,
-                                    decoration: TextDecoration.underline,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Regular',
+                                    color: Colors.black,
+                                  ),
+                                ),
+                                WidgetSpan(
+                                  child: GestureDetector(
+                                    onTap: _openPrivacyPolicy,
+                                    child: Text(
+                                      "Privacy Policy",
+                                      style: TextStyle(
+                                        color: AppColors.coral,
+                                        fontWeight: FontWeight.w500,
+                                        fontFamily: 'Outfit-Medium',
+                                        fontSize: 14,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -727,9 +816,26 @@ class _ExpiryDateFormatter extends TextInputFormatter {
     final text = newValue.text.replaceAll('/', '');
     if (text.length >= 2) {
       final formatted = '${text.substring(0, 2)}/${text.substring(2)}';
+      final oldSlashBeforeCursor =
+          oldValue.text.substring(0, oldValue.selection.start).contains('/')
+              ? 1
+              : 0;
+      final newSlashBeforeCursor =
+          formatted
+                  .substring(0, min(oldValue.selection.start, formatted.length))
+                  .contains('/')
+              ? 1
+              : 0;
+      final cursorOffset = newSlashBeforeCursor - oldSlashBeforeCursor;
+
       return TextEditingValue(
         text: formatted,
-        selection: TextSelection.collapsed(offset: formatted.length),
+        selection: TextSelection.collapsed(
+          offset: min(
+            oldValue.selection.start + cursorOffset,
+            formatted.length,
+          ),
+        ),
       );
     }
     return newValue;

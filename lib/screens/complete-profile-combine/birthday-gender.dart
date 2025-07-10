@@ -2,10 +2,10 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
@@ -17,9 +17,8 @@ import 'package:leaf_em/services/file_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/widgets/image_source_bottom_sheet.dart';
 
 class BirthdayScreen extends StatefulWidget {
   final String userType;
@@ -137,23 +136,26 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         .join(', ');
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final pickedFile = await ImagePicker().pickImage(source: source);
-    if (pickedFile != null) {
-      final fileSize = await File(pickedFile.path).length();
-      if (fileSize > 5 * 1024 * 1024) {
+  // Add a helper to process the picked image coming from ImageSourceBottomSheet
+  Future<void> _handleImageSelected(File imageFile) async {
+    // Validate file size (max 5 MB)
+    final fileSize = await imageFile.length();
+    if (fileSize > 5 * 1024 * 1024) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Image size should not exceed 5MB'),
             backgroundColor: Colors.red,
           ),
         );
-        return;
       }
+      return;
+    }
 
-      // Check file format
-      final fileExtension = pickedFile.path.split('.').last.toLowerCase();
-      if (!['jpg', 'jpeg', 'png'].contains(fileExtension)) {
+    // Validate file format
+    final fileExtension = imageFile.path.split('.').last.toLowerCase();
+    if (!['jpg', 'jpeg', 'png'].contains(fileExtension)) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
@@ -162,163 +164,83 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
             backgroundColor: Colors.red,
           ),
         );
-        return;
       }
+      return;
+    }
 
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Image',
-            toolbarColor: Colors.blue,
-            toolbarWidgetColor: Colors.white,
-            initAspectRatio: CropAspectRatioPreset.original,
-            lockAspectRatio: true,
-          ),
-          IOSUiSettings(title: 'Crop Image'),
-        ],
-      );
-      if (croppedFile != null) {
-        setState(() {
-          _image = File(croppedFile.path);
-          _isUploadingImage = true;
-        });
-        // Upload the image
-        final uploadResult = await _fileService.uploadFiles([_image!]);
-        if (uploadResult['success'] == true &&
-            uploadResult['data'] != null &&
-            uploadResult['data'] is List &&
-            uploadResult['data'].isNotEmpty) {
-          final String fileId =
-              uploadResult['data'][0]['_id'] ??
-              uploadResult['data'][0]['id'] ??
-              '';
-          final String fileLink = uploadResult['data'][0]['link'] ?? '';
-          // Update the user profile with the new profile_image_id
-          final updateResult = await _authService.updateProfile({
-            'profile_image_id': fileId,
+    setState(() {
+      _image = imageFile;
+      _isUploadingImage = true;
+    });
+
+    // Upload the image
+    final uploadResult = await _fileService.uploadFiles([imageFile]);
+    if (uploadResult['success'] == true &&
+        uploadResult['data'] != null &&
+        uploadResult['data'] is List &&
+        uploadResult['data'].isNotEmpty) {
+      final String fileId =
+          uploadResult['data'][0]['_id'] ?? uploadResult['data'][0]['id'] ?? '';
+      final String fileLink = uploadResult['data'][0]['link'] ?? '';
+
+      // Update the user profile with the new image id
+      final updateResult = await _authService.updateProfile({
+        'profile_image_id': fileId,
+      });
+
+      if (updateResult['success'] == true && updateResult['data'] != null) {
+        final updatedUser = User.fromJson(updateResult['data']);
+        if (mounted) {
+          context.read<UserBloc>().add(SetUser(updatedUser));
+          setState(() {
+            _networkImageUrl = fileLink;
           });
-          if (updateResult['success'] == true && updateResult['data'] != null) {
-            final updatedUser = User.fromJson(updateResult['data']);
-            if (mounted) {
-              context.read<UserBloc>().add(SetUser(updatedUser));
-              setState(() {
-                _networkImageUrl = fileLink;
-              });
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Profile picture updated successfully')),
-              );
-            }
-          } else {
-            if (mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    updateResult['message'] ??
-                        'Failed to update profile with new image',
-                  ),
-                ),
-              );
-            }
-          }
-        } else {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  uploadResult['message'] ?? 'Failed to upload image',
-                ),
-              ),
-            );
-          }
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Profile picture updated successfully'),
+            ),
+          );
         }
-        setState(() {
-          _isUploadingImage = false;
-        });
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                updateResult['message'] ??
+                    'Failed to update profile with new image',
+              ),
+            ),
+          );
+        }
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(uploadResult['message'] ?? 'Failed to upload image'),
+          ),
+        );
       }
     }
+
+    setState(() {
+      _isUploadingImage = false;
+    });
   }
 
   void _showImageSourceDialog() {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
     showModalBottomSheet(
       context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       builder:
-          (context) => SizedBox(
-            height: screenHeight * 0.2,
-            child: Center(
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          onPressed: () {
-                            _pickImage(ImageSource.camera);
-                            Navigator.of(context).pop();
-                          },
-                          icon: Icon(
-                            Icons.camera,
-                            size: screenWidth * 0.1,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const Text(
-                        'Camera',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                          fontFamily: 'Outfit',
-                        ),
-                      ),
-                    ],
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          onPressed: () {
-                            _pickImage(ImageSource.gallery);
-                            Navigator.of(context).pop();
-                          },
-                          icon: Icon(
-                            Icons.image,
-                            size: screenWidth * 0.1,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: screenHeight * 0.01),
-                      const Text(
-                        'Gallery',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontFamily: 'Outfit',
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          (context) => ImageSourceBottomSheet(
+            enableCropping: true,
+            cropTitle: 'Crop Image',
+            aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+            onImageSelected: _handleImageSelected,
           ),
     );
   }
@@ -405,7 +327,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         return PopScope(
           canPop: widget.isPopable == true ? true : false,
           child: Scaffold(
-            resizeToAvoidBottomInset: true,
+            backgroundColor: AppColors.cream,
             appBar: PreferredSize(
               preferredSize: Size.fromHeight(140),
               child: SafeArea(
@@ -436,132 +358,194 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               ),
             ),
             body: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: size.width * 0.05,
-                          vertical: size.height * 0.02,
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: size.width * 0.04,
+                    vertical: size.height * 0.01, // Reduced vertical padding
+                  ),
+                  child: Column(
+                    children: [
+                      // Profile Picture Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 12,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
                         ),
+                        padding: EdgeInsets.all(16), // Reduced padding
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "Set your profile picture",
-                                textAlign: TextAlign.start,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Medium',
-                                  color: AppColors.lightGreen,
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(6), // Reduced padding
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.2,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Icon(
+                                    Icons.person,
+                                    color: AppColors.mediumGreen,
+                                    size: 18, // Reduced icon size
+                                  ),
                                 ),
-                              ),
+                                SizedBox(width: 8), // Reduced spacing
+                                Text(
+                                  "Profile Picture",
+                                  style: TextStyle(
+                                    fontSize: 16, // Reduced font size
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(height: size.height * 0.01),
+                            SizedBox(height: 12), // Reduced spacing
                             Text(
                               "This photo will be added to your profile and shared with others during appointments.",
-                              textAlign: TextAlign.start,
                               style: TextStyle(
-                                fontSize: 14,
+                                fontSize: 13, // Reduced font size
                                 color: AppColors.gray,
                                 fontFamily: 'Outfit-Medium',
                               ),
                             ),
-                            SizedBox(height: size.height * 0.01),
+                            SizedBox(height: 16), // Reduced spacing
                             Center(
                               child: GestureDetector(
                                 onTap: _showImageSourceDialog,
                                 child: SizedBox(
-                                  width: size.width * 0.4,
+                                  width: size.width * 0.3, // Reduced size
                                   child: Stack(
                                     clipBehavior: Clip.none,
                                     alignment: Alignment.center,
                                     children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(
-                                          size.width * 0.2,
+                                      Container(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: AppColors.mediumGreen,
+                                            width: 2,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: AppColors.darkGreen
+                                                  .withOpacity(0.1),
+                                              blurRadius: 8,
+                                              offset: Offset(0, 3),
+                                            ),
+                                          ],
                                         ),
-                                        child:
-                                            _isUploadingImage
-                                                ? Container(
-                                                  width: 120,
-                                                  height: 120,
-                                                  color: Colors.grey[300],
-                                                  child: const Center(
-                                                    child:
-                                                        CircularProgressIndicator(),
-                                                  ),
-                                                )
-                                                : _image != null
-                                                ? Image.file(
-                                                  _image!,
-                                                  width: 120,
-                                                  height: 120,
-                                                  fit: BoxFit.cover,
-                                                )
-                                                : (_networkImageUrl != null &&
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            size.width * 0.15,
+                                          ),
+                                          child:
+                                              _isUploadingImage
+                                                  ? Container(
+                                                    width: 100, // Reduced size
+                                                    height: 100, // Reduced size
+                                                    color: Colors.grey[300],
+                                                    child: const Center(
+                                                      child:
+                                                          CircularProgressIndicator(),
+                                                    ),
+                                                  )
+                                                  : _image != null
+                                                  ? Image.file(
+                                                    _image!,
+                                                    width: 100, // Reduced size
+                                                    height: 100, // Reduced size
+                                                    fit: BoxFit.cover,
+                                                  )
+                                                  : (_networkImageUrl != null &&
+                                                      _networkImageUrl!
+                                                          .isNotEmpty)
+                                                  ? Image.network(
                                                     _networkImageUrl!
-                                                        .isNotEmpty)
-                                                ? Image.network(
-                                                  _networkImageUrl!.startsWith(
-                                                        'http',
-                                                      )
-                                                      ? _networkImageUrl!
-                                                      : apiBaseUrl.replaceFirst(
-                                                            '/api',
-                                                            '',
-                                                          ) +
-                                                          _networkImageUrl!,
-                                                  width: 120,
-                                                  height: 120,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (
-                                                    context,
-                                                    error,
-                                                    stackTrace,
-                                                  ) {
-                                                    return Container(
-                                                      width: 120,
-                                                      height: 120,
-                                                      color: Colors.grey[300],
-                                                      child: Icon(
-                                                        Icons.person_sharp,
-                                                        size: size.width * 0.2,
-                                                        color: Colors.grey[600],
-                                                      ),
-                                                    );
-                                                  },
-                                                )
-                                                : Container(
-                                                  width: 120,
-                                                  height: 120,
-                                                  color: Colors.grey[300],
-                                                  child: Icon(
-                                                    Icons.person_sharp,
-                                                    size: size.width * 0.2,
-                                                    color: Colors.grey[600],
+                                                            .startsWith('http')
+                                                        ? _networkImageUrl!
+                                                        : apiBaseUrl
+                                                                .replaceFirst(
+                                                                  '/api',
+                                                                  '',
+                                                                ) +
+                                                            _networkImageUrl!,
+                                                    width: 100, // Reduced size
+                                                    height: 100, // Reduced size
+                                                    fit: BoxFit.cover,
+                                                    errorBuilder: (
+                                                      context,
+                                                      error,
+                                                      stackTrace,
+                                                    ) {
+                                                      return Container(
+                                                        width:
+                                                            100, // Reduced size
+                                                        height:
+                                                            100, // Reduced size
+                                                        color: Colors.grey[300],
+                                                        child: Icon(
+                                                          Icons.person_sharp,
+                                                          size:
+                                                              size.width * 0.15,
+                                                          color:
+                                                              Colors.grey[600],
+                                                        ),
+                                                      );
+                                                    },
+                                                  )
+                                                  : Container(
+                                                    width: 100, // Reduced size
+                                                    height: 100, // Reduced size
+                                                    color: Colors.grey[300],
+                                                    child: Icon(
+                                                      Icons.person_sharp,
+                                                      size: size.width * 0.15,
+                                                      color: Colors.grey[600],
+                                                    ),
                                                   ),
-                                                ),
+                                        ),
                                       ),
                                       Positioned(
                                         bottom: -size.height * 0.001,
-                                        right: size.width * 0.1,
-                                        child: CircleAvatar(
-                                          backgroundColor:
-                                              AppColors.primaryButton,
-                                          radius: size.width * 0.03,
-                                          child: Icon(
-                                            _image != null ||
-                                                    (_networkImageUrl != null &&
-                                                        _networkImageUrl!
-                                                            .isNotEmpty)
-                                                ? Icons.edit
-                                                : Icons.add,
-                                            color: Colors.white,
-                                            size: size.width * 0.035,
+                                        right: size.width * 0.06,
+                                        child: Container(
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: AppColors.darkGreen
+                                                    .withOpacity(0.2),
+                                                blurRadius: 4,
+                                                offset: Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: CircleAvatar(
+                                            backgroundColor:
+                                                AppColors.primaryButton,
+                                            radius: size.width * 0.025,
+                                            child: Icon(
+                                              _image != null ||
+                                                      (_networkImageUrl !=
+                                                              null &&
+                                                          _networkImageUrl!
+                                                              .isNotEmpty)
+                                                  ? Icons.edit
+                                                  : Icons.add,
+                                              color: Colors.white,
+                                              size: size.width * 0.03,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -570,429 +554,452 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: size.height * 0.02),
-                            Container(
-                              padding: EdgeInsets.only(
-                                left: size.width * 0.035,
-                                right: size.width * 0.035,
-                                top: size.height * 0.03,
-                                bottom: size.height * 0.03,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  size.width * 0.03,
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.015), // Reduced spacing
+                      // Gender Selection Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 12,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.all(16), // Reduced padding
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(6), // Reduced padding
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.2,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Icon(
+                                    Icons.people,
+                                    color: AppColors.mediumGreen,
+                                    size: 18, // Reduced icon size
+                                  ),
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: size.width * 0.01,
+                                SizedBox(width: 8), // Reduced spacing
+                                Text(
+                                  "Gender Information",
+                                  style: TextStyle(
+                                    fontSize: 16, // Reduced font size
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
                                   ),
-                                ],
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 12), // Reduced spacing
+                            Text(
+                              "These questions are only intended to define the user demographics, and will not be shared.",
+                              style: TextStyle(
+                                fontSize: 13, // Reduced font size
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit-Medium',
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Select all that apply",
-                                    style: TextStyle(
-                                      color: AppColors.mediumGreen,
-                                      fontFamily: 'Unbounded-Bold',
-                                      fontSize: 14,
-                                    ),
+                            ),
+                            SizedBox(height: 16), // Reduced spacing
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  isGenderDropdownOpen = !isGenderDropdownOpen;
+                                });
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: size.width * 0.03,
+                                  vertical: size.height * 0.015,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
                                   ),
-                                  SizedBox(height: size.height * 0.01),
-                                  Text(
-                                    "These questions are only intended to define the user demographics, and will not be shared.",
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.gray,
-                                      fontFamily: 'Outfit-Medium',
-                                    ),
-                                  ),
-                                  SizedBox(height: size.height * 0.01),
-                                  GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        isGenderDropdownOpen =
-                                            !isGenderDropdownOpen;
-                                      });
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: size.width * 0.03,
-                                        vertical: size.height * 0.015,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: AppColors.darkGreen,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          size.width * 0.03,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Row(
-                                                children: [
-                                                  Text(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              _genderController.text.isEmpty
+                                                  ? 'Select Gender'
+                                                  : _genderController.text,
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                color:
                                                     _genderController
                                                             .text
                                                             .isEmpty
-                                                        ? 'Select Gender'
-                                                        : _genderController
-                                                            .text,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      color: Colors.black,
-                                                      fontFamily: 'Outfit-Thin',
-                                                      fontWeight:
-                                                          FontWeight.w900,
-                                                    ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                  if (_genderController
-                                                      .text
-                                                      .isEmpty)
-                                                    Text(
-                                                      ' *',
-                                                      style: TextStyle(
-                                                        color: AppColors.coral,
-                                                        fontSize: 18,
-                                                        fontWeight:
-                                                            FontWeight.w900,
-                                                      ),
-                                                    ),
-                                                ],
+                                                        ? AppColors.gray
+                                                        : Colors.black,
+                                                fontFamily: 'Outfit-Medium',
                                               ),
                                             ),
-                                          ),
-                                          Icon(
-                                            isGenderDropdownOpen
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.expand_more,
-                                            color: Colors.black,
-                                          ),
-                                        ],
+                                            if (_genderController.text.isEmpty)
+                                              Text(
+                                                ' *',
+                                                style: TextStyle(
+                                                  color: AppColors.coral,
+                                                  fontSize: 18,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  if (isGenderDropdownOpen)
-                                    Container(
-                                      constraints: BoxConstraints(
-                                        maxHeight: size.height * 0.15,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        border: Border.all(
-                                          color: AppColors.darkGreen,
-                                        ),
-                                        borderRadius: BorderRadius.circular(
-                                          size.width * 0.03,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black12,
-                                            blurRadius: size.width * 0.01,
-                                          ),
-                                        ],
-                                      ),
-                                      child: ListView.builder(
-                                        shrinkWrap: true,
-                                        physics:
-                                            AlwaysScrollableScrollPhysics(),
-                                        itemCount: genderOptions.length,
-                                        itemBuilder: (context, index) {
-                                          final option = genderOptions[index];
-                                          final isSelected = selectedGenders
-                                              .contains(option);
-                                          return InkWell(
-                                            onTap: () {
-                                              setState(() {
-                                                if (option == "Select All") {
-                                                  if (genderOptions
-                                                      .where(
-                                                        (opt) =>
-                                                            opt != "Select All",
-                                                      )
-                                                      .every(
-                                                        (opt) => selectedGenders
-                                                            .contains(opt),
-                                                      )) {
-                                                    selectedGenders.clear();
-                                                  } else {
-                                                    selectedGenders.clear();
-                                                    selectedGenders.addAll(
-                                                      genderOptions.where(
-                                                        (opt) =>
-                                                            opt != "Select All",
-                                                      ),
-                                                    );
-                                                  }
-                                                  isGenderDropdownOpen = false;
-                                                } else {
-                                                  if (isSelected) {
-                                                    selectedGenders.remove(
-                                                      option,
-                                                    );
-                                                  } else {
-                                                    selectedGenders.add(option);
-                                                  }
-                                                }
-                                                _updateGenderController();
-                                              });
-                                            },
-                                            child: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: size.width * 0.03,
-                                              ),
-                                              child: Row(
-                                                children: [
-                                                  Checkbox(
-                                                    value: isSelected,
-                                                    activeColor:
-                                                        AppColors.mediumGreen,
-                                                    onChanged: (bool? value) {
-                                                      setState(() {
-                                                        if (option ==
-                                                            "Select All") {
-                                                          if (value == true) {
-                                                            selectedGenders
-                                                                .clear();
-                                                            selectedGenders
-                                                                .addAll(
-                                                                  genderOptions,
-                                                                );
-                                                            isGenderDropdownOpen =
-                                                                false;
-                                                          } else {
-                                                            selectedGenders
-                                                                .clear();
-                                                            isGenderDropdownOpen =
-                                                                false;
-                                                          }
-                                                        } else {
-                                                          if (value == true) {
-                                                            if (!selectedGenders
-                                                                .contains(
-                                                                  option,
-                                                                )) {
-                                                              selectedGenders
-                                                                  .add(option);
-                                                            }
-                                                            if (genderOptions
-                                                                .where(
-                                                                  (opt) =>
-                                                                      opt !=
-                                                                      "Select All",
-                                                                )
-                                                                .every(
-                                                                  (
-                                                                    opt,
-                                                                  ) => selectedGenders
-                                                                      .contains(
-                                                                        opt,
-                                                                      ),
-                                                                )) {
-                                                              selectedGenders
-                                                                  .add(
-                                                                    "Select All",
-                                                                  );
-                                                            }
-                                                          } else {
-                                                            selectedGenders
-                                                                .remove(option);
-                                                            selectedGenders
-                                                                .remove(
-                                                                  "Select All",
-                                                                );
-                                                          }
-                                                        }
-                                                        _updateGenderController();
-                                                      });
-                                                    },
-                                                  ),
-                                                  SizedBox(
-                                                    width: size.width * 0.01,
-                                                  ),
-                                                  Expanded(
-                                                    child: Text(
-                                                      option,
-                                                      style: TextStyle(
-                                                        fontSize: 16,
-                                                        color: Colors.black,
-                                                        fontFamily:
-                                                            'Outfit-Thin',
-                                                        fontWeight:
-                                                            FontWeight.w900,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
+                                    Icon(
+                                      isGenderDropdownOpen
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
+                                      color: AppColors.darkGreen,
                                     ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                            SizedBox(height: size.height * 0.015),
-                            Container(
-                              padding: EdgeInsets.only(
-                                left: size.width * 0.035,
-                                right: size.width * 0.035,
-                                top: size.height * 0.03,
-                                bottom: size.height * 0.03,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(
-                                  size.width * 0.03,
+                            if (isGenderDropdownOpen)
+                              Container(
+                                margin: EdgeInsets.only(
+                                  top: 6,
+                                ), // Reduced margin
+                                constraints: BoxConstraints(
+                                  maxHeight:
+                                      size.height * 0.22, // Reduced height
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: size.width * 0.01,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  border: Border.all(
+                                    color: AppColors.darkGreen,
                                   ),
-                                ],
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Tell us your birthday",
-                                    style: TextStyle(
-                                      color: AppColors.mediumGreen,
-                                      fontFamily: 'Unbounded-Bold',
-                                      fontSize: 14,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.darkGreen.withOpacity(
+                                        0.1,
+                                      ),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 4),
                                     ),
-                                  ),
-                                  SizedBox(height: size.height * 0.015),
-                                  GestureDetector(
-                                    onTap: () => _selectDate(context),
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        vertical: size.height * 0.015,
-                                        horizontal: size.width * 0.03,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: Colors.green[900]!,
+                                  ],
+                                ),
+                                child: ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: AlwaysScrollableScrollPhysics(),
+                                  itemCount: genderOptions.length,
+                                  itemBuilder: (context, index) {
+                                    final option = genderOptions[index];
+                                    final isSelected = selectedGenders.contains(
+                                      option,
+                                    );
+                                    return InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          if (option == "Select All") {
+                                            if (genderOptions
+                                                .where(
+                                                  (opt) => opt != "Select All",
+                                                )
+                                                .every(
+                                                  (opt) => selectedGenders
+                                                      .contains(opt),
+                                                )) {
+                                              selectedGenders.clear();
+                                            } else {
+                                              selectedGenders.clear();
+                                              selectedGenders.addAll(
+                                                genderOptions.where(
+                                                  (opt) => opt != "Select All",
+                                                ),
+                                              );
+                                            }
+                                            isGenderDropdownOpen = false;
+                                          } else {
+                                            if (isSelected) {
+                                              selectedGenders.remove(option);
+                                            } else {
+                                              selectedGenders.add(option);
+                                            }
+                                          }
+                                          _updateGenderController();
+                                        });
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: size.width * 0.03,
+                                          vertical: 12,
                                         ),
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                _birthdayController.text.isEmpty
-                                                    ? "Select Birth Date"
-                                                    : _birthdayController.text,
+                                        decoration: BoxDecoration(
+                                          color:
+                                              isSelected
+                                                  ? AppColors.lightGreen
+                                                      .withOpacity(0.1)
+                                                  : Colors.white,
+                                          border: Border(
+                                            bottom: BorderSide(
+                                              color: AppColors.darkGreen
+                                                  .withOpacity(0.1),
+                                              width: 0.5,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              width: 24,
+                                              height: 24,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
+                                                border: Border.all(
+                                                  color:
+                                                      isSelected
+                                                          ? AppColors
+                                                              .mediumGreen
+                                                          : AppColors.gray,
+                                                  width: 2,
+                                                ),
+                                                color:
+                                                    isSelected
+                                                        ? AppColors.mediumGreen
+                                                        : Colors.white,
+                                              ),
+                                              child:
+                                                  isSelected
+                                                      ? Icon(
+                                                        Icons.check,
+                                                        size: 16,
+                                                        color: Colors.white,
+                                                      )
+                                                      : null,
+                                            ),
+                                            SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                option,
                                                 style: TextStyle(
                                                   fontSize: 16,
-                                                  color: Colors.black,
-                                                  fontFamily: 'Outfit-Thin',
-                                                  fontWeight: FontWeight.w900,
+                                                  color:
+                                                      isSelected
+                                                          ? AppColors.darkGreen
+                                                          : Colors.black,
+                                                  fontFamily: 'Outfit-Medium',
                                                 ),
                                               ),
-                                              if (_birthdayController
-                                                  .text
-                                                  .isEmpty)
-                                                Text(
-                                                  ' *',
-                                                  style: TextStyle(
-                                                    color: AppColors.coral,
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w900,
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
-                                          Icon(
-                                            Icons.calendar_today_outlined,
-                                            color: Colors.black54,
-                                          ),
-                                        ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
+                                    );
+                                  },
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.015), // Reduced spacing
+                      // Birthday Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 12,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.all(16), // Reduced padding
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.2,
                                     ),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
-                                ],
+                                  child: Icon(
+                                    Icons.cake,
+                                    color: AppColors.mediumGreen,
+                                    size: 20,
+                                  ),
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  "Birthday",
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 20),
+                            GestureDetector(
+                              onTap: () => _selectDate(context),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: size.height * 0.015,
+                                  horizontal: size.width * 0.03,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color:
+                                        dobError != null
+                                            ? AppColors.coral
+                                            : AppColors.darkGreen,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Text(
+                                          _birthdayController.text.isEmpty
+                                              ? "Select Birth Date"
+                                              : _birthdayController.text,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color:
+                                                _birthdayController.text.isEmpty
+                                                    ? AppColors.gray
+                                                    : Colors.black,
+                                            fontFamily: 'Outfit-Medium',
+                                          ),
+                                        ),
+                                        if (_birthdayController.text.isEmpty)
+                                          Text(
+                                            ' *',
+                                            style: TextStyle(
+                                              color: AppColors.coral,
+                                              fontSize: 18,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                    Icon(
+                                      Icons.calendar_today_outlined,
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            SizedBox(height: size.height * 0.015),
-                            Container(
-                              padding: EdgeInsets.only(
-                                left: size.width * 0.035,
-                                right: size.width * 0.035,
-                                top: size.height * 0.03,
-                                bottom: size.height * 0.03,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 4,
+                            if (dobError != null)
+                              Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Text(
+                                  dobError!,
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Medium',
                                   ),
-                                ],
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Affiliation Code",
-                                    style: TextStyle(
-                                      color: AppColors.mediumGreen,
-                                      fontFamily: 'Unbounded-Bold',
-                                      fontSize: 14,
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: size.height * 0.015), // Reduced spacing
+                      // Affiliation Code Card
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 12,
+                              offset: Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        padding: EdgeInsets.all(16), // Reduced padding
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.lightGreen.withOpacity(
+                                      0.2,
                                     ),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
-                                  SizedBox(height: size.height * 0.015),
-                                  CustomTextInput(
-                                    placeholder: 'Enter Your Coupon Code',
-                                    keyboardType: TextInputType.text,
-                                    maxLines: 1,
-                                    controller: _affiliationCodeController,
+                                  child: Icon(
+                                    Icons.card_giftcard,
+                                    color: AppColors.mediumGreen,
+                                    size: 20,
                                   ),
-                                ],
-                              ),
+                                ),
+                                SizedBox(width: 12),
+                                Text(
+                                  "Affiliation Code",
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 20),
+                            CustomTextInput(
+                              placeholder: 'Enter Your Coupon Code',
+                              keyboardType: TextInputType.text,
+                              maxLines: 1,
+                              controller: _affiliationCodeController,
                             ),
                           ],
                         ),
                       ),
-                    ),
+                      SizedBox(height: size.height * 0.02), // Reduced spacing
+                      // Next Button
+                      ButtonAble(
+                        text: "NEXT",
+                        onPressed:
+                            isLoading
+                                ? null
+                                : (_birthdayController.text.isNotEmpty &&
+                                        _genderController.text.isNotEmpty
+                                    ? _handleNextPressed
+                                    : null),
+                        isLoading: isLoading,
+                      ),
+                      SizedBox(height: size.height * 0.015), // Reduced spacing
+                    ],
                   ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: size.width * 0.05,
-                      vertical: size.height * 0.02,
-                    ),
-                    child: ButtonAble(
-                      text: "NEXT",
-                      onPressed:
-                          isLoading
-                              ? null
-                              : (_birthdayController.text.isNotEmpty &&
-                                      _genderController.text.isNotEmpty
-                                  ? _handleNextPressed
-                                  : null),
-                      isLoading: isLoading,
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.001),
-                ],
+                ),
               ),
             ),
           ),

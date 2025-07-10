@@ -138,14 +138,40 @@ class UnavailabilityService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
+        print('Raw Response: ${response.data}');
         final data =
             response.data is String ? jsonDecode(response.data) : response.data;
-        return data['data'] ?? data;
+
+        if (data == null) {
+          throw Exception('Empty response from server');
+        }
+
+        if (data is! Map<String, dynamic>) {
+          print('Unexpected response type: ${data.runtimeType}');
+          throw Exception('Unexpected response format');
+        }
+
+        // Try to extract the data, with detailed logging
+        final result = data['data'] ?? data;
+        print('Processed Response: $result');
+
+        if (result is! Map<String, dynamic>) {
+          throw Exception('Response does not contain a valid object');
+        }
+
+        return result;
       }
 
-      throw Exception('Failed to add unavailable date');
+      throw Exception('Failed to add unavailable date: ${response.statusCode}');
     } on DioException catch (e) {
-      throw Exception(e.message);
+      print('DioException: ${e.message}');
+      print('Response: ${e.response?.data}');
+      throw Exception(
+        e.response?.data?['message'] ?? e.message ?? 'Network error',
+      );
+    } catch (e) {
+      print('Unexpected error: $e');
+      throw Exception('Failed to add unavailable date: $e');
     }
   }
 

@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/widgets/custom-textinput.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:leaf_em/services/auth_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
-import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -139,6 +136,32 @@ class _SitterBackgroundState extends State<SitterBackground> {
     }
   }
 
+  Widget _buildFieldLabel(String label, bool isRequired) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: TextStyle(
+              fontSize: 14,
+              fontFamily: 'Outfit-SemiBold',
+              color: AppColors.darkGreen,
+            ),
+          ),
+          if (isRequired)
+            TextSpan(
+              text: ' *',
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-SemiBold',
+                color: AppColors.coral,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.of(context).size.width;
@@ -198,64 +221,33 @@ class _SitterBackgroundState extends State<SitterBackground> {
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.max,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              SizedBox(height: screenHeight * 0.01),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  CustomTextInput(
-                                    placeholder:
-                                        'Write a brief bio about your experience with plants.',
-                                    controller: sitterBioController,
-                                    maxLines: 4,
-                                    keyboardType: TextInputType.text,
-                                    hasError: sitterBioError != null,
-                                    errorText: sitterBioError,
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.01),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  CustomTextInput(
-                                    placeholder:
-                                        'Enter years of experience (e.g. 3)',
-                                    maxLines: 1,
-                                    controller: sitterExperienceController,
-                                    keyboardType: TextInputType.number,
-                                    hasError: sitterExperienceError != null,
-                                    errorText: sitterExperienceError,
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: screenHeight * 0.03),
-                              // MultipleSelectionField(
-                              //   hintText: 'Select Skills',
-                              //   items: [
-                              //     'Watering',
-                              //     'Pruning',
-                              //     'Repotting',
-                              //     'Pest Control',
-                              //     'Fertilizing',
-                              //     'Indoor Plants',
-                              //     'Outdoor Plants',
-                              //     'Plant Identification',
-                              //   ],
-                              //   selectedItems: [],
-                              //   onChanged: (value) {
-                              //     setState(() {
-                              //       selectedSkills = value;
-                              //     });
-                              //   },
-                              // ),
-                            ],
+                          SizedBox(height: screenHeight * 0.01),
+                          _buildFieldLabel('About Me', true),
+                          SizedBox(height: 8),
+                          CustomTextInput(
+                            placeholder:
+                                'Write a brief bio about your experience with plants.',
+                            controller: sitterBioController,
+                            maxLines: 4,
+                            keyboardType: TextInputType.text,
+                            hasError: sitterBioError != null,
+                            errorText: sitterBioError,
                           ),
+                          SizedBox(height: screenHeight * 0.02),
+                          _buildFieldLabel('Years of Experience', true),
+                          SizedBox(height: 8),
+                          CustomTextInput(
+                            placeholder: 'Enter years of experience (e.g. 3)',
+                            maxLines: 1,
+                            controller: sitterExperienceController,
+                            keyboardType: TextInputType.number,
+                            hasError: sitterExperienceError != null,
+                            errorText: sitterExperienceError,
+                          ),
+                          SizedBox(height: screenHeight * 0.03),
                         ],
                       ),
                     ),

@@ -101,6 +101,51 @@ class ChatService {
     }
   }
 
+  /// Fetches messages for a chat with a specific user (for admin/support).
+  Future<Map<String, dynamic>> fetchMessagesByReceiver({
+    required String receiverId,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+
+    if (receiverId.isEmpty) {
+      return {
+        'success': false,
+        'message': 'Missing receiver ID to fetch messages',
+      };
+    }
+
+    final String endpoint = '$apiBaseUrl/chats/admin/$receiverId';
+
+    try {
+      final response = await _dio.get(
+        endpoint,
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Messages fetched',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch messages',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
   /// Fetches the chat list from the /chats/chat-list endpoint
   Future<Map<String, dynamic>> fetchChatList() async {
     final accessToken = _storage.accessToken;

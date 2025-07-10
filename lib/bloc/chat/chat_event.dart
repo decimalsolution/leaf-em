@@ -44,6 +44,16 @@ class LoadChatMessages extends ChatEvent {
   });
 }
 
+class LoadChatMessagesByReceiver extends ChatEvent {
+  final String senderId;
+  final String receiverId;
+
+  LoadChatMessagesByReceiver({
+    required this.senderId,
+    required this.receiverId,
+  });
+}
+
 class AddChatMessage extends ChatEvent {
   final String appointmentId;
   final Map<String, dynamic> message;

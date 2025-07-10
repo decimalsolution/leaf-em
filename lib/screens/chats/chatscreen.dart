@@ -24,16 +24,16 @@ class ChatScreen extends StatefulWidget {
   final String receiverLastName;
   final String receiverId;
   final String? receiverImage;
-  final String appointmentId;
-  final String appointmentSlotId;
+  final String? appointmentId;
+  final String? appointmentSlotId;
   const ChatScreen({
     super.key,
 
     required this.receiverFirstName,
     required this.receiverLastName,
     required this.receiverId,
-    required this.appointmentId,
-    required this.appointmentSlotId,
+    this.appointmentId,
+    this.appointmentSlotId,
     this.receiverImage,
   });
 
@@ -114,48 +114,44 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       _senderId = senderId;
     }
 
-    if (senderId == null || widget.appointmentId == null) {
+    if (senderId == null) {
       setState(() {
         _isLoadingMessages = false;
       });
       return;
     }
 
-    // Check if messages are already loaded
-    // final chatState = context.read<ChatBloc>().state;
-    // if (chatState is ChatLoaded &&
-    //     chatState.messages.containsKey(widget.appointmentId!)) {
-    //   // Messages already loaded, no need to show loading state
-    //   setState(() {
-    //     _isLoadingMessages = false;
-    //   });
-    //   return;
-    // }
-
     setState(() {
       _isLoadingMessages = true;
     });
 
-    // Load messages through ChatBloc
-    context.read<ChatBloc>().add(
-      LoadChatMessages(
-        appointmentId: widget.appointmentId,
-        appointmentSlotId: widget.appointmentSlotId,
-        senderId: senderId,
-        receiverId: widget.receiverId,
-      ),
-    );
-
-    // Don't set loading to false here - let the BlocListener handle it
-    // when messages are actually loaded
+    if (widget.appointmentId != null && widget.appointmentSlotId != null) {
+      // Load messages using appointment info
+      context.read<ChatBloc>().add(
+        LoadChatMessages(
+          appointmentId: widget.appointmentId!,
+          appointmentSlotId: widget.appointmentSlotId!,
+          senderId: senderId,
+          receiverId: widget.receiverId,
+        ),
+      );
+    } else {
+      // Load messages using receiver ID for admin/support chat
+      context.read<ChatBloc>().add(
+        LoadChatMessagesByReceiver(
+          senderId: senderId,
+          receiverId: widget.receiverId,
+        ),
+      );
+    }
   }
 
   Future<void> _fetchAppointmentStatus() async {
-    if (widget.appointmentId.isEmpty) return;
+    if (widget.appointmentId == null || widget.appointmentId!.isEmpty) return;
 
     final appointmentService = AppointmentService();
     final result = await appointmentService.fetchAppointmentStatus(
-      widget.appointmentId,
+      widget.appointmentId!,
     );
 
     if (!mounted) return;
@@ -206,15 +202,16 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     if (_editingIndex != null) {
       // Local edit only - update the existing message
       final userState = context.read<UserBloc>().state;
-      if (userState is UserLoaded && widget.appointmentId != null) {
+      if (userState is UserLoaded) {
         final messageToEdit = _messages[_editingIndex!];
 
         String oldMessage = _messages[_editingIndex!].text;
+        final messageKey = widget.appointmentId ?? widget.receiverId;
 
         // Dispatch bloc event to update the message locally
         context.read<ChatBloc>().add(
           ChatMessageUpdated(
-            appointmentId: widget.appointmentId!,
+            appointmentId: messageKey,
             messageId: messageToEdit.id,
             updatedContent: text,
           ),
@@ -224,7 +221,9 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         final socketService = SocketService();
         if (socketService.socket != null) {
           socketService.socket!.emit('updateMessage', {
+            'appointmentId': widget.appointmentId,
             'appointmentSlotId': widget.appointmentSlotId,
+            'receiverId': widget.receiverId,
             'content': oldMessage,
             'messageId': messageToEdit.id,
             'updatedContent': text,
@@ -244,7 +243,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     final formattedTime = now.format(context);
     final userState = context.read<UserBloc>().state;
 
-    if (userState is UserLoaded && widget.appointmentId != null) {
+    if (userState is UserLoaded) {
       final messageId =
           ObjectId().hexString; // Generate ObjectId for new message
       final newMessage = {
@@ -259,22 +258,23 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         'isDeleted': false,
       };
 
+      final messageKey = widget.appointmentId ?? widget.receiverId;
+
       // Add to global messages
       context.read<ChatBloc>().add(
-        AddChatMessage(
-          appointmentId: widget.appointmentId!,
-          message: newMessage,
-        ),
+        AddChatMessage(appointmentId: messageKey, message: newMessage),
       );
 
-      // Update global chat list with new message
-      context.read<ChatBloc>().add(
-        UpdateLastMessage(
-          appointmentId: widget.appointmentId!,
-          lastMessage: text,
-          timestamp: DateTime.now(),
-        ),
-      );
+      // Update global chat list with new message only for appointment-based chats
+      if (widget.appointmentId != null) {
+        context.read<ChatBloc>().add(
+          UpdateLastMessage(
+            appointmentId: widget.appointmentId!,
+            lastMessage: text,
+            timestamp: DateTime.now(),
+          ),
+        );
+      }
 
       // Emit socket event for new message
       final socketService = SocketService();
@@ -360,17 +360,21 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               final socketService = SocketService();
               if (socketService.socket != null) {
                 socketService.socket!.emit('deleteMessage', {
+                  'appointmentId': widget.appointmentId,
                   'appointmentSlotId': widget.appointmentSlotId,
+                  'receiverId': widget.receiverId,
                   'messageId': messageToDelete.id,
                   'content': messageToDelete.text,
                   'createdAt': messageToDelete.createdAt.toIso8601String(),
                 });
               }
 
+              final messageKey = widget.appointmentId ?? widget.receiverId;
+
               // Update local state: mark the message as deleted instead of removing
               context.read<ChatBloc>().add(
                 ChatMessageDeleted(
-                  appointmentId: widget.appointmentId,
+                  appointmentId: messageKey,
                   messageId: messageToDelete.id,
                 ),
               );
@@ -434,7 +438,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
   }
 
   void _navigateToAppointmentDetails() {
-    if (widget.appointmentId.isEmpty) return;
+    if (widget.appointmentId == null || widget.appointmentId!.isEmpty) return;
 
     final userState = context.read<UserBloc>().state;
     String? role;
@@ -447,7 +451,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         MaterialPageRoute(
           builder:
               (_) => SitterAppointmentOverview(
-                appointmentId: widget.appointmentId,
+                appointmentId: widget.appointmentId!,
                 userType: 'sitter',
               ),
         ),
@@ -456,7 +460,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       Navigator.of(context).push(
         MaterialPageRoute(
           builder:
-              (_) => AppointmentOverview(appointmentId: widget.appointmentId),
+              (_) => AppointmentOverview(appointmentId: widget.appointmentId!),
         ),
       );
     }
@@ -1291,34 +1295,37 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         opacity: _fadeAnimation,
         child: BlocListener<ChatBloc, ChatState>(
           listener: (context, state) {
-            if (state is ChatLoaded && widget.appointmentId != null) {
-              final rawMessages = state.messages[widget.appointmentId!] ?? [];
-              // Convert to ChatMessage
-              final converted =
-                  rawMessages
-                      .map(
-                        (m) => ChatMessage.fromJson(
-                          m,
-                          currentUserId: _senderId ?? '',
-                        ),
-                      )
-                      .toList();
-              if (converted != _messages) {
-                setState(() {
-                  _messages = converted;
-                  // Set loading to false when messages are actually loaded
-                  _isLoadingMessages = false;
-                });
-                // Auto-scroll to bottom when new message arrives
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (_scrollController.hasClients) {
-                    _scrollController.animateTo(
-                      _scrollController.position.maxScrollExtent,
-                      duration: Duration(milliseconds: 300),
-                      curve: Curves.easeOut,
-                    );
-                  }
-                });
+            if (state is ChatLoaded) {
+              final messageKey = widget.appointmentId ?? widget.receiverId;
+              if (state.messages.containsKey(messageKey)) {
+                final rawMessages = state.messages[messageKey] ?? [];
+                // Convert to ChatMessage
+                final converted =
+                    rawMessages
+                        .map(
+                          (m) => ChatMessage.fromJson(
+                            m,
+                            currentUserId: _senderId ?? '',
+                          ),
+                        )
+                        .toList();
+                if (converted != _messages) {
+                  setState(() {
+                    _messages = converted;
+                    // Set loading to false when messages are actually loaded
+                    _isLoadingMessages = false;
+                  });
+                  // Auto-scroll to bottom when new message arrives
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    if (_scrollController.hasClients) {
+                      _scrollController.animateTo(
+                        _scrollController.position.maxScrollExtent,
+                        duration: Duration(milliseconds: 300),
+                        curve: Curves.easeOut,
+                      );
+                    }
+                  });
+                }
               }
             }
           },
@@ -1327,9 +1334,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               Expanded(
                 child: BlocBuilder<ChatBloc, ChatState>(
                   builder: (context, state) {
-                    if (state is ChatLoaded && widget.appointmentId != null) {
-                      final messages =
-                          state.messages[widget.appointmentId!] ?? [];
+                    if (state is ChatLoaded) {
+                      final messageKey =
+                          widget.appointmentId ?? widget.receiverId;
+                      final messages = state.messages[messageKey] ?? [];
 
                       if (_isLoadingMessages) {
                         return Container(

@@ -1497,21 +1497,13 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
                                   height: size.height * 0.055,
                                   child: ElevatedButton(
                                     onPressed: () {
-                                      Navigator.of(context).popUntil((route) {
-                                        return route.settings.name == null &&
-                                            route is MaterialPageRoute &&
-                                            (route.settings
-                                                    is MaterialPageRoute &&
-                                                (route as MaterialPageRoute)
-                                                        .builder(context)
-                                                    is Bookappointment);
-                                      });
-                                      Navigator.of(context).push(
+                                      Navigator.of(context).pushAndRemoveUntil(
                                         MaterialPageRoute(
                                           builder:
                                               (context) =>
                                                   const RequestedAppointment(),
                                         ),
+                                        (route) => false,
                                       );
                                     },
                                     style: ElevatedButton.styleFrom(

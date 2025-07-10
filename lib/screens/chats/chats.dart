@@ -247,8 +247,16 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                             receiverLastName: user.lastName ?? '',
                             receiverId: user.id ?? '',
                             receiverImage: user.profileImageId?.link ?? '',
-                            appointmentId: chat['appointmentId'],
-                            appointmentSlotId: chat['appointmentSlotId'],
+                            appointmentId:
+                                chat['appointmentId'] != null &&
+                                        chat['appointmentId'] != ''
+                                    ? chat['appointmentId']
+                                    : null,
+                            appointmentSlotId:
+                                chat['appointmentSlotId'] != null &&
+                                        chat['appointmentSlotId'] != ''
+                                    ? chat['appointmentSlotId']
+                                    : null,
                           ),
                     ),
                   );
@@ -402,30 +410,32 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                           ],
                         ),
                         const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Text(
-                              'Appointment ${chat['appointmentId'].toString().substring(0, 8)}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey[600],
-                                fontFamily: 'Outfit',
-                                fontWeight: FontWeight.w500,
+                        if (chat['appointmentId'] != null &&
+                            chat['appointmentId'] != '')
+                          Row(
+                            children: [
+                              Text(
+                                'Appointment ${chat['appointmentId'].toString().substring(0, 8)}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.grey[600],
+                                  fontFamily: 'Outfit',
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '•',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Colors.grey[400],
-                                fontFamily: 'Outfit',
+                              const SizedBox(width: 6),
+                              Text(
+                                '•',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey[400],
+                                  fontFamily: 'Outfit',
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 6),
-                            _buildStatusBadge(appointmentStatus),
-                          ],
-                        ),
+                              const SizedBox(width: 6),
+                              _buildStatusBadge(appointmentStatus),
+                            ],
+                          ),
                         const SizedBox(height: 4),
                         Row(
                           children: [

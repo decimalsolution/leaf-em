@@ -27,6 +27,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     // Archive / Unarchive
     on<ArchiveChat>(_onArchiveChat);
     on<UnarchiveChat>(_onUnarchiveChat);
+    on<LoadChatMessagesByReceiver>(_onLoadChatMessagesByReceiver);
   }
 
   void _onInitializeGlobalSocketListener(
@@ -46,12 +47,15 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       // Listen for message deletion events
       _socketService.socket!.on('messageDeleted', (data) {
         try {
-          final appointmentId = data['appointmentId'] ?? '';
+          final appointmentId = data['appointmentId'];
           final messageId = data['messageId'] ?? data['_id'] ?? '';
-          if (appointmentId.isNotEmpty && messageId.isNotEmpty) {
+          final senderId = data['senderId'];
+          final messageKey = appointmentId ?? senderId;
+
+          if (messageKey != null && messageId.isNotEmpty) {
             add(
               ChatMessageDeleted(
-                appointmentId: appointmentId,
+                appointmentId: messageKey,
                 messageId: messageId,
               ),
             );
@@ -65,14 +69,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       _socketService.socket!.on('messageUpdated', (data) {
         print(data);
         try {
-          final appointmentId = data['appointmentId'] ?? '';
+          final appointmentId = data['appointmentId'];
           final messageId = data['messageId'] ?? data['_id'] ?? '';
           final updatedContent =
               data['updatedContent'] ?? data['message'] ?? '';
-          if (appointmentId.isNotEmpty && messageId.isNotEmpty) {
+          final senderId = data['senderId'];
+          final messageKey = appointmentId ?? senderId;
+
+          if (messageKey != null && messageId.isNotEmpty) {
             add(
               ChatMessageUpdated(
-                appointmentId: appointmentId,
+                appointmentId: messageKey,
                 messageId: messageId,
                 updatedContent: updatedContent,
               ),
@@ -101,7 +108,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     final senderId = data['senderId'];
 
     // Check if this message is for the current user
-    if (receiverId == _currentUserId && appointmentId != null) {
+    if (receiverId == _currentUserId) {
       // Format the timestamp
       String formattedTime = '';
       if (timestamp != null) {
@@ -118,10 +125,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         formattedTime = DateTime.now().toString();
       }
 
+      final messageKey = appointmentId ?? senderId;
+      if (messageKey == null) return;
+
+      final senderName =
+          appointmentId != null
+              ? _getSenderNameFromChatList(appointmentId, senderId)
+              : 'Support';
+
       // Create message object
       final newMessage = {
         'id': data['id'] ?? '', // Include message ID from socket data
-        'sender': _getSenderNameFromChatList(appointmentId, senderId),
+        'sender': senderName,
         'text': message,
         'time': formattedTime,
         'isMe': false,
@@ -132,27 +147,29 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       };
 
       // Add chat message to messages map
-      add(AddChatMessage(appointmentId: appointmentId, message: newMessage));
+      add(AddChatMessage(appointmentId: messageKey, message: newMessage));
 
-      final bool chatExists =
-          state is ChatLoaded &&
-          (state as ChatLoaded).chatList.any(
-            (c) => c['appointmentId'] == appointmentId,
+      if (appointmentId != null) {
+        final bool chatExists =
+            state is ChatLoaded &&
+            (state as ChatLoaded).chatList.any(
+              (c) => c['appointmentId'] == appointmentId,
+            );
+
+        // If chat already exists in chat list, update unread counter & last message
+        if (chatExists) {
+          add(
+            AddNewMessage(
+              appointmentId: appointmentId,
+              message: message,
+              senderId: senderId,
+              timestamp: DateTime.now(),
+            ),
           );
-
-      // If chat already exists in chat list, update unread counter & last message
-      if (chatExists) {
-        add(
-          AddNewMessage(
-            appointmentId: appointmentId,
-            message: message,
-            senderId: senderId,
-            timestamp: DateTime.now(),
-          ),
-        );
-      } else {
-        // Chat not present: refresh chat list to pull latest data which includes unread counts
-        add(RefreshChatList());
+        } else {
+          // Chat not present: refresh chat list to pull latest data which includes unread counts
+          add(RefreshChatList());
+        }
       }
     }
   }
@@ -231,6 +248,63 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       updatedMessages[event.appointmentId] = messages;
 
       emit(currentState.copyWith(messages: updatedMessages));
+    }
+  }
+
+  Future<void> _onLoadChatMessagesByReceiver(
+    LoadChatMessagesByReceiver event,
+    Emitter<ChatState> emit,
+  ) async {
+    final currentState =
+        state is ChatLoaded ? state as ChatLoaded : ChatLoaded(chatList: []);
+
+    // Use receiverId as the key for storing messages.
+    final messageKey = event.receiverId;
+
+    // Check if messages are already loaded.
+    if (currentState.messages.containsKey(messageKey)) {
+      return;
+    }
+
+    final result = await _chatService.fetchMessagesByReceiver(
+      receiverId: event.receiverId,
+    );
+
+    if (result['success'] == true && result['data'] is List) {
+      print(result['data']);
+      final List<Map<String, dynamic>> messages = [];
+      for (final msg in result['data']) {
+        final bool isDeleted = (msg['deleted_at'] != null);
+        final String messageContent =
+            isDeleted ? 'This message was deleted' : (msg['message'] ?? '');
+
+        messages.add({
+          'id': msg['id'] ?? msg['_id'] ?? '',
+          'sender':
+              msg['sender_id'] == event.senderId
+                  ? 'Me'
+                  : 'Support', // Or fetch sender name
+          'text': messageContent,
+          'message': messageContent,
+          'time':
+              msg['created_at'] != null ? _formatTime(msg['created_at']) : '',
+          'isMe': msg['sender_id'] == event.senderId,
+          'sender_id': msg['sender_id'],
+          'receiver_id': msg['receiver_id'],
+          'created_at': msg['created_at'],
+          'isDeleted': isDeleted,
+        });
+      }
+
+      final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+        currentState.messages,
+      );
+      updatedMessages[messageKey] = messages;
+
+      emit(currentState.copyWith(messages: updatedMessages));
+    } else {
+      // Optionally emit an error state
+      // emit(ChatError("Failed to load messages"));
     }
   }
 

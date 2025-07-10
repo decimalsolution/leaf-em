@@ -6,125 +6,9 @@ import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/grouped_recurring_card.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
-
-class AppointmentTabConfig {
-  final String tabName;
-  final String userType;
-  final String appointmentSlotStatus;
-  final String? appointmentApprovalStatus;
-  final String? statusText;
-  final Color? statusColor;
-  final Color? statusBackgroundColor;
-  final Color? statusBorderColor;
-  final String primaryButtonText;
-  final String? secondaryButtonText;
-  final bool showChatButton;
-  final bool showMoreMenu;
-  final bool isPrimaryButtonEnabled;
-  final double primaryButtonFontSize;
-  final double secondaryButtonFontSize;
-  final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
-  final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
-  final Widget Function(
-    String appointmentId,
-    int index,
-    List<CustomPopupMenuController> controllers,
-    Map<String, dynamic> appointment,
-  )?
-  moreMenuBuilder;
-  final EmptyStateConfig emptyStateConfig;
-
-  AppointmentTabConfig({
-    required this.tabName,
-    required this.userType,
-    required this.appointmentSlotStatus,
-    this.appointmentApprovalStatus,
-    this.statusText,
-    this.statusColor,
-    this.statusBackgroundColor,
-    this.statusBorderColor,
-    required this.primaryButtonText,
-    this.secondaryButtonText,
-    this.showChatButton = true,
-    this.showMoreMenu = false,
-    this.isPrimaryButtonEnabled = true,
-    this.primaryButtonFontSize = 14,
-    this.secondaryButtonFontSize = 14,
-    required this.onPrimaryButtonPressed,
-    this.onSecondaryButtonPressed,
-    this.moreMenuBuilder,
-    required this.emptyStateConfig,
-  });
-}
-
-class AppointmentListConfig {
-  final String title;
-  final String userType;
-  final String appointmentSlotStatus;
-  final String? appointmentApprovalStatus;
-  final String primaryButtonText;
-  final String? secondaryButtonText;
-  final bool showChatButton;
-  final bool showMoreMenu;
-  final double primaryButtonFontSize;
-  final double secondaryButtonFontSize;
-  final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
-  final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
-  final Widget Function(
-    String appointmentId,
-    int index,
-    List<CustomPopupMenuController> controllers,
-    Map<String, dynamic> appointment,
-  )?
-  moreMenuBuilder;
-  final EmptyStateConfig emptyStateConfig;
-  // Tab support
-  final List<AppointmentTabConfig>? tabs;
-  final bool showTabs;
-
-  AppointmentListConfig({
-    required this.title,
-    required this.userType,
-    required this.appointmentSlotStatus,
-    this.appointmentApprovalStatus,
-    required this.primaryButtonText,
-    this.secondaryButtonText,
-    this.showChatButton = true,
-    this.showMoreMenu = false,
-    this.primaryButtonFontSize = 14,
-    this.secondaryButtonFontSize = 14,
-    required this.onPrimaryButtonPressed,
-    this.onSecondaryButtonPressed,
-    this.moreMenuBuilder,
-    required this.emptyStateConfig,
-    this.tabs,
-    this.showTabs = false,
-  });
-}
-
-class EmptyStateConfig {
-  final String title;
-  final String subtitle;
-  final String imageAsset;
-  final String buttonText;
-  final String buttonIconAsset;
-  final VoidCallback onButtonPressed;
-  final String infoText;
-  final IconData infoIcon;
-  final bool isSitterEmptyState;
-
-  EmptyStateConfig({
-    required this.title,
-    required this.subtitle,
-    required this.imageAsset,
-    required this.buttonText,
-    required this.buttonIconAsset,
-    required this.onButtonPressed,
-    required this.infoText,
-    required this.infoIcon,
-    this.isSitterEmptyState = false,
-  });
-}
+import 'appointment_list_models.dart';
+export 'appointment_list_models.dart';
+import 'appointment_list_header.dart';
 
 class AppointmentListScreen extends StatefulWidget {
   final AppointmentListConfig config;
@@ -163,6 +47,13 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
   late AnimationController _buttonAnimationController;
   late Animation<double> _buttonAnimation;
+
+  // Helper to safely call setState only when widget is still mounted
+  void _safeSetState(VoidCallback fn) {
+    if (mounted) {
+      setState(fn);
+    }
+  }
 
   // Search and filter state
   final TextEditingController _searchController = TextEditingController();
@@ -442,11 +333,18 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     }
   }
 
-  Future<void> _fetchAppointments() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
+  Future<void> _fetchAppointments({bool showFullLoader = true}) async {
+    if (showFullLoader) {
+      _safeSetState(() {
+        isLoading = true;
+        errorMessage = null;
+      });
+    } else {
+      // If we're refreshing, keep the existing list visible and just clear errors
+      _safeSetState(() {
+        errorMessage = null;
+      });
+    }
 
     final result = await AppointmentService().fetchAppointments(
       userType: widget.config.userType,
@@ -456,7 +354,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
-      setState(() {
+      _safeSetState(() {
         appointments =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
         // Create individual controllers for each appointment
@@ -469,7 +367,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       });
       _applyFiltersAndSort();
     } else {
-      setState(() {
+      _safeSetState(() {
         errorMessage = result['message'] ?? 'Failed to fetch appointments';
         isLoading = false;
         hasAppointments = false;
@@ -477,24 +375,34 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     }
   }
 
-  Future<void> _fetchAllTabAppointments() async {
+  Future<void> _fetchAllTabAppointments({bool showFullLoader = true}) async {
     if (widget.config.tabs == null) return;
 
     for (int i = 0; i < widget.config.tabs!.length; i++) {
-      await _fetchTabAppointments(i);
+      await _fetchTabAppointments(i, showFullLoader: showFullLoader);
     }
   }
 
-  Future<void> _fetchTabAppointments(int tabIndex) async {
+  Future<void> _fetchTabAppointments(
+    int tabIndex, {
+    bool showFullLoader = true,
+  }) async {
     if (widget.config.tabs == null || tabIndex >= widget.config.tabs!.length)
       return;
 
     final tabConfig = widget.config.tabs![tabIndex];
 
-    setState(() {
-      _isLoadingTabs[tabIndex] = true;
-      _errorMessageTabs[tabIndex] = null;
-    });
+    if (showFullLoader) {
+      _safeSetState(() {
+        _isLoadingTabs[tabIndex] = true;
+        _errorMessageTabs[tabIndex] = null;
+      });
+    } else {
+      // Keep list visible when refreshing
+      _safeSetState(() {
+        _errorMessageTabs[tabIndex] = null;
+      });
+    }
 
     final result = await AppointmentService().fetchAppointments(
       userType: tabConfig.userType,
@@ -504,7 +412,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
     if (result['success'] == true && result['data'] != null) {
       final List<dynamic> data = result['data'];
-      setState(() {
+      _safeSetState(() {
         _appointmentsTabs[tabIndex] =
             data.map((json) => Map<String, dynamic>.from(json)).toList();
         // Create individual controllers for each appointment in this tab
@@ -518,7 +426,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       });
       _applyFiltersAndSort();
     } else {
-      setState(() {
+      _safeSetState(() {
         _errorMessageTabs[tabIndex] =
             result['message'] ?? 'Failed to fetch appointments';
         _isLoadingTabs[tabIndex] = false;
@@ -542,83 +450,166 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       );
       final groupEntries = groupedAppointments.entries.toList();
 
-      return ListView.builder(
-        padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.03,
-          vertical: screenHeight * 0.01,
+      return RefreshIndicator(
+        onRefresh: refreshAppointments,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.03,
+            vertical: screenHeight * 0.01,
+          ),
+          itemCount: groupEntries.length,
+          itemBuilder: (context, index) {
+            final entry = groupEntries[index];
+            final appointmentGroup = entry.value;
+
+            // Check if this is a recurring group (more than 1 appointment)
+            final isRecurringGroup =
+                appointmentGroup.length > 1 &&
+                appointmentGroup.first['is_recurring'] == true;
+
+            if (isRecurringGroup) {
+              // Use the first appointment for status calculation
+              final primaryAppointment = appointmentGroup.first;
+              final statusData = _calculateAppointmentStatus(
+                primaryAppointment,
+                tabConfig,
+              );
+
+              return GroupedRecurringCard(
+                appointments: appointmentGroup,
+                statusText: statusData['statusText'],
+                statusColor: statusData['statusColor'],
+                statusBackgroundColor: statusData['statusBackgroundColor'],
+                statusBorderColor: statusData['statusBorderColor'],
+                primaryButtonText:
+                    tabConfig?.primaryButtonText ??
+                    widget.config.primaryButtonText,
+                secondaryButtonText:
+                    tabConfig?.secondaryButtonText ??
+                    widget.config.secondaryButtonText,
+                showChatButton:
+                    tabConfig?.showChatButton ?? widget.config.showChatButton,
+                showMoreMenu:
+                    tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
+                showPrimaryButton: true,
+                isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+                moreMenuWidget:
+                    tabConfig?.moreMenuBuilder?.call(
+                      primaryAppointment['_id'],
+                      index,
+                      controllers,
+                      primaryAppointment,
+                    ) ??
+                    widget.config.moreMenuBuilder?.call(
+                      primaryAppointment['_id'],
+                      index,
+                      controllers,
+                      primaryAppointment,
+                    ),
+                popupController:
+                    ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
+                            index < controllers.length)
+                        ? controllers[index]
+                        : null,
+                buttonAnimationController: _buttonAnimationController,
+                buttonAnimation: _buttonAnimation,
+                onPrimaryButtonPressed:
+                    () => (tabConfig?.onPrimaryButtonPressed ??
+                        widget.config.onPrimaryButtonPressed)(
+                      primaryAppointment,
+                    ),
+                onSecondaryButtonPressed:
+                    (tabConfig?.onSecondaryButtonPressed ??
+                                widget.config.onSecondaryButtonPressed) !=
+                            null
+                        ? () => (tabConfig?.onSecondaryButtonPressed ??
+                            widget.config.onSecondaryButtonPressed)!(
+                          primaryAppointment,
+                        )
+                        : null,
+              );
+            } else {
+              // Single appointment - use regular card
+              final appointment = appointmentGroup.first;
+              final statusData = _calculateAppointmentStatus(
+                appointment,
+                tabConfig,
+              );
+
+              return AppointmentCardWidget(
+                appointment: appointment,
+                statusText: statusData['statusText'],
+                statusColor: statusData['statusColor'],
+                statusBackgroundColor: statusData['statusBackgroundColor'],
+                statusBorderColor: statusData['statusBorderColor'],
+                primaryButtonText:
+                    tabConfig?.primaryButtonText ??
+                    widget.config.primaryButtonText,
+                secondaryButtonText:
+                    tabConfig?.secondaryButtonText ??
+                    widget.config.secondaryButtonText,
+                showChatButton:
+                    tabConfig?.showChatButton ?? widget.config.showChatButton,
+                showMoreMenu:
+                    tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
+                isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+                primaryButtonFontSize:
+                    tabConfig?.primaryButtonFontSize ??
+                    widget.config.primaryButtonFontSize,
+                secondaryButtonFontSize:
+                    tabConfig?.secondaryButtonFontSize ??
+                    widget.config.secondaryButtonFontSize,
+                moreMenuWidget:
+                    tabConfig?.moreMenuBuilder?.call(
+                      appointment['_id'],
+                      index,
+                      controllers,
+                      appointment,
+                    ) ??
+                    widget.config.moreMenuBuilder?.call(
+                      appointment['_id'],
+                      index,
+                      controllers,
+                      appointment,
+                    ),
+                popupController:
+                    ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
+                            index < controllers.length)
+                        ? controllers[index]
+                        : null,
+                buttonAnimationController: _buttonAnimationController,
+                buttonAnimation: _buttonAnimation,
+                onPrimaryButtonPressed:
+                    () => (tabConfig?.onPrimaryButtonPressed ??
+                        widget.config.onPrimaryButtonPressed)(appointment),
+                onSecondaryButtonPressed:
+                    (tabConfig?.onSecondaryButtonPressed ??
+                                widget.config.onSecondaryButtonPressed) !=
+                            null
+                        ? () => (tabConfig?.onSecondaryButtonPressed ??
+                            widget.config.onSecondaryButtonPressed)!(
+                          appointment,
+                        )
+                        : null,
+              );
+            }
+          },
         ),
-        itemCount: groupEntries.length,
-        itemBuilder: (context, index) {
-          final entry = groupEntries[index];
-          final appointmentGroup = entry.value;
-
-          // Check if this is a recurring group (more than 1 appointment)
-          final isRecurringGroup =
-              appointmentGroup.length > 1 &&
-              appointmentGroup.first['is_recurring'] == true;
-
-          if (isRecurringGroup) {
-            // Use the first appointment for status calculation
-            final primaryAppointment = appointmentGroup.first;
-            final statusData = _calculateAppointmentStatus(
-              primaryAppointment,
-              tabConfig,
-            );
-
-            return GroupedRecurringCard(
-              appointments: appointmentGroup,
-              statusText: statusData['statusText'],
-              statusColor: statusData['statusColor'],
-              statusBackgroundColor: statusData['statusBackgroundColor'],
-              statusBorderColor: statusData['statusBorderColor'],
-              primaryButtonText:
-                  tabConfig?.primaryButtonText ??
-                  widget.config.primaryButtonText,
-              secondaryButtonText:
-                  tabConfig?.secondaryButtonText ??
-                  widget.config.secondaryButtonText,
-              showChatButton:
-                  tabConfig?.showChatButton ?? widget.config.showChatButton,
-              showMoreMenu:
-                  tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
-              showPrimaryButton: true,
-              isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-              moreMenuWidget:
-                  tabConfig?.moreMenuBuilder?.call(
-                    primaryAppointment['_id'],
-                    index,
-                    controllers,
-                    primaryAppointment,
-                  ) ??
-                  widget.config.moreMenuBuilder?.call(
-                    primaryAppointment['_id'],
-                    index,
-                    controllers,
-                    primaryAppointment,
-                  ),
-              popupController:
-                  ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
-                          index < controllers.length)
-                      ? controllers[index]
-                      : null,
-              buttonAnimationController: _buttonAnimationController,
-              buttonAnimation: _buttonAnimation,
-              onPrimaryButtonPressed:
-                  () => (tabConfig?.onPrimaryButtonPressed ??
-                      widget.config.onPrimaryButtonPressed)(primaryAppointment),
-              onSecondaryButtonPressed:
-                  (tabConfig?.onSecondaryButtonPressed ??
-                              widget.config.onSecondaryButtonPressed) !=
-                          null
-                      ? () => (tabConfig?.onSecondaryButtonPressed ??
-                          widget.config.onSecondaryButtonPressed)!(
-                        primaryAppointment,
-                      )
-                      : null,
-            );
-          } else {
-            // Single appointment - use regular card
-            final appointment = appointmentGroup.first;
+      );
+    } else {
+      // Regular list view without grouping
+      return RefreshIndicator(
+        onRefresh: refreshAppointments,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.03,
+            vertical: screenHeight * 0.01,
+          ),
+          itemCount: displayAppointments.length,
+          itemBuilder: (context, index) {
+            final appointment = displayAppointments[index];
             final statusData = _calculateAppointmentStatus(
               appointment,
               tabConfig,
@@ -641,12 +632,6 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
               showMoreMenu:
                   tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
               isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-              primaryButtonFontSize:
-                  tabConfig?.primaryButtonFontSize ??
-                  widget.config.primaryButtonFontSize,
-              secondaryButtonFontSize:
-                  tabConfig?.secondaryButtonFontSize ??
-                  widget.config.secondaryButtonFontSize,
               moreMenuWidget:
                   tabConfig?.moreMenuBuilder?.call(
                     appointment['_id'],
@@ -678,71 +663,8 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
                           widget.config.onSecondaryButtonPressed)!(appointment)
                       : null,
             );
-          }
-        },
-      );
-    } else {
-      // Regular list view without grouping
-      return ListView.builder(
-        padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.03,
-          vertical: screenHeight * 0.01,
+          },
         ),
-        itemCount: displayAppointments.length,
-        itemBuilder: (context, index) {
-          final appointment = displayAppointments[index];
-          final statusData = _calculateAppointmentStatus(
-            appointment,
-            tabConfig,
-          );
-
-          return AppointmentCardWidget(
-            appointment: appointment,
-            statusText: statusData['statusText'],
-            statusColor: statusData['statusColor'],
-            statusBackgroundColor: statusData['statusBackgroundColor'],
-            statusBorderColor: statusData['statusBorderColor'],
-            primaryButtonText:
-                tabConfig?.primaryButtonText ?? widget.config.primaryButtonText,
-            secondaryButtonText:
-                tabConfig?.secondaryButtonText ??
-                widget.config.secondaryButtonText,
-            showChatButton:
-                tabConfig?.showChatButton ?? widget.config.showChatButton,
-            showMoreMenu: tabConfig?.showMoreMenu ?? widget.config.showMoreMenu,
-            isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-            moreMenuWidget:
-                tabConfig?.moreMenuBuilder?.call(
-                  appointment['_id'],
-                  index,
-                  controllers,
-                  appointment,
-                ) ??
-                widget.config.moreMenuBuilder?.call(
-                  appointment['_id'],
-                  index,
-                  controllers,
-                  appointment,
-                ),
-            popupController:
-                ((tabConfig?.showMoreMenu ?? widget.config.showMoreMenu) &&
-                        index < controllers.length)
-                    ? controllers[index]
-                    : null,
-            buttonAnimationController: _buttonAnimationController,
-            buttonAnimation: _buttonAnimation,
-            onPrimaryButtonPressed:
-                () => (tabConfig?.onPrimaryButtonPressed ??
-                    widget.config.onPrimaryButtonPressed)(appointment),
-            onSecondaryButtonPressed:
-                (tabConfig?.onSecondaryButtonPressed ??
-                            widget.config.onSecondaryButtonPressed) !=
-                        null
-                    ? () => (tabConfig?.onSecondaryButtonPressed ??
-                        widget.config.onSecondaryButtonPressed)!(appointment)
-                    : null,
-          );
-        },
       );
     }
   }
@@ -844,29 +766,43 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
   Widget _buildEmptyState({EmptyStateConfig? customConfig}) {
     final config = customConfig ?? widget.config.emptyStateConfig;
-    if (config.isSitterEmptyState) {
-      return EmptyStateSitter(
-        title: config.title,
-        subtitle: config.subtitle,
-        imageAsset: config.imageAsset,
-        buttonText: config.buttonText,
-        buttonIconAsset: config.buttonIconAsset,
-        onButtonPressed: config.onButtonPressed,
-        infoText: config.infoText,
-        infoIcon: config.infoIcon,
-      );
-    } else {
-      return EmptyState(
-        title: config.title,
-        subtitle: config.subtitle,
-        imageAsset: config.imageAsset,
-        buttonText: config.buttonText,
-        buttonIconAsset: config.buttonIconAsset,
-        onButtonPressed: config.onButtonPressed,
-        infoText: config.infoText,
-        infoIcon: config.infoIcon,
-      );
-    }
+
+    // Build the core empty state widget
+    final Widget emptyWidget =
+        config.isSitterEmptyState
+            ? EmptyStateSitter(
+              title: config.title,
+              subtitle: config.subtitle,
+              imageAsset: config.imageAsset,
+              buttonText: config.buttonText,
+              buttonIconAsset: config.buttonIconAsset,
+              onButtonPressed: config.onButtonPressed,
+              infoText: config.infoText,
+              infoIcon: config.infoIcon,
+            )
+            : EmptyState(
+              title: config.title,
+              subtitle: config.subtitle,
+              imageAsset: config.imageAsset,
+              buttonText: config.buttonText,
+              buttonIconAsset: config.buttonIconAsset,
+              onButtonPressed: config.onButtonPressed,
+              infoText: config.infoText,
+              infoIcon: config.infoIcon,
+            );
+
+    // Wrap with RefreshIndicator so user can pull-to-refresh even on empty list
+    return RefreshIndicator(
+      onRefresh: refreshAppointments,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          SizedBox(height: 60), // give some top space before widget
+          emptyWidget,
+          SizedBox(height: 60), // extra space bottom to allow pull beyond
+        ],
+      ),
+    );
   }
 
   Widget _buildAppointmentList({
@@ -887,291 +823,44 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Modern Search and Filter Header
-        Container(
-          margin: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.03,
-            vertical: screenHeight * 0.01,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.darkGreen.withOpacity(0.08),
-                blurRadius: 20,
-                offset: Offset(0, 4),
-                spreadRadius: 0,
-              ),
-            ],
-          ),
-          child: Column(
-            children: [
-              // Main header with search and quick actions
-              Container(
-                padding: EdgeInsets.all(20),
-                child: Column(
-                  children: [
-                    // Top row with count and search
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.darkGreen.withOpacity(
-                                        0.1,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      '$appointmentCount',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontFamily: 'Outfit-Bold',
-                                        color: AppColors.darkGreen,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'appointment${appointmentCount != 1 ? 's' : ''}',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 4),
-                              if (appointmentCount > 0)
-                                Row(
-                                  children: [
-                                    Icon(
-                                      _searchQuery.isNotEmpty
-                                          ? Icons.filter_alt
-                                          : Icons.list_alt,
-                                      size: 14,
-                                      color: Colors.grey[600],
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      _searchQuery.isNotEmpty
-                                          ? 'Filtered results'
-                                          : 'All appointments',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontFamily: 'Outfit-Regular',
-                                        color: Colors.grey[600],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                            ],
-                          ),
-                        ),
-                        // Quick action buttons
-                        Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey[50],
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              // Search toggle
-                              _buildQuickActionButton(
-                                icon: Icons.search_rounded,
-                                isActive: _showSearchBar,
-                                onPressed: () {
-                                  setState(() {
-                                    _showSearchBar = !_showSearchBar;
-                                    if (!_showSearchBar) {
-                                      _searchController.clear();
-                                      _performSearch('');
-                                    }
-                                  });
-                                },
-                              ),
-                              // Advanced filters toggle
-                              _buildQuickActionButton(
-                                icon: Icons.tune_rounded,
-                                isActive: _showAdvancedFilters,
-                                onPressed: () {
-                                  setState(() {
-                                    _showAdvancedFilters =
-                                        !_showAdvancedFilters;
-                                  });
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    // Search bar (conditionally shown with animation)
-                    AnimatedContainer(
-                      duration: Duration(milliseconds: 300),
-                      curve: Curves.easeInOut,
-                      height: _showSearchBar ? 64 : 0,
-                      child:
-                          _showSearchBar
-                              ? Container(
-                                margin: EdgeInsets.only(top: 16),
-                                height: 52,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[50],
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color:
-                                        _searchQuery.isNotEmpty
-                                            ? AppColors.darkGreen.withOpacity(
-                                              0.3,
-                                            )
-                                            : Colors.grey[300]!,
-                                  ),
-                                ),
-                                child: Center(
-                                  child: TextField(
-                                    controller: _searchController,
-                                    onChanged: _performSearch,
-                                    textAlignVertical: TextAlignVertical.center,
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Regular',
-                                      fontSize: 15,
-                                    ),
-                                    decoration: InputDecoration(
-                                      hintText:
-                                          widget.config.userType ==
-                                                  'plant_parent'
-                                              ? 'Search # or sitter name'
-                                              : 'Search # or parent name',
-                                      hintStyle: TextStyle(
-                                        fontFamily: 'Outfit-Regular',
-                                        color: Colors.grey[500],
-                                        fontSize: 15,
-                                      ),
-                                      prefixIcon: Icon(
-                                        Icons.search_rounded,
-                                        color: AppColors.darkGreen.withOpacity(
-                                          0.7,
-                                        ),
-                                        size: 22,
-                                      ),
-                                      suffixIcon:
-                                          _searchQuery.isNotEmpty
-                                              ? IconButton(
-                                                icon: Icon(
-                                                  Icons.clear_rounded,
-                                                  size: 22,
-                                                  color: Colors.grey[600],
-                                                ),
-                                                onPressed: () {
-                                                  _searchController.clear();
-                                                  _performSearch('');
-                                                },
-                                              )
-                                              : null,
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.zero,
-                                      isDense: true,
-                                    ),
-                                  ),
-                                ),
-                              )
-                              : SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ),
-              // Advanced filters (collapsible)
-              AnimatedContainer(
-                duration: Duration(milliseconds: 400),
-                curve: Curves.easeInOut,
-                height: _showAdvancedFilters ? null : 0,
-                child:
-                    _showAdvancedFilters
-                        ? Container(
-                          decoration: BoxDecoration(
-                            color: Colors.grey[50],
-                            borderRadius: BorderRadius.only(
-                              bottomLeft: Radius.circular(16),
-                              bottomRight: Radius.circular(16),
-                            ),
-                          ),
-                          padding: EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Section title
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.tune_rounded,
-                                    size: 18,
-                                    color: AppColors.darkGreen,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Advanced Filters',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      fontFamily: 'Outfit-Bold',
-                                      color: AppColors.darkGreen,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              SizedBox(height: 16),
-                              // Filter options - vertical layout to prevent overflow
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Sort options
-                                  _buildSortChipSelector(),
-                                  SizedBox(height: 12),
-                                  // Group recurring toggle
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Options',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontFamily: 'Outfit-Medium',
-                                          color: AppColors.darkGreen,
-                                        ),
-                                      ),
-                                      SizedBox(width: 12),
-                                      _buildToggleChip(
-                                        label: 'Group Recurring',
-                                        icon: Icons.layers_rounded,
-                                        isActive: _groupRecurringAppointments,
-                                        onToggle: () {
-                                          setState(() {
-                                            _groupRecurringAppointments =
-                                                !_groupRecurringAppointments;
-                                          });
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        )
-                        : SizedBox.shrink(),
-              ),
-            ],
-          ),
+        // Modern Search and Filter Header (refactored)
+        AppointmentListHeader(
+          appointmentCount: appointmentCount,
+          userType: widget.config.userType,
+          showSearchBar: _showSearchBar,
+          showAdvancedFilters: _showAdvancedFilters,
+          searchController: _searchController,
+          searchQuery: _searchQuery,
+          onToggleSearchBar: () {
+            setState(() {
+              _showSearchBar = !_showSearchBar;
+              if (!_showSearchBar) {
+                _searchController.clear();
+                _performSearch('');
+              }
+            });
+          },
+          onToggleAdvancedFilters: () {
+            setState(() {
+              _showAdvancedFilters = !_showAdvancedFilters;
+            });
+          },
+          onSearchQueryChanged: _performSearch,
+          sortBy: _sortBy,
+          sortAscending: _sortAscending,
+          onSortChanged: (sort, ascending) {
+            setState(() {
+              _sortBy = sort;
+              _sortAscending = ascending;
+              _applyFiltersAndSort();
+            });
+          },
+          groupRecurring: _groupRecurringAppointments,
+          onToggleGroupRecurring: () {
+            setState(() {
+              _groupRecurringAppointments = !_groupRecurringAppointments;
+            });
+          },
         ),
         // Appointment list
         Expanded(
@@ -1200,7 +889,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     final controllers = _controllersTabs[tabIndex] ?? [];
 
     if (isLoading) {
-      return Center(child: CircularProgressIndicator());
+      return _buildAwesomeLoader();
     }
 
     if (errorMessage != null) {
@@ -1318,13 +1007,13 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
 
   Widget _buildSingleTabContent() {
     if (isLoading) {
-      return Center(child: CircularProgressIndicator());
+      return _buildAwesomeLoader();
     }
 
     if (errorMessage != null) {
       return _buildErrorState(
         errorMessage: errorMessage!,
-        onRetry: _fetchAppointments,
+        onRetry: () => _fetchAppointments(),
       );
     }
 
@@ -1470,12 +1159,57 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     );
   }
 
+  // Stylish full-screen loader inspired by BookAppointment sitter loader
+  Widget _buildAwesomeLoader({String message = 'Loading appointments...'}) {
+    final screenHeight = MediaQuery.of(context).size.height;
+
+    return Center(
+      child: Container(
+        padding: EdgeInsets.all(screenHeight * 0.025),
+
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Gradient circular progress container
+            Container(
+              width: screenHeight * 0.07,
+              height: screenHeight * 0.07,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [AppColors.lightGreen, AppColors.mediumGreen],
+                ),
+                shape: BoxShape.circle,
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(screenHeight * 0.015),
+                child: const CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 3,
+                ),
+              ),
+            ),
+            SizedBox(height: screenHeight * 0.015),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: screenHeight * 0.02,
+                color: AppColors.darkGreen,
+                fontFamily: 'Outfit-SemiBold',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   // Public method to refresh appointments
   Future<void> refreshAppointments() async {
     if (widget.config.showTabs && widget.config.tabs != null) {
-      await _fetchAllTabAppointments();
+      await _fetchAllTabAppointments(showFullLoader: false);
     } else {
-      await _fetchAppointments();
+      await _fetchAppointments(showFullLoader: false);
     }
   }
 

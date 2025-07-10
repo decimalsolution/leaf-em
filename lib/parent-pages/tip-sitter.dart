@@ -5,6 +5,9 @@ import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
+import 'package:leaf_em/parent-pages/payment/payment-card.dart';
+import 'package:leaf_em/parent-pages/payment/add-card.dart';
+import 'package:provider/provider.dart';
 
 class TipScreen extends StatefulWidget {
   final String appointmentId;
@@ -25,12 +28,28 @@ class _TipScreenState extends State<TipScreen> {
   double? serviceCost; // Will be set from API (subtotal for tip calculation)
   double? totalAmount; // Will be set from API (total order amount)
   bool isLoading = true;
+  bool isSendingTip = false; // Add this line
   String? errorMessage;
+  String? selectedCardId;
 
   @override
   void initState() {
     super.initState();
     fetchAppointmentSubtotal();
+    // Initialize selected card
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final cardProvider = Provider.of<PaymentCardProvider>(
+        context,
+        listen: false,
+      );
+      await cardProvider.fetchCardsFromBackend();
+      if (cardProvider.cards.isNotEmpty) {
+        setState(() {
+          selectedCardId =
+              cardProvider.defaultCard?.id ?? cardProvider.cards.first.id;
+        });
+      }
+    });
   }
 
   Future<void> fetchAppointmentSubtotal() async {
@@ -382,6 +401,7 @@ class _TipScreenState extends State<TipScreen> {
                       ],
                     ),
                   ),
+                  // Payment Method Section
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -396,20 +416,7 @@ class _TipScreenState extends State<TipScreen> {
                             ),
                           ),
                           TextButton(
-                            onPressed: () async {
-                              final selected =
-                                  await showModalBottomSheet<String>(
-                                    context: context,
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.vertical(
-                                        top: Radius.circular(24),
-                                      ),
-                                    ),
-                                    builder: (context) => PaymentMethodSheet(),
-                                  );
-                              // You can handle the selected payment method here
-                              // setState(() { ... });
-                            },
+                            onPressed: () => _showPaymentMethodSheet(context),
                             child: Text(
                               "Change",
                               style: TextStyle(
@@ -421,40 +428,87 @@ class _TipScreenState extends State<TipScreen> {
                           ),
                         ],
                       ),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: screenWidth * 0.03,
-                          vertical: screenHeight * 0.02,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: Colors.grey.shade300),
-                          borderRadius: BorderRadius.circular(
-                            screenWidth * 0.03,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.credit_card,
-                              color: AppColors.mediumGreen,
-                            ),
-                            SizedBox(width: screenWidth * 0.03),
-                            const Expanded(
-                              child: Text(
-                                "•••• •••• •••• 4865",
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-Medium',
+                      Consumer<PaymentCardProvider>(
+                        builder: (context, cardProvider, child) {
+                          final selectedCard =
+                              cardProvider.cards.isNotEmpty
+                                  ? cardProvider.cards.firstWhere(
+                                    (card) => card.id == selectedCardId,
+                                    orElse:
+                                        () =>
+                                            cardProvider.defaultCard ??
+                                            cardProvider.cards.first,
+                                  )
+                                  : null;
+
+                          if (selectedCard == null) {
+                            return Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.03,
+                                vertical: screenHeight * 0.02,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
                                 ),
                               ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.credit_card,
+                                    color: AppColors.mediumGreen,
+                                  ),
+                                  SizedBox(width: screenWidth * 0.03),
+                                  Text(
+                                    "No payment method added",
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }
+
+                          return Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.03,
+                              vertical: screenHeight * 0.02,
                             ),
-                            Icon(
-                              Icons.radio_button_checked,
-                              color: AppColors.primaryButton,
-                              size: screenWidth * 0.05,
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey.shade300),
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
                             ),
-                          ],
-                        ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.credit_card,
+                                  color: AppColors.mediumGreen,
+                                ),
+                                SizedBox(width: screenWidth * 0.03),
+                                Expanded(
+                                  child: Text(
+                                    selectedCard.maskedCardNumber,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.radio_button_checked,
+                                  color: AppColors.primaryButton,
+                                  size: screenWidth * 0.05,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -512,30 +566,11 @@ class _TipScreenState extends State<TipScreen> {
                     SizedBox(width: screenWidth * 0.02),
                     Expanded(
                       child: ElevatedButton(
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: const Text(
-                                "Tip sent successfully!",
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Medium',
-                                  fontSize: 16,
-                                ),
-                              ),
-                              backgroundColor: AppColors.lightGreen,
-                            ),
-                          );
-                          final isPlantSitter =
-                              context.read<UserTypeBloc>().state.isPlantSitter;
-                          final userType = isPlantSitter ? 'sitter' : 'parent';
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (context) {
-                                return MainScreen(initialIndex: 0);
-                              },
-                            ),
-                          );
-                        },
+                        onPressed:
+                            selectedCardId == null ||
+                                    isSendingTip // Add isSendingTip check
+                                ? null
+                                : () => _submitTip(context),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primaryButton,
                           foregroundColor: Colors.white,
@@ -547,14 +582,25 @@ class _TipScreenState extends State<TipScreen> {
                               screenWidth * 0.01,
                             ),
                           ),
+                          disabledBackgroundColor: Colors.grey,
                         ),
-                        child: const Text(
-                          "SEND TIP",
-                          style: TextStyle(
-                            fontFamily: 'Outfit-Bold',
-                            fontSize: 14,
-                          ),
-                        ),
+                        child:
+                            isSendingTip // Show loading indicator when sending tip
+                                ? SizedBox(
+                                  height: 20,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                                : const Text(
+                                  "SEND TIP",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 14,
+                                  ),
+                                ),
                       ),
                     ),
                   ],
@@ -668,77 +714,303 @@ class _TipScreenState extends State<TipScreen> {
       ),
     );
   }
+
+  void _showPaymentMethodSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder:
+          (context) => DraggableScrollableSheet(
+            initialChildSize: 0.6,
+            minChildSize: 0.4,
+            maxChildSize: 0.8,
+            expand: false,
+            builder: (context, scrollController) {
+              return PaymentMethodSheet(
+                selectedCardId: selectedCardId,
+                onCardSelected: (cardId) {
+                  setState(() {
+                    selectedCardId = cardId;
+                  });
+                  Navigator.pop(context);
+                },
+                onAddCard: () {
+                  Navigator.pop(context);
+                  _showAddCardBottomSheet(context);
+                },
+              );
+            },
+          ),
+    );
+  }
+
+  void _showAddCardBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder:
+          (context) => AddCardBottomSheet(
+            parentContext: context,
+            onSuccess: () {
+              // After adding a card, update selected card if none was selected
+              if (selectedCardId == null) {
+                final cardProvider = Provider.of<PaymentCardProvider>(
+                  context,
+                  listen: false,
+                );
+                if (cardProvider.cards.isNotEmpty) {
+                  setState(() {
+                    selectedCardId =
+                        cardProvider.defaultCard?.id ??
+                        cardProvider.cards.first.id;
+                  });
+                }
+              }
+            },
+          ),
+    );
+  }
+
+  Future<void> _submitTip(BuildContext context) async {
+    if (selectedCardId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            "Please select a payment method",
+            style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    final tipAmount = calculateTipAmount();
+    if (tipAmount <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            "Please enter a valid tip amount",
+            style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
+    setState(() {
+      isSendingTip = true;
+    });
+
+    try {
+      final appointmentService = AppointmentService();
+      final result = await appointmentService.submitTip(
+        widget.appointmentId,
+        cardId: selectedCardId!,
+        amount: tipAmount,
+      );
+
+      if (result['success'] == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text(
+              "Tip sent successfully!",
+              style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+            ),
+            backgroundColor: AppColors.lightGreen,
+          ),
+        );
+
+        final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+        final userType = isPlantSitter ? 'sitter' : 'parent';
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result['message'] ?? "Failed to send tip",
+              style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+            ),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            "Error sending tip: ${e.toString()}",
+            style: TextStyle(fontFamily: 'Outfit-Medium', fontSize: 16),
+          ),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      setState(() {
+        isSendingTip = false;
+      });
+    }
+  }
 }
 
 class PaymentMethodSheet extends StatelessWidget {
+  final String? selectedCardId;
+  final Function(String) onCardSelected;
+  final VoidCallback onAddCard;
+
+  const PaymentMethodSheet({
+    Key? key,
+    required this.selectedCardId,
+    required this.onCardSelected,
+    required this.onAddCard,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      initialChildSize: 0.4,
-      minChildSize: 0.25,
-      maxChildSize: 0.8,
-      expand: false,
-      builder: (context, scrollController) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
           ),
-          child: ListView(
-            controller: scrollController,
-            shrinkWrap: true,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              Text(
-                'Select Payment Method',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Outfit-Bold',
-                ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: Icon(Icons.credit_card, color: AppColors.mediumGreen),
-                title: Text(
-                  '•••• •••• •••• 4865',
-                  style: TextStyle(fontFamily: 'Outfit-Medium'),
-                ),
-                trailing: Icon(
-                  Icons.radio_button_checked,
-                  color: AppColors.primaryButton,
-                ),
-                onTap: () {
-                  Navigator.pop(context, '4865');
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.credit_card, color: AppColors.mediumGreen),
-                title: Text(
-                  'Add new card',
-                  style: TextStyle(fontFamily: 'Outfit-Medium'),
-                ),
-                trailing: Icon(Icons.add, color: AppColors.primaryButton),
-                onTap: () {
-                  // You can implement add new card flow here
-                  Navigator.pop(context, 'new');
-                },
-              ),
-            ],
+          Text(
+            'Select Payment Method',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              fontFamily: 'Outfit-Bold',
+            ),
           ),
-        );
-      },
+          const SizedBox(height: 16),
+          Expanded(
+            child: Consumer<PaymentCardProvider>(
+              builder: (context, cardProvider, child) {
+                if (cardProvider.cards.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.credit_card,
+                          size: 48,
+                          color: Colors.grey[400],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'No payment methods added yet',
+                          style: TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey[600],
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: onAddCard,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryButton,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: Text(
+                            'Add Payment Method',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-Medium',
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  itemCount:
+                      cardProvider.cards.length + 1, // +1 for add card button
+                  itemBuilder: (context, index) {
+                    if (index == cardProvider.cards.length) {
+                      return ListTile(
+                        leading: Icon(
+                          Icons.add,
+                          color: AppColors.primaryButton,
+                        ),
+                        title: Text(
+                          'Add New Card',
+                          style: TextStyle(
+                            color: AppColors.primaryButton,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                        onTap: onAddCard,
+                      );
+                    }
+
+                    final card = cardProvider.cards[index];
+                    final isSelected = card.id == selectedCardId;
+
+                    return ListTile(
+                      leading: Icon(
+                        Icons.credit_card,
+                        color: AppColors.mediumGreen,
+                      ),
+                      title: Text(
+                        card.maskedCardNumber,
+                        style: TextStyle(fontFamily: 'Outfit-Medium'),
+                      ),
+                      subtitle:
+                          card.isDefault
+                              ? Text(
+                                'Default',
+                                style: TextStyle(
+                                  color: AppColors.mediumGreen,
+                                  fontFamily: 'Outfit-Medium',
+                                  fontSize: 12,
+                                ),
+                              )
+                              : null,
+                      trailing: Icon(
+                        isSelected
+                            ? Icons.radio_button_checked
+                            : Icons.radio_button_unchecked,
+                        color:
+                            isSelected ? AppColors.primaryButton : Colors.grey,
+                      ),
+                      onTap: () => onCardSelected(card.id),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

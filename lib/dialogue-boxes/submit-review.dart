@@ -139,58 +139,32 @@ class _SubmitReviewState extends State<SubmitReview>
                       padding: const EdgeInsets.all(20),
                       child: Column(
                         children: [
-                          // Illustration
-                          Container(
-                            width: screenWidth * 0.2,
-                            height: screenWidth * 0.2,
-                            decoration: BoxDecoration(
-                              color: AppColors.cream,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.05),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.asset(
-                                'assets/images/appointmentPopup.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(height: 16),
-
                           // Success message
                           Text(
                             'Your Review Has Been\nAdded Successfully!',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 16,
-                              fontFamily: 'Outfit-SemiBold',
+                              fontSize: 18,
+                              fontFamily: 'Outfit-Bold',
                               color: AppColors.darkGreen,
                               height: 1.3,
                             ),
                           ),
 
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 12),
 
                           Text(
                             'Thank you for sharing your experience with ${widget.sitterName}',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 13,
+                              fontSize: 15,
                               fontFamily: 'Outfit-Regular',
                               color: AppColors.gray,
                               height: 1.3,
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 24),
 
                           // Continue button with enhanced styling
                           Container(

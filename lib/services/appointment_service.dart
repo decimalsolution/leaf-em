@@ -800,4 +800,42 @@ class AppointmentService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Submits a tip for an appointment by sending a POST request to /appointments/:id/tip-sitter
+  Future<Map<String, dynamic>> submitTip(
+    String appointmentId, {
+    required String cardId,
+    required double amount,
+  }) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/appointments/$appointmentId/tip-sitter',
+        data: {'card_id': cardId, 'amount': amount},
+        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+      );
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Tip submitted successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to submit tip',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

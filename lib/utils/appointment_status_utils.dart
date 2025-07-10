@@ -13,10 +13,13 @@ class AppointmentStatusUtils {
     Color? statusBackgroundColor;
     Color? statusBorderColor;
     bool isPrimaryButtonEnabled = tabConfig?.isPrimaryButtonEnabled ?? true;
+    String primaryButtonText = tabConfig?.primaryButtonText ?? 'Review & Tip';
 
     final slot = appointment['appointment_slots'] ?? {};
     final approvalStatus = slot['approval_status'] ?? '';
     final slotStatus = slot['status'] ?? '';
+    final hasReviewed = appointment['has_reviewed'] ?? false;
+    final hasTipped = appointment['has_tipped'] ?? false;
 
     if (slotStatus == 'requested' && approvalStatus == 'pending') {
       statusText = 'Pending';
@@ -59,7 +62,15 @@ class AppointmentStatusUtils {
       statusColor = AppColors.lightGreen;
       statusBackgroundColor = AppColors.lightGreen.withOpacity(0.15);
       statusBorderColor = AppColors.lightGreen.withOpacity(0.3);
-      isPrimaryButtonEnabled = true;
+      isPrimaryButtonEnabled = !(hasReviewed && hasTipped);
+      primaryButtonText = 'Review & Tip';
+      if (hasReviewed && hasTipped) {
+        primaryButtonText = 'Reviewed & Tipped';
+        isPrimaryButtonEnabled = false;
+      } else if (hasReviewed && !hasTipped) {
+        primaryButtonText = 'Add Tip';
+        isPrimaryButtonEnabled = true;
+      }
     } else if (slotStatus == 'cancelled') {
       statusText = 'Cancelled';
       statusColor = AppColors.coral;
@@ -92,6 +103,7 @@ class AppointmentStatusUtils {
       'statusBackgroundColor': statusBackgroundColor,
       'statusBorderColor': statusBorderColor,
       'isPrimaryButtonEnabled': isPrimaryButtonEnabled,
+      'primaryButtonText': primaryButtonText,
     };
   }
 }

@@ -5,6 +5,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appoi
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/dialogue-boxes/cancel_appointment_dialog.dart';
 
 class AppointmentPopupMenus {
   // Cancel appointment popup menu for requested appointments
@@ -44,11 +45,11 @@ class AppointmentPopupMenus {
                   borderRadius: BorderRadius.circular(12),
                   onTap: () {
                     controllers[index].hideMenu();
-                    _showCancelDialog(
-                      context,
-                      appointmentId,
-                      onAppointmentCancelled,
-                      userType,
+                    CancelAppointmentDialog.show(
+                      context: context,
+                      appointmentId: appointmentId,
+                      onAppointmentCancelled: onAppointmentCancelled,
+                      userType: userType,
                     );
                   },
                   child: Padding(
@@ -225,11 +226,11 @@ class AppointmentPopupMenus {
                       ),
                       onTap: () {
                         controllers[index].hideMenu();
-                        _showCancelDialog(
-                          context,
-                          appointmentId,
-                          onAppointmentCancelled,
-                          userType,
+                        CancelAppointmentDialog.show(
+                          context: context,
+                          appointmentId: appointmentId,
+                          onAppointmentCancelled: onAppointmentCancelled,
+                          userType: userType,
                         );
                       },
                       child: Padding(
@@ -365,343 +366,6 @@ class AppointmentPopupMenus {
           ),
         ],
       ),
-    );
-  }
-
-  static void _showCancelDialog(
-    BuildContext context,
-    String appointmentId,
-    VoidCallback onAppointmentCancelled,
-    String userType,
-  ) {
-    final size = MediaQuery.of(context).size;
-    bool isLoading = false;
-    String? cancellationReason;
-
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withOpacity(0.6),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return WillPopScope(
-              onWillPop: () async => !isLoading,
-              child: Dialog(
-                backgroundColor: Colors.transparent,
-                insetPadding: EdgeInsets.symmetric(
-                  horizontal: size.width * 0.08,
-                  vertical: 24,
-                ),
-                child: SingleChildScrollView(
-                  child: GestureDetector(
-                    onTap: () => FocusScope.of(context).unfocus(),
-                    child: Container(
-                      constraints: BoxConstraints(maxHeight: size.height * 0.8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.15),
-                            blurRadius: 20,
-                            offset: Offset(0, 10),
-                            spreadRadius: 0,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          // Header with gradient background
-                          Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.fromLTRB(24, 32, 24, 20),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  AppColors.coral.withOpacity(0.05),
-                                  AppColors.coral.withOpacity(0.025),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.only(
-                                topLeft: Radius.circular(24),
-                                topRight: Radius.circular(24),
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Container(
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        AppColors.coral.withOpacity(0.2),
-                                        AppColors.coral.withOpacity(0.1),
-                                      ],
-                                    ),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.coral.withOpacity(0.2),
-                                        blurRadius: 15,
-                                        offset: Offset(0, 5),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Icon(
-                                    Icons.cancel_outlined,
-                                    size: 40,
-                                    color: AppColors.coral,
-                                  ),
-                                ),
-                                SizedBox(height: 20),
-                                Text(
-                                  "Cancel Appointment",
-                                  style: TextStyle(
-                                    fontFamily: 'Unbounded-Bold',
-                                    fontSize: 20,
-                                    color: AppColors.darkGreen,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Content
-                          Flexible(
-                            child: SingleChildScrollView(
-                              padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    "Are you sure you want to cancel this appointment request? This action cannot be undone.",
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Regular',
-                                      fontSize: 14,
-                                      color: AppColors.darkGray,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  SizedBox(height: 24),
-                                  // Add cancellation reason text field
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey[50],
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: AppColors.gray.withOpacity(0.3),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: TextField(
-                                      onChanged: (value) {
-                                        cancellationReason =
-                                            value.trim().isEmpty ? null : value;
-                                      },
-                                      maxLines: 3,
-                                      decoration: InputDecoration(
-                                        hintText:
-                                            'Reason for cancellation (optional)',
-                                        hintStyle: TextStyle(
-                                          fontFamily: 'Outfit-Regular',
-                                          fontSize: 14,
-                                          color: Colors.grey[400],
-                                        ),
-                                        contentPadding: EdgeInsets.all(16),
-                                        border: InputBorder.none,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: 32),
-                                  Column(
-                                    children: [
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
-                                              colors: [
-                                                AppColors.coral,
-                                                AppColors.coral.withOpacity(
-                                                  0.8,
-                                                ),
-                                              ],
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              16,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: AppColors.coral
-                                                    .withOpacity(0.3),
-                                                blurRadius: 8,
-                                                offset: Offset(0, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: ElevatedButton(
-                                            onPressed:
-                                                isLoading
-                                                    ? null
-                                                    : () async {
-                                                      setState(() {
-                                                        isLoading = true;
-                                                      });
-
-                                                      try {
-                                                        final result = await AppointmentService()
-                                                            .cancelAppointment(
-                                                              appointmentId,
-                                                              userType:
-                                                                  userType,
-                                                              rejectAll: false,
-                                                              cancellationReason:
-                                                                  cancellationReason,
-                                                            );
-
-                                                        if (!context.mounted)
-                                                          return;
-
-                                                        Navigator.of(
-                                                          context,
-                                                        ).pop();
-
-                                                        ScaffoldMessenger.of(
-                                                          context,
-                                                        ).showSnackBar(
-                                                          SnackBar(
-                                                            content: Text(
-                                                              result['message'] ??
-                                                                  'Cancelled',
-                                                            ),
-                                                          ),
-                                                        );
-
-                                                        if (result['success'] ==
-                                                            true) {
-                                                          onAppointmentCancelled();
-                                                          Navigator.of(
-                                                            context,
-                                                          ).push(
-                                                            MaterialPageRoute(
-                                                              builder:
-                                                                  (context) =>
-                                                                      CancelledAppointment(),
-                                                            ),
-                                                          );
-                                                        }
-                                                      } catch (e) {
-                                                        if (context.mounted) {
-                                                          setState(() {
-                                                            isLoading = false;
-                                                          });
-                                                          ScaffoldMessenger.of(
-                                                            context,
-                                                          ).showSnackBar(
-                                                            SnackBar(
-                                                              content: Text(
-                                                                'An error occurred: $e',
-                                                              ),
-                                                            ),
-                                                          );
-                                                        }
-                                                      }
-                                                    },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  Colors.transparent,
-                                              shadowColor: Colors.transparent,
-                                              padding: EdgeInsets.symmetric(
-                                                vertical: 16,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(16),
-                                              ),
-                                              elevation: 0,
-                                            ),
-                                            child: Text(
-                                              "Yes, Cancel Appointment",
-                                              style: TextStyle(
-                                                fontFamily: 'Outfit-Bold',
-                                                fontSize: 16,
-                                                color: Colors.white,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(height: 12),
-                                      SizedBox(
-                                        width: double.infinity,
-                                        child: TextButton(
-                                          onPressed:
-                                              isLoading
-                                                  ? null
-                                                  : () =>
-                                                      Navigator.of(
-                                                        context,
-                                                      ).pop(),
-                                          style: TextButton.styleFrom(
-                                            padding: EdgeInsets.symmetric(
-                                              vertical: 16,
-                                            ),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(16),
-                                              side: BorderSide(
-                                                color:
-                                                    isLoading
-                                                        ? Colors.grey
-                                                            .withOpacity(0.3)
-                                                        : AppColors.gray
-                                                            .withOpacity(0.3),
-                                                width: 1,
-                                              ),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            "Keep Appointment",
-                                            style: TextStyle(
-                                              fontFamily: 'Outfit-Medium',
-                                              fontSize: 16,
-                                              color:
-                                                  isLoading
-                                                      ? Colors.grey
-                                                      : AppColors.darkGray,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
     );
   }
 }

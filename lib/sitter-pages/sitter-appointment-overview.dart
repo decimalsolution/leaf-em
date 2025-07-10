@@ -3914,14 +3914,15 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     double screenWidth,
     double screenHeight,
   ) {
-    // Check if current appointment is recurring
+    // Check if current appointment is recurring and has recurring appointments
     final isRecurring = _appointmentData?['isRecurring'] == true;
-    final status = _appointmentData?['summary']['status'] ?? 'unknown';
-    final approvalStatus =
-        _appointmentData?['summary']['approvalStatus'] ?? 'unknown';
+    final hasRecurringAppointments =
+        _recurringAppointments != null && _recurringAppointments!.isNotEmpty;
 
-    if (!isRecurring && status == 'requested' && approvalStatus == 'pending')
+    // Return empty widget if not recurring or no recurring appointments
+    if (!isRecurring || !hasRecurringAppointments) {
       return const SizedBox.shrink();
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

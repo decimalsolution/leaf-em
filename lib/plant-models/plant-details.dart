@@ -8,6 +8,7 @@ import 'package:leaf_em/services/plant_service.dart';
 import 'package:leaf_em/services/file_service.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class PlantDetailScreen extends StatefulWidget {
   final String plantId;
@@ -410,50 +411,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
       backgroundColor: AppColors.cream,
       body:
           _isLoading
-              ? Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      AppColors.cream,
-                      AppColors.neutralBeige.withOpacity(0.3),
-                    ],
-                  ),
-                ),
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.lightGreen.withOpacity(0.1),
-                              AppColors.mediumGreen.withOpacity(0.1),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(50),
-                        ),
-                        child: CircularProgressIndicator(
-                          color: AppColors.mediumGreen,
-                          strokeWidth: 3,
-                        ),
-                      ),
-                      SizedBox(height: 24),
-                      Text(
-                        'Loading plant details...',
-                        style: TextStyle(
-                          color: AppColors.darkGreen,
-                          fontSize: 16,
-                          fontFamily: 'Outfit-Medium',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
+              ? AwesomeLoader(message: 'Loading plant data...')
               : _errorMessage != null
               ? Container(
                 decoration: BoxDecoration(

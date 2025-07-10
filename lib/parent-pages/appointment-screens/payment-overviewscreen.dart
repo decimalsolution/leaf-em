@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
+import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
@@ -8,6 +12,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
+import 'package:provider/provider.dart';
 
 class PaymentOverviewScreen extends StatefulWidget {
   final String appointmentId;
@@ -21,11 +26,20 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
   Map<String, dynamic>? _appointmentData;
   bool _isLoading = true;
   String? _error;
+  User? _user;
 
   @override
   void initState() {
     super.initState();
     _fetchAppointment();
+    _fetchUser();
+  }
+
+  Future<void> _fetchUser() async {
+    final state = context.read<UserBloc>().state;
+    if (state is UserLoaded) {
+      _user = state.user;
+    }
   }
 
   Future<void> _fetchAppointment() async {
@@ -167,7 +181,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                     children: [
                       Expanded(
                         child: CustomButton(
-                          text: 'PROCEED TO PAY',
+                          text: 'MAKE PAYMENT',
                           onPressed:
                               _appointmentData == null
                                   ? null
@@ -197,18 +211,42 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                         ),
                         child: IconButton(
                           onPressed: () {
+                            final bool isPlantSitter =
+                                context
+                                    .read<UserTypeBloc>()
+                                    .state
+                                    .isPlantSitter;
+                            final String receiverFirstName =
+                                _appointmentData != null
+                                    ? isPlantSitter
+                                        ? _appointmentData!['plantParent']['firstName']
+                                        : _appointmentData!['plantSitter']['firstName']
+                                    : '';
+                            final String receiverLastName =
+                                _appointmentData != null
+                                    ? isPlantSitter
+                                        ? _appointmentData!['plantParent']['lastName']
+                                        : _appointmentData!['plantSitter']['lastName']
+                                    : '';
+                            final String receiverId =
+                                _appointmentData != null
+                                    ? isPlantSitter
+                                        ? _appointmentData!['plantParent']['id']
+                                        : _appointmentData!['plantSitter']['id']
+                                    : '';
+                            final String appointmentId =
+                                _appointmentData?['id'];
+                            final String appointmentSlotId =
+                                _appointmentData?['appointmentSlot']["id"];
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (context) {
                                   return ChatScreen(
-                                    receiverFirstName:
-                                        _appointmentData?['receiverFirstName'],
-                                    receiverLastName:
-                                        _appointmentData?['receiverLastName'],
-                                    receiverId: _appointmentData?['receiverId'],
-                                    appointmentId: widget.appointmentId,
-                                    appointmentSlotId:
-                                        _appointmentData?['appointmentSlotId'],
+                                    receiverFirstName: receiverFirstName,
+                                    receiverLastName: receiverLastName,
+                                    receiverId: receiverId,
+                                    appointmentId: appointmentId,
+                                    appointmentSlotId: appointmentSlotId,
                                   );
                                 },
                               ),

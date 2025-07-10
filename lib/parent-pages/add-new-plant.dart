@@ -10,6 +10,7 @@ import 'package:leaf_em/models/address.dart';
 
 import 'package:leaf_em/services/address_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/services/plant_service.dart';
 import 'package:leaf_em/services/file_service.dart';
@@ -761,26 +762,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   Widget _buildBody(Size size) {
     // Show loading state when fetching plant data
     if (_isLoadingPlant) {
-      return Center(
-        child: Container(
-          padding: EdgeInsets.all(20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CircularProgressIndicator(color: AppColors.mediumGreen),
-              SizedBox(height: 16),
-              Text(
-                'Loading plant data...',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Outfit-Medium',
-                  color: AppColors.darkGreen,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
+      return AwesomeLoader(message: 'Loading plant data...');
     }
 
     // Show error state if plant data failed to load

@@ -18,6 +18,11 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-app
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/widgets/appointment_flow_info_sheet.dart';
+import 'package:leaf_em/utils/auth_navigator.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -192,11 +197,37 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
 
   Widget _buildQuickActionCard(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => Bookappointment()),
-        );
+      onTap: () async {
+        final userState = context.read<UserBloc>().state;
+        User? user;
+        if (userState is UserLoaded) {
+          user = (userState as UserLoaded).user;
+        } else {
+          user = null;
+        }
+        if (user == null || !(user.isOnboarded ?? false)) {
+          await showDialog(
+            context: context,
+            builder:
+                (dialogContext) => CompleteProfileDialog(
+                  onCompleteProfile: () async {
+                    Navigator.of(dialogContext).pop();
+                    await checkAuthAndNavigate(
+                      context,
+                      user: user,
+                      signInDelay: Duration.zero,
+                      loadFromStorage: false,
+                      isPopable: true,
+                    );
+                  },
+                ),
+          );
+        } else {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => Bookappointment()),
+          );
+        }
       },
       child: Container(
         width: double.infinity,

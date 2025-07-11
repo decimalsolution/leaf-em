@@ -16,6 +16,8 @@ import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
+import 'package:leaf_em/utils/auth_navigator.dart';
+import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 
 class PlantParentSection extends StatefulWidget {
   final Function(int) onTabChange;
@@ -102,10 +104,37 @@ class _PlantParentSectionState extends State<PlantParentSection> {
 
   Widget _buildQuickActionCard(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (context) => Bookappointment()));
+      onTap: () async {
+        final userState = context.read<UserBloc>().state;
+        User? user;
+        if (userState is UserLoaded) {
+          user = (userState as UserLoaded).user;
+        } else {
+          user = null;
+        }
+        if (user == null || !(user.isOnboarded ?? false)) {
+          await showDialog(
+            context: context,
+
+            builder:
+                (dialogContext) => CompleteProfileDialog(
+                  onCompleteProfile: () async {
+                    Navigator.of(dialogContext).pop();
+                    await checkAuthAndNavigate(
+                      context,
+                      user: user,
+                      signInDelay: Duration.zero,
+                      loadFromStorage: false,
+                      isPopable: true,
+                    );
+                  },
+                ),
+          );
+        } else {
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (context) => Bookappointment()));
+        }
       },
       child: Container(
         width: double.infinity,

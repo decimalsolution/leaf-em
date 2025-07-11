@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
+import 'package:leaf_em/utils/auth_navigator.dart';
 
 class EmptyState extends StatelessWidget {
   final String title;
@@ -133,7 +139,36 @@ class EmptyState extends StatelessWidget {
                   ],
                 ),
                 child: ElevatedButton(
-                  onPressed: onButtonPressed,
+                  onPressed: () async {
+                    final userState = context.read<UserBloc>().state;
+                    User? user;
+                    if (userState is UserLoaded) {
+                      user = (userState as UserLoaded).user;
+                    } else {
+                      user = null;
+                    }
+                    if (user == null || !(user.isOnboarded ?? false)) {
+                      await showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder:
+                            (dialogContext) => CompleteProfileDialog(
+                              onCompleteProfile: () async {
+                                Navigator.of(dialogContext).pop();
+                                await checkAuthAndNavigate(
+                                  context,
+                                  user: user,
+                                  signInDelay: Duration.zero,
+                                  loadFromStorage: false,
+                                  isPopable: true,
+                                );
+                              },
+                            ),
+                      );
+                      return;
+                    }
+                    onButtonPressed();
+                  },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.transparent,
                     shadowColor: Colors.transparent,

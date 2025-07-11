@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/forgot-password-flow/password-changed.dart';
 import 'package:leaf_em/utils/validators.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/password-field.dart';
 import 'package:leaf_em/services/auth_service.dart';
 
@@ -57,6 +57,12 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
     });
   }
 
+  bool get _isFormValid =>
+      _passwordError == null &&
+      _confirmPasswordError == null &&
+      _passwordController.text.isNotEmpty &&
+      _confirmPasswordController.text.isNotEmpty;
+
   Future<void> _submit() async {
     _validatePassword();
     _validateConfirmPassword();
@@ -79,6 +85,11 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
           SnackBar(
             content: Text(result['message'] ?? 'Failed to reset password'),
             backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: EdgeInsets.all(16),
           ),
         );
       }
@@ -87,148 +98,138 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(size.width * 0.03),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                SizedBox(height: size.height * 0.2),
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Leaf',
-                        style: TextStyle(
-                          fontFamily: 'Unbounded-Medium',
-                          fontSize: 32,
-                          color: AppColors.darkGreen,
-                        ),
-                      ),
-                      WidgetSpan(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: size.width * 0.005,
-                            vertical: size.height * 0.015,
-                          ),
-                          child: Text('🍀', style: TextStyle(fontSize: 16)),
-                        ),
-                      ),
-                      TextSpan(
-                        text: 'Em',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontFamily: 'Unbounded-Medium',
-                          color: AppColors.lightGreen,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: size.height * 0.03),
-                Text(
-                  'Create New Password',
-                  style: TextStyle(
-                    fontSize: 18,
-                    color: AppColors.mediumGreen,
-                    fontFamily: 'Unbounded-Medium',
-                  ),
-                ),
-                SizedBox(height: size.height * 0.015),
-                Text(
-                  'Your new password must be different from previously used password.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.gray,
-                    fontSize: 14,
-                    fontFamily: 'Outfit-Regular',
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                SizedBox(height: size.height * 0.03),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(left: size.width * 0.03),
-                      child: Text(
-                        'Password ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Regular',
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '*',
-                      style: TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-                PasswordField(
-                  hintText: 'Enter Your Password',
-                  controller: _passwordController,
-                  hasError: _passwordError != null,
-                  errorText: _passwordError,
-                  onChanged: (value) {
-                    _validatePassword();
-                  },
-                ),
-                SizedBox(height: size.height * 0.02),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.only(left: size.width * 0.03),
-                      child: Text(
-                        'Confirm Password ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Regular',
-                        ),
-                      ),
-                    ),
-                    Text(
-                      '*',
-                      style: TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-                PasswordField(
-                  hintText: 'Confirm Your Password',
-                  controller: _confirmPasswordController,
-                  hasError: _confirmPasswordError != null,
-                  errorText: _confirmPasswordError,
-                  onChanged: (value) {
-                    _validateConfirmPassword();
-                  },
-                ),
-                SizedBox(height: size.height * 0.02),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),
-                  child:
-                      _isLoading
-                          ? Center(child: CircularProgressIndicator())
-                          : CustomButton(
-                            text: 'RESET PASSWORD',
-                            onPressed: () {
-                              _submit();
-                            },
-                          ),
+      backgroundColor: AppColors.cream,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
                 ),
               ],
+            ),
+            child: Icon(
+              Icons.arrow_back_ios_new,
+              color: AppColors.darkGreen,
+              size: 20,
+            ),
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
+      body: SafeArea(
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Center(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Logo
+                    Image.asset(
+                      'assets/icons/leaf-circle.png',
+                      height: screenHeight * 0.12,
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+
+                    // Title
+                    Text(
+                      'Create New Password',
+                      style: TextStyle(
+                        fontSize: 24,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Bold',
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+
+                    // Description
+                    Text(
+                      'Your new password must be different from previously used password.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.darkGray,
+                        fontFamily: 'Outfit-Regular',
+                        height: 1.4,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.04),
+
+                    // Password Field
+                    PasswordField(
+                      hintText: 'Enter Your Password',
+                      controller: _passwordController,
+                      hasError: _passwordError != null,
+                      errorText: _passwordError,
+                      textInputAction: TextInputAction.next,
+                      onChanged: (value) {
+                        if (_passwordError != null) {
+                          setState(() {
+                            _passwordError = null;
+                          });
+                        }
+                      },
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+
+                    // Confirm Password Field
+                    PasswordField(
+                      hintText: 'Confirm Your Password',
+                      controller: _confirmPasswordController,
+                      hasError: _confirmPasswordError != null,
+                      errorText: _confirmPasswordError,
+                      textInputAction: TextInputAction.done,
+                      onChanged: (value) {
+                        if (_confirmPasswordError != null) {
+                          setState(() {
+                            _confirmPasswordError = null;
+                          });
+                        }
+                      },
+                      onEditingComplete: _submit,
+                    ),
+                    SizedBox(height: screenHeight * 0.04),
+
+                    // Submit Button
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.05,
+                      ),
+                      child:
+                          _isLoading
+                              ? CircularProgressIndicator(
+                                color: AppColors.primaryButton,
+                              )
+                              : ButtonAble(
+                                text: 'RESET PASSWORD',
+                                onPressed: _isFormValid ? _submit : null,
+                              ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

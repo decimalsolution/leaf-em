@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
 import 'package:leaf_em/utils/app_config.dart';
 import 'package:leaf_em/utils/appointment_overview_helpers.dart';
 import 'package:leaf_em/services/appointment_service.dart';
@@ -365,9 +367,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   void _navigateToPendingAppointments() {
     Future.delayed(const Duration(milliseconds: 500), () {
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (context) => PendingAppointments(userType: 'plant_sitter'),
-        ),
+        MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
       );
     });
   }

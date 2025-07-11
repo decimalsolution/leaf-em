@@ -117,8 +117,21 @@ class _SignInState extends State<SignIn> {
         _showSuccessDialog();
       }
     } else {
+      // Dismiss keyboard first to ensure SnackBar is visible
+      FocusScope.of(context).unfocus();
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result['message'] ?? 'Login failed')),
+        SnackBar(
+          content: Text(result['message'] ?? 'Login failed'),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
       );
     }
   }
@@ -196,15 +209,43 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
+        // Dismiss keyboard first to ensure SnackBar is visible
+        FocusScope.of(context).unfocus();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Google login failed')),
+          SnackBar(
+            content: Text(result['message'] ?? 'Google login failed'),
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              left: 16,
+              right: 16,
+            ),
+            backgroundColor: Colors.red.shade600,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
         );
       }
     } catch (error) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Google sign-in failed: $error')));
+      // Dismiss keyboard first to ensure SnackBar is visible
+      FocusScope.of(context).unfocus();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Google sign-in failed: $error'),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
     }
   }
 
@@ -257,19 +298,45 @@ class _SignInState extends State<SignIn> {
             _showSuccessDialog();
           }
         } else {
+          // Dismiss keyboard first to ensure SnackBar is visible
+          FocusScope.of(context).unfocus();
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result['message'] ?? 'Facebook login failed'),
+              behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                left: 16,
+                right: 16,
+              ),
+              backgroundColor: Colors.red.shade600,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
           );
         }
       } else {
         setState(() => _isLoading = false);
         if (fbResult.status != LoginStatus.cancelled) {
+          // Dismiss keyboard first to ensure SnackBar is visible
+          FocusScope.of(context).unfocus();
+
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Facebook sign-in failed: \\${fbResult.message ?? 'Unknown error'}',
+                'Facebook sign-in failed: ${fbResult.message ?? 'Unknown error'}',
+              ),
+              behavior: SnackBarBehavior.floating,
+              margin: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                left: 16,
+                right: 16,
+              ),
+              backgroundColor: Colors.red.shade600,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           );
@@ -277,8 +344,21 @@ class _SignInState extends State<SignIn> {
       }
     } catch (error) {
       setState(() => _isLoading = false);
+      // Dismiss keyboard first to ensure SnackBar is visible
+      FocusScope.of(context).unfocus();
+
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Facebook sign-in failed: $error')),
+        SnackBar(
+          content: Text('Facebook sign-in failed: $error'),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
       );
     }
   }
@@ -296,8 +376,23 @@ class _SignInState extends State<SignIn> {
       final idToken = credential.identityToken;
       if (idToken == null) {
         setState(() => _isLoading = false);
+        // Dismiss keyboard first to ensure SnackBar is visible
+        FocusScope.of(context).unfocus();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Apple sign-in failed: No token')),
+          SnackBar(
+            content: Text('Apple sign-in failed: No token'),
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              left: 16,
+              right: 16,
+            ),
+            backgroundColor: Colors.red.shade600,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
         );
         return;
       }
@@ -341,15 +436,43 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
+        // Dismiss keyboard first to ensure SnackBar is visible
+        FocusScope.of(context).unfocus();
+
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Apple login failed')),
+          SnackBar(
+            content: Text(result['message'] ?? 'Apple login failed'),
+            behavior: SnackBarBehavior.floating,
+            margin: EdgeInsets.only(
+              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              left: 16,
+              right: 16,
+            ),
+            backgroundColor: Colors.red.shade600,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
         );
       }
     } catch (error) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Apple sign-in failed: $error')));
+      // Dismiss keyboard first to ensure SnackBar is visible
+      FocusScope.of(context).unfocus();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Apple sign-in failed: $error'),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
     }
   }
 

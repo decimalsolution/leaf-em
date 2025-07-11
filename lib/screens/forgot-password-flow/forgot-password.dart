@@ -63,151 +63,198 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           ),
         );
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(result['message'] ?? 'Reset code sent!')),
+          SnackBar(
+            content: Text(result['message'] ?? 'Reset code sent!'),
+            backgroundColor: AppColors.mediumGreen,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: EdgeInsets.all(16),
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(result['message'] ?? 'Failed to send reset code.'),
+            backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            margin: EdgeInsets.all(16),
           ),
         );
       }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Please enter a valid email address.')),
+        SnackBar(
+          content: Text('Please enter a valid email address.'),
+          backgroundColor: AppColors.coral,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          margin: EdgeInsets.all(16),
+        ),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
-      resizeToAvoidBottomInset: false,
+      backgroundColor: AppColors.cream,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            padding: EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.arrow_back_ios_new,
+              color: AppColors.darkGreen,
+              size: 20,
+            ),
+          ),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Align(
-              //   alignment: Alignment.topLeft,
-              //   child: IconButton(
-              //     icon: Icon(Icons.arrow_back),
-              //     onPressed: () {
-              //       Navigator.of(context).pop();
-              //     },
-              //   ),
-              // ),
-              RichText(
-                text: TextSpan(
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Center(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    TextSpan(
-                      text: 'Leaf',
+                    // Logo
+                    Image.asset(
+                      'assets/icons/leaf-circle.png',
+                      height: screenHeight * 0.12,
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+
+                    // Title
+                    Text(
+                      'Forgot Password?',
                       style: TextStyle(
-                        fontFamily: 'Unbounded',
-                        fontSize: 32,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.darkGreen,
+                        fontSize: 24,
+                        color: AppColors.mediumGreen,
+                        fontFamily: 'Unbounded-Bold',
                       ),
                     ),
-                    WidgetSpan(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: size.width * 0.005,
-                          vertical: size.height * 0.015,
+                    SizedBox(height: screenHeight * 0.01),
+
+                    // Description
+                    Text(
+                      'No problem! Enter your email address and we\'ll send you a reset code.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: AppColors.darkGray,
+                        fontFamily: 'Outfit-Regular',
+                        height: 1.4,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.04),
+
+                    // Email Input
+                    CustomTextInput(
+                      controller: _emailController,
+                      placeholder: 'Enter Your Email Address',
+                      maxLines: 1,
+                      keyboardType: TextInputType.emailAddress,
+                      textInputAction: TextInputAction.done,
+                      hasError: _emailError != null,
+                      errorText: _emailError,
+                      onChanged: (value) {
+                        if (_emailError != null) {
+                          setState(() {
+                            _emailError = null;
+                          });
+                        }
+                      },
+                      onEditingComplete: _submit,
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+
+                    // Submit Button
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: screenWidth * 0.05,
+                      ),
+                      child:
+                          _isLoading
+                              ? CircularProgressIndicator(
+                                color: AppColors.primaryButton,
+                              )
+                              : ButtonAble(
+                                text: 'SEND RESET CODE',
+                                onPressed: _isEmailValid ? _submit : null,
+                              ),
+                    ),
+                    SizedBox(height: screenHeight * 0.04),
+
+                    // Back to Login
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Remember your password? ',
+                          style: TextStyle(
+                            color: AppColors.darkGray,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Regular',
+                          ),
                         ),
-                        child: Text('🍀', style: TextStyle(fontSize: 18)),
-                      ),
-                    ),
-                    TextSpan(
-                      text: 'Em',
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontFamily: 'Unbounded',
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.lightGreen,
-                      ),
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (context) => SignIn(userType: ''),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'Sign In',
+                            style: TextStyle(
+                              color: AppColors.coral,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Bold',
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: size.height * 0.03),
-              Text(
-                'Forgot Password?',
-                style: TextStyle(
-                  fontSize: 24,
-                  color: AppColors.mediumGreen,
-                  fontFamily: 'Unbounded-Semibold',
-                ),
-              ),
-              SizedBox(height: size.height * 0.01),
-              Text(
-                "No problem! We'll send you an email with instructions to reset your password shortly.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.black,
-                  fontFamily: 'Outfit-Thin',
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              SizedBox(height: size.height * 0.03),
-              CustomTextInput(
-                controller: _emailController,
-                placeholder: 'Enter Your Email Address',
-                maxLines: 1,
-                keyboardType: TextInputType.emailAddress,
-                hasError: _emailError != null,
-                errorText: _emailError,
-                onChanged: (value) {
-                  _validateEmail();
-                },
-              ),
-              SizedBox(height: size.height * 0.03),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: size.width * 0.03),
-                child:
-                    _isLoading
-                        ? Center(child: CircularProgressIndicator())
-                        : ButtonAble(
-                          text: 'GET PASSWORD RESET CODE',
-                          onPressed: _isEmailValid ? _submit : null,
-                        ),
-              ),
-              SizedBox(height: size.height * 0.03),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Back to',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 14,
-                      fontFamily: 'Outfit',
-                    ),
-                  ),
-                  SizedBox(width: size.width * 0.01),
-                  InkWell(
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => SignIn(userType: ''),
-                        ),
-                      );
-                    },
-                    child: Text(
-                      'Login',
-                      style: TextStyle(
-                        color: AppColors.coral,
-                        fontSize: 14,
-                        fontFamily: 'Outfit',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       ),

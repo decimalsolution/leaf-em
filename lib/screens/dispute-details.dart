@@ -63,6 +63,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
       final result = await _disputeService.fetchDisputeById(widget.disputeId);
 
       if (result['success'] == true) {
+        print(result['data']);
         setState(() {
           dispute = result['data'] as Map<String, dynamic>;
           isLoading = false;
@@ -117,10 +118,32 @@ class _DisputeDetailsState extends State<DisputeDetails> {
         final createdAt = dispute!['createdAt']?.toString();
         if (createdAt != null) {
           try {
-            final dateTime = DateTime.parse(createdAt);
-            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year}';
+            final dateTime = DateTime.parse(createdAt).toLocal();
+            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}:${dateTime.second.toString().padLeft(2, '0')}';
           } catch (e) {
             return createdAt;
+          }
+        }
+        return defaultValue;
+      case 'responseDate':
+        final respondedAt = dispute!['respondedAt']?.toString();
+        if (respondedAt != null) {
+          try {
+            final dateTime = DateTime.parse(respondedAt).toLocal();
+            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}:${dateTime.second.toString().padLeft(2, '0')}';
+          } catch (e) {
+            return respondedAt;
+          }
+        }
+        return defaultValue;
+      case 'resolvedDate':
+        final resolvedAt = dispute!['resolvedAt']?.toString();
+        if (resolvedAt != null) {
+          try {
+            final dateTime = DateTime.parse(resolvedAt).toLocal();
+            return '${dateTime.day.toString().padLeft(2, '0')}/${dateTime.month.toString().padLeft(2, '0')}/${dateTime.year} ${dateTime.hour.toString().padLeft(2, '0')}:${dateTime.minute.toString().padLeft(2, '0')}:${dateTime.second.toString().padLeft(2, '0')}';
+          } catch (e) {
+            return resolvedAt;
           }
         }
         return defaultValue;
@@ -140,10 +163,19 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                   .trim();
         }
         return defaultValue;
+      case 'resolvedBy':
+        final resolvedBy = dispute!['resolvedBy'];
+        if (resolvedBy is Map) {
+          return resolvedBy['fullName']?.toString() ??
+              '${resolvedBy['firstName'] ?? ''} ${resolvedBy['lastName'] ?? ''}'
+                  .trim();
+        }
+        return defaultValue;
       case 'response':
         return dispute!['response']?.toString() ?? '';
       case 'resolutionNote':
-        return dispute!['resolutionNote']?.toString() ??
+        return dispute!['resolutionNotes']?.toString() ??
+            dispute!['resolutionNote']?.toString() ??
             dispute!['resolution']?.toString() ??
             '';
       default:
@@ -933,7 +965,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                   isSitter
                       ? 'You responded to this dispute'
                       : 'Sitter provided a response',
-              time: '02/06/2025', // Mock date
+              time: _getDisputeField('responseDate', 'N/A'),
               isActive: true,
               color: AppColors.lightGreen,
             ),
@@ -942,8 +974,11 @@ class _DisputeDetailsState extends State<DisputeDetails> {
             _buildTimelineItem(
               icon: Icons.check_circle_rounded,
               title: 'Dispute Resolved',
-              subtitle: 'Case has been closed',
-              time: '03/06/2025', // Mock date
+              subtitle:
+                  _getDisputeField('resolvedBy').isNotEmpty
+                      ? 'Resolved by ${_getDisputeField('resolvedBy')}'
+                      : 'Case has been closed',
+              time: _getDisputeField('resolvedDate', 'N/A'),
               isActive: true,
               color: AppColors.darkGreen,
               isLast: true,
@@ -1398,9 +1433,13 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildResolutionSection() {
-    if (_getDisputeField('resolutionNote').isEmpty) {
+    if (_getDisputeField('status') != 'resolved') {
       return SizedBox.shrink();
     }
+
+    final resolutionNote = _getDisputeField('resolutionNote');
+    final resolvedBy = _getDisputeField('resolvedBy');
+    final resolvedDate = _getDisputeField('resolvedDate');
 
     return Container(
       margin: EdgeInsets.only(bottom: 20),
@@ -1434,34 +1473,140 @@ class _DisputeDetailsState extends State<DisputeDetails> {
                 ),
               ),
               SizedBox(width: 12),
-              Text(
-                'Resolution',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontFamily: 'Outfit-Bold',
-                  color: AppColors.darkGreen,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  'Resolution',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.darkGreen.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: AppColors.darkGreen.withOpacity(0.3),
+                  ),
+                ),
+                child: Text(
+                  'RESOLVED',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 16),
 
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.darkGreen.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.darkGreen.withOpacity(0.3)),
-            ),
-            child: Text(
-              _getDisputeField('resolutionNote'),
+          // Resolution details
+          if (resolvedBy.isNotEmpty) ...[
+            _buildResolutionInfoRow('Resolved by', resolvedBy),
+          ],
+          if (resolvedDate.isNotEmpty) ...[
+            _buildResolutionInfoRow('Resolved on', resolvedDate),
+          ],
+
+          // Resolution notes (if available)
+          if (resolutionNote.isNotEmpty) ...[
+            SizedBox(height: 16),
+            Text(
+              'Resolution Notes',
               style: TextStyle(
                 fontSize: 14,
-                fontFamily: 'Outfit',
+                fontFamily: 'Outfit-Bold',
                 color: AppColors.darkGreen,
-                height: 1.6,
+              ),
+            ),
+            SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.darkGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.darkGreen.withOpacity(0.3)),
+              ),
+              child: Text(
+                resolutionNote,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontFamily: 'Outfit',
+                  color: AppColors.darkGreen,
+                  height: 1.6,
+                ),
+              ),
+            ),
+          ] else ...[
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.darkGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.darkGreen.withOpacity(0.3)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    color: AppColors.darkGreen,
+                    size: 20,
+                  ),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'This dispute has been resolved. No additional notes were provided.',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit',
+                        color: AppColors.darkGreen,
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResolutionInfoRow(String label, String value) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 100,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'Outfit-Medium',
+                fontSize: 14,
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontFamily: 'Outfit',
+                fontSize: 14,
+                color: Colors.grey[700],
               ),
             ),
           ),

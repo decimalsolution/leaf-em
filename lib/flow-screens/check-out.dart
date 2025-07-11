@@ -361,7 +361,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
               'Upload Photos',
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'Unbounded-Medium',
+                fontFamily: 'Outfit-SemiBold',
                 color: AppColors.darkGreen,
               ),
             ),
@@ -512,7 +512,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
               'Uploaded Photos',
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'Unbounded-Medium',
+                fontFamily: 'Outfit-SemiBold',
                 color: AppColors.darkGreen,
               ),
             ),
@@ -772,7 +772,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
               'Comments for Parent (optional)',
               style: TextStyle(
                 fontSize: 16,
-                fontFamily: 'Unbounded-Medium',
+                fontFamily: 'Outfit-SemiBold',
                 color: AppColors.darkGreen,
               ),
             ),

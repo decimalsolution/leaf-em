@@ -44,8 +44,8 @@ class _ViewPaymentsState extends State<ViewPayments>
   bool _hasSelectedRange = true;
   late TabController _tabController;
 
-  List<Payment> allPayments = [];
-  List<Payment> filteredPayments = [];
+  List<Payment> normalPayments = [];
+  List<Payment> refundedPayments = [];
   bool isLoading = true;
   String? errorMessage;
   double apiTotalAmount = 0.0;
@@ -95,34 +95,28 @@ class _ViewPaymentsState extends State<ViewPayments>
 
       if (result['success']) {
         final data = result['data'];
-        print(data);
-        final transactions = data['transactions'] as List<dynamic>;
+        final normalTransactions = data['normalTransactions'] as List<dynamic>;
+        final refundedTransactions =
+            data['refundedTransactions'] as List<dynamic>;
         apiTotalAmount = (data['total'] ?? 0).toDouble();
 
-        print("Total amount: $apiTotalAmount");
-
-        // Map API response to Payment objects
-        allPayments =
-            transactions.map((transaction) {
+        // Process normal transactions
+        normalPayments =
+            normalTransactions.map((transaction) {
               final createdAt = DateTime.parse(transaction['created_at']);
-
-              // Determine status based on transaction data
-              String status = 'PAID'; // Default
+              String status = 'PENDING';
               final transactionStatus =
                   transaction['status']?.toString().toUpperCase() ?? '';
-              final paymentStatus =
-                  transaction['payment_status']?.toString().toUpperCase() ?? '';
 
-              if (transactionStatus.contains('REFUND') ||
-                  paymentStatus.contains('REFUND')) {
-                status = 'REFUNDED';
-              } else if (transactionStatus.contains('FAILED') ||
-                  paymentStatus.contains('FAILED')) {
-                status = 'FAILED';
-              } else if (transactionStatus == 'PAID') {
+              if (transactionStatus == 'SUCCEEDED' ||
+                  transactionStatus == 'PAID') {
                 status = 'PAID';
-              } else if (paymentStatus == 'UNPAID' &&
-                  transactionStatus != 'PAID') {
+              } else if (transactionStatus.contains('FAILED')) {
+                status = 'FAILED';
+              } else if (transaction['payment_status']
+                      ?.toString()
+                      .toUpperCase() ==
+                  'UNPAID') {
                 status = 'PENDING';
               }
 
@@ -130,8 +124,8 @@ class _ViewPaymentsState extends State<ViewPayments>
                 id: transaction['_id'] ?? transaction['id'],
                 title:
                     transaction['appointment_id'] != null
-                        ? 'Appointment #${transaction['appointment_id'].toString().substring(0, 8)}...'
-                        : 'Transaction #${transaction['transaction_id']?.toString().substring(0, 8) ?? 'N/A'}...',
+                        ? 'Appt #${transaction['appointment_id'].toString().substring(0, 8)}...'
+                        : 'Trx #${transaction['transaction_id']?.toString().substring(0, 8) ?? 'N/A'}...',
                 amount: (transaction['amount_received'] ?? 0).toDouble(),
                 date: createdAt,
                 status: status,
@@ -140,17 +134,40 @@ class _ViewPaymentsState extends State<ViewPayments>
               );
             }).toList();
 
-        _filterPayments();
+        // Process refunded transactions
+        refundedPayments =
+            refundedTransactions.map((transaction) {
+              final createdAt = DateTime.parse(transaction['created_at']);
+              return Payment(
+                id: transaction['_id'] ?? transaction['id'],
+                title:
+                    transaction['appointment_id'] != null
+                        ? 'Appt #${transaction['appointment_id'].toString().substring(0, 8)}...'
+                        : 'Trx #${transaction['transaction_id']?.toString().substring(0, 8) ?? 'N/A'}...',
+                amount: (transaction['amount_received'] ?? 0).toDouble(),
+                date: createdAt,
+                status: 'REFUNDED',
+                transactionId: transaction['transaction_id'],
+                appointmentId: transaction['appointment_id'],
+              );
+            }).toList();
+
+        setState(() {
+          isLoading = false;
+        });
       } else {
-        errorMessage = result['message'] ?? 'Failed to fetch transactions';
+        setState(() {
+          errorMessage = result['message'] ?? 'Failed to fetch transactions';
+          isLoading = false;
+        });
       }
     } catch (e) {
-      errorMessage = 'An error occurred while fetching transactions';
+      print('Error in _fetchTransactions: $e');
+      setState(() {
+        errorMessage = 'An error occurred while fetching transactions';
+        isLoading = false;
+      });
     }
-
-    setState(() {
-      isLoading = false;
-    });
   }
 
   void _updateDateRangeText(PickerDateRange range) {
@@ -178,38 +195,30 @@ class _ViewPaymentsState extends State<ViewPayments>
     if (_hasSelectedRange) {
       _fetchTransactions();
     } else {
-      _filterPayments();
+      // No filtering logic needed here as allPayments is removed
     }
   }
 
-  void _filterPayments() {
-    final start = _selectedDateRange.start;
-    final end = _selectedDateRange.end;
-    filteredPayments =
-        allPayments.where((payment) {
-          return payment.date.isAfter(
-                start.subtract(const Duration(days: 1)),
-              ) &&
-              payment.date.isBefore(end.add(const Duration(days: 1)));
-        }).toList();
-  }
+  // Remove _filterPayments method as it's no longer needed
 
   List<Payment> _getPaymentsByStatus(String status) {
-    return filteredPayments
-        .where((payment) => payment.status == status)
-        .toList();
+    if (status == 'PAID') {
+      return normalPayments; // Return all normal transactions without filtering
+    } else if (status == 'REFUNDED') {
+      return refundedPayments;
+    }
+    return [];
   }
 
   double get totalPaidAmount {
-    return _getPaymentsByStatus(
-      'PAID',
-    ).fold(0.0, (sum, payment) => sum + payment.amount);
+    return normalPayments.fold(
+      0.0,
+      (sum, payment) => sum + payment.amount,
+    ); // Calculate total for all normal transactions
   }
 
   double get totalRefundedAmount {
-    return _getPaymentsByStatus(
-      'REFUNDED',
-    ).fold(0.0, (sum, payment) => sum + payment.amount);
+    return refundedPayments.fold(0.0, (sum, payment) => sum + payment.amount);
   }
 
   Widget _buildSummaryCard(Size size) {
@@ -336,7 +345,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                 ),
               ),
               Text(
-                '${filteredPayments.length} transactions',
+                '${normalPayments.length + refundedPayments.length} transactions',
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.9),
                   fontSize: 12,

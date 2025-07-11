@@ -49,7 +49,6 @@ class AppointmentPopupMenus {
                       context: context,
                       appointmentId: appointmentId,
                       onAppointmentCancelled: onAppointmentCancelled,
-                      userType: userType,
                     );
                   },
                   child: Padding(
@@ -230,7 +229,6 @@ class AppointmentPopupMenus {
                           context: context,
                           appointmentId: appointmentId,
                           onAppointmentCancelled: onAppointmentCancelled,
-                          userType: userType,
                         );
                       },
                       child: Padding(

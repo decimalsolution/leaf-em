@@ -4,24 +4,24 @@ import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.d
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/utils/app_config.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class CancelAppointmentDialog extends StatefulWidget {
   final String appointmentId;
   final VoidCallback onAppointmentCancelled;
-  final String userType;
 
   const CancelAppointmentDialog({
     Key? key,
     required this.appointmentId,
     required this.onAppointmentCancelled,
-    this.userType = 'parent',
   }) : super(key: key);
 
   static Future<void> show({
     required BuildContext context,
     required String appointmentId,
     required VoidCallback onAppointmentCancelled,
-    String userType = 'parent',
   }) {
     return showDialog(
       context: context,
@@ -30,7 +30,6 @@ class CancelAppointmentDialog extends StatefulWidget {
           (context) => CancelAppointmentDialog(
             appointmentId: appointmentId,
             onAppointmentCancelled: onAppointmentCancelled,
-            userType: userType,
           ),
     );
   }
@@ -50,6 +49,14 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
   void initState() {
     super.initState();
     _fetchAppointmentDetails();
+  }
+
+  String get _userType {
+    final userState = context.read<UserBloc>().state;
+    if (userState is UserLoaded) {
+      return userState.user.role;
+    }
+    return 'plant_parent';
   }
 
   bool _checkIfLessThanTwoDays() {
@@ -86,7 +93,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
 
       final result = await AppointmentService().fetchAppointmentById(
         widget.appointmentId,
-        userType: widget.userType,
+        userType: _userType,
       );
 
       setState(() {
@@ -116,7 +123,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
     try {
       final result = await AppointmentService().cancelAppointment(
         widget.appointmentId,
-        userType: widget.userType,
+        userType: _userType,
         rejectAll: false,
         cancellationReason: cancellationReason,
       );
@@ -276,7 +283,9 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
                                 child: Column(
                                   children: [
                                     Text(
-                                      "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount and the remaining amount will be refunded.",
+                                      _userType == 'plant_parent'
+                                          ? "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount and the remaining amount will be refunded."
+                                          : "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel,  If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount. This will be deducted from your wallet or future appointments earnings",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Outfit-Medium',

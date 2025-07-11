@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/transaction_service.dart';
-import 'package:leaf_em/utils/page_lifecycle_mixin.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 class Wallet extends StatefulWidget {
   final bool showBackChevron;
@@ -13,50 +13,55 @@ class Wallet extends StatefulWidget {
   _WalletState createState() => _WalletState();
 }
 
-class _WalletState extends State<Wallet>
-    with SingleTickerProviderStateMixin, PageLifecycleMixin<Wallet> {
+class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   final TransactionService _transactionService = TransactionService();
-  TextEditingController dateController = TextEditingController();
+  final DateRangePickerController _datePickerController =
+      DateRangePickerController();
+  bool _isPickerVisible = false;
+  late DateTimeRange _selectedDateRange;
+  late String _dateRangeText;
+  bool _hasSelectedRange = false;
   List<Map<String, dynamic>> paidTransactions = [];
   List<Map<String, dynamic>> unpaidTransactions = [];
   bool isLoading = true;
   String? errorMessage;
   double totalAmount = 0.0;
-  late TabController _tabController;
+  TabController? _tabController;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    // Only fetch transactions if the page is active
-    if (shouldMakeApiCalls()) {
-      _fetchTransactions();
-    }
+    _initializeDateRange();
+    _fetchTransactions();
   }
 
-  @override
-  void onPageActive() {
-    super.onPageActive();
-    // Fetch fresh data when page becomes active
-    if (mounted) {
-      _fetchTransactions();
-    }
-  }
+  void _initializeDateRange() {
+    final now = DateTime.now();
+    final firstDayOfMonth = DateTime(now.year, now.month, 1);
+    final lastDayOfMonth = DateTime(now.year, now.month + 1, 0);
 
-  @override
-  void onPageInactive() {
-    super.onPageInactive();
-    // Could implement cleanup here if needed
+    _selectedDateRange = DateTimeRange(
+      start: firstDayOfMonth,
+      end: lastDayOfMonth,
+    );
+
+    final formatter = DateFormat('MMM d');
+    final startText = formatter.format(firstDayOfMonth);
+    final endText = formatter.format(lastDayOfMonth);
+    final yearText = DateFormat(', yyyy').format(lastDayOfMonth);
+
+    _dateRangeText = '$startText - $endText$yearText';
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
+    _tabController?.dispose();
     super.dispose();
   }
 
   Future<void> _fetchTransactions() async {
-    if (!shouldMakeApiCalls()) return;
+    if (!mounted) return;
 
     setState(() {
       isLoading = true;
@@ -64,10 +69,14 @@ class _WalletState extends State<Wallet>
     });
 
     try {
-      final result = await _transactionService.fetchTransactions();
+      final result = await _transactionService.fetchTransactions(
+        startDate: _hasSelectedRange ? _selectedDateRange.start : null,
+        endDate: _hasSelectedRange ? _selectedDateRange.end : null,
+      );
 
       if (result['success']) {
         final data = result['data'];
+        print(data);
         paidTransactions = List<Map<String, dynamic>>.from(
           data['paidTransactions'] ?? [],
         );
@@ -126,59 +135,38 @@ class _WalletState extends State<Wallet>
     );
   }
 
-  Future<void> _selectDate() async {
-    DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.darkGreen,
-              onPrimary: Colors.white,
-              surface: Colors.white,
-              onSurface: Colors.black,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
+  void _updateDateRangeText(PickerDateRange range) {
+    if (range.startDate != null && range.endDate != null) {
+      final formatter = DateFormat('MMM d');
+      final startText = formatter.format(range.startDate!);
+      final endText = formatter.format(range.endDate!);
+      final yearText = DateFormat(', yyyy').format(range.endDate!);
 
-    if (pickedDate != null && mounted) {
       setState(() {
-        dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
-        final selectedDate = dateController.text;
-
-        // Filter both paid and unpaid transactions
-        paidTransactions =
-            paidTransactions.where((transaction) {
-              DateTime transactionDate = DateFormat(
-                'MM-dd-yyyy',
-              ).parse(transaction['date']);
-              return DateFormat('yyyy-MM-dd').format(transactionDate) ==
-                  selectedDate;
-            }).toList();
-
-        unpaidTransactions =
-            unpaidTransactions.where((transaction) {
-              DateTime transactionDate = DateFormat(
-                'MM-dd-yyyy',
-              ).parse(transaction['date']);
-              return DateFormat('yyyy-MM-dd').format(transactionDate) ==
-                  selectedDate;
-            }).toList();
+        _dateRangeText = '$startText - $endText$yearText';
+        _selectedDateRange = DateTimeRange(
+          start: range.startDate!,
+          end: range.endDate!,
+        );
+        _hasSelectedRange = true;
       });
     }
+  }
+
+  void _fetchPaymentData() {
+    setState(() {
+      _isPickerVisible = false;
+    });
+    _fetchTransactions();
   }
 
   void _clearDateFilter() {
     if (!mounted) return;
 
     setState(() {
-      dateController.clear();
+      _isPickerVisible = false;
+      _hasSelectedRange = false;
+      _dateRangeText = 'Select date range';
     });
     _fetchTransactions();
   }
@@ -368,8 +356,8 @@ class _WalletState extends State<Wallet>
                       _buildSummaryCard(size),
                       SizedBox(height: size.height * 0.015),
 
-                      // Search Section
-                      _buildSearchSection(size),
+                      // Date Filter Section
+                      _buildDateFilterSection(size),
                       SizedBox(height: size.height * 0.015),
 
                       // Tab Section
@@ -387,42 +375,61 @@ class _WalletState extends State<Wallet>
                             ),
                           ],
                         ),
-                        child: Column(
-                          children: [
-                            TabBar(
-                              controller: _tabController,
-                              indicatorColor: AppColors.darkGreen,
-                              labelColor: AppColors.darkGreen,
-                              unselectedLabelColor: AppColors.gray,
-                              labelStyle: TextStyle(
-                                fontFamily: 'Outfit-SemiBold',
-                                fontSize: 16,
-                              ),
-                              unselectedLabelStyle: TextStyle(
-                                fontFamily: 'Outfit-Regular',
-                                fontSize: 16,
-                              ),
-                              tabs: const [
-                                Tab(text: 'Paid'),
-                                Tab(text: 'Unpaid'),
-                              ],
-                            ),
-                            Container(
-                              height: size.height * 0.4,
-                              padding: EdgeInsets.all(size.width * 0.03),
-                              child: TabBarView(
-                                controller: _tabController,
-                                children: [
-                                  _buildTransactionList(paidTransactions, size),
-                                  _buildTransactionList(
-                                    unpaidTransactions,
-                                    size,
+                        child:
+                            _tabController != null
+                                ? Column(
+                                  children: [
+                                    TabBar(
+                                      controller: _tabController!,
+                                      indicatorColor: AppColors.darkGreen,
+                                      labelColor: AppColors.darkGreen,
+                                      unselectedLabelColor: AppColors.gray,
+                                      labelStyle: TextStyle(
+                                        fontFamily: 'Outfit-SemiBold',
+                                        fontSize: 16,
+                                      ),
+                                      unselectedLabelStyle: TextStyle(
+                                        fontFamily: 'Outfit-Regular',
+                                        fontSize: 16,
+                                      ),
+                                      tabs: const [
+                                        Tab(text: 'Paid'),
+                                        Tab(text: 'Unpaid'),
+                                      ],
+                                    ),
+                                    Container(
+                                      height: size.height * 0.4,
+                                      padding: EdgeInsets.all(
+                                        size.width * 0.03,
+                                      ),
+                                      child: TabBarView(
+                                        controller: _tabController!,
+                                        children: [
+                                          _buildTransactionList(
+                                            paidTransactions,
+                                            size,
+                                            'PAID',
+                                          ),
+                                          _buildTransactionList(
+                                            unpaidTransactions,
+                                            size,
+                                            'UNPAID',
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                )
+                                : Container(
+                                  height: size.height * 0.4,
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.darkGreen,
+                                      ),
+                                    ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                                ),
                       ),
                     ],
                   ),
@@ -569,7 +576,7 @@ class _WalletState extends State<Wallet>
     );
   }
 
-  Widget _buildSearchSection(Size size) {
+  Widget _buildDateFilterSection(Size size) {
     return Container(
       padding: EdgeInsets.all(size.width * 0.03),
       decoration: BoxDecoration(
@@ -587,7 +594,7 @@ class _WalletState extends State<Wallet>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Filter by Date',
+            'Filter by Date Range',
             style: TextStyle(
               fontSize: 14,
               fontFamily: 'Outfit-SemiBold',
@@ -595,55 +602,189 @@ class _WalletState extends State<Wallet>
             ),
           ),
           SizedBox(height: size.height * 0.01),
-          TextField(
-            controller: dateController,
-            readOnly: true,
-            onTap: _selectDate,
-            style: TextStyle(
-              color: Colors.black,
-              fontSize: 14,
-              fontFamily: 'Outfit-Regular',
-            ),
-            decoration: InputDecoration(
-              hintText: "Select date to filter earnings",
-              hintStyle: TextStyle(
-                color: AppColors.gray,
-                fontSize: 14,
-                fontFamily: 'Outfit-Regular',
-              ),
-              filled: true,
-              fillColor: AppColors.cream,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.025),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.025),
-                borderSide: BorderSide.none,
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.width * 0.025),
-                borderSide: BorderSide(color: AppColors.darkGreen, width: 1.5),
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(
-                  dateController.text.isEmpty
-                      ? Icons.calendar_today
-                      : Icons.close,
-                  color: AppColors.darkGreen,
-                  size: size.width * 0.05,
-                ),
-                onPressed:
-                    dateController.text.isEmpty
-                        ? _selectDate
-                        : _clearDateFilter,
-              ),
-              contentPadding: EdgeInsets.symmetric(
+          InkWell(
+            onTap: () {
+              setState(() => _isPickerVisible = !_isPickerVisible);
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(
                 horizontal: size.width * 0.03,
                 vertical: size.height * 0.015,
               ),
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(size.width * 0.025),
+                border: Border.all(
+                  color:
+                      _isPickerVisible
+                          ? AppColors.darkGreen
+                          : AppColors.neutralBeige,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _hasSelectedRange ? _dateRangeText : 'Select date range',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color:
+                            _hasSelectedRange ? Colors.black : AppColors.gray,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    _isPickerVisible
+                        ? Icons.keyboard_arrow_up
+                        : Icons.calendar_today_outlined,
+                    size: size.width * 0.05,
+                    color: AppColors.darkGreen,
+                  ),
+                ],
+              ),
             ),
           ),
+          if (_isPickerVisible) ...[
+            SizedBox(height: size.height * 0.015),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.cream,
+                borderRadius: BorderRadius.circular(size.width * 0.025),
+                border: Border.all(color: AppColors.neutralBeige),
+              ),
+              child: Theme(
+                data: Theme.of(context).copyWith(
+                  textTheme: Theme.of(context).textTheme.copyWith(
+                    bodyLarge: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 14,
+                      color: Colors.black,
+                    ),
+                    bodyMedium: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 12,
+                      color: Colors.black,
+                    ),
+                    bodySmall: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 10,
+                      color: AppColors.gray,
+                    ),
+                    headlineSmall: TextStyle(
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 16,
+                      color: AppColors.darkGreen,
+                    ),
+                    titleMedium: TextStyle(
+                      fontFamily: 'Outfit-Medium',
+                      fontSize: 14,
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                ),
+                child: SfDateRangePicker(
+                  controller: _datePickerController,
+                  selectionMode: DateRangePickerSelectionMode.range,
+                  view: DateRangePickerView.month,
+                  maxDate: DateTime.now(),
+                  backgroundColor: AppColors.cream,
+                  selectionColor: AppColors.darkGreen,
+                  rangeSelectionColor: AppColors.lightGreen.withOpacity(0.3),
+                  startRangeSelectionColor: AppColors.darkGreen,
+                  endRangeSelectionColor: AppColors.darkGreen,
+                  todayHighlightColor: AppColors.mediumGreen,
+                  headerStyle: DateRangePickerHeaderStyle(
+                    textStyle: TextStyle(
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 16,
+                      color: AppColors.darkGreen,
+                    ),
+                  ),
+                  monthViewSettings: DateRangePickerMonthViewSettings(
+                    viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                      textStyle: TextStyle(
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 12,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ),
+                  monthCellStyle: DateRangePickerMonthCellStyle(
+                    textStyle: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 14,
+                      color: Colors.black,
+                    ),
+                    todayTextStyle: TextStyle(
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 14,
+                      color: AppColors.mediumGreen,
+                    ),
+                    leadingDatesTextStyle: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 14,
+                      color: AppColors.gray,
+                    ),
+                    trailingDatesTextStyle: TextStyle(
+                      fontFamily: 'Outfit-Regular',
+                      fontSize: 14,
+                      color: AppColors.gray,
+                    ),
+                  ),
+                  onSelectionChanged: (args) {
+                    if (args.value is PickerDateRange) {
+                      _updateDateRangeText(args.value);
+                    }
+                  },
+                ),
+              ),
+            ),
+            SizedBox(height: size.height * 0.015),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _clearDateFilter,
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: AppColors.darkGreen),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.025),
+                      ),
+                    ),
+                    child: Text(
+                      'Clear',
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: size.width * 0.03),
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    onPressed: _fetchPaymentData,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.darkGreen,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(size.width * 0.025),
+                      ),
+                    ),
+                    child: Text(
+                      'Apply Filter',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Outfit-Medium',
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -652,12 +793,10 @@ class _WalletState extends State<Wallet>
   Widget _buildTransactionList(
     List<Map<String, dynamic>> transactions,
     Size size,
+    String transactionType,
   ) {
     if (transactions.isEmpty) {
-      return _buildEmptyState(
-        _tabController.index == 0 ? 'PAID' : 'UNPAID',
-        size,
-      );
+      return _buildEmptyState(transactionType, size);
     }
 
     return ListView.separated(
@@ -829,9 +968,9 @@ class _WalletState extends State<Wallet>
             ),
             SizedBox(height: size.height * 0.008),
             Text(
-              dateController.text.isEmpty
+              !_hasSelectedRange
                   ? "Complete appointments to see your $displayStatus transactions!"
-                  : "No $displayStatus transactions found for the selected date.\nTry selecting a different date.",
+                  : "No $displayStatus transactions found for the selected date range.\nTry selecting a different date range.",
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,

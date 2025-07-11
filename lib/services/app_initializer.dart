@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
+import 'package:leaf_em/bloc/notification/notification_bloc.dart';
+import 'package:leaf_em/bloc/notification/notification_event.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_storage.dart';
@@ -21,7 +23,7 @@ class AppInitializer {
     final authStorage = AuthStorage();
     if (authStorage.accessToken != null) {
       // User is authenticated, fetch global data
-      await _fetchGlobalData(context);
+      // await _fetchGlobalData(context);
       _hasInitialized = true;
     }
   }
@@ -40,8 +42,16 @@ class AppInitializer {
           InitializeGlobalSocketListener(currentUserId: userState.user.id),
         );
 
+        // Initialize notification socket listener
+        context.read<NotificationBloc>().add(
+          InitializeNotificationSocketListener(),
+        );
+
         // Fetch chat list
         context.read<ChatBloc>().add(FetchChatList());
+
+        // Fetch notifications
+        context.read<NotificationBloc>().add(FetchNotifications());
       }
     } catch (e) {
       print('Error initializing app data: $e');
@@ -54,6 +64,19 @@ class AppInitializer {
     AppConfig().reset();
   }
 
+  /// Clear all global data (useful when user logs out)
+  void clearGlobalData(BuildContext context) {
+    try {
+      // Clear chat data
+      context.read<ChatBloc>().add(ClearChatList());
+
+      // Clear notification data
+      context.read<NotificationBloc>().add(ClearNotifications());
+    } catch (e) {
+      print('Error clearing global data: $e');
+    }
+  }
+
   /// Refresh all global data
   Future<void> refreshGlobalData(BuildContext context) async {
     try {
@@ -61,6 +84,9 @@ class AppInitializer {
       if (userState is UserLoaded) {
         // Refresh chat list
         context.read<ChatBloc>().add(RefreshChatList());
+
+        // Refresh notifications
+        context.read<NotificationBloc>().add(RefreshNotifications());
       }
     } catch (e) {
       print('Error refreshing global data: $e');

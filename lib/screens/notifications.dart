@@ -1,306 +1,400 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/notification/notification_bloc.dart';
+import 'package:leaf_em/bloc/notification/notification_event.dart';
+import 'package:leaf_em/bloc/notification/notification_state.dart';
+import 'package:leaf_em/models/notification.dart';
+import 'package:leaf_em/widgets/notification_item_widget.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
-class NotificationItem {
-  final String title;
-  final String message;
-  final String time;
-  final IconData icon;
-  final Color iconColor;
+class Notifications extends StatefulWidget {
+  const Notifications({super.key});
 
-  NotificationItem({
-    required this.title,
-    required this.message,
-    required this.time,
-    required this.icon,
-    required this.iconColor,
-  });
+  @override
+  State<Notifications> createState() => _NotificationsState();
 }
 
-class Notifications extends StatelessWidget {
-  const Notifications({super.key});
+class _NotificationsState extends State<Notifications> {
+  late ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+
+    // Initialize socket listener and fetch notifications
+    context.read<NotificationBloc>().add(
+      InitializeNotificationSocketListener(),
+    );
+    context.read<NotificationBloc>().add(FetchNotifications());
+
+    // Add scroll listener for pagination
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      context.read<NotificationBloc>().add(LoadMoreNotifications());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-    final List<NotificationItem> todayNotifications = [
-      NotificationItem(
-        title: "Kristen Golbrath",
-        message:
-            "You've received a booking request from Kristen Golbrath. Please take a look and let them know if you're able to accept their request!",
-        time: "10:20 AM",
-        icon: Icons.person,
-        iconColor: Colors.grey,
-      ),
-    ];
-
-    final List<NotificationItem> olderNotifications = [
-      NotificationItem(
-        title: "Kristen Golbrath",
-        message:
-            "You've received a booking request from Kristen Golbrath. Please take a look and let them know if you're able to accept their request!",
-        time: "06:19 PM",
-        icon: Icons.person,
-        iconColor: Colors.grey,
-      ),
-      NotificationItem(
-        title: "Kristen Golbrath",
-        message:
-            "You've received a booking request from Kristen Golbrath. Please take a look and let them know if you're able to accept their request!",
-        time: "11:10 PM",
-        icon: Icons.person,
-        iconColor: Colors.grey,
-      ),
-    ];
 
     return Scaffold(
+      backgroundColor: AppColors.cream,
       appBar: AppBar(
-        actionsPadding:
-            screenWidth > 600
-                ? EdgeInsets.only(right: screenWidth * 0.05)
-                : EdgeInsets.only(right: screenWidth * 0.02),
-        backgroundColor: Colors.transparent,
         automaticallyImplyLeading: false,
-        titleSpacing: -screenWidth * 0.02,
+        backgroundColor: AppColors.darkGreen,
+        elevation: 0,
         leading: IconButton(
           icon: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            color: AppColors.mediumGreen,
+            Icons.arrow_back_ios,
             size: screenWidth * 0.04,
+            color: Colors.white,
           ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
+          onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Notifications',
           style: TextStyle(
+            color: Colors.white,
             fontSize: 24,
             fontFamily: 'Unbounded-Bold',
-            color: AppColors.mediumGreen,
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () {},
-            child: Text(
-              'Mark all as read',
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit-Regular',
-                color: AppColors.coral,
+          BlocBuilder<NotificationBloc, NotificationState>(
+            builder: (context, state) {
+              if (state is NotificationLoaded && state.unreadCount > 0) {
+                return IconButton(
+                  icon: Icon(Icons.done_all, color: Colors.white),
+                  onPressed: () {
+                    context.read<NotificationBloc>().add(
+                      MarkAllNotificationsAsRead(),
+                    );
+                  },
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+        ],
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(3),
+          child: Container(
+            height: 3,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.lightGreen.withOpacity(0.6),
+                  AppColors.mediumGreen.withOpacity(0.3),
+                  Colors.transparent,
+                ],
               ),
             ),
           ),
-        ],
+        ),
       ),
-      body: SafeArea(
-        child: ListView(
+      body: BlocBuilder<NotificationBloc, NotificationState>(
+        builder: (context, state) {
+          if (state is NotificationLoading) {
+            return AwesomeLoader(message: 'Loading notifications...');
+          }
+
+          if (state is NotificationError) {
+            return _buildErrorState(state.message);
+          }
+
+          if (state is NotificationLoaded) {
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<NotificationBloc>().add(RefreshNotifications());
+              },
+              color: AppColors.darkGreen,
+              child: _buildNotificationsList(state),
+            );
+          }
+
+          return AwesomeLoader(message: 'Loading notifications...');
+        },
+      ),
+    );
+  }
+
+  Widget _buildErrorState(String message) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(20),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.05,
-                vertical: screenHeight * 0.01,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Today',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Divider(
-                    color: AppColors.darkGray.withOpacity(0.2),
-                    thickness: 1,
-                    height: screenHeight * 0.03,
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                ],
+            Icon(Icons.error_outline, size: 64, color: AppColors.coral),
+            SizedBox(height: 16),
+            Text(
+              'Something went wrong',
+              style: TextStyle(
+                fontSize: 20,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
               ),
             ),
-            ...todayNotifications.map(
-              (notification) => Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        vertical: screenHeight * 0.01,
-                        horizontal: screenWidth * 0.02,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.neutralBeige,
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: notification.iconColor.withOpacity(
-                              0.2,
-                            ),
-                            child: Icon(
-                              notification.icon,
-                              color: notification.iconColor,
-                              size: 24,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  notification.title,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: AppColors.darkGray,
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.005),
-                                Text(
-                                  notification.message,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Regular',
-                                    color: AppColors.darkGray,
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.005),
-                                Text(
-                                  notification.time,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Regular',
-                                    color: AppColors.darkGray.withOpacity(0.6),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(
-                      color: AppColors.darkGray.withOpacity(0.2),
-                      thickness: 1,
-                      height: screenHeight * 0.03,
-                    ),
-                  ],
+            SizedBox(height: 8),
+            Text(
+              message,
+              style: TextStyle(
+                fontSize: 14,
+                fontFamily: 'Outfit-Regular',
+                color: AppColors.gray,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: () {
+                context.read<NotificationBloc>().add(FetchNotifications());
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.darkGreen,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               ),
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.05,
-                vertical: screenHeight * 0.01,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Older',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  Divider(
-                    color: AppColors.darkGray.withOpacity(0.2),
-                    thickness: 1,
-                    height: screenHeight * 0.03,
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                ],
-              ),
-            ),
-            ...olderNotifications.map(
-              (notification) => Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-                child: Column(
-                  children: [
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        vertical: screenHeight * 0.01,
-                        horizontal: screenWidth * 0.02,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.neutralBeige,
-                        borderRadius: BorderRadius.circular(screenWidth * 0.03),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 20,
-                            backgroundColor: notification.iconColor.withOpacity(
-                              0.2,
-                            ),
-                            child: Icon(
-                              notification.icon,
-                              color: notification.iconColor,
-                              size: 24,
-                            ),
-                          ),
-                          SizedBox(width: screenWidth * 0.03),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  notification.title,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontFamily: 'Outfit-Bold',
-                                    color: AppColors.darkGray,
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.005),
-                                Text(
-                                  notification.message,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Regular',
-                                    color: AppColors.darkGray,
-                                  ),
-                                ),
-                                SizedBox(height: screenHeight * 0.005),
-                                Text(
-                                  notification.time,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontFamily: 'Outfit-Regular',
-                                    color: AppColors.darkGray.withOpacity(0.6),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(
-                      color: AppColors.darkGray.withOpacity(0.2),
-                      thickness: 1,
-                      height: screenHeight * 0.03,
-                    ),
-                  ],
-                ),
+              child: Text(
+                'Try Again',
+                style: TextStyle(fontFamily: 'Outfit-Medium'),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildNotificationsList(NotificationLoaded state) {
+    if (state.notifications.isEmpty) {
+      return ListView(
+        physics: AlwaysScrollableScrollPhysics(),
+        children: [
+          Container(
+            height: MediaQuery.of(context).size.height * 0.7,
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: AppColors.mediumGreen.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.notifications_off_outlined,
+                        size: 64,
+                        color: AppColors.mediumGreen,
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    Text(
+                      'No Notifications',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'You\'re all caught up! 🌿',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.gray,
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    Text(
+                      'Pull down to refresh',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.gray.withOpacity(0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return ListView.builder(
+      controller: _scrollController,
+      padding: EdgeInsets.all(20),
+      itemCount: _calculateItemCount(state),
+      itemBuilder: (context, index) {
+        return _buildListItem(state, index);
+      },
+    );
+  }
+
+  int _calculateItemCount(NotificationLoaded state) {
+    int count = 0;
+
+    if (state.todayNotifications.isNotEmpty) {
+      count += 1 + state.todayNotifications.length; // Header + notifications
+    }
+
+    if (state.yesterdayNotifications.isNotEmpty) {
+      count +=
+          1 + state.yesterdayNotifications.length; // Header + notifications
+    }
+
+    if (state.olderNotifications.isNotEmpty) {
+      count += 1 + state.olderNotifications.length; // Header + notifications
+    }
+
+    if (state.isLoadingMore) {
+      count += 1; // Loading indicator
+    }
+
+    return count;
+  }
+
+  Widget _buildListItem(NotificationLoaded state, int index) {
+    int currentIndex = 0;
+
+    // Today section
+    if (state.todayNotifications.isNotEmpty) {
+      if (index == currentIndex) {
+        return _buildSectionHeader('Today');
+      }
+      currentIndex++;
+
+      if (index < currentIndex + state.todayNotifications.length) {
+        final notificationIndex = index - currentIndex;
+        return _buildNotificationItem(
+          state.todayNotifications[notificationIndex],
+        );
+      }
+      currentIndex += state.todayNotifications.length;
+    }
+
+    // Yesterday section
+    if (state.yesterdayNotifications.isNotEmpty) {
+      if (index == currentIndex) {
+        return _buildSectionHeader('Yesterday');
+      }
+      currentIndex++;
+
+      if (index < currentIndex + state.yesterdayNotifications.length) {
+        final notificationIndex = index - currentIndex;
+        return _buildNotificationItem(
+          state.yesterdayNotifications[notificationIndex],
+        );
+      }
+      currentIndex += state.yesterdayNotifications.length;
+    }
+
+    // Older section
+    if (state.olderNotifications.isNotEmpty) {
+      if (index == currentIndex) {
+        return _buildSectionHeader('Older');
+      }
+      currentIndex++;
+
+      if (index < currentIndex + state.olderNotifications.length) {
+        final notificationIndex = index - currentIndex;
+        return _buildNotificationItem(
+          state.olderNotifications[notificationIndex],
+        );
+      }
+      currentIndex += state.olderNotifications.length;
+    }
+
+    // Loading indicator
+    if (state.isLoadingMore && index == currentIndex) {
+      return Container(
+        padding: EdgeInsets.all(20),
+        alignment: Alignment.center,
+        child: CircularProgressIndicator(
+          valueColor: AlwaysStoppedAnimation<Color>(AppColors.darkGreen),
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
+  }
+
+  Widget _buildSectionHeader(String title) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: 16,
+          fontFamily: 'Outfit-SemiBold',
+          color: AppColors.darkGreen,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNotificationItem(AppNotification notification) {
+    return NotificationItemWidget(
+      notification: notification,
+      onTap: () {
+        if (!notification.isRead) {
+          context.read<NotificationBloc>().add(
+            MarkNotificationAsRead(notificationId: notification.id),
+          );
+        }
+        _handleNotificationTap(notification);
+      },
+      onDismiss: () {
+        context.read<NotificationBloc>().add(
+          DeleteNotification(notificationId: notification.id),
+        );
+      },
+    );
+  }
+
+  void _handleNotificationTap(AppNotification notification) {
+    // Handle notification tap based on type
+    switch (notification.type.toLowerCase()) {
+      case 'booking':
+      case 'appointment':
+        // Navigate to appointment details
+        break;
+      case 'chat':
+      case 'message':
+        // Navigate to chat
+        break;
+      case 'payment':
+        // Navigate to payment details
+        break;
+      case 'review':
+        // Navigate to reviews
+        break;
+      default:
+        // Default action
+        break;
+    }
   }
 }

@@ -9,8 +9,6 @@ import 'package:leaf_em/sitter-pages/appointment-sitter.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/sitter-pages/wallet.dart';
 import 'package:leaf_em/widgets/bottom-navigation.dart';
-import 'package:leaf_em/widgets/lazy_page_builder.dart';
-import 'package:leaf_em/utils/page_lifecycle_mixin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
@@ -26,7 +24,6 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   late int _selectedIndex;
-  int? _previousSelectedIndex;
   final Map<String, Widget> _cachedParentPages = {};
   final Map<String, Widget> _cachedSitterPages = {};
   bool _initializing = true;
@@ -126,50 +123,20 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   void _updateUserType(bool isSitter) {
-    _notifyPageInactive(_selectedIndex, !isSitter);
     setState(() {
       _selectedIndex = 0;
-      _previousSelectedIndex = null;
     });
     context.read<UserTypeBloc>().add(SetUserType(isSitter));
-    // Notify the new home page that it's active
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _notifyPageActive(0, isSitter);
-    });
   }
 
-  void _notifyPageActive(int index, bool isPlantSitter) {
-    final key = isPlantSitter ? 'sitter_$index' : 'parent_$index';
-    final cache = isPlantSitter ? _cachedSitterPages : _cachedParentPages;
-
-    if (cache.containsKey(key)) {
-      final widget = cache[key]!;
-      _tryNotifyPageLifecycle(widget, true);
-    }
-  }
-
-  void _notifyPageInactive(int index, bool isPlantSitter) {
-    final key = isPlantSitter ? 'sitter_$index' : 'parent_$index';
-    final cache = isPlantSitter ? _cachedSitterPages : _cachedParentPages;
-
-    if (cache.containsKey(key)) {
-      final widget = cache[key]!;
-      _tryNotifyPageLifecycle(widget, false);
-    }
-  }
-
-  void _tryNotifyPageLifecycle(Widget widget, bool isActive) {
-    // Try to find a StatefulWidget that uses PageLifecycleMixin
-    if (widget is StatefulWidget) {
-      try {
-        final element = widget.createElement();
-        if (element.state is PageLifecycleMixin) {
-          (element.state as PageLifecycleMixin).setPageActive(isActive);
-        }
-      } catch (e) {
-        // Widget might not be mounted yet, ignore
+  List<Widget> _buildPages(int maxTabs, bool isPlantSitter) {
+    return List.generate(maxTabs, (index) {
+      // Only build the current page and leave others empty
+      if (_selectedIndex == index) {
+        return isPlantSitter ? _getSitterPage(index) : _getParentPage(index);
       }
-    }
+      return Container();
+    });
   }
 
   @override
@@ -198,16 +165,7 @@ class _MainScreenState extends State<MainScreen> {
         return Scaffold(
           body: IndexedStack(
             index: _selectedIndex,
-            children: List.generate(maxTabs, (index) {
-              return LazyPageBuilder(
-                isActive: _selectedIndex == index,
-                builder:
-                    () =>
-                        state.isPlantSitter
-                            ? _getSitterPage(index)
-                            : _getParentPage(index),
-              );
-            }),
+            children: _buildPages(maxTabs, state.isPlantSitter),
           ),
           bottomNavigationBar: Padding(
             padding: EdgeInsets.only(
@@ -221,22 +179,8 @@ class _MainScreenState extends State<MainScreen> {
               selectedIndex: _selectedIndex,
               unreadChatCount: unreadChatCount,
               onPageChanged: (index) {
-                // Notify previous page that it's inactive
-                if (_previousSelectedIndex != null) {
-                  _notifyPageInactive(
-                    _previousSelectedIndex!,
-                    state.isPlantSitter,
-                  );
-                }
-
                 setState(() {
-                  _previousSelectedIndex = _selectedIndex;
                   _selectedIndex = index;
-                });
-
-                // Notify new page that it's active
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  _notifyPageActive(index, state.isPlantSitter);
                 });
               },
             ),

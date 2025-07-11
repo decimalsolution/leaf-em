@@ -20,6 +20,8 @@ import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_event.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
+import 'package:leaf_em/bloc/notification/notification_bloc.dart';
+import 'package:leaf_em/bloc/notification/notification_state.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -248,15 +250,55 @@ class _HomescreenState extends State<Homescreen> {
           ],
         ),
         const Expanded(child: SizedBox()),
-        IconButton(
-          icon: SvgPicture.asset(
-            'assets/icons/Bell.svg',
-            height: screenHeight * 0.04,
-            color: AppColors.darkGreen,
-          ),
-          onPressed: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (context) => const Notifications()),
+        BlocBuilder<NotificationBloc, NotificationState>(
+          builder: (context, state) {
+            final unreadCount =
+                state is NotificationLoaded ? state.unreadCount : 0;
+
+            return IconButton(
+              icon: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/Bell.svg',
+                    height: screenHeight * 0.04,
+                    color: AppColors.darkGreen,
+                  ),
+                  if (unreadCount > 0)
+                    Positioned(
+                      right: -4,
+                      top: -4,
+                      child: Container(
+                        padding: EdgeInsets.all(screenWidth * 0.008),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent,
+                          shape: BoxShape.circle,
+                        ),
+                        constraints: BoxConstraints(
+                          minWidth: screenWidth * 0.04,
+                          minHeight: screenWidth * 0.04,
+                        ),
+                        child: Center(
+                          child: Text(
+                            unreadCount > 99 ? '99+' : unreadCount.toString(),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: screenWidth * 0.025,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => const Notifications(),
+                  ),
+                );
+              },
             );
           },
         ),

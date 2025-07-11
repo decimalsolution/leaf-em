@@ -36,6 +36,7 @@ class TransactionService {
               response.data['message'] ?? 'Transactions fetched successfully',
         };
       } else {
+        print(response.data);
         return {
           'success': false,
           'message': response.data['message'] ?? 'Failed to fetch transactions',

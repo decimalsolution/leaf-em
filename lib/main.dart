@@ -15,6 +15,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:leaf_em/firebase_options.dart';
 import 'package:leaf_em/services/push_notification_service.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
+import 'package:leaf_em/bloc/notification/notification_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,6 +45,7 @@ void main() async {
         BlocProvider<AppointmentStatsCubit>(
           create: (_) => AppointmentStatsCubit(),
         ),
+        BlocProvider<NotificationBloc>(create: (_) => NotificationBloc()),
       ],
       child: ChangeNotifierProvider(
         create: (_) => PaymentCardProvider(),

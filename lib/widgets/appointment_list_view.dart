@@ -102,9 +102,10 @@ class AppointmentListView extends StatelessWidget {
                 statusBackgroundColor: statusData['statusBackgroundColor'],
                 statusBorderColor: statusData['statusBorderColor'],
                 primaryButtonText:
-                    statusData['primaryButtonText'] ??
-                    tabConfig?.primaryButtonText ??
-                    parentConfig.primaryButtonText,
+                    statusData['overridePrimaryButtonText'] ?? false
+                        ? statusData['primaryButtonText']
+                        : tabConfig?.primaryButtonText ??
+                            parentConfig.primaryButtonText,
                 secondaryButtonText:
                     tabConfig?.secondaryButtonText ??
                     parentConfig.secondaryButtonText,
@@ -164,9 +165,10 @@ class AppointmentListView extends StatelessWidget {
                 statusBackgroundColor: statusData['statusBackgroundColor'],
                 statusBorderColor: statusData['statusBorderColor'],
                 primaryButtonText:
-                    statusData['primaryButtonText'] ??
-                    tabConfig?.primaryButtonText ??
-                    parentConfig.primaryButtonText,
+                    statusData['overridePrimaryButtonText'] ?? false
+                        ? statusData['primaryButtonText']
+                        : tabConfig?.primaryButtonText ??
+                            parentConfig.primaryButtonText,
                 secondaryButtonText:
                     tabConfig?.secondaryButtonText ??
                     parentConfig.secondaryButtonText,
@@ -235,6 +237,10 @@ class AppointmentListView extends StatelessWidget {
               tabConfig: tabConfig,
             );
 
+            print(
+              "statusData['overridePrimaryButtonText'] ${statusData['overridePrimaryButtonText']} statusData['primaryButtonText'] ${statusData['primaryButtonText']}",
+            );
+
             return AppointmentCardWidget(
               appointment: appointment,
               statusText: statusData['statusText'],
@@ -242,9 +248,10 @@ class AppointmentListView extends StatelessWidget {
               statusBackgroundColor: statusData['statusBackgroundColor'],
               statusBorderColor: statusData['statusBorderColor'],
               primaryButtonText:
-                  statusData['primaryButtonText'] ??
-                  tabConfig?.primaryButtonText ??
-                  parentConfig.primaryButtonText,
+                  statusData['overridePrimaryButtonText'] ?? false
+                      ? statusData['primaryButtonText']
+                      : tabConfig?.primaryButtonText ??
+                          parentConfig.primaryButtonText,
               secondaryButtonText:
                   tabConfig?.secondaryButtonText ??
                   parentConfig.secondaryButtonText,

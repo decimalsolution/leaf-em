@@ -14,7 +14,7 @@ class AppointmentStatusUtils {
     Color? statusBorderColor;
     bool isPrimaryButtonEnabled = tabConfig?.isPrimaryButtonEnabled ?? true;
     String primaryButtonText = tabConfig?.primaryButtonText ?? 'Review & Tip';
-
+    bool overridePrimaryButtonText = false;
     final slot = appointment['appointment_slots'] ?? {};
     final approvalStatus = slot['approval_status'] ?? '';
     final slotStatus = slot['status'] ?? '';
@@ -67,9 +67,11 @@ class AppointmentStatusUtils {
       if (hasReviewed && hasTipped) {
         primaryButtonText = 'Reviewed & Tipped';
         isPrimaryButtonEnabled = false;
+        overridePrimaryButtonText = true;
       } else if (hasReviewed && !hasTipped) {
         primaryButtonText = 'Add Tip';
         isPrimaryButtonEnabled = true;
+        overridePrimaryButtonText = true;
       }
     } else if (slotStatus == 'cancelled') {
       statusText = 'Cancelled';
@@ -104,6 +106,7 @@ class AppointmentStatusUtils {
       'statusBorderColor': statusBorderColor,
       'isPrimaryButtonEnabled': isPrimaryButtonEnabled,
       'primaryButtonText': primaryButtonText,
+      'overridePrimaryButtonText': overridePrimaryButtonText,
     };
   }
 }

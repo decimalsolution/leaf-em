@@ -5,6 +5,7 @@ import 'package:leaf_em/bloc/chat/chat_event.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/utils/app_config.dart';
 
 class AppInitializer {
   static final AppInitializer _instance = AppInitializer._internal();
@@ -28,6 +29,9 @@ class AppInitializer {
   /// Fetch global data that should be available throughout the app
   Future<void> _fetchGlobalData(BuildContext context) async {
     try {
+      // Initialize app configuration
+      await AppConfig().initialize();
+
       // Get user state to ensure user is loaded
       final userState = context.read<UserBloc>().state;
       if (userState is UserLoaded) {
@@ -47,6 +51,7 @@ class AppInitializer {
   /// Reset initialization state (useful when user logs out)
   void reset() {
     _hasInitialized = false;
+    AppConfig().reset();
   }
 
   /// Refresh all global data

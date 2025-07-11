@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/add-new-plant.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-equipment.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/utils/global_variables.dart';
@@ -296,7 +297,10 @@ class _SelectPlantsState extends State<SelectPlants> {
             OutlinedButton.icon(
               onPressed: () {
                 // Navigate to add plant screen
-                // Navigator.push(context, MaterialPageRoute(builder: (context) => AddPlantScreen()));
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const AddNewPlant()),
+                );
               },
               icon: Icon(Icons.add, color: AppColors.mediumGreen),
               label: Text(

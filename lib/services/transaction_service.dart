@@ -7,15 +7,24 @@ class TransactionService {
   final AuthStorage _storage = AuthStorage();
 
   /// Fetches all transactions from the /transactions endpoint
-  Future<Map<String, dynamic>> fetchTransactions() async {
+  Future<Map<String, dynamic>> fetchTransactions({
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
 
+    String url = '$apiBaseUrl/transactions';
+    if (startDate != null && endDate != null) {
+      url +=
+          '?startDate=${startDate.toIso8601String()}&endDate=${endDate.toIso8601String()}';
+    }
+
     try {
       final response = await _dio.get(
-        '$apiBaseUrl/transactions',
+        url,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
 

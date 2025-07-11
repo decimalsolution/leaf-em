@@ -88,13 +88,18 @@ class _ViewPaymentsState extends State<ViewPayments>
     });
 
     try {
-      final result = await _transactionService.fetchTransactions();
+      final result = await _transactionService.fetchTransactions(
+        startDate: _hasSelectedRange ? _selectedDateRange.start : null,
+        endDate: _hasSelectedRange ? _selectedDateRange.end : null,
+      );
 
       if (result['success']) {
         final data = result['data'];
         print(data);
         final transactions = data['transactions'] as List<dynamic>;
         apiTotalAmount = (data['total'] ?? 0).toDouble();
+
+        print("Total amount: $apiTotalAmount");
 
         // Map API response to Payment objects
         allPayments =
@@ -170,7 +175,11 @@ class _ViewPaymentsState extends State<ViewPayments>
     setState(() {
       _isPickerVisible = false;
     });
-    _filterPayments();
+    if (_hasSelectedRange) {
+      _fetchTransactions();
+    } else {
+      _filterPayments();
+    }
   }
 
   void _filterPayments() {
@@ -189,10 +198,6 @@ class _ViewPaymentsState extends State<ViewPayments>
     return filteredPayments
         .where((payment) => payment.status == status)
         .toList();
-  }
-
-  double get totalAmount {
-    return filteredPayments.fold(0.0, (sum, payment) => sum + payment.amount);
   }
 
   double get totalPaidAmount {
@@ -275,7 +280,7 @@ class _ViewPaymentsState extends State<ViewPayments>
           ),
           SizedBox(height: size.height * 0.003),
           Text(
-            '\$${totalAmount.toStringAsFixed(2)}',
+            '\$${apiTotalAmount.toStringAsFixed(2)}',
             style: TextStyle(
               color: Colors.white,
               fontSize: 28,
@@ -457,6 +462,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                   controller: _datePickerController,
                   selectionMode: DateRangePickerSelectionMode.range,
                   view: DateRangePickerView.month,
+                  maxDate: DateTime.now(),
                   backgroundColor: AppColors.cream,
                   selectionColor: AppColors.darkGreen,
                   rangeSelectionColor: AppColors.lightGreen.withOpacity(0.3),
@@ -519,8 +525,8 @@ class _ViewPaymentsState extends State<ViewPayments>
                         _isPickerVisible = false;
                         _hasSelectedRange = false;
                         _dateRangeText = 'Select date range';
-                        filteredPayments = List.from(allPayments);
                       });
+                      _fetchTransactions();
                     },
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: AppColors.darkGreen),
@@ -675,7 +681,7 @@ class _ViewPaymentsState extends State<ViewPayments>
                 '\$${payment.amount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 18,
-                  fontFamily: 'Unbounded-SemiBold',
+                  fontFamily: 'Outfit-Bold',
                   color: AppColors.darkGreen,
                 ),
               ),

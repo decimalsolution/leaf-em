@@ -48,6 +48,7 @@ void main() async {
       child: ChangeNotifierProvider(
         create: (_) => PaymentCardProvider(),
         child: MaterialApp(
+          navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             datePickerTheme: DatePickerThemeData(
@@ -104,6 +105,7 @@ class MyApp extends StatelessWidget {
         child: BlocProvider(
           create: (context) => UserBloc(),
           child: MaterialApp(
+            navigatorKey: navigatorKey,
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               datePickerTheme: DatePickerThemeData(

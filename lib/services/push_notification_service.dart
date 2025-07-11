@@ -7,8 +7,22 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/screens/chats/chatscreen.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/sitter_appointment_overview_new.dart';
+import 'package:leaf_em/screens/dispute-details.dart';
+import 'package:leaf_em/parent-pages/payment/view-payments.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+
+// Create a navigator key for handling navigation from outside of widget tree
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 /// Background message handler must be a top-level function
 @pragma('vm:entry-point')
@@ -98,92 +112,6 @@ class PushNotificationService {
     }
   }
 
-  /// Call this during app start-up to configure FCM.
-  static Future<void> initialize() async {
-    // ---------------------------------------------------------------------
-    // Local notifications (needed so we can manually show a notification
-    // when a push message arrives while the app is in the foreground)
-    // ---------------------------------------------------------------------
-
-    // Create the Android notification channel BEFORE initializing the plugin
-    await _localNotificationsPlugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.createNotificationChannel(_androidChannel);
-
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iOSInit = DarwinInitializationSettings();
-
-    const initSettings = InitializationSettings(
-      android: androidInit,
-      iOS: iOSInit,
-    );
-
-    await _localNotificationsPlugin.initialize(
-      initSettings,
-      onDidReceiveNotificationResponse: (NotificationResponse response) {
-        // Handle notification tap when the app is in foreground/background
-        // The payload contains a JSON-encoded copy of the message data.
-        if (response.payload != null) {
-          debugPrint('Notification payload tapped: ${response.payload}');
-          // TODO: Navigate the user to a desired page based on payload.
-        }
-      },
-    );
-
-    // iOS permission request (no effect on Android)
-    await FirebaseMessaging.instance.requestPermission(
-      alert: true,
-      announcement: false,
-      badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
-      sound: true,
-    );
-
-    // Register background handler
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-
-    // Obtain the FCM token for this device
-    final token = await FirebaseMessaging.instance.getToken();
-    debugPrint('FCM Token: $token');
-
-    // Send the token to backend (if available)
-    await _sendTokenToServer(token);
-
-    // Listen for any token refreshes (happens if FCM rotates the token)
-    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      debugPrint('FCM token refreshed: $newToken');
-      await _sendTokenToServer(newToken);
-    });
-
-    // Listen for foreground messages
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint('Received a foreground message: ${message.messageId}');
-      if (message.notification != null) {
-        debugPrint('Notification: ${message.notification!.title}');
-      }
-      debugPrint('Message data: ${message.data}');
-
-      // Always attempt to show a local notification, even if the push
-      // message is "data-only" (i.e. notification payload is absent).
-      _showFlutterNotification(message);
-    });
-
-    // Handle when the user taps on a notification and opens the app
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      debugPrint('Notification caused app to open: ${message.messageId}');
-      // TODO: Navigate the user to a specific screen if needed.
-    });
-
-    // If your targetSdkVersion is 33+, you may need to ask the user for the
-    // `POST_NOTIFICATIONS` runtime permission on Android 13+. If notifications
-    // still do not appear on Android 13, integrate the `permission_handler`
-    // package to request this permission explicitly.
-  }
-
   /// Helper to show a local notification from an FCM message.
   static Future<void> _showFlutterNotification(RemoteMessage message) async {
     // Check if this notification is for the currently active appointment
@@ -236,6 +164,301 @@ class PushNotificationService {
       details,
       payload: jsonEncode(message.data),
     );
+  }
+
+  /// Helper method to handle navigation based on notification type
+  static Future<void> _handleNotificationNavigation(
+    BuildContext context,
+    Map<String, dynamic> data,
+  ) async {
+    try {
+      final String? navigateTo = data['navigateTo'];
+      final String? appointmentId =
+          data['appointmentId']; // This could be appointmentId, disputeId, etc.
+      final String? disputeId = data['disputeId'];
+      final String? appointmentSlotId = data['appointmentSlotId'];
+
+      // if (id == null) {
+      //   debugPrint('No ID provided in notification data');
+      //   return;
+      // }
+
+      final userState = context.read<UserBloc>().state;
+      final isSitter =
+          userState is UserLoaded && userState.user.role == 'plant_sitter';
+      final userId = userState is UserLoaded ? userState.user.id : '';
+
+      debugPrint(
+        'Handling notification navigation: type=$navigateTo, appointmentId=$appointmentId, disputeId=$disputeId, appointmentSlotId=$appointmentSlotId, isSitter=$isSitter',
+      );
+
+      switch (navigateTo) {
+        case 'appointment-details':
+          try {
+            if (appointmentId == null) {
+              debugPrint('No appointment ID provided in notification data');
+              _navigateToMainScreen(context);
+              return;
+            }
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainScreen(initialIndex: 0),
+              ),
+              (route) => false,
+            );
+            await Future.delayed(Duration(milliseconds: 100));
+            if (isSitter) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) => SitterAppointmentOverview(
+                        appointmentId: appointmentId,
+                        userType: 'plant_sitter',
+                      ),
+                ),
+              );
+              debugPrint(
+                'Navigated to SitterAppointmentOverview: appointmentId=$appointmentId',
+              );
+            } else {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          AppointmentOverview(appointmentId: appointmentId),
+                ),
+              );
+              debugPrint(
+                'Navigated to AppointmentOverview: appointmentId=$appointmentId',
+              );
+            }
+          } catch (e) {
+            debugPrint('Error navigating to appointment details: $e');
+            _navigateToMainScreen(context);
+          }
+          break;
+
+        case 'dispute-details':
+          try {
+            if (disputeId == null) {
+              debugPrint('No dispute ID provided in notification data');
+              _navigateToMainScreen(context);
+              return;
+            }
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainScreen(initialIndex: 0),
+              ),
+              (route) => false,
+            );
+            await Future.delayed(Duration(milliseconds: 100));
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder:
+                    (context) => DisputeDetails(
+                      disputeId: disputeId,
+                      userType: isSitter ? 'plant_sitter' : 'plant_parent',
+                      userId: userId,
+                    ),
+              ),
+            );
+            debugPrint(
+              'Navigated to DisputeDetails: disputeId=$disputeId, userType=${isSitter ? 'plant_sitter' : 'plant_parent'}',
+            );
+          } catch (e) {
+            debugPrint('Error navigating to dispute details: $e');
+            _navigateToMainScreen(context);
+          }
+          break;
+
+        case 'transaction-details':
+          try {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainScreen(initialIndex: 0),
+              ),
+              (route) => false,
+            );
+            await Future.delayed(Duration(milliseconds: 100));
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (context) => ViewPayments()));
+            debugPrint('Navigated to ViewPayments');
+          } catch (e) {
+            debugPrint('Error navigating to transaction details: $e');
+            _navigateToMainScreen(context);
+          }
+          break;
+
+        case 'chat-details':
+          try {
+            final receiverFirstName = data['receiverFirstName'] ?? '';
+            final receiverLastName = data['receiverLastName'] ?? '';
+            final receiverId = data['receiverId'] ?? '';
+            final appointmentId = data['appointmentId'];
+            final appointmentSlotId = data['appointmentSlotId'];
+
+            if (receiverId.isEmpty) {
+              debugPrint('No receiver ID provided in notification data');
+              _navigateToMainScreen(context);
+              return;
+            }
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainScreen(initialIndex: 0),
+              ),
+              (route) => false,
+            );
+            await Future.delayed(Duration(milliseconds: 100));
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder:
+                    (context) => ChatScreen(
+                      receiverFirstName: receiverFirstName,
+                      receiverLastName: receiverLastName,
+                      receiverId: receiverId,
+                      appointmentId: appointmentId,
+                      appointmentSlotId: appointmentSlotId,
+                    ),
+              ),
+            );
+            debugPrint(
+              'Navigated to ChatScreen: receiverId=$receiverId, appointmentId=$appointmentId',
+            );
+          } catch (e) {
+            debugPrint('Error navigating to chat screen: $e');
+            _navigateToMainScreen(context);
+          }
+          break;
+
+        default:
+          debugPrint(
+            'Unknown navigation type: $navigateTo, falling back to MainScreen',
+          );
+          _navigateToMainScreen(context);
+      }
+    } catch (e) {
+      debugPrint('Error handling notification navigation: $e');
+      if (context.mounted) {
+        _navigateToMainScreen(context);
+      }
+    }
+  }
+
+  /// Helper method to navigate to the main screen as a fallback
+  static void _navigateToMainScreen(BuildContext context) {
+    try {
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(
+          builder: (context) => const MainScreen(initialIndex: 0),
+        ),
+        (route) => false,
+      );
+      debugPrint('Navigated to MainScreen as fallback');
+    } catch (e) {
+      debugPrint('Error navigating to main screen: $e');
+    }
+  }
+
+  /// Call this during app start-up to configure FCM.
+  static Future<void> initialize() async {
+    // ---------------------------------------------------------------------
+    // Local notifications (needed so we can manually show a notification
+    // when a push message arrives while the app is in the foreground)
+    // ---------------------------------------------------------------------
+
+    // Create the Android notification channel BEFORE initializing the plugin
+    await _localNotificationsPlugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_androidChannel);
+
+    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const iOSInit = DarwinInitializationSettings();
+
+    const initSettings = InitializationSettings(
+      android: androidInit,
+      iOS: iOSInit,
+    );
+
+    await _localNotificationsPlugin.initialize(
+      initSettings,
+      onDidReceiveNotificationResponse: (NotificationResponse response) {
+        // Handle notification tap when the app is in foreground/background
+        if (response.payload != null) {
+          debugPrint('Notification payload tapped: ${response.payload}');
+          try {
+            final data = jsonDecode(response.payload!);
+
+            if (data is Map<String, dynamic> &&
+                navigatorKey.currentContext != null) {
+              _handleNotificationNavigation(navigatorKey.currentContext!, data);
+            } else {
+              print('no context');
+            }
+          } catch (e) {
+            debugPrint('Error parsing notification payload: $e');
+          }
+        }
+      },
+    );
+
+    // iOS permission request (no effect on Android)
+    await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      announcement: false,
+      badge: true,
+      carPlay: false,
+      criticalAlert: false,
+      provisional: false,
+      sound: true,
+    );
+
+    // Register background handler
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+    // Obtain the FCM token for this device
+    final token = await FirebaseMessaging.instance.getToken();
+    debugPrint('FCM Token: $token');
+
+    // Send the token to backend (if available)
+    await _sendTokenToServer(token);
+
+    // Listen for any token refreshes (happens if FCM rotates the token)
+    FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
+      debugPrint('FCM token refreshed: $newToken');
+      await _sendTokenToServer(newToken);
+    });
+
+    // Listen for foreground messages
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      debugPrint('Received a foreground message: ${message.messageId}');
+      if (message.notification != null) {
+        debugPrint('Notification: ${message.notification!.title}');
+      }
+      debugPrint('Message data: ${message.data}');
+
+      // Always attempt to show a local notification, even if the push
+      // message is "data-only" (i.e. notification payload is absent).
+      _showFlutterNotification(message);
+    });
+
+    // Handle when the user taps on a notification and opens the app
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
+      debugPrint('Notification caused app to open: ${message.messageId}');
+      if (navigatorKey.currentContext != null) {
+        _handleNotificationNavigation(
+          navigatorKey.currentContext!,
+          message.data,
+        );
+      }
+    });
+
+    // If your targetSdkVersion is 33+, you may need to ask the user for the
+    // `POST_NOTIFICATIONS` runtime permission on Android 13+. If notifications
+    // still do not appear on Android 13, integrate the `permission_handler`
+    // package to request this permission explicitly.
   }
 
   /// Dio client configured with reasonable defaults.

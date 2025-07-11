@@ -7,6 +7,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/address.dart';
+import 'package:leaf_em/widgets/image_source_bottom_sheet.dart';
 
 import 'package:leaf_em/services/address_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
@@ -591,124 +592,21 @@ class _AddNewPlantState extends State<AddNewPlant> {
     super.dispose();
   }
 
-  Future<void> _pickImage(ImageSource source) async {
-    final pickedFile = await _picker.pickImage(source: source);
-    if (pickedFile != null) {
-      setState(() {
-        _image = File(pickedFile.path);
-        _imageChanged = true; // Mark that image was changed
-        imageError = null;
-      });
-      Navigator.of(context).pop();
-    }
-  }
-
   void _showImagePicker() {
-    final size = MediaQuery.of(context).size;
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: size.width * 0.05,
-                vertical: size.height * 0.03,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.gray.withOpacity(0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.02),
-                  Text(
-                    'Select Image Source',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Outfit-Bold',
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                  SizedBox(height: size.height * 0.03),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildImageSourceOption(
-                        'Camera',
-                        Icons.camera_alt,
-                        () => _pickImage(ImageSource.camera),
-                        size,
-                      ),
-                      _buildImageSourceOption(
-                        'Gallery',
-                        Icons.photo_library,
-                        () => _pickImage(ImageSource.gallery),
-                        size,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.02),
-                ],
-              ),
-            ),
-          ),
+        return ImageSourceBottomSheet(
+          onImageSelected: (File imageFile) {
+            setState(() {
+              _image = imageFile;
+              _imageChanged = true;
+              imageError = null;
+            });
+          },
         );
       },
-    );
-  }
-
-  Widget _buildImageSourceOption(
-    String title,
-    IconData icon,
-    VoidCallback onTap,
-    Size size,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size.width * 0.35,
-        padding: EdgeInsets.symmetric(vertical: size.height * 0.025),
-        decoration: BoxDecoration(
-          color: AppColors.lightGreen.withOpacity(0.1),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.mediumGreen.withOpacity(0.3),
-            width: 1,
-          ),
-        ),
-        child: Column(
-          children: [
-            Container(
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.mediumGreen,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 28, color: Colors.white),
-            ),
-            SizedBox(height: 12),
-            Text(
-              title,
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: 'Outfit-Medium',
-                color: AppColors.darkGreen,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 

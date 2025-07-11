@@ -207,8 +207,8 @@ class _RecurringAppointmentsWidgetState
     final sortedAppointments = List<Map<String, dynamic>>.from(
       widget.recurringAppointments!,
     )..sort((a, b) {
-      final aDate = DateTime.parse(a['start_date']);
-      final bDate = DateTime.parse(b['start_date']);
+      final aDate = DateTime.parse(a['start_date']).toLocal();
+      final bDate = DateTime.parse(b['start_date']).toLocal();
       return aDate.compareTo(bDate);
     });
 
@@ -259,8 +259,9 @@ class _RecurringAppointmentsWidgetState
     int index,
     int totalCount,
   ) {
-    final startDate = DateTime.parse(appointment['start_date']);
-    final endDate = DateTime.parse(appointment['end_date']);
+    // Convert UTC dates to local timezone
+    final startDate = DateTime.parse(appointment['start_date']).toLocal();
+    final endDate = DateTime.parse(appointment['end_date']).toLocal();
 
     // Check if this is the current appointment by comparing dates
     bool isCurrentAppointment = false;
@@ -269,10 +270,12 @@ class _RecurringAppointmentsWidgetState
       final currentEndDate = widget.appointmentData!['schedule']['endDate'];
 
       if (currentStartDate != null && currentEndDate != null) {
-        final currentStart = DateTime.parse(currentStartDate);
-        final currentEnd = DateTime.parse(currentEndDate);
-        final appointmentStart = DateTime.parse(appointment['start_date']);
-        final appointmentEnd = DateTime.parse(appointment['end_date']);
+        final currentStart = DateTime.parse(currentStartDate).toLocal();
+        final currentEnd = DateTime.parse(currentEndDate).toLocal();
+        final appointmentStart =
+            DateTime.parse(appointment['start_date']).toLocal();
+        final appointmentEnd =
+            DateTime.parse(appointment['end_date']).toLocal();
 
         isCurrentAppointment =
             currentStart.isAtSameMomentAs(appointmentStart) &&

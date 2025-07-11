@@ -7,6 +7,7 @@ import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class EmptyState extends StatelessWidget {
   final String title;
@@ -140,14 +141,31 @@ class EmptyState extends StatelessWidget {
                 ),
                 child: ElevatedButton(
                   onPressed: () async {
-                    final userState = context.read<UserBloc>().state;
-                    User? user;
-                    if (userState is UserLoaded) {
-                      user = (userState as UserLoaded).user;
-                    } else {
-                      user = null;
-                    }
-                    if (user == null || !(user.isOnboarded ?? false)) {
+                    final completedSteps =
+                        context.read<SetupProgressCubit>().state;
+                    final checklistItems = [
+                      {
+                        'title': 'Profile Information',
+                        'subtitle': 'Tell us about yourself',
+                        'icon': Icons.person_outline,
+                        'step': 'personal_info',
+                      },
+                      {
+                        'title': 'Add Address',
+                        'subtitle': 'Where you need plant care',
+                        'icon': Icons.location_on_outlined,
+                        'step': 'address',
+                      },
+                    ];
+                    final completedCount =
+                        checklistItems
+                            .where(
+                              (item) => completedSteps.contains(item['step']),
+                            )
+                            .length;
+                    final allStepsCompleted =
+                        completedCount == checklistItems.length;
+                    if (!allStepsCompleted) {
                       await showDialog(
                         context: context,
                         barrierDismissible: false,
@@ -155,13 +173,6 @@ class EmptyState extends StatelessWidget {
                             (dialogContext) => CompleteProfileDialog(
                               onCompleteProfile: () async {
                                 Navigator.of(dialogContext).pop();
-                                await checkAuthAndNavigate(
-                                  context,
-                                  user: user,
-                                  signInDelay: Duration.zero,
-                                  loadFromStorage: false,
-                                  isPopable: true,
-                                );
                               },
                             ),
                       );

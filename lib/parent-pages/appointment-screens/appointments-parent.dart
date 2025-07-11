@@ -23,6 +23,7 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -196,117 +197,127 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   }
 
   Widget _buildQuickActionCard(BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        final userState = context.read<UserBloc>().state;
-        User? user;
-        if (userState is UserLoaded) {
-          user = (userState as UserLoaded).user;
-        } else {
-          user = null;
-        }
-        if (user == null || !(user.isOnboarded ?? false)) {
-          await showDialog(
-            context: context,
-            builder:
-                (dialogContext) => CompleteProfileDialog(
-                  onCompleteProfile: () async {
-                    Navigator.of(dialogContext).pop();
-                    await checkAuthAndNavigate(
-                      context,
-                      user: user,
-                      signInDelay: Duration.zero,
-                      loadFromStorage: false,
-                      isPopable: true,
-                    );
-                  },
-                ),
-          );
-        } else {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => Bookappointment()),
-          );
-        }
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: AppColors.darkGreen,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.darkGreen.withOpacity(0.3),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: SvgPicture.asset(
-                    'assets/icons/calendar-plus-icon.svg',
-                    width: 24,
-                    height: 24,
-                    colorFilter: const ColorFilter.mode(
-                      Colors.white,
-                      BlendMode.srcIn,
+    return BlocBuilder<SetupProgressCubit, List<String>>(
+      builder: (context, completedSteps) {
+        final checklistItems = [
+          {
+            'title': 'Profile Information',
+            'subtitle': 'Tell us about yourself',
+            'icon': Icons.person_outline,
+            'step': 'personal_info',
+          },
+          {
+            'title': 'Add Address',
+            'subtitle': 'Where you need plant care',
+            'icon': Icons.location_on_outlined,
+            'step': 'address',
+          },
+        ];
+        final completedCount =
+            checklistItems
+                .where((item) => completedSteps.contains(item['step']))
+                .length;
+        final allStepsCompleted = completedCount == checklistItems.length;
+
+        return GestureDetector(
+          onTap: () async {
+            if (!allStepsCompleted) {
+              await showDialog(
+                context: context,
+                builder:
+                    (dialogContext) => CompleteProfileDialog(
+                      onCompleteProfile: () async {
+                        Navigator.of(dialogContext).pop();
+                      },
                     ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Book New Appointment',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontFamily: 'Outfit-SemiBold',
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Schedule care for your plants',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Regular',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_forward_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
+              );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => Bookappointment()),
+              );
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: AppColors.darkGreen,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.darkGreen.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: SvgPicture.asset(
+                        'assets/icons/calendar-plus-icon.svg',
+                        width: 24,
+                        height: 24,
+                        colorFilter: const ColorFilter.mode(
+                          Colors.white,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Book New Appointment',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Schedule care for your plants',
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 14,
+                              fontFamily: 'Outfit-Regular',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

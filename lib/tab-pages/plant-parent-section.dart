@@ -103,130 +103,139 @@ class _PlantParentSectionState extends State<PlantParentSection> {
   }
 
   Widget _buildQuickActionCard(BuildContext context) {
-    return GestureDetector(
-      onTap: () async {
-        final userState = context.read<UserBloc>().state;
-        User? user;
-        if (userState is UserLoaded) {
-          user = (userState as UserLoaded).user;
-        } else {
-          user = null;
-        }
-        if (user == null || !(user.isOnboarded ?? false)) {
-          await showDialog(
-            context: context,
+    return BlocBuilder<SetupProgressCubit, List<String>>(
+      builder: (context, completedSteps) {
+        final checklistItems = [
+          {
+            'title': 'Profile Information',
+            'subtitle': 'Tell us about yourself',
+            'icon': Icons.person_outline,
+            'step': 'personal_info',
+          },
+          {
+            'title': 'Add Address',
+            'subtitle': 'Where you need plant care',
+            'icon': Icons.location_on_outlined,
+            'step': 'address',
+          },
+        ];
+        final completedCount =
+            checklistItems
+                .where((item) => completedSteps.contains(item['step']))
+                .length;
+        final allStepsCompleted = completedCount == checklistItems.length;
 
-            builder:
-                (dialogContext) => CompleteProfileDialog(
-                  onCompleteProfile: () async {
-                    Navigator.of(dialogContext).pop();
-                    await checkAuthAndNavigate(
-                      context,
-                      user: user,
-                      signInDelay: Duration.zero,
-                      loadFromStorage: false,
-                      isPopable: true,
-                    );
-                  },
+        return GestureDetector(
+          onTap: () async {
+            if (!allStepsCompleted) {
+              await showDialog(
+                context: context,
+                builder:
+                    (dialogContext) => CompleteProfileDialog(
+                      onCompleteProfile: () async {
+                        Navigator.of(dialogContext).pop();
+                      },
+                    ),
+              );
+            } else {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => Bookappointment()),
+              );
+            }
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.lightGreen.withGreen(200),
+                  AppColors.lightGreen.withGreen(190),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.lightGreen.withOpacity(0.5),
+                  blurRadius: 15,
+                  offset: const Offset(0, 6),
                 ),
-          );
-        } else {
-          Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => Bookappointment()));
-        }
-      },
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.lightGreen.withGreen(200),
-              AppColors.lightGreen.withGreen(190),
-            ],
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/icons/calendar-date-schedule.svg',
+                    width: 28,
+                    height: 28,
+                    colorFilter: ColorFilter.mode(
+                      AppColors.lightGreen,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Book an Appointment',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontFamily: 'Outfit-Bold',
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Find trusted plant sitters near you',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Medium',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: Colors.white.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    color: Colors.white,
+                    size: 18,
+                  ),
+                ),
+              ],
+            ),
           ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.lightGreen.withOpacity(0.5),
-              blurRadius: 15,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-              ),
-              child: SvgPicture.asset(
-                'assets/icons/calendar-date-schedule.svg',
-                width: 28,
-                height: 28,
-                colorFilter: ColorFilter.mode(
-                  AppColors.lightGreen,
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Book an Appointment',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontFamily: 'Outfit-Bold',
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Find trusted plant sitters near you',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 14,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.white.withOpacity(0.3),
-                  width: 1,
-                ),
-              ),
-              child: const Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Colors.white,
-                size: 18,
-              ),
-            ),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 

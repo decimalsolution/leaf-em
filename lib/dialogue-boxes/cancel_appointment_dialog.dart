@@ -3,6 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
+import 'package:leaf_em/utils/app_config.dart';
 
 class CancelAppointmentDialog extends StatefulWidget {
   final String appointmentId;
@@ -74,7 +75,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
     final now = DateTime.now();
     final difference = startDate.difference(now);
 
-    return difference.inHours <= 48; // 48 hours = 2 days
+    return difference.inHours <= (AppConfig().daysBeforeCancellationFee * 24);
   }
 
   Future<void> _fetchAppointmentDetails() async {
@@ -153,6 +154,15 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
+    print(appointmentData);
+
+    final timeToStart =
+        appointmentData != null
+            ? DateTime.parse(
+              appointmentData!['schedule']['startDate'],
+            ).difference(DateTime.now()).inHours
+            : 0;
 
     return WillPopScope(
       onWillPop: () async => !isLoading,
@@ -266,7 +276,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
                                 child: Column(
                                   children: [
                                     Text(
-                                      "Warning: This confirmed appointment is scheduled to start in less than 48 hours. If you cancel, you will be charged a cancellation fee of 10% of the total amount and the remaining amount will be refunded.",
+                                      "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount and the remaining amount will be refunded.",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Outfit-Medium',

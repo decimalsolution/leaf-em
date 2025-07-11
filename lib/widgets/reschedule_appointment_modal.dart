@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
+import 'package:leaf_em/utils/app_config.dart';
 
 class RescheduleAppointmentModal {
   static Future<void> show({
@@ -18,7 +19,8 @@ class RescheduleAppointmentModal {
     Duration difference = appointmentStartDateTime.difference(now);
 
     final size = MediaQuery.of(context).size;
-    bool isWithin48Hours = difference.inHours < 48;
+    bool isWithin48Hours =
+        difference.inHours < (AppConfig().daysBeforeRescheduleFee * 24);
 
     return showDialog(
       context: context,

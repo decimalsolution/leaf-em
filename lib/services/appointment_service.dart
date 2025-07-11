@@ -320,15 +320,20 @@ class AppointmentService {
     String appointmentId, {
     required List<String> imageIds,
     String? userType,
+    String? comment,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
+      Map<String, dynamic> data = {'image_ids': imageIds};
+      if (comment != null && comment.trim().isNotEmpty) {
+        data['comment'] = comment;
+      }
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/check-out${userType != null ? '?userType=$userType' : ''}',
-        data: {'image_ids': imageIds},
+        data: data,
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {

@@ -43,6 +43,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
   final List<ImageItem> _images = [];
   bool _isLoading = false;
   String? _errorMessage;
+  String _sitterComment = '';
   late AnimationController _successAnimationController;
   late Animation<double> _successAnimation;
   final ScrollController _scrollController = ScrollController();
@@ -212,6 +213,11 @@ class _CheckOutScreenState extends State<CheckOutScreen>
               if (_images.isNotEmpty) _buildUploadedImagesSection(),
 
               if (_images.isNotEmpty) SizedBox(height: screenHeight * 0.024),
+
+              // Sitter Comment Box
+              _buildSitterCommentBox(),
+
+              SizedBox(height: screenHeight * 0.024),
 
               // Tips Section
               _buildTipsSection(),
@@ -743,6 +749,78 @@ class _CheckOutScreenState extends State<CheckOutScreen>
     );
   }
 
+  Widget _buildSitterCommentBox() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                Icons.comment_outlined,
+                color: AppColors.mediumGreen,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Comments for Parent (optional)',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 15,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: TextField(
+              minLines: 2,
+              maxLines: 5,
+              decoration: InputDecoration(
+                hintText: 'Add any comments for the parent (optional)',
+                border: InputBorder.none,
+                hintStyle: TextStyle(
+                  color: Colors.grey[500],
+                  fontFamily: 'Outfit',
+                ),
+              ),
+              style: TextStyle(
+                fontFamily: 'Outfit',
+                fontSize: 14,
+                color: AppColors.darkGreen,
+              ),
+              onChanged: (value) {
+                setState(() {
+                  _sitterComment = value;
+                });
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget _buildTipsSection() {
     return Container(
       padding: EdgeInsets.all(20),
@@ -949,6 +1027,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                           .checkOutAppointment(
                             widget.appointmentId,
                             imageIds: imageIds,
+                            comment: _sitterComment,
                           );
 
                       if (checkoutResult['success'] == true) {

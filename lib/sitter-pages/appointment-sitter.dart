@@ -53,6 +53,9 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
   }
 
   Future<void> _fetchStats() async {
+    // Set loading state in cubit before making the API call
+    context.read<AppointmentStatsCubit>().setLoading('plant_sitter', true);
+
     final result = await AppointmentService().fetchAppointmentStats(
       userType: 'plant_sitter',
     );
@@ -72,6 +75,8 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
         setState(() {
           _isLoading = false;
         });
+        // Clear loading state in cubit if API call fails
+        context.read<AppointmentStatsCubit>().setLoading('plant_sitter', false);
       }
     }
   }

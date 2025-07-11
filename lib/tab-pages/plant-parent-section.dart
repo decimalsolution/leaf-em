@@ -1,22 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
-import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
-import 'package:leaf_em/parent-pages/payment/view-payments.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
+import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
-import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
-import 'package:leaf_em/utils/auth_navigator.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 
 class PlantParentSection extends StatefulWidget {
@@ -240,9 +235,9 @@ class _PlantParentSectionState extends State<PlantParentSection> {
   }
 
   Widget _buildServicesGrid(BuildContext context) {
-    final stats = context.watch<AppointmentStatsCubit>().statsFor(
-      'plant_parent',
-    );
+    final cubit = context.watch<AppointmentStatsCubit>();
+    final stats = cubit.statsFor('plant_parent');
+    final isLoading = cubit.isLoadingFor('plant_parent');
 
     String _count(String key) => stats[key]?.toString() ?? '0';
 
@@ -253,6 +248,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         icon: Icons.schedule_rounded,
         color: AppColors.yellow,
         count: _count('requested_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -266,6 +262,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         icon: Icons.play_circle_outline_rounded,
         color: AppColors.teal,
         count: _count('in_progress_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.of(
               context,
@@ -277,6 +274,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         icon: Icons.check_circle_rounded,
         color: AppColors.lightGreen,
         count: _count('completed_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -289,6 +287,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
         count: _count('cancelled_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => CancelledAppointment()),

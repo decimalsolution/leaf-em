@@ -46,15 +46,27 @@ class AppointmentCard extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: Text(
-                      data.count,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontFamily: 'Outfit-SemiBold',
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    child:
+                        data.isLoading
+                            ? SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                            : Text(
+                              data.count,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontFamily: 'Outfit-SemiBold',
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                   ),
                 ),
               ],
@@ -92,6 +104,7 @@ class AppointmentCardData {
   final Color color;
   final String count;
   final VoidCallback onTap;
+  final bool isLoading; // Add loading state
 
   AppointmentCardData({
     required this.title,
@@ -100,5 +113,6 @@ class AppointmentCardData {
     required this.color,
     required this.count,
     required this.onTap,
+    this.isLoading = false, // Default to false
   });
 }

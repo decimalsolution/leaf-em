@@ -663,9 +663,9 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
   }
 
   Widget _buildAppointmentCardsGrid(BuildContext context) {
-    final stats = context.watch<AppointmentStatsCubit>().statsFor(
-      'plant_sitter',
-    );
+    final cubit = context.watch<AppointmentStatsCubit>();
+    final stats = cubit.statsFor('plant_sitter');
+    final isLoading = cubit.isLoadingFor('plant_sitter');
 
     String _count(String key) => stats[key]?.toString() ?? '0';
 
@@ -676,6 +676,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.notification_important_rounded,
         color: AppColors.yellow,
         count: _count('requested_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -690,6 +691,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.pending_actions,
         color: const Color(0xFF4A6A7C),
         count: _count('pending_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -705,6 +707,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.check_circle_outline,
         color: AppColors.teal,
         count: _count('completed_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -719,6 +722,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.schedule,
         color: AppColors.lightGreen,
         count: _count('upcoming_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -731,6 +735,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.cancel_outlined,
         color: AppColors.coral,
         count: _count('cancelled_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -743,6 +748,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
         icon: Icons.money_off,
         color: AppColors.yellow,
         count: _count('refunded_appointments'),
+        isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,

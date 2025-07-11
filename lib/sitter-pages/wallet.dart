@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/transaction_service.dart';
+import 'package:leaf_em/utils/page_lifecycle_mixin.dart';
 
 class Wallet extends StatefulWidget {
   final bool showBackChevron;
@@ -12,7 +13,8 @@ class Wallet extends StatefulWidget {
   _WalletState createState() => _WalletState();
 }
 
-class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
+class _WalletState extends State<Wallet>
+    with SingleTickerProviderStateMixin, PageLifecycleMixin<Wallet> {
   final TransactionService _transactionService = TransactionService();
   TextEditingController dateController = TextEditingController();
   List<Map<String, dynamic>> paidTransactions = [];
@@ -26,7 +28,25 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    _fetchTransactions();
+    // Only fetch transactions if the page is active
+    if (shouldMakeApiCalls()) {
+      _fetchTransactions();
+    }
+  }
+
+  @override
+  void onPageActive() {
+    super.onPageActive();
+    // Fetch fresh data when page becomes active
+    if (mounted) {
+      _fetchTransactions();
+    }
+  }
+
+  @override
+  void onPageInactive() {
+    super.onPageInactive();
+    // Could implement cleanup here if needed
   }
 
   @override
@@ -36,6 +56,8 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   }
 
   Future<void> _fetchTransactions() async {
+    if (!shouldMakeApiCalls()) return;
+
     setState(() {
       isLoading = true;
       errorMessage = null;
@@ -81,6 +103,8 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       errorMessage = 'An error occurred while fetching transactions';
     }
 
+    if (!mounted) return;
+
     setState(() {
       isLoading = false;
     });
@@ -123,7 +147,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       },
     );
 
-    if (pickedDate != null) {
+    if (pickedDate != null && mounted) {
       setState(() {
         dateController.text = DateFormat('yyyy-MM-dd').format(pickedDate);
         final selectedDate = dateController.text;
@@ -151,10 +175,12 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   }
 
   void _clearDateFilter() {
+    if (!mounted) return;
+
     setState(() {
       dateController.clear();
-      _fetchTransactions();
     });
+    _fetchTransactions();
   }
 
   String _getTransactionDescription(Map<String, dynamic> transaction) {

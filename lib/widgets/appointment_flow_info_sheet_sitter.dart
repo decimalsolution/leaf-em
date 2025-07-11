@@ -353,14 +353,14 @@ class _AppointmentFlowBottomSheetSitter extends StatelessWidget {
       {
         'title': 'Upcoming',
         'description':
-            'Confirmed appointments that are coming up soon. Prepare your materials and plan your visit.',
+            'Confirmed appointments that are coming up soon. Prepare your materials and plan your visit. Check in when you start and document your work.',
         'icon': Icons.schedule_rounded,
         'color': AppColors.yellow,
       },
       {
         'title': 'In Progress',
         'description':
-            'You\'re currently providing the plant care service. Check in when you start and document your work.',
+            'You\'re currently providing the plant care service. Check out when you finish and document your work.',
         'icon': Icons.play_circle_outline_rounded,
         'color': AppColors.teal,
       },

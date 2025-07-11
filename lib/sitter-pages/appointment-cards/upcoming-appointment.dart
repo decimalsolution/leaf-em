@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
@@ -436,6 +437,12 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
           ),
         );
         _refreshAppointmentList();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => CheckOutScreen(appointmentId: appointment['_id']),
+          ),
+        );
       } else {
         throw Exception(result['message'] ?? 'Check-in failed');
       }

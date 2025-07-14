@@ -295,12 +295,17 @@ class _SelectPlantsState extends State<SelectPlants> {
             ),
             SizedBox(height: size.height * 0.03),
             OutlinedButton.icon(
-              onPressed: () {
-                // Navigate to add plant screen
-                Navigator.push(
+              onPressed: () async {
+                // Navigate to add plant screen and await result
+                final result = await Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => const AddNewPlant()),
                 );
+
+                // If a plant was successfully added, refresh the plant list
+                if (result == true) {
+                  _fetchPlants();
+                }
               },
               icon: Icon(Icons.add, color: AppColors.mediumGreen),
               label: Text(
@@ -352,19 +357,59 @@ class _SelectPlantsState extends State<SelectPlants> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Icon(
-                    Icons.info_outline,
-                    color: AppColors.mediumGreen,
-                    size: 18,
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.info_outline,
+                        color: AppColors.mediumGreen,
+                        size: 18,
+                      ),
+                      SizedBox(width: size.width * 0.015),
+                      Text(
+                        'Select Plants',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-SemiBold',
+                          color: AppColors.mediumGreen,
+                        ),
+                      ),
+                    ],
                   ),
-                  SizedBox(width: size.width * 0.015),
-                  Text(
-                    'Select Plants',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit-SemiBold',
+                  // Add Plant button
+                  TextButton.icon(
+                    onPressed: () async {
+                      // Navigate to add plant screen and await result
+                      final result = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddNewPlant(),
+                        ),
+                      );
+
+                      // If a plant was successfully added, refresh the plant list
+                      if (result == true) {
+                        _fetchPlants();
+                      }
+                    },
+                    icon: Icon(
+                      Icons.add,
                       color: AppColors.mediumGreen,
+                      size: 16,
+                    ),
+                    label: Text(
+                      'Add Plant',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.mediumGreen,
+                      ),
+                    ),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ),
                 ],

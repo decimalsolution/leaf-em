@@ -11,6 +11,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.da
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
+import 'package:leaf_em/utils/auth_navigator.dart';
 import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 
@@ -129,6 +130,7 @@ class _PlantParentSectionState extends State<PlantParentSection> {
                     (dialogContext) => CompleteProfileDialog(
                       onCompleteProfile: () async {
                         Navigator.of(dialogContext).pop();
+                        await checkAuthAndNavigate(context);
                       },
                     ),
               );

@@ -233,6 +233,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                     (dialogContext) => CompleteProfileDialog(
                       onCompleteProfile: () async {
                         Navigator.of(dialogContext).pop();
+                        await checkAuthAndNavigate(context);
                       },
                     ),
               );

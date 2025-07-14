@@ -173,6 +173,7 @@ class EmptyState extends StatelessWidget {
                             (dialogContext) => CompleteProfileDialog(
                               onCompleteProfile: () async {
                                 Navigator.of(dialogContext).pop();
+                                await checkAuthAndNavigate(context);
                               },
                             ),
                       );

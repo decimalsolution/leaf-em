@@ -23,7 +23,7 @@ class AppInitializer {
     final authStorage = AuthStorage();
     if (authStorage.accessToken != null) {
       // User is authenticated, fetch global data
-      // await _fetchGlobalData(context);
+      await _fetchGlobalData(context);
       _hasInitialized = true;
     }
   }

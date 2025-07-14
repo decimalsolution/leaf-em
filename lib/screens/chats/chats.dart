@@ -41,7 +41,8 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
 
       // Only initialize if we're not already in a loaded state
       if (chatState is! ChatLoaded) {
-        AppInitializer().initializeApp(context);
+        // Directly fetch chat list instead of relying on AppInitializer
+        context.read<ChatBloc>().add(FetchChatList());
       } else {
         // If already loaded, just filter the chats
         _filterChats(chatState.chatList);

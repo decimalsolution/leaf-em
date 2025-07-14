@@ -283,6 +283,8 @@ class AppointmentService {
   Future<Map<String, dynamic>> checkInAppointment(
     String appointmentId, {
     required String userType,
+    required double latitude,
+    required double longitude,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -291,6 +293,7 @@ class AppointmentService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/check-in?userType=$userType',
+        data: {'latitude': latitude, 'longitude': longitude},
         options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
       );
       if (response.statusCode == 200) {
@@ -321,6 +324,8 @@ class AppointmentService {
     required List<String> imageIds,
     String? userType,
     String? comment,
+    required double latitude,
+    required double longitude,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -331,6 +336,8 @@ class AppointmentService {
       if (comment != null && comment.trim().isNotEmpty) {
         data['comment'] = comment;
       }
+      data['latitude'] = latitude;
+      data['longitude'] = longitude;
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/check-out${userType != null ? '?userType=$userType' : ''}',
         data: data,

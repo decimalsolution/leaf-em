@@ -593,6 +593,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                                     .checkInAppointment(
                                       appointmentId,
                                       userType: 'plant_sitter',
+                                      latitude: appointment['latitude'],
+                                      longitude: appointment['longitude'],
                                     );
                                 setState(() {
                                   checkInLoadingIndex = null;

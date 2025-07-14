@@ -427,6 +427,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
       final result = await AppointmentService().checkInAppointment(
         appointment['_id'],
         userType: 'plant_sitter',
+        latitude: position.latitude,
+        longitude: position.longitude,
       );
 
       if (result['success'] == true) {

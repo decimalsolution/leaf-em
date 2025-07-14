@@ -1028,6 +1028,8 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                             widget.appointmentId,
                             imageIds: imageIds,
                             comment: _sitterComment,
+                            latitude: position.latitude,
+                            longitude: position.longitude,
                           );
 
                       if (checkoutResult['success'] == true) {

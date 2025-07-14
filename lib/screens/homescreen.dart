@@ -82,25 +82,33 @@ class _HomescreenState extends State<Homescreen> {
   Future<void> _fetchAndStoreStats(String userType) async {
     try {
       // Set loading state to true before making the API call
-      context.read<AppointmentStatsCubit>().setLoading(userType, true);
+      if (mounted) {
+        context.read<AppointmentStatsCubit>().setLoading(userType, true);
+      }
 
       final result = await AppointmentService().fetchAppointmentStats(
         userType: userType,
       );
 
       if (result['success'] == true && result['data'] != null) {
-        context.read<AppointmentStatsCubit>().setStats(
-          userType,
-          Map<String, dynamic>.from(result['data']),
-        );
+        if (mounted) {
+          context.read<AppointmentStatsCubit>().setStats(
+            userType,
+            Map<String, dynamic>.from(result['data']),
+          );
+        }
       } else {
         // Clear loading state if API call fails
-        context.read<AppointmentStatsCubit>().setLoading(userType, false);
+        if (mounted) {
+          context.read<AppointmentStatsCubit>().setLoading(userType, false);
+        }
       }
     } catch (e) {
       print('Error fetching appointment stats: $e');
       // Clear loading state if there's an error
-      context.read<AppointmentStatsCubit>().setLoading(userType, false);
+      if (mounted) {
+        context.read<AppointmentStatsCubit>().setLoading(userType, false);
+      }
     }
   }
 

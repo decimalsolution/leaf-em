@@ -70,7 +70,7 @@ class _PottedPlantsState extends State<PottedPlants> {
         ServiceSelectionState().outdoorPottedAdditionalServicesCost;
 
     _wateringCost =
-        _selectedOption != null
+        _selectedOption != null && _pricing[_selectedOption] != null
             ? (_pricing[_selectedOption]!['rate'] as num?)?.toDouble() ?? 0.0
             : 0.0;
     _additionalServicesCost =

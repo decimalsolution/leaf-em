@@ -1149,7 +1149,7 @@ class _SitterOnboardingState extends State<SitterOnboarding>
                               ),
                               SizedBox(width: 8),
                               Text(
-                                'Open Background Check Form',
+                                'Open Background Check',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,

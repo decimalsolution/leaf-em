@@ -816,7 +816,55 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
     );
   }
 
+  String _buildFormattedAddress() {
+    if (_plantData!['address'] == null) {
+      return 'Address not provided';
+    }
+
+    final address = _plantData!['address'];
+    List<String> addressParts = [];
+
+    // Add apartment/unit number and street address
+    if (address['apartmentNo'] != null &&
+        address['apartmentNo'].toString().trim().isNotEmpty) {
+      addressParts.add(address['apartmentNo'].toString().trim());
+    }
+    if (address['streetAddress'] != null &&
+        address['streetAddress'].toString().trim().isNotEmpty) {
+      addressParts.add(address['streetAddress'].toString().trim());
+    }
+
+    // Add city, state, and postal code
+    if (address['city'] != null &&
+        address['city'].toString().trim().isNotEmpty) {
+      addressParts.add(address['city'].toString().trim());
+    }
+    if (address['state'] != null &&
+        address['state'].toString().trim().isNotEmpty) {
+      addressParts.add(address['state'].toString().trim());
+    }
+    if (address['postalCode'] != null &&
+        address['postalCode'].toString().trim().isNotEmpty) {
+      addressParts.add(address['postalCode'].toString().trim());
+    }
+
+    // Add address label if available
+    String formattedAddress =
+        addressParts.isNotEmpty
+            ? addressParts.join(', ')
+            : 'Address details not available';
+
+    if (address['label'] != null &&
+        address['label'].toString().trim().isNotEmpty) {
+      formattedAddress = '${address['label']} • $formattedAddress';
+    }
+
+    return formattedAddress;
+  }
+
   Widget _buildInfoGrid(double screenWidth) {
+    final String plantAddress = _buildFormattedAddress();
+    print('Plant Address: $plantAddress');
     return Column(
       children: [
         _buildInfoCard(
@@ -839,10 +887,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         ),
         _buildInfoCard(
           'Plant Address',
-          (_plantData!['address'] != null &&
-                  _plantData!['address'].toString().isNotEmpty)
-              ? _plantData!['address'].toString()
-              : 'Address not provided',
+          plantAddress,
           Icons.home_rounded,
           AppColors.sage,
         ),

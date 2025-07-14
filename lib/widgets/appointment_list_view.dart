@@ -237,10 +237,6 @@ class AppointmentListView extends StatelessWidget {
               tabConfig: tabConfig,
             );
 
-            print(
-              "statusData['overridePrimaryButtonText'] ${statusData['overridePrimaryButtonText']} statusData['primaryButtonText'] ${statusData['primaryButtonText']}",
-            );
-
             return AppointmentCardWidget(
               appointment: appointment,
               statusText: statusData['statusText'],

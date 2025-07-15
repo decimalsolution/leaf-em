@@ -3,7 +3,6 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/delete_account_screen.dart';
 import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/screens/view-reviews.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/stripe-account.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
@@ -180,7 +179,7 @@ class _SitterProfileState extends State<SitterProfile> {
             'Configure your pricing',
             Icons.attach_money,
             AppColors.mediumGreen,
-            RateSkills(userType: 'Sitter'),
+            SetMyRate(),
           ),
           _buildDivider(),
           _buildSimpleMenuTile(

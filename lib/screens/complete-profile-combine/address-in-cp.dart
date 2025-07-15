@@ -304,7 +304,7 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                     ? 'Configure your home address details'
                     : 'Configure your service location and coverage area',
             submitButtonText: 'SUBMIT',
-            startWithLocationSearch: widget.userType == 'Plant Parent',
+            startWithLocationSearch: true,
           ),
           // Loading overlay during submission
           if (_isLoading)

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/utils/app_config.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 
 class DecimalTextInputFormatter extends TextInputFormatter {
@@ -358,7 +359,7 @@ class _SetMyRateState extends State<SetMyRate> {
                 ),
                 SizedBox(height: size.height * 0.005),
                 Text(
-                  'A 10% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
+                  'A ${AppConfig().platformFeePercentageForSitter * 100}% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
                   style: TextStyle(
                     color: AppColors.darkGreen.withOpacity(0.8),
                     fontFamily: 'Outfit-Regular',

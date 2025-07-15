@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
-import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
-import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/service_location_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
+import 'package:leaf_em/utils/app_config.dart';
 import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class RateSkills extends StatefulWidget {
   final String userType;
@@ -356,6 +354,65 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Widget _buildInfoBanner(Size size) {
+    return Container(
+      margin: EdgeInsets.all(size.width * 0.05),
+      padding: EdgeInsets.all(size.width * 0.04),
+      decoration: BoxDecoration(
+        color: AppColors.lightGreen.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.lightGreen.withOpacity(0.3),
+          width: 1,
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppColors.lightGreen.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              Icons.info_outline,
+              color: AppColors.lightGreen,
+              size: 18,
+            ),
+          ),
+          SizedBox(width: size.width * 0.03),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Important: Platform Fee Notice',
+                  style: TextStyle(
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-SemiBold',
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.005),
+                Text(
+                  'A ${AppConfig().platformFeePercentageForSitter * 100}% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
+                  style: TextStyle(
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Regular',
+                    fontSize: 13,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -429,6 +486,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         //   ),
         //   child: _buildTitle(size.height),
         // ),
+        _buildInfoBanner(size),
         Expanded(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: size.width * 0.05),

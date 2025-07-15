@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
-import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/logout_service.dart';
 
 class ProfileComponents {
   static Widget buildSectionHeader(String title) {
@@ -269,15 +269,8 @@ class ProfileComponents {
                     child: ElevatedButton(
                       onPressed: () async {
                         Navigator.pop(context);
-                        if (isParent) {
-                          await AuthStorage().clear();
-                        }
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const SignIn(userType: ''),
-                          ),
-                        );
+                        // Use comprehensive logout service
+                        await LogoutService.logout(context, isParent: isParent);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.coral,

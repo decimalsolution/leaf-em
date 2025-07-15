@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class TransactionService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   /// Fetches all transactions from the /transactions endpoint
@@ -25,7 +28,7 @@ class TransactionService {
     try {
       final response = await _dio.get(
         url,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {

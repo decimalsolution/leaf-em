@@ -4,6 +4,7 @@ import 'package:leaf_em/parent-pages/address/manage-address.dart';
 import 'package:leaf_em/parent-pages/contact-support/contact-support.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/about-LeafEm.dart';
 import 'package:leaf_em/screens/coupon-code.dart';
+import 'package:leaf_em/screens/delete_account_screen.dart';
 import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/parent-pages/parent-profile-pages/parent-profile-info.dart';
 import 'package:leaf_em/screens/view-reviews.dart';
@@ -266,11 +267,14 @@ class _ParentprofileState extends State<Parentprofile> {
           subtitle: 'Permanently remove your account',
           icon: Icons.delete,
           iconColor: AppColors.coral,
-          onTap:
-              () => ProfileComponents.showDeleteDialog(
-                context: context,
-                isParent: true,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const DeleteAccountScreen(isParent: true),
               ),
+            );
+          },
         ),
       ],
     );

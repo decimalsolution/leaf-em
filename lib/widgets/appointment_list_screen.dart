@@ -678,7 +678,11 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     required String errorMessage,
     required VoidCallback onRetry,
   }) {
-    return ErrorStateWidget(errorMessage: errorMessage, onRetry: onRetry);
+    return ErrorStateWidget(
+      message: 'We couldn\'t load your appointments right now.',
+      errorDetails: errorMessage,
+      onRetry: onRetry,
+    );
   }
 
   // Public method to refresh appointments

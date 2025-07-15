@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:leaf_em/utils/global_variables.dart';
-import 'package:leaf_em/services/auth_storage.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:http_parser/http_parser.dart';
+import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
+import 'package:leaf_em/utils/global_variables.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 class FileService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
   final AuthStorage _storage = AuthStorage();
 
   /// Uploads multiple files to the /files endpoint.

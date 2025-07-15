@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class AppointmentService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   /// Posts a new appointment to the /appointments endpoint
@@ -18,7 +21,7 @@ class AppointmentService {
       final response = await _dio.post(
         '$apiBaseUrl/appointments',
         data: data,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -63,7 +66,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments?$queryParams',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -105,7 +108,7 @@ class AppointmentService {
             cancellationReason != null
                 ? {'cancellation_reason': cancellationReason}
                 : null,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -141,7 +144,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/$appointmentId?userType=$userType',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -179,7 +182,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/change-status?userType=$userType',
         data: {'status': newStatus},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -212,7 +215,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/$appointmentId/checkout-images',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -254,7 +257,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/change-approval-status?userType=$userType&acceptAll=$acceptAll',
         data: {'approval_status': newApprovalStatus},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -294,7 +297,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/check-in?userType=$userType',
         data: {'latitude': latitude, 'longitude': longitude},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -341,7 +344,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/check-out${userType != null ? '?userType=$userType' : ''}',
         data: data,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -379,7 +382,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/reschedule?userType=$userType',
         data: body,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -426,7 +429,7 @@ class AppointmentService {
           'review': review,
           'subject': subject,
         },
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -463,7 +466,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/reviews/$appointmentId/$revieweeId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -496,7 +499,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/reviews/my-reviews',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -531,7 +534,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/stats/$userType',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -569,7 +572,7 @@ class AppointmentService {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/negotiate-price?userType=$userType',
         data: {'appointment_slot_service_summaries': updatedServiceSummaries},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -604,7 +607,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/$appointmentId/negotiations',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -640,7 +643,7 @@ class AppointmentService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/accept-negotiation',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -676,7 +679,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/$appointmentId/status',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -711,7 +714,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/$appointmentId/plants',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -749,7 +752,7 @@ class AppointmentService {
       final response = await _dio.post(
         '$apiBaseUrl/reviews',
         data: {'rating': rating, 'review': review, 'subject': subject},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -785,7 +788,7 @@ class AppointmentService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/appointments/recurring-appointments/$recurringGroupId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -827,7 +830,7 @@ class AppointmentService {
       final response = await _dio.post(
         '$apiBaseUrl/appointments/$appointmentId/tip-sitter',
         data: {'card_id': cardId, 'amount': amount},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {

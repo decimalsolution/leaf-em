@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class StripeService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Future<String> getToken({
@@ -228,7 +231,7 @@ class StripeService {
 
       final response = await _dio.get(
         '$apiBaseUrl/stripe/onboarding-link',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -265,7 +268,7 @@ class StripeService {
 
       final response = await _dio.get(
         '$apiBaseUrl/stripe/account-status',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {

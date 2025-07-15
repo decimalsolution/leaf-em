@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class CardService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Future<Map<String, dynamic>> addCard({
@@ -19,7 +22,7 @@ class CardService {
       final response = await _dio.post(
         '$apiBaseUrl/cards',
         data: {'token': token, 'name': name, 'is_default': isDefault},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -50,7 +53,7 @@ class CardService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/cards',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -92,7 +95,7 @@ class CardService {
           'currency': currency,
           'appointment_id': appointmentId,
         },
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -124,7 +127,7 @@ class CardService {
       }
       final response = await _dio.delete(
         '$apiBaseUrl/cards/$cardId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 204) {
         return {
@@ -155,7 +158,7 @@ class CardService {
       }
       final response = await _dio.patch(
         '$apiBaseUrl/cards/$cardId/default',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {

@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 
 class PlantService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthService _authService = AuthService();
 
   Future<Map<String, dynamic>> createPlant({
@@ -46,7 +49,7 @@ class PlantService {
 
       final response = await _dio.post(
         '$apiBaseUrl/plants',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
         data: data,
       );
 
@@ -111,7 +114,7 @@ class PlantService {
 
       final response = await _dio.patch(
         '$apiBaseUrl/plants/$plantId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
         data: data,
       );
 
@@ -142,12 +145,12 @@ class PlantService {
 
       final response = await _dio.get(
         '$apiBaseUrl/plants',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data['data'] ?? response.data;
-        print(data);
+
         final List<Plant> plants =
             data.map((plantJson) {
               return Plant(
@@ -195,7 +198,7 @@ class PlantService {
 
       final response = await _dio.get(
         '$apiBaseUrl/plants/$plantId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -231,7 +234,7 @@ class PlantService {
 
       final response = await _dio.delete(
         '$apiBaseUrl/plants/$plantId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200 || response.statusCode == 204) {

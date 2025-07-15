@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class ServiceLocationService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Future<Map<String, dynamic>> fetchGroupedServiceLocations() async {
@@ -14,7 +17,7 @@ class ServiceLocationService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/service-locations/grouped?showAdmin=true',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -47,7 +50,7 @@ class ServiceLocationService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/service-locations',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -83,7 +86,7 @@ class ServiceLocationService {
       final response = await _dio.patch(
         '$apiBaseUrl/service-locations/update-rates',
         data: {'service_rates': rates},
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -117,7 +120,7 @@ class ServiceLocationService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/service-locations/grouped/$plantSitterId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -150,7 +153,7 @@ class ServiceLocationService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/service-locations/filters',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {

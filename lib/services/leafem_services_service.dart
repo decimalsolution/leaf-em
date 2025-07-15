@@ -1,22 +1,20 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/models/service.dart';
 
 class LeafemServicesService {
-  final Dio _dio = Dio();
-  final AuthStorage _storage = AuthStorage();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
 
   /// Fetches all services from the /services endpoint
   Future<Map<String, dynamic>> fetchAllServices() async {
     try {
-      final accessToken = _storage.accessToken;
-      if (accessToken == null) {
-        return {'success': false, 'message': 'No access token'};
-      }
       final response = await _dio.get(
         '$apiBaseUrl/services',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data['data'] ?? response.data;

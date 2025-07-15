@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class AuthService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Dio getDio() => _dio;
@@ -92,7 +95,7 @@ class AuthService {
       final accessToken = _storage.accessToken;
       final response = await _dio.post(
         '$apiBaseUrl/auth/profile-completion',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
         data: data,
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -121,7 +124,7 @@ class AuthService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/auth/me',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {'success': true, 'data': response.data['data']};
@@ -258,7 +261,7 @@ class AuthService {
       print("accessToken inside updateProfile: $accessToken");
       final response = await _dio.patch(
         '$apiBaseUrl/auth/update-profile',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
         data: profileData,
       );
       if (response.statusCode == 200) {
@@ -292,7 +295,7 @@ class AuthService {
       final accessToken = _storage.accessToken;
       final response = await _dio.patch(
         '$apiBaseUrl/auth/update-password',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
         data: {
           'password': oldPassword,
           'new_password': newPassword,
@@ -326,7 +329,7 @@ class AuthService {
       }
       final response = await _dio.post(
         '$apiBaseUrl/checkr/candidate-and-invitation',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -359,7 +362,7 @@ class AuthService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/auth/checkr-status',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -391,7 +394,7 @@ class AuthService {
       }
       final response = await _dio.post(
         '$apiBaseUrl/checkr/resend-invitation',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -423,7 +426,7 @@ class AuthService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/auth/switch-role/$role',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {'success': true, 'data': response.data['data']};
@@ -452,7 +455,7 @@ class AuthService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/auth/setup-progress',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {

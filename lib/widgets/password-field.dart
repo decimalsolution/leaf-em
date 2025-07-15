@@ -150,11 +150,10 @@ class _PasswordFieldState extends State<PasswordField> {
                           _passwordVisible = !_passwordVisible;
                         });
                       },
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: screenHeight * 0.01,
-                          horizontal: screenWidth * 0.04,
-                        ),
+                      child: Container(
+                        width: 60, // Fixed width to prevent expansion
+                        alignment: Alignment.center,
+                        margin: EdgeInsets.only(right: screenWidth * 0.02),
                         child: Text(
                           _passwordVisible ? 'Hide' : 'Show',
                           style: TextStyle(

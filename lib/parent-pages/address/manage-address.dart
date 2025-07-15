@@ -4,6 +4,8 @@ import 'package:leaf_em/parent-pages/address/add-address.dart';
 import 'package:leaf_em/parent-pages/address/address_detail.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/error_state_widget.dart';
+import 'package:leaf_em/widgets/error_dialog.dart';
 import 'package:leaf_em/services/address_service.dart';
 import 'package:leaf_em/models/address.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -206,9 +208,11 @@ class _ManageAddressState extends State<ManageAddress>
         Navigator.pop(context);
 
         // Show error dialog
-        _showErrorDialog(
-          'Delete Failed',
-          'Failed to delete address: ${e.toString().replaceAll('Exception: ', '')}',
+        ErrorDialog.show(
+          context,
+          title: 'Delete Failed',
+          message:
+              'Failed to delete address: ${e.toString().replaceAll('Exception: ', '')}',
         );
       }
     }
@@ -227,7 +231,11 @@ class _ManageAddressState extends State<ManageAddress>
           isLoading
               ? _buildLoadingState()
               : error != null
-              ? _buildErrorState(screenWidth, screenHeight)
+              ? ErrorStateWidget(
+                message: 'We couldn\'t load your addresses right now.',
+                errorDetails: error!,
+                onRetry: _fetchAddresses,
+              )
               : addresses.isEmpty
               ? GestureDetector(
                 behavior: HitTestBehavior.translucent,
@@ -284,69 +292,6 @@ class _ManageAddressState extends State<ManageAddress>
 
   Widget _buildLoadingState() {
     return AwesomeLoader(message: 'Loading your addresses...');
-  }
-
-  Widget _buildErrorState(double screenWidth, double screenHeight) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(screenWidth * 0.08),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              padding: EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.red.withOpacity(0.1),
-                    blurRadius: 20,
-                    spreadRadius: 5,
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.error_outline,
-                color: AppColors.coral,
-                size: 48,
-              ),
-            ),
-            SizedBox(height: 24),
-            Text(
-              'Oops! Something went wrong',
-              style: TextStyle(
-                fontSize: 20,
-                fontFamily: 'Unbounded-Bold',
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'We couldn\'t load your addresses right now.',
-              style: TextStyle(
-                fontSize: 16,
-                fontFamily: 'Outfit-Regular',
-                color: AppColors.darkGray,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 8),
-            Text(
-              error!,
-              style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit-Regular',
-                color: AppColors.gray,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 32),
-            CustomButton(text: 'Try Again', onPressed: _fetchAddresses),
-          ],
-        ),
-      ),
-    );
   }
 
   Widget _buildEmptyState(double screenWidth, double screenHeight) {
@@ -1050,76 +995,6 @@ class _ManageAddressState extends State<ManageAddress>
                       ),
                     ),
                   ],
-                ),
-              ],
-            ),
-          ),
-    );
-  }
-
-  void _showErrorDialog(String title, String message) {
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            contentPadding: EdgeInsets.all(24),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  padding: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.coral.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.error_outline,
-                    color: AppColors.coral,
-                    size: 32,
-                  ),
-                ),
-                SizedBox(height: 20),
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontFamily: 'Unbounded-Bold',
-                    color: AppColors.darkGreen,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 16),
-                Text(
-                  message,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontFamily: 'Outfit-Regular',
-                    color: AppColors.darkGray,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () => Navigator.pop(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.coral,
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  child: Text(
-                    'OK',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-SemiBold',
-                    ),
-                  ),
                 ),
               ],
             ),

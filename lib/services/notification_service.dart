@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/models/notification.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class NotificationService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   /// Fetches all notifications from the /notifications endpoint
@@ -28,7 +31,7 @@ class NotificationService {
       final response = await _dio.get(
         '$apiBaseUrl/notifications/my-notifications',
         queryParameters: queryParams,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -74,7 +77,7 @@ class NotificationService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/notifications/$notificationId/mark-read',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -109,7 +112,7 @@ class NotificationService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/notifications/mark-all-read',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -146,7 +149,7 @@ class NotificationService {
     try {
       final response = await _dio.delete(
         '$apiBaseUrl/notifications/$notificationId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -182,7 +185,7 @@ class NotificationService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/notifications/unread-count',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {

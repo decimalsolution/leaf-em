@@ -1,11 +1,15 @@
 import 'dart:io';
+import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/file_service.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class DisputeService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
   final FileService _fileService = FileService();
 
@@ -59,7 +63,7 @@ class DisputeService {
           'images': imageIds,
           if (resolutionNotes != null) 'resolution_notes': resolutionNotes,
         },
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -94,7 +98,7 @@ class DisputeService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/disputes',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -130,7 +134,7 @@ class DisputeService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/disputes/$disputeId',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -176,7 +180,7 @@ class DisputeService {
       final response = await _dio.patch(
         '$apiBaseUrl/disputes/$disputeId',
         data: data,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -244,7 +248,7 @@ class DisputeService {
           'response': response,
           if (imageIds.isNotEmpty) 'images': imageIds,
         },
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (responseData.statusCode == 200 || responseData.statusCode == 201) {

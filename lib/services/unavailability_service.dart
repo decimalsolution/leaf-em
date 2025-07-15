@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class UnavailabilityService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Options _authHeaders(String token) => Options(
@@ -28,7 +31,7 @@ class UnavailabilityService {
       final response = await _dio.post(
         '$apiBaseUrl/sitter-unavailability/check-availability',
         data: {'sitter_id': sitterId, 'date': date.toIso8601String()},
-        options: _authHeaders(token),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -74,7 +77,7 @@ class UnavailabilityService {
           'start_date': startDate.toIso8601String(),
           'end_date': endDate.toIso8601String(),
         },
-        options: _authHeaders(token),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -109,7 +112,7 @@ class UnavailabilityService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/sitter-unavailability',
-        options: _authHeaders(token),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200) {
@@ -134,7 +137,7 @@ class UnavailabilityService {
       final response = await _dio.post(
         '$apiBaseUrl/sitter-unavailability',
         data: {'date': date.toIso8601String()},
-        options: _authHeaders(token),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -183,7 +186,7 @@ class UnavailabilityService {
     try {
       final response = await _dio.delete(
         '$apiBaseUrl/sitter-unavailability/$id',
-        options: _authHeaders(token),
+        options: _httpClient.getAuthOptions(),
       );
 
       if (response.statusCode != 200 && response.statusCode != 204) {

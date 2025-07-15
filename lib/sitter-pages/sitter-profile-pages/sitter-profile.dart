@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/delete_account_screen.dart';
 import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/screens/view-reviews.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/stripe-account.dart';
@@ -365,7 +366,15 @@ class _SitterProfileState extends State<SitterProfile> {
             subtitle: 'Permanently remove your account',
             icon: Icons.delete,
             iconColor: AppColors.coral,
-            onTap: () => ProfileComponents.showDeleteDialog(context: context),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) => const DeleteAccountScreen(isParent: false),
+                ),
+              );
+            },
           ),
         ],
       ),

@@ -228,8 +228,47 @@ class _AddServiceAreaState extends State<AddServiceArea> {
       return _buildLoadingState();
     }
 
+    final screenWidth = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: AppColors.cream,
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        titleSpacing: screenWidth * -0.03,
+        elevation: 0,
+        backgroundColor: AppColors.darkGreen,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios,
+            size: screenWidth * 0.04,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Add New Service Area',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontFamily: 'Unbounded-Bold',
+          ),
+        ),
+        centerTitle: true,
+        bottom: PreferredSize(
+          preferredSize: Size.fromHeight(0),
+          child: Container(
+            height: 3,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.lightGreen.withOpacity(0.6),
+                  AppColors.mediumGreen.withOpacity(0.3),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
       body: Stack(
         children: [
           BaseAddressScreen(

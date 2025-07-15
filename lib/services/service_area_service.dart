@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class ServiceAreaService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Future<List<Map<String, dynamic>>> getAllServiceAreas() async {
@@ -14,7 +17,7 @@ class ServiceAreaService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/service-areas',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 && response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
@@ -39,7 +42,7 @@ class ServiceAreaService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/service-areas/$id',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 && response.data is Map) {
         return response.data['data'];
@@ -69,7 +72,7 @@ class ServiceAreaService {
       final response = await _dio.patch(
         '$apiBaseUrl/service-areas/$id',
         data: data,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 && response.data is Map) {
         return response.data['data'];
@@ -91,7 +94,7 @@ class ServiceAreaService {
     try {
       final response = await _dio.delete(
         '$apiBaseUrl/service-areas/$id',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 && response.data is Map) {
         return response.data['data'];
@@ -121,7 +124,7 @@ class ServiceAreaService {
       final response = await _dio.post(
         '$apiBaseUrl/service-areas/new',
         data: data,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if ((response.statusCode == 200 || response.statusCode == 201) &&
           response.data is Map) {

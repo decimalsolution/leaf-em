@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 
 class ChatService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   /// Sends a message to the /chat endpoint
@@ -30,7 +33,7 @@ class ChatService {
       final response = await _dio.post(
         '$apiBaseUrl/chats',
         data: requestData,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -77,7 +80,7 @@ class ChatService {
     try {
       final response = await _dio.get(
         endpoint,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -122,7 +125,7 @@ class ChatService {
     try {
       final response = await _dio.get(
         endpoint,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -155,7 +158,7 @@ class ChatService {
     try {
       final response = await _dio.get(
         '$apiBaseUrl/chats/chat-list',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;

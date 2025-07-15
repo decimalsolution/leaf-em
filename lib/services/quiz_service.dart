@@ -1,9 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/http_client.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class QuizService {
-  final Dio _dio = Dio();
+  // Use the centralized HTTP client instead of creating a new Dio instance
+  final Dio _dio = HttpClient.instance.dio;
+  final HttpClient _httpClient = HttpClient.instance;
   final AuthStorage _storage = AuthStorage();
 
   Future<Map<String, dynamic>> fetchQuizQuestions() async {
@@ -14,7 +17,7 @@ class QuizService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/quizzes/questions',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {
@@ -54,7 +57,7 @@ class QuizService {
       final response = await _dio.post(
         '$apiBaseUrl/quizzes/submit',
         data: payload,
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {
         return {
@@ -86,7 +89,7 @@ class QuizService {
       }
       final response = await _dio.get(
         '$apiBaseUrl/quizzes/attempts',
-        options: Options(headers: {'Authorization': 'Bearer $accessToken'}),
+        options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
         return {

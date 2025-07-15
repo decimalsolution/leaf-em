@@ -721,60 +721,67 @@ class _SignInState extends State<SignIn> {
                   textInputAction: TextInputAction.done,
                   onEditingComplete: _handleLogin,
                 ),
-                Padding(
-                  padding: EdgeInsets.only(
-                    left: screenWidth * 0.05,
-                    top: screenHeight * 0.01,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          checkColor: Colors.white,
-                          activeColor: AppColors.primaryButton,
-                          side: BorderSide(width: screenWidth * 0.0025),
-                          value: isChecked,
-                          onChanged: (bool? value) {
-                            setState(() {
-                              isChecked = value ?? false;
-                            });
-                          },
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      isChecked = !isChecked;
+                    });
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: screenWidth * 0.05,
+                      top: screenHeight * 0.01,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Transform.scale(
+                          scale: 0.9,
+                          child: Checkbox(
+                            checkColor: Colors.white,
+                            activeColor: AppColors.primaryButton,
+                            side: BorderSide(width: screenWidth * 0.0025),
+                            value: isChecked,
+                            onChanged: (bool? value) {
+                              setState(() {
+                                isChecked = value ?? false;
+                              });
+                            },
+                          ),
                         ),
-                      ),
-                      Text(
-                        'Remember me',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Color(0xff6C6963),
-                          fontFamily: 'Outfit-Medium',
+                        Text(
+                          'Remember me',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Color(0xff6C6963),
+                            fontFamily: 'Outfit-Medium',
+                          ),
                         ),
-                      ),
-                      Spacer(),
-                      Padding(
-                        padding: EdgeInsets.only(right: screenWidth * 0.07),
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (context) => ForgotPassword(),
-                              ),
-                            );
-                          },
-                          child: RichText(
-                            text: TextSpan(
-                              text: 'Forgot Password',
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColors.mediumGreen,
-                                fontFamily: 'Outfit-Medium',
+                        Spacer(),
+                        Padding(
+                          padding: EdgeInsets.only(right: screenWidth * 0.07),
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => ForgotPassword(),
+                                ),
+                              );
+                            },
+                            child: RichText(
+                              text: TextSpan(
+                                text: 'Forgot Password',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.mediumGreen,
+                                  fontFamily: 'Outfit-Medium',
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(height: screenHeight * 0.02),

@@ -58,9 +58,7 @@ class _PasswordFieldState extends State<PasswordField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Removed the top SizedBox to match CustomTextInput
         TextFormField(
-          // Changed from TextField to TextFormField
           controller: widget.controller,
           obscureText: !_passwordVisible,
           keyboardType: TextInputType.visiblePassword,
@@ -68,24 +66,19 @@ class _PasswordFieldState extends State<PasswordField> {
           textInputAction: widget.textInputAction,
           onEditingComplete: widget.onEditingComplete,
           onChanged: widget.onChanged,
-          validator: widget.validator, // Added validator support
-          style: const TextStyle(
+          validator: widget.validator,
+          style: TextStyle(
             color: Colors.black,
             fontSize: 16,
-            fontFamily: 'Outfit-Thin',
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Outfit-Medium',
+            fontWeight: FontWeight.w500,
+            height: 1.4, // Match CustomTextInput line height
           ),
           decoration: InputDecoration(
             contentPadding: EdgeInsets.symmetric(
-              vertical: screenHeight * 0.02, // Changed to match CustomTextInput
+              vertical: screenHeight * 0.018, // Match CustomTextInput exactly
               horizontal: screenWidth * 0.04,
             ),
-            constraints: BoxConstraints(
-              maxHeight: screenHeight * 0.06,
-              maxWidth: screenWidth * 0.88,
-            ),
-            filled: true,
-            fillColor: Colors.white,
             floatingLabelBehavior: FloatingLabelBehavior.never,
             label: RichText(
               text: TextSpan(
@@ -93,10 +86,11 @@ class _PasswordFieldState extends State<PasswordField> {
                   TextSpan(
                     text: widget.hintText.replaceAll('*', '').trim(),
                     style: TextStyle(
-                      color: AppColors.gray,
+                      color: Colors.grey[500],
                       fontSize: 16,
-                      fontFamily: 'Outfit-Thin',
-                      fontWeight: FontWeight.w900,
+                      fontFamily: 'Outfit-Regular',
+                      fontWeight: FontWeight.w400,
+                      height: 1.4, // Match CustomTextInput line height
                     ),
                   ),
                   if (widget.hintText.contains('*'))
@@ -104,13 +98,21 @@ class _PasswordFieldState extends State<PasswordField> {
                       text: ' *',
                       style: TextStyle(
                         color: AppColors.coral,
-                        fontSize: 18,
+                        fontSize: 16, // Match CustomTextInput font size
                         fontWeight: FontWeight.bold,
+                        height: 1.4, // Match CustomTextInput line height
                       ),
                     ),
                 ],
               ),
             ),
+            constraints: BoxConstraints(
+              minHeight:
+                  screenHeight * 0.055, // Match CustomTextInput minHeight
+              maxWidth: screenWidth * 0.88,
+            ),
+            filled: true,
+            fillColor: Colors.white,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(screenWidth * 0.025),
               borderSide: BorderSide(
@@ -139,7 +141,7 @@ class _PasswordFieldState extends State<PasswordField> {
                 width: screenWidth * 0.003,
               ),
             ),
-            isDense: true, // Added to match CustomTextInput
+            // Removed isDense to match CustomTextInput
             suffixIcon:
                 widget.controller.text.isNotEmpty
                     ? GestureDetector(
@@ -155,10 +157,10 @@ class _PasswordFieldState extends State<PasswordField> {
                         ),
                         child: Text(
                           _passwordVisible ? 'Hide' : 'Show',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.black,
-                            fontFamily: 'Outfit-Thin',
-                            fontWeight: FontWeight.w900,
+                            fontFamily: 'Outfit-Medium',
+                            fontWeight: FontWeight.w500,
                             decoration: TextDecoration.underline,
                             fontSize: 16,
                           ),
@@ -175,7 +177,7 @@ class _PasswordFieldState extends State<PasswordField> {
               widget.errorText!,
               style: TextStyle(
                 color: AppColors.coral,
-                fontSize: 14,
+                fontSize: 14, // Match CustomTextInput error text size
                 fontFamily: 'Outfit-Regular',
               ),
             ),

@@ -151,18 +151,18 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                             child: TextFormField(
                               controller: _searchController,
                               onChanged: (_) => setState(() {}),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 16,
-                                fontFamily: 'Outfit-Thin',
-                                fontWeight: FontWeight.w900,
+                                fontFamily: 'Outfit-Medium',
+                                fontWeight: FontWeight.w500,
                               ),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 hintText: 'Search',
                                 hintStyle: TextStyle(
-                                  color: Color(0xff6C6963),
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Thin',
+                                  color: Colors.grey[500],
+                                  fontSize: 16,
+                                  fontFamily: 'Outfit-Regular',
                                 ),
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.zero,
@@ -331,11 +331,17 @@ class _CustomSearchableDropdownState extends State<CustomSearchableDropdown> {
                             style: TextStyle(
                               color:
                                   _selectedValue == null
-                                      ? const Color(0xff6C6963)
-                                      : Colors.black87,
-                              fontSize: 14,
-                              fontFamily: 'Outfit-Thin',
-                              fontWeight: FontWeight.w900,
+                                      ? Colors.grey[500]
+                                      : Colors.black,
+                              fontSize: 16,
+                              fontFamily:
+                                  _selectedValue == null
+                                      ? 'Outfit-Regular'
+                                      : 'Outfit-Medium',
+                              fontWeight:
+                                  _selectedValue == null
+                                      ? FontWeight.w400
+                                      : FontWeight.w500,
                             ),
                           ),
                           if (widget.hintText.contains('*') &&

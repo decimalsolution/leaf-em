@@ -62,8 +62,17 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     });
 
     try {
+      // Get the JSON payload
+      final payload = formData.toJson();
+
+      // Remove empty entry instructions from payload
+      if (payload['special_instructions'] == null ||
+          (payload['special_instructions'] as String).trim().isEmpty) {
+        payload.remove('special_instructions');
+      }
+
       final result = await _authService.completeProfile(
-        formData.toJson(),
+        payload,
         widget.userType == 'Plant Parent' ? 'address' : 'service_area',
       );
 
@@ -245,26 +254,102 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
     // Determine configuration based on user type
     final config =
         widget.userType == 'Plant Parent'
-            ? AddressFormConfig.parentConfig
-            : AddressFormConfig.sitterConfig;
+            ? AddressFormConfig(
+              showApartmentField: true,
+              showEntryInstructions: true,
+              showRadiusSlider: false,
+              showFullAddressSearch: false, // Disable full address editing
+              addressNameLabel: 'Location Name',
+              addressNamePlaceholder: 'Enter Location (Home/Office)',
+              requiredFields: [
+                'addressName',
+                'street1',
+                'city',
+                'state',
+                'zipCode',
+                'apartmentNumber',
+              ],
+            )
+            : AddressFormConfig(
+              showApartmentField: false,
+              showEntryInstructions: false,
+              showRadiusSlider: true,
+              showFullAddressSearch: false, // Disable full address editing
+              addressNameLabel: 'Service Area Name',
+              addressNamePlaceholder: 'Enter service area name',
+              requiredFields: [
+                'addressName',
+                'street1',
+                'city',
+                'state',
+                'zipCode',
+              ],
+            );
 
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: _buildAppBar(),
-      body: BaseAddressScreen(
-        config: config,
-        initialData: _prefillData,
-        onSubmit: _handleSubmit,
-        title:
-            widget.userType == 'Plant Parent'
-                ? 'Add Parent Address'
-                : 'Add Sitter Address',
-        subtitle:
-            widget.userType == 'Plant Parent'
-                ? 'Configure your home address details'
-                : 'Configure your service location and coverage area',
-        submitButtonText: 'SUBMIT',
-        startWithLocationSearch: widget.userType == 'Plant Parent',
+      body: Stack(
+        children: [
+          BaseAddressScreen(
+            config: config,
+            initialData: _prefillData,
+            onSubmit: _handleSubmit,
+            title:
+                widget.userType == 'Plant Parent'
+                    ? 'Add Parent Address'
+                    : 'Add Sitter Address',
+            subtitle:
+                widget.userType == 'Plant Parent'
+                    ? 'Configure your home address details'
+                    : 'Configure your service location and coverage area',
+            submitButtonText: 'SUBMIT',
+            startWithLocationSearch: widget.userType == 'Plant Parent',
+          ),
+          // Loading overlay during submission
+          if (_isLoading)
+            Container(
+              color: Colors.black.withOpacity(0.3),
+              child: Center(
+                child: Container(
+                  padding: EdgeInsets.all(40),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.2),
+                        blurRadius: 20,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.mediumGreen,
+                        ),
+                        strokeWidth: 3,
+                      ),
+                      SizedBox(height: 20),
+                      Text(
+                        widget.userType == 'Plant Parent'
+                            ? 'Saving address...'
+                            : 'Saving service area...',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontFamily: 'Outfit-Medium',
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

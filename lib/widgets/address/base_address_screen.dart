@@ -55,6 +55,13 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
   AddressFormData _currentFormData = AddressFormData();
   bool _isLoading = false;
   bool _mapInitialized = false;
+  bool _isFetchingCurrentLocation = false;
+
+  // Search controller for location input
+  final TextEditingController _searchController = TextEditingController();
+
+  // Continue button state - only enabled when valid address is selected
+  bool _hasValidAddressSelected = false;
 
   // Animation controllers
   late AnimationController _fadeController;
@@ -67,6 +74,9 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
     _initializeAnimations();
     _initializeData();
     _autoLocateOrLoadData();
+
+    // Listen to search controller changes for continue button state
+    _searchController.addListener(_updateContinueButtonState);
   }
 
   void _initializeAnimations() {
@@ -88,6 +98,11 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
       if (_currentFormData.coordinates != null) {
         _selectedPosition = _currentFormData.coordinates!;
       }
+      // Initialize search controller with existing address
+      if (_currentFormData.fullAddress != null) {
+        _searchController.text = _currentFormData.fullAddress!;
+        _hasValidAddressSelected = true;
+      }
       if (!widget.startWithLocationSearch) {
         _currentMode = AddressScreenMode.form;
       }
@@ -107,21 +122,30 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
       return;
     }
 
+    setState(() {
+      _isFetchingCurrentLocation = true;
+    });
+
     try {
       final position = await _geocodingService.getCurrentLocation();
       if (position != null && mounted) {
         setState(() {
           _selectedPosition = position;
           _mapInitialized = true;
+          _isFetchingCurrentLocation = false;
         });
 
         if (_currentMode == AddressScreenMode.form) {
           await _updateFormFromLocation(position);
+        } else if (_currentMode == AddressScreenMode.search) {
+          // Also populate search field when in search mode
+          await _updateSearchFromMapSelection(position);
         }
       }
     } catch (e) {
       setState(() {
         _mapInitialized = true;
+        _isFetchingCurrentLocation = false;
       });
     }
   }
@@ -160,13 +184,50 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
           zipCode: addressData.zipCode,
           coordinates: position,
         );
+
+        // Update search controller if we have address data
+        if (_currentMode == AddressScreenMode.search &&
+            addressData.fullAddress != null) {
+          _searchController.text = addressData.fullAddress!;
+          _hasValidAddressSelected = true;
+        }
       } else {
         _currentFormData = _currentFormData.copyWith(coordinates: position);
       }
     });
 
+    // Handle async operations outside setState
+    if (addressData == null && _currentMode == AddressScreenMode.search) {
+      // If we're in search mode and tapped the map (no addressData), reverse geocode
+      _updateSearchFromMapSelection(position);
+    }
+
     if (_currentMode == AddressScreenMode.form && addressData != null) {
       // Form will be updated through widget rebuilding with new _currentFormData
+    }
+  }
+
+  Future<void> _updateSearchFromMapSelection(LatLng position) async {
+    try {
+      final addressData = await _geocodingService.reverseGeocode(position);
+      if (mounted && addressData.fullAddress != null) {
+        setState(() {
+          _searchController.text = addressData.fullAddress!;
+          _currentFormData = _currentFormData.copyWith(
+            fullAddress: addressData.fullAddress,
+            street1: addressData.street1,
+            street2: addressData.street2,
+            city: addressData.city,
+            state: addressData.state,
+            zipCode: addressData.zipCode,
+            coordinates: position,
+          );
+          // Update continue button state since search field now has text
+          _hasValidAddressSelected = true;
+        });
+      }
+    } catch (e) {
+      print('Error updating search from map selection: $e');
     }
   }
 
@@ -180,12 +241,29 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
   void _goToSearchMode() {
     setState(() {
       _currentMode = AddressScreenMode.search;
+      // Update search controller with current address if available
+      if (_currentFormData.fullAddress != null) {
+        _searchController.text = _currentFormData.fullAddress!;
+        _hasValidAddressSelected = true;
+      } else {
+        _hasValidAddressSelected = false;
+      }
     });
   }
 
   void _onFormSubmit(AddressFormData formData) {
     final completeData = formData.copyWith(coordinates: _selectedPosition);
     widget.onSubmit(completeData);
+  }
+
+  void _updateContinueButtonState() {
+    // Button should only be enabled when user types AND we don't have a valid selection
+    // This method is called when user types, which invalidates any previous valid selection
+    if (_hasValidAddressSelected) {
+      setState(() {
+        _hasValidAddressSelected = false;
+      });
+    }
   }
 
   Widget _buildLoadingState() {
@@ -212,13 +290,27 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
             ),
             SizedBox(height: 20),
             Text(
-              'Loading location...',
+              _isFetchingCurrentLocation
+                  ? 'Getting your current location...'
+                  : 'Loading location...',
               style: TextStyle(
                 fontSize: 16,
                 fontFamily: 'Outfit-Medium',
                 color: AppColors.darkGreen,
               ),
             ),
+            if (_isFetchingCurrentLocation) ...[
+              SizedBox(height: 10),
+              Text(
+                'Please make sure location services are enabled',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.darkGreen.withOpacity(0.7),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ],
         ),
       ),
@@ -235,15 +327,40 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
         showRadius: widget.config.showRadiusSlider,
         radius: _currentFormData.radius ?? 5.0,
         markerTitle: _currentFormData.addressName ?? 'Selected Location',
-        markerSnippet: _currentFormData.fullAddress ?? 'Tap to select location',
-        onLocationSelected: (position) => _onLocationSelected(position),
+        markerSnippet:
+            _currentMode == AddressScreenMode.search
+                ? (_currentFormData.fullAddress ?? 'Tap to select location')
+                : (_currentFormData.fullAddress ?? 'Selected location'),
+        onLocationSelected:
+            _currentMode == AddressScreenMode.search
+                ? (position) => _onLocationSelected(position)
+                : (_) {}, // Disable map tapping in form mode
         isLoading: _isLoading,
+        scrollGesturesEnabled: _currentMode == AddressScreenMode.search,
+        showCurrentLocationButton: _currentMode == AddressScreenMode.search,
+        allowLocationChange: _currentMode == AddressScreenMode.search,
       ),
     );
   }
 
   Widget _buildBackButton() {
-    if (!widget.showBackButton) return SizedBox.shrink();
+    // Show back button when:
+    // 1. Explicitly requested via widget.showBackButton (original behavior)
+    // 2. In form mode to allow going back to search
+    final shouldShowBack =
+        widget.showBackButton || _currentMode == AddressScreenMode.form;
+
+    if (!shouldShowBack) return SizedBox.shrink();
+
+    // Determine what happens when back is pressed
+    VoidCallback? onBackPressed;
+    if (widget.showBackButton) {
+      // Original behavior: use provided callback or pop
+      onBackPressed = widget.onBackPressed ?? () => Navigator.pop(context);
+    } else if (_currentMode == AddressScreenMode.form) {
+      // New behavior: go back to search mode
+      onBackPressed = _goToSearchMode;
+    }
 
     return Positioned(
       top: 20,
@@ -267,7 +384,7 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
           shape: CircleBorder(),
           child: InkWell(
             customBorder: CircleBorder(),
-            onTap: widget.onBackPressed ?? () => Navigator.pop(context),
+            onTap: onBackPressed,
             child: Icon(Icons.arrow_back, color: AppColors.darkGreen, size: 22),
           ),
         ),
@@ -309,6 +426,7 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               AddressSearchWidget(
+                controller: _searchController,
                 onLocationSelected: (position, addressData) {
                   _onLocationSelected(position, addressData);
                 },
@@ -322,7 +440,7 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
                   margin: EdgeInsets.fromLTRB(24, 16, 24, 24),
                   child: CustomButton(
                     text: 'CONTINUE',
-                    onPressed: _goToFormMode,
+                    onPressed: _hasValidAddressSelected ? _goToFormMode : null,
                   ),
                 ),
             ],
@@ -338,6 +456,10 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
       title: widget.title,
       subtitle: widget.subtitle,
       icon: widget.config.showRadiusSlider ? Icons.location_on : Icons.home,
+      initialChildSize: 0.95, // Start at maximum size for form mode
+      minChildSize: 0.75, // Don't allow it to go too small
+      maxChildSize: 0.95,
+      snapSizes: [0.75, 0.85, 0.95], // Valid snap sizes within min/max range
       child: Column(
         children: [
           AddressFormWidget(
@@ -347,16 +469,6 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
             isLoading: _isLoading,
             submitButtonText: widget.submitButtonText,
           ),
-
-          if (_currentMode == AddressScreenMode.form &&
-              widget.startWithLocationSearch)
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24),
-              child: CustomButton(
-                text: 'SEARCH DIFFERENT LOCATION',
-                onPressed: _goToSearchMode,
-              ),
-            ),
         ],
       ),
     );
@@ -370,7 +482,7 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
       body: SafeArea(
         child: Stack(
           children: [
-            if (!_mapInitialized)
+            if (!_mapInitialized || _isFetchingCurrentLocation)
               _buildLoadingState()
             else
               FadeTransition(
@@ -396,6 +508,7 @@ class _BaseAddressScreenState extends State<BaseAddressScreen>
   @override
   void dispose() {
     _fadeController.dispose();
+    _searchController.dispose();
     _geocodingService.dispose();
     super.dispose();
   }

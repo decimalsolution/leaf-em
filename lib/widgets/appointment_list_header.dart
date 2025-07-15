@@ -226,7 +226,12 @@ class AppointmentListHeader extends StatelessWidget {
           controller: searchController,
           onChanged: onSearchQueryChanged,
           textAlignVertical: TextAlignVertical.center,
-          style: const TextStyle(fontFamily: 'Outfit-Regular', fontSize: 15),
+          style: TextStyle(
+            fontFamily: 'Outfit-Medium',
+            fontSize: 16,
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
+          ),
           decoration: InputDecoration(
             hintText:
                 userType == 'plant_parent'
@@ -235,7 +240,7 @@ class AppointmentListHeader extends StatelessWidget {
             hintStyle: TextStyle(
               fontFamily: 'Outfit-Regular',
               color: Colors.grey[500],
-              fontSize: 15,
+              fontSize: 16,
             ),
             prefixIcon: Icon(
               Icons.search_rounded,

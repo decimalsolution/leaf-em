@@ -486,12 +486,12 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
             // Full Address Search (conditional)
             if (widget.config.showFullAddressSearch) ...[
               SizedBox(height: screenHeight * 0.02),
-              _buildFieldLabel('Search Address', false),
+              _buildFieldLabel('Full Address', false),
               SizedBox(height: 8),
               CustomTextInput(
                 controller: _fullAddressController,
                 focusNode: _fullAddressFocus,
-                placeholder: 'Search address',
+                placeholder: 'Full Address',
                 maxLines: 1,
                 keyboardType: TextInputType.text,
               ),

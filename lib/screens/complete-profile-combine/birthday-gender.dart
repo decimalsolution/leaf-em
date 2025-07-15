@@ -124,7 +124,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       setState(() {
         selectedDate = picked;
         _birthdayController.text =
-            "${picked.day}/${picked.month}/${picked.year}";
+            "${picked.month}/${picked.day}/${picked.year}";
       });
       _validateDOB();
     }
@@ -308,7 +308,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           if (user.dateOfBirth != null && _birthdayController.text.isEmpty) {
             selectedDate = user.dateOfBirth;
             _birthdayController.text =
-                "${user.dateOfBirth!.day}/${user.dateOfBirth!.month}/${user.dateOfBirth!.year}";
+                "${user.dateOfBirth!.month}/${user.dateOfBirth!.day}/${user.dateOfBirth!.year}";
           }
           // Prefill affiliation/coupon code
           if (user.couponCode != null &&

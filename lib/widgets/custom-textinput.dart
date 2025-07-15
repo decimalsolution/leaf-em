@@ -91,8 +91,8 @@ class _CustomTextInputState extends State<CustomTextInput> {
           style: TextStyle(
             color: widget.enabled == false ? Colors.grey[600] : Colors.black,
             fontSize: 16,
-            fontFamily: 'Outfit-Thin',
-            fontWeight: FontWeight.w900,
+            fontFamily: 'Outfit-Medium',
+            fontWeight: FontWeight.w500,
             height: 1.4, // Increased line height for better text visibility
           ),
           decoration: InputDecoration(
@@ -110,10 +110,10 @@ class _CustomTextInputState extends State<CustomTextInput> {
                           TextSpan(
                             text: widget.placeholder.replaceAll('*', '').trim(),
                             style: TextStyle(
-                              color: AppColors.gray,
+                              color: Colors.grey[500],
                               fontSize: 16,
-                              fontFamily: 'Outfit-Thin',
-                              fontWeight: FontWeight.w900,
+                              fontFamily: 'Outfit-Regular',
+                              fontWeight: FontWeight.w400,
                               height: 1.4, // Improved line height
                             ),
                           ),
@@ -132,10 +132,10 @@ class _CustomTextInputState extends State<CustomTextInput> {
                     : Text(
                       widget.placeholder,
                       style: TextStyle(
-                        color: AppColors.gray,
+                        color: Colors.grey[500],
                         fontSize: 16,
-                        fontFamily: 'Outfit-Thin',
-                        fontWeight: FontWeight.w900,
+                        fontFamily: 'Outfit-Regular',
+                        fontWeight: FontWeight.w400,
                         height: 1.4, // Improved line height
                       ),
                     ),

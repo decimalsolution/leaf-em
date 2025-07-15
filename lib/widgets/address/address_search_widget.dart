@@ -225,7 +225,7 @@ class _AddressSearchWidgetState extends State<AddressSearchWidget> {
                     decoration: InputDecoration(
                       hintText: widget.hintText,
                       hintStyle: TextStyle(
-                        color: AppColors.gray,
+                        color: Colors.grey[500],
                         fontSize: 16,
                         fontFamily: 'Outfit-Regular',
                       ),

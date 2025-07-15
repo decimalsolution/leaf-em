@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/address/add-address.dart';
+import 'package:leaf_em/parent-pages/address/address_detail.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/address_service.dart';
@@ -108,6 +109,17 @@ class _ManageAddressState extends State<ManageAddress>
 
     if (result != null && result is Map) {
       // Refresh the addresses list from the server after add/edit
+      _fetchAddresses();
+    }
+  }
+
+  Future<void> _navigateToAddressDetail(Address address) async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(builder: (context) => AddressDetail(address: address)),
+    );
+
+    if (result == true) {
+      // Refresh the addresses list if the address was modified or deleted
       _fetchAddresses();
     }
   }
@@ -635,7 +647,7 @@ class _ManageAddressState extends State<ManageAddress>
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: () {},
+          onTap: () => _navigateToAddressDetail(address),
           child: Padding(
             padding: EdgeInsets.all(20),
             child: Row(

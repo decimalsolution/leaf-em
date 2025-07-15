@@ -17,6 +17,7 @@ class ReusableMapWidget extends StatefulWidget {
   final bool scrollGesturesEnabled;
   final bool showCurrentLocationButton;
   final bool isLoading;
+  final bool allowLocationChange;
 
   const ReusableMapWidget({
     super.key,
@@ -30,6 +31,7 @@ class ReusableMapWidget extends StatefulWidget {
     this.scrollGesturesEnabled = true,
     this.showCurrentLocationButton = true,
     this.isLoading = false,
+    this.allowLocationChange = true,
   });
 
   @override
@@ -42,6 +44,10 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
   bool _isLocating = false;
   final GeocodingService _geocodingService = GeocodingService();
 
+  // Cache for markers and circles to avoid recreation
+  Set<Marker>? _cachedMarkers;
+  Set<Circle>? _cachedCircles;
+
   @override
   void initState() {
     super.initState();
@@ -51,10 +57,25 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
   @override
   void didUpdateWidget(ReusableMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
+
+    // Clear cache if significant properties changed
+    if (oldWidget.markerTitle != widget.markerTitle ||
+        oldWidget.markerSnippet != widget.markerSnippet ||
+        oldWidget.allowLocationChange != widget.allowLocationChange ||
+        oldWidget.showRadius != widget.showRadius ||
+        oldWidget.radius != widget.radius) {
+      _cachedMarkers = null;
+      _cachedCircles = null;
+    }
+
     if (oldWidget.initialPosition != widget.initialPosition) {
       setState(() {
         _currentPosition = widget.initialPosition;
       });
+
+      // Clear position-dependent cache
+      _cachedMarkers = null;
+      _cachedCircles = null;
 
       // Animate to new position if map is ready
       if (_mapController != null) {
@@ -77,20 +98,7 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
     try {
       final position = await _geocodingService.getCurrentLocation();
       if (position != null && mounted) {
-        setState(() {
-          _currentPosition = position;
-        });
-
-        widget.onLocationSelected(position);
-
-        if (_mapController != null) {
-          await _mapController!.animateCamera(
-            CameraUpdate.newCameraPosition(
-              CameraPosition(target: position, zoom: 15),
-            ),
-          );
-        }
-
+        await _updatePosition(position, animateCamera: true);
         _showSuccessMessage('Location updated successfully!');
       }
     } catch (e) {
@@ -103,6 +111,32 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
           _isLocating = false;
         });
       }
+    }
+  }
+
+  Future<void> _updatePosition(
+    LatLng position, {
+    bool animateCamera = false,
+  }) async {
+    // Only update if position actually changed
+    if (_currentPosition == position) return;
+
+    setState(() {
+      _currentPosition = position;
+      // Clear position-dependent cache
+      _cachedMarkers = null;
+      _cachedCircles = null;
+    });
+
+    widget.onLocationSelected(position);
+
+    // Smoothly animate camera to new position if requested
+    if (animateCamera && _mapController != null) {
+      await _mapController!.animateCamera(
+        CameraUpdate.newCameraPosition(
+          CameraPosition(target: position, zoom: 15),
+        ),
+      );
     }
   }
 
@@ -147,7 +181,19 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
   Set<Marker> _buildMarkers() {
     if (_currentPosition == null) return {};
 
-    return {
+    // Check if we need to rebuild markers
+    if (_cachedMarkers != null) {
+      final existingMarker = _cachedMarkers!.first;
+      if (existingMarker.position == _currentPosition! &&
+          existingMarker.infoWindow.title == widget.markerTitle &&
+          existingMarker.infoWindow.snippet == widget.markerSnippet &&
+          existingMarker.draggable == widget.allowLocationChange) {
+        return _cachedMarkers!;
+      }
+    }
+
+    // Rebuild markers only when necessary
+    _cachedMarkers = {
       Marker(
         markerId: MarkerId('selectedLocation'),
         position: _currentPosition!,
@@ -156,21 +202,34 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
           snippet: widget.markerSnippet,
         ),
         icon: BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen),
-        draggable: true,
-        onDragEnd: (LatLng newPosition) {
-          setState(() {
-            _currentPosition = newPosition;
-          });
-          widget.onLocationSelected(newPosition);
-        },
+        draggable: widget.allowLocationChange,
+        onDragEnd:
+            widget.allowLocationChange
+                ? (LatLng newPosition) {
+                  _updatePosition(newPosition);
+                }
+                : null,
       ),
     };
+
+    return _cachedMarkers!;
   }
 
   Set<Circle> _buildCircles() {
     if (!widget.showRadius || _currentPosition == null) return {};
 
-    return {
+    // Check if we need to rebuild circles
+    if (_cachedCircles != null) {
+      final existingCircle = _cachedCircles!.first;
+      if (existingCircle.center == _currentPosition! &&
+          existingCircle.radius ==
+              GeocodingService.milesToMeters(widget.radius)) {
+        return _cachedCircles!;
+      }
+    }
+
+    // Rebuild circles only when necessary
+    _cachedCircles = {
       Circle(
         circleId: CircleId('serviceArea'),
         center: _currentPosition!,
@@ -180,6 +239,8 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
         strokeColor: AppColors.darkGreen,
       ),
     };
+
+    return _cachedCircles!;
   }
 
   @override
@@ -187,7 +248,6 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
     return Stack(
       children: [
         GoogleMap(
-          key: UniqueKey(),
           scrollGesturesEnabled: widget.scrollGesturesEnabled,
           initialCameraPosition: CameraPosition(
             target: widget.initialPosition,
@@ -199,12 +259,12 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
             _mapController = controller;
             widget.onMapCreated?.call(controller);
           },
-          onTap: (LatLng position) {
-            setState(() {
-              _currentPosition = position;
-            });
-            widget.onLocationSelected(position);
-          },
+          onTap:
+              widget.allowLocationChange
+                  ? (LatLng position) {
+                    _updatePosition(position);
+                  }
+                  : null,
           myLocationEnabled: true,
           myLocationButtonEnabled: false,
           gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
@@ -271,6 +331,8 @@ class _ReusableMapWidgetState extends State<ReusableMapWidget> {
   @override
   void dispose() {
     _geocodingService.dispose();
+    _cachedMarkers = null;
+    _cachedCircles = null;
     super.dispose();
   }
 }

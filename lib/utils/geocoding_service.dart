@@ -113,6 +113,7 @@ class GeocodingService {
           ]),
           state: _extractAddressComponent(addressDetails, ['state']),
           zipCode: _extractAddressComponent(addressDetails, ['postcode']),
+          apartmentNumber: _extractApartmentNumber(addressDetails),
           coordinates: position,
         );
       } else {
@@ -155,10 +156,27 @@ class GeocodingService {
 
   /// Build street address from components
   String _buildStreetAddress(Map<String, dynamic> addressDetails) {
-    final houseNumber = _extractAddressComponent(addressDetails, [
+    String houseNumber = _extractAddressComponent(addressDetails, [
       'house_number',
     ]);
     final road = _extractAddressComponent(addressDetails, ['road', 'street']);
+
+    // Remove apartment/unit info from house number if it exists
+    if (houseNumber.isNotEmpty) {
+      // Remove common apartment patterns to avoid duplication
+      final patterns = [
+        RegExp(
+          r'\s*(?:apt|apartment|unit|suite|#)\s*[a-zA-Z0-9-]+$',
+          caseSensitive: false,
+        ),
+        RegExp(r'-[a-zA-Z0-9]+$'), // Remove "-4A" style suffixes
+        RegExp(r'\s*[a-zA-Z]$'), // Remove single letter suffixes like "123 A"
+      ];
+
+      for (final pattern in patterns) {
+        houseNumber = houseNumber.replaceFirst(pattern, '').trim();
+      }
+    }
 
     if (houseNumber.isNotEmpty && road.isNotEmpty) {
       return '$houseNumber $road';
@@ -180,6 +198,49 @@ class GeocodingService {
       }
     }
     return '';
+  }
+
+  /// Extract apartment/unit number from address details
+  String _extractApartmentNumber(Map<String, dynamic> addressDetails) {
+    // Try extracting from common apartment/unit fields
+    String apartmentNumber = _extractAddressComponent(addressDetails, [
+      'unit',
+      'apartment',
+      'flat',
+      'suite',
+      'apt',
+    ]);
+
+    // If not found, try to parse from house_number field
+    if (apartmentNumber.isEmpty) {
+      final houseNumber = addressDetails['house_number']?.toString() ?? '';
+      if (houseNumber.isNotEmpty) {
+        // Look for patterns like "123 Apt 4", "123-4", "123 Unit B", etc.
+        final patterns = [
+          RegExp(
+            r'(?:apt|apartment|unit|suite|#)\s*([a-zA-Z0-9-]+)',
+            caseSensitive: false,
+          ),
+          RegExp(r'(\d+)-([a-zA-Z0-9]+)$'), // e.g., "123-4A"
+          RegExp(r'(\d+)\s*([a-zA-Z])$'), // e.g., "123 A"
+        ];
+
+        for (final pattern in patterns) {
+          final match = pattern.firstMatch(houseNumber);
+          if (match != null) {
+            // For the second pattern, we want the second group (after the dash)
+            // For others, we want the last group
+            apartmentNumber =
+                match.groupCount >= 2 && pattern == patterns[1]
+                    ? match.group(2) ?? ''
+                    : match.group(match.groupCount) ?? '';
+            break;
+          }
+        }
+      }
+    }
+
+    return apartmentNumber;
   }
 
   /// Convert meters to miles

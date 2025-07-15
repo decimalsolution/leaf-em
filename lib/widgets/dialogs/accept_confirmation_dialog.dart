@@ -275,7 +275,7 @@ class AcceptConfirmationDialog extends StatelessWidget {
                 Icon(Icons.repeat_rounded, size: 20),
                 SizedBox(width: 10),
                 Text(
-                  'Accept All Recurring Appointments',
+                  'Accept All Recurring',
                   style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 15),
                 ),
               ],
@@ -305,7 +305,7 @@ class AcceptConfirmationDialog extends StatelessWidget {
                 ),
                 SizedBox(width: 8),
                 Text(
-                  'Accept Just This Appointment',
+                  'Accept Just This One',
                   style: TextStyle(
                     fontFamily: 'Outfit-SemiBold',
                     fontSize: 15,

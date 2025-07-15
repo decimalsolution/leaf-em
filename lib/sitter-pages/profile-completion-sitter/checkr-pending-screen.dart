@@ -8,6 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class CheckrPendingScreen extends StatefulWidget {
   final bool isExpired;
@@ -65,6 +68,27 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
   void dispose() {
     _pollingTimer?.cancel();
     super.dispose();
+  }
+
+  List<String> getRequiredSteps() {
+    return [
+      'personal_info',
+      'service_area',
+      'experience',
+      'leaf_em_service',
+      'card',
+      'quiz',
+    ];
+  }
+
+  bool hasCompletedAllSteps(List<String> completedSteps) {
+    final requiredSteps = getRequiredSteps();
+    return requiredSteps.every((step) => completedSteps.contains(step));
+  }
+
+  Future<Map<String, dynamic>> fetchProgress() async {
+    final authService = AuthService();
+    return await authService.fetchSetupProgress();
   }
 
   void _showResultDialog(
@@ -165,16 +189,126 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
         if (status == 'accepted' || status == 'approved') {
           timer.cancel();
           _isPolling = false;
+
+          // Fetch setup progress
+          final progressResult = await fetchProgress();
+          List<String> completedSteps = [];
+          bool hasTakenQuiz = false;
+          bool allCompleted = false;
+          if (progressResult['success'] == true &&
+              progressResult['data'] != null) {
+            completedSteps = List<String>.from(
+              progressResult['data']['completedSteps'] ??
+                  progressResult['data'],
+            );
+            hasTakenQuiz = completedSteps.contains('quiz');
+            allCompleted = hasCompletedAllSteps(completedSteps);
+          }
+
           if (context.mounted) {
-            _showResultDialog(
-              context,
-              isApproved: true,
-              onContinue: () {
-                Navigator.of(context).pop();
-                Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (context) => TestScreen()));
-              },
+            showDialog(
+              context: context,
+              barrierDismissible: false,
+              builder:
+                  (context) => AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        MediaQuery.of(context).size.width * 0.03,
+                      ),
+                    ),
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Image.asset(
+                          'assets/images/successforgot.png',
+                          width: MediaQuery.of(context).size.width * 0.3,
+                          height: MediaQuery.of(context).size.height * 0.18,
+                          fit: BoxFit.contain,
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.02,
+                        ),
+                        Text(
+                          'Background Check Approved!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.mediumGreen,
+                            fontSize: 20,
+                            fontFamily: 'Unbounded-Bold',
+                          ),
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.01,
+                        ),
+                        Text(
+                          hasTakenQuiz && allCompleted
+                              ? 'Congratulations! Your background check has been accepted. You\'re all set!'
+                              : hasTakenQuiz
+                              ? 'Congratulations! Your background check has been accepted. Complete remaining onboarding steps.'
+                              : 'Congratulations! Your background check has been accepted.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontFamily: 'Outfit-Regular',
+                          ),
+                        ),
+                        if (!hasTakenQuiz) ...[
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.01,
+                          ),
+                          Text(
+                            'Take a quiz to complete your account.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: AppColors.mediumGreen,
+                              fontSize: 15,
+                              fontFamily: 'Outfit-Bold',
+                            ),
+                          ),
+                        ],
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.03,
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            if (hasTakenQuiz) {
+                              Navigator.of(context).pushReplacement(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => MainScreen(initialIndex: 0),
+                                ),
+                              );
+                            } else {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (context) => TestScreen(),
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryButton,
+                            minimumSize: Size(double.infinity, 50),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                          child: Text(
+                            hasTakenQuiz
+                                ? 'GO TO DASHBOARD'
+                                : 'CONTINUE TO QUIZ',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Bold',
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
             );
           }
         } else if (status == 'rejected' || status == 'declined') {

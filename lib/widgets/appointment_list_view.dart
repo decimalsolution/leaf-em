@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/utils/appointment_status_utils.dart';
@@ -220,6 +222,7 @@ class AppointmentListView extends StatelessWidget {
       );
     } else {
       // Regular list view
+
       return RefreshIndicator(
         onRefresh: onRefresh,
         child: ListView.builder(

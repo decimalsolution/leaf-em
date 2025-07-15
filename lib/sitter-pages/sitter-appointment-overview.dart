@@ -1,18 +1,16 @@
-import 'package:flutter/material.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
+import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/app_config.dart';
 import 'package:leaf_em/utils/appointment_overview_helpers.dart';
-import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
-import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
-import 'package:leaf_em/widgets/appointment/appointment_location_widget.dart';
+import 'package:leaf_em/widgets/appointment/appointment_actions_widget.dart';
 import 'package:leaf_em/widgets/appointment/appointment_info_widget.dart';
+import 'package:leaf_em/widgets/appointment/appointment_location_widget.dart';
 import 'package:leaf_em/widgets/appointment/payment_summary_widget.dart';
 import 'package:leaf_em/widgets/appointment/recurring_appointments_widget.dart';
-import 'package:leaf_em/widgets/appointment/appointment_actions_widget.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
   final String appointmentId;
@@ -269,6 +267,7 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
             widget.appointmentId,
             userType: 'sitter',
             updatedServiceSummaries: apiSummaries,
+            acceptAll: acceptAll,
           );
           if (result['success'] == true) {
             setState(() {

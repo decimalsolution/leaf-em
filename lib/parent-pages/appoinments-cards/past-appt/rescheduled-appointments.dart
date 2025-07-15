@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
@@ -45,6 +47,8 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
           bool rescheduledByParent =
               appointment['appointment_slots']['rescheduled_by'] ==
               'plant_parent';
+
+          log("RescheduledAppointments: $appointment");
 
           if (rescheduledByParent) {
             // Show reschedule screen if rescheduled by parent

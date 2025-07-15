@@ -12,6 +12,9 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
 
 class SitterOnboarding extends StatefulWidget {
   final String userType;
@@ -25,6 +28,7 @@ class SitterOnboarding extends StatefulWidget {
 class _SitterOnboardingState extends State<SitterOnboarding>
     with TickerProviderStateMixin {
   bool _isBackgroundCheckLoading = false;
+  bool _isSkipping = false;
   bool _isHeroSectionDismissed = false;
   final TextEditingController _couponController = TextEditingController();
   late AnimationController _slideController;
@@ -63,6 +67,24 @@ class _SitterOnboardingState extends State<SitterOnboarding>
     super.dispose();
   }
 
+  Future<Map<String, dynamic>> fetchProgress() async {
+    final authService = AuthService();
+    return await authService.fetchSetupProgress();
+  }
+
+  void _showLoadingDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => Center(
+            child: CircularProgressIndicator(
+              valueColor: AlwaysStoppedAnimation<Color>(AppColors.mediumGreen),
+            ),
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -83,10 +105,42 @@ class _SitterOnboardingState extends State<SitterOnboarding>
                 ),
               );
             },
-            onSkip: () {
-              Navigator.of(
-                context,
-              ).push(MaterialPageRoute(builder: (context) => TestScreen()));
+            onSkip: () async {
+              setState(() {
+                _isSkipping = true;
+              });
+              _showLoadingDialog();
+
+              // Fetch setup progress
+              final progressResult = await fetchProgress();
+              List<String> completedSteps = [];
+              bool hasTakenQuiz = false;
+              if (progressResult['success'] == true &&
+                  progressResult['data'] != null) {
+                completedSteps = List<String>.from(
+                  progressResult['data']['completedSteps'] ??
+                      progressResult['data'],
+                );
+                hasTakenQuiz = completedSteps.contains('quiz');
+              }
+
+              Navigator.of(context).pop(); // Close loading dialog
+
+              setState(() {
+                _isSkipping = false;
+              });
+
+              if (hasTakenQuiz) {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => MainScreen(initialIndex: 0),
+                  ),
+                );
+              } else {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (context) => TestScreen()));
+              }
             },
           ),
         ),

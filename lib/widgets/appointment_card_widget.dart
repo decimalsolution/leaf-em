@@ -6,6 +6,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class AppointmentCardWidget extends StatefulWidget {
   final Map<String, dynamic> appointment;
@@ -178,6 +179,137 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
     );
   }
 
+  Widget _getProfileImageWidget() {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    final otherUser =
+        isPlantSitter
+            ? widget.appointment['plant_parent']
+            : widget.appointment['plant_sitter'];
+    final profileImage = otherUser?['profile_image'] as String?;
+    final imageUrl =
+        profileImage != null && profileImage.isNotEmpty
+            ? apiBaseUrl.replaceFirst('/api', '') + profileImage
+            : null;
+    if (imageUrl != null) {
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder:
+            (context, error, stackTrace) =>
+                Image.asset('assets/images/profile.png', fit: BoxFit.cover),
+      );
+    }
+    return Image.asset('assets/images/profile.png', fit: BoxFit.cover);
+  }
+
+  Widget _buildDateWidget() {
+    final slots = widget.appointment['appointment_slots'];
+    final bool hasReschedule =
+        slots != null && slots['rescheduled_start_date'] != null;
+
+    final dateStyle = TextStyle(
+      fontSize: 14,
+      fontFamily: 'Outfit-Medium',
+      color: Colors.black87,
+      height: 1.2,
+    );
+
+    if (hasReschedule) {
+      final originalDate =
+          DateTime.parse(slots['rescheduled_start_date']).toLocal();
+      final newDate = DateTime.parse(slots['appointment_start_date']).toLocal();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            DateFormat('MMM d, yyyy').format(originalDate),
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: Colors.grey,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Colors.red,
+              decorationThickness: 2,
+            ),
+          ),
+          Text(
+            DateFormat('MMM d, yyyy').format(newDate),
+            style: TextStyle(
+              fontSize: 13,
+              fontFamily: 'Outfit-SemiBold',
+              color: Colors.green[700],
+            ),
+          ),
+        ],
+      );
+    } else {
+      return Text(
+        _formatDate(),
+        style: dateStyle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+  }
+
+  Widget _buildTimeWidget() {
+    final slots = widget.appointment['appointment_slots'];
+    final bool hasReschedule =
+        slots != null &&
+        slots['rescheduled_start_date'] != null &&
+        slots['rescheduled_end_date'] != null;
+
+    final timeStyle = TextStyle(
+      fontSize: 14,
+      color: Colors.black87,
+      fontFamily: 'Outfit',
+      height: 1.2,
+    );
+
+    if (hasReschedule) {
+      final originalStart =
+          DateTime.parse(slots['rescheduled_start_date']).toLocal();
+      final originalEnd =
+          DateTime.parse(slots['rescheduled_end_date']).toLocal();
+      final newStart =
+          DateTime.parse(slots['appointment_start_date']).toLocal();
+      final newEnd = DateTime.parse(slots['appointment_end_date']).toLocal();
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "${DateFormat('h:mm a').format(originalStart)} - ${DateFormat('h:mm a').format(originalEnd)}",
+            style: TextStyle(
+              fontSize: 12,
+              fontFamily: 'Outfit',
+              color: Colors.grey,
+              decoration: TextDecoration.lineThrough,
+              decorationColor: Colors.red,
+              decorationThickness: 2,
+            ),
+          ),
+          Text(
+            "${DateFormat('h:mm a').format(newStart)} - ${DateFormat('h:mm a').format(newEnd)}",
+            style: TextStyle(
+              fontSize: 13,
+              fontFamily: 'Outfit-SemiBold',
+              color: Colors.green[700],
+            ),
+          ),
+        ],
+      );
+    } else {
+      return Text(
+        _formatTime(),
+        style: timeStyle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -206,9 +338,12 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: screenWidth * 0.06,
-                  backgroundImage: AssetImage('assets/images/profile.png'),
+                Container(
+                  width: screenWidth * 0.12,
+                  height: screenWidth * 0.12,
+                  clipBehavior: Clip.hardEdge,
+                  decoration: BoxDecoration(shape: BoxShape.circle),
+                  child: _getProfileImageWidget(),
                 ),
                 SizedBox(width: screenWidth * 0.03),
                 Expanded(
@@ -398,19 +533,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                   size: 18,
                 ),
                 SizedBox(width: screenWidth * 0.02),
-                Flexible(
-                  child: Text(
-                    _formatDate(),
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit-Medium',
-                      color: Colors.black87,
-                      height: 1.2,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: _buildDateWidget()),
                 SizedBox(width: screenWidth * 0.02),
                 Container(
                   width: 3,
@@ -421,19 +544,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                   ),
                 ),
                 SizedBox(width: screenWidth * 0.02),
-                Flexible(
-                  child: Text(
-                    _formatTime(),
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.black87,
-                      fontFamily: 'Outfit',
-                      height: 1.2,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Flexible(child: _buildTimeWidget()),
               ],
             ),
 

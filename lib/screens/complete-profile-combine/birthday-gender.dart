@@ -262,6 +262,11 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
       isLoading = false;
     });
     if (result['success']) {
+      context.read<UserBloc>().updatePartial({
+        'gender': selectedGenders.where((g) => g != 'Select All').toList(),
+        'dateOfBirth': selectedDate,
+        'couponCode': _affiliationCodeController.text,
+      });
       // Fetch updated progress
       final setupProgress = await _authService.fetchSetupProgress();
       if (setupProgress['success'] == true && setupProgress['data'] != null) {

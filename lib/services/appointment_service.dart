@@ -563,6 +563,7 @@ class AppointmentService {
     String appointmentId, {
     required String userType,
     required List<Map<String, dynamic>> updatedServiceSummaries,
+    required bool acceptAll,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -571,7 +572,10 @@ class AppointmentService {
     try {
       final response = await _dio.patch(
         '$apiBaseUrl/appointments/$appointmentId/negotiate-price?userType=$userType',
-        data: {'appointment_slot_service_summaries': updatedServiceSummaries},
+        data: {
+          'appointment_slot_service_summaries': updatedServiceSummaries,
+          'accept_all': acceptAll,
+        },
         options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {

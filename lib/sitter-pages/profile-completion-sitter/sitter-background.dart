@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
@@ -11,6 +12,7 @@ import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
+import 'package:leaf_em/models/user.dart';
 
 class SitterBackground extends StatefulWidget {
   final String userType;
@@ -51,6 +53,17 @@ class _SitterBackgroundState extends State<SitterBackground> {
       isLoading = false;
     });
     if (result['success'] == true) {
+      final currentState = context.read<UserBloc>().state;
+      if (currentState is UserLoaded) {
+        final currentUser = currentState.user;
+        context.read<UserBloc>().updatePartial({
+          'aboutMe': sitterBioController.text.trim(),
+          'experience':
+              int.tryParse(sitterExperienceController.text.trim()) ??
+              currentUser.experience ??
+              0,
+        });
+      }
       // Fetch updated progress
       final setupProgress = await _authService.fetchSetupProgress();
       if (setupProgress['success'] == true && setupProgress['data'] != null) {

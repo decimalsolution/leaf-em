@@ -546,7 +546,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
     if (!_isSitterAvailable) {
       return 'The selected sitter is not available on this date. Please select a different date.';
     }
-    // 12-hour gap validation
+    // 24-hour gap validation
     final now = DateTime.now();
     final selectedDate = ServiceSelectionState().selectedDate;
     final startTime = ServiceSelectionState().startTime;
@@ -558,8 +558,8 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
       startTime.minute,
     );
 
-    if (selectedDateTime.difference(now).inMinutes < 12 * 60) {
-      return 'Appointment must be at least 12 hours from now.';
+    if (selectedDateTime.difference(now).inMinutes < 24 * 60) {
+      return 'Appointment must be at least 24 hours from now.';
     }
     // Ensure appointment is at least 30 minutes
     final start = DateTime(
@@ -972,16 +972,22 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
                             : () {
                               final error = _validateAppointment();
                               if (error != null) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(error),
-                                    backgroundColor: AppColors.coral,
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                // Show dialog for 24-hour validation error
+                                if (error.contains('24 hours from now')) {
+                                  _show24HourValidationDialog(context);
+                                } else {
+                                  // Show snackbar for other validation errors
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(error),
+                                      backgroundColor: AppColors.coral,
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                     ),
-                                  ),
-                                );
+                                  );
+                                }
                                 return;
                               }
                               Navigator.of(context).push(
@@ -2471,5 +2477,204 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
       }
     }
     return null;
+  }
+
+  void _show24HourValidationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(16),
+          child: Container(
+            constraints: BoxConstraints(maxWidth: 350),
+            padding: EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.coral.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Warning Icon
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: AppColors.coral.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.coral.withOpacity(0.3),
+                      width: 2,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.schedule_rounded,
+                    size: 40,
+                    color: AppColors.coral,
+                  ),
+                ),
+                SizedBox(height: 20),
+
+                // Title
+                Text(
+                  '24-Hour Advance Notice Required',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontFamily: 'Outfit-Bold',
+                    color: AppColors.darkGreen,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 12),
+
+                // Message
+                Text(
+                  'Appointments must be scheduled at least 24 hours in advance to give your sitter adequate time to prepare.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit',
+                    color: AppColors.gray,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 8),
+
+                // Current selection info
+                if (ServiceSelectionState().selectedDate != null) ...[
+                  Container(
+                    padding: EdgeInsets.all(12),
+                    margin: EdgeInsets.symmetric(vertical: 8),
+                    decoration: BoxDecoration(
+                      color: AppColors.coral.withOpacity(0.05),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.coral.withOpacity(0.2),
+                        width: 1,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Current Selection:',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontFamily: 'Outfit-SemiBold',
+                            color: AppColors.gray,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          '${DateFormat('MMM d, yyyy').format(ServiceSelectionState().selectedDate!)} at ${_formatTime(ServiceSelectionState().startTime)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontFamily: 'Outfit-Medium',
+                            color: AppColors.coral,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                SizedBox(height: 20),
+
+                // Action Buttons
+                Row(
+                  children: [
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.gray.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.gray.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Text(
+                              'OK',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit-SemiBold',
+                                color: AppColors.gray,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            _selectDate(context);
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  AppColors.mediumGreen,
+                                  AppColors.lightGreen,
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.mediumGreen.withOpacity(0.3),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              'Choose Date',
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontFamily: 'Outfit-SemiBold',
+                                color: Colors.white,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }

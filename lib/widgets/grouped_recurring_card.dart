@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/widgets/appointment_card_widget.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 
 class GroupedRecurringCard extends StatefulWidget {
   final List<Map<String, dynamic>> appointments;
@@ -181,6 +182,29 @@ class _GroupedRecurringCardState extends State<GroupedRecurringCard> {
     });
   }
 
+  Widget _getProfileImageWidget() {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    final otherUser =
+        isPlantSitter
+            ? _primaryAppointment['plant_parent']
+            : _primaryAppointment['plant_sitter'];
+    final profileImage = otherUser?['profile_image'] as String?;
+    final imageUrl =
+        profileImage != null && profileImage.isNotEmpty
+            ? apiBaseUrl.replaceFirst('/api', '') + profileImage
+            : null;
+    if (imageUrl != null) {
+      return Image.network(
+        imageUrl,
+        fit: BoxFit.cover,
+        errorBuilder:
+            (context, error, stackTrace) =>
+                Image.asset('assets/images/profile.png', fit: BoxFit.cover),
+      );
+    }
+    return Image.asset('assets/images/profile.png', fit: BoxFit.cover);
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -264,11 +288,12 @@ class _GroupedRecurringCardState extends State<GroupedRecurringCard> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        CircleAvatar(
-                          radius: screenWidth * 0.06,
-                          backgroundImage: AssetImage(
-                            'assets/images/profile.png',
-                          ),
+                        Container(
+                          width: screenWidth * 0.12,
+                          height: screenWidth * 0.12,
+                          clipBehavior: Clip.hardEdge,
+                          decoration: BoxDecoration(shape: BoxShape.circle),
+                          child: _getProfileImageWidget(),
                         ),
                         SizedBox(width: screenWidth * 0.03),
                         Expanded(

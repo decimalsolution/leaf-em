@@ -149,6 +149,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
           constantId: option.constantId,
           label: option.label,
           minRate: option.minRate,
+          type: option.type, // Include type from option
         );
 
         _selectedOptions[category.title]![option.label] = serviceOption;
@@ -172,6 +173,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
           constantId: option.constantId,
           label: option.label,
           minRate: option.minRate,
+          type: option.type, // Include type from option
         );
 
         _selectedOptions[category.title]![option.label] = serviceOption;
@@ -732,6 +734,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
       constantId: option.constantId,
       label: option.label,
       minRate: option.minRate,
+      type: option.type, // Include type from option
     );
 
     _rateControllers[category] ??= {};
@@ -811,6 +814,19 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
+        if (option.type == 'service') ...[
+          const SizedBox(height: 2),
+          Text(
+            'price per plant/sq.ft',
+            style: TextStyle(
+              color: isSelected ? AppColors.lightGreen : AppColors.sage,
+              fontSize: 11,
+              fontFamily: 'Outfit-Medium',
+              fontWeight: FontWeight.w500,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -1006,6 +1022,7 @@ class ServiceCategory {
             constantId: loc['constant_id'] ?? '',
             checked: false,
             rate: '0.00',
+            type: service['type'] ?? 'service', // Extract type from service
           );
         }).toList();
 
@@ -1028,6 +1045,7 @@ class ServiceOption {
   final double minRate;
   final String id;
   final String constantId;
+  final String type; // Add service type
   bool checked;
   String rate;
 
@@ -1036,6 +1054,7 @@ class ServiceOption {
     required this.minRate,
     required this.id,
     required this.constantId,
+    required this.type, // Add required type parameter
     required this.checked,
     required this.rate,
   });

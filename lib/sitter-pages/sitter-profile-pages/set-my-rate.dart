@@ -48,6 +48,7 @@ class ServiceOption {
   final double minRate;
   final String id;
   final String constantId;
+  final String type; // Add service type
   bool checked;
   String rate;
 
@@ -56,6 +57,7 @@ class ServiceOption {
     required this.minRate,
     required this.id,
     required this.constantId,
+    required this.type, // Add required type parameter
     this.checked = false,
     this.rate = '0.50',
   });
@@ -78,6 +80,7 @@ class ServiceCategory {
             minRate: (loc['rate'] ?? 0.0).toDouble(),
             id: service['_id'] ?? '',
             constantId: loc['constant_id'] ?? '',
+            type: service['type'] ?? 'service', // Extract type from service
             checked: false,
             rate: '0.00',
           );
@@ -189,6 +192,7 @@ class _SetMyRateState extends State<SetMyRate> {
           constantId: option.constantId,
           label: option.label,
           minRate: option.minRate,
+          type: option.type, // Include type from option
         );
         _selectedOptions[category.title]![option.label] = serviceOption;
         _rateControllers[category.title]![option.label] = TextEditingController(
@@ -210,6 +214,7 @@ class _SetMyRateState extends State<SetMyRate> {
           constantId: option.constantId,
           label: option.label,
           minRate: option.minRate,
+          type: option.type, // Include type from option
         );
         _selectedOptions[category.title]![option.label] = serviceOption;
         _rateControllers[category.title]![option.label] = TextEditingController(
@@ -588,6 +593,7 @@ class _SetMyRateState extends State<SetMyRate> {
       constantId: option.constantId,
       label: option.label,
       minRate: option.minRate,
+      type: option.type, // Include type from option
     );
     _rateControllers[category] ??= {};
     _rateControllers[category]![option.label] ??= TextEditingController(
@@ -665,6 +671,19 @@ class _SetMyRateState extends State<SetMyRate> {
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
         ),
+        if (option.type == 'service') ...[
+          const SizedBox(height: 2),
+          Text(
+            'price per plant/sq.ft',
+            style: TextStyle(
+              color: isSelected ? AppColors.lightGreen : AppColors.sage,
+              fontSize: 11,
+              fontFamily: 'Outfit-Medium',
+              fontWeight: FontWeight.w500,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ],
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

@@ -11,8 +11,11 @@ import 'package:leaf_em/utils/appointment_overview_helpers.dart';
 import 'package:leaf_em/widgets/appointment/appointment_actions_widget.dart';
 import 'package:leaf_em/widgets/appointment/appointment_info_widget.dart';
 import 'package:leaf_em/widgets/appointment/appointment_location_widget.dart';
+import 'package:leaf_em/widgets/appointment/completed_appointment_actions_widget.dart';
+import 'package:leaf_em/widgets/appointment/equipment_used_widget.dart';
 import 'package:leaf_em/widgets/appointment/payment_summary_widget.dart';
 import 'package:leaf_em/widgets/appointment/recurring_appointments_widget.dart';
+import 'package:leaf_em/widgets/appointment/service_photos_widget.dart';
 import 'package:leaf_em/widgets/error_state_widget.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 
@@ -32,7 +35,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   bool _isEditing = false;
   bool _isAcceptLoading = false;
   bool _isRejectLoading = false;
-  late final double _serviceFeePercentage;
+  double? _serviceFeePercentage;
   List<Map<String, dynamic>>? _negotiations;
 
   // Appointment data state
@@ -40,6 +43,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   List<Map<String, dynamic>>? _localServiceSummaries;
   bool _isLoadingAppointment = true;
   String? _appointmentError;
+  List<dynamic>? _checkoutImages;
 
   List<dynamic> _appointmentPlants = [];
 
@@ -62,10 +66,12 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   }
 
   void _initializeServiceFeePercentage(bool isPlantSitter) {
-    _serviceFeePercentage =
-        isPlantSitter
-            ? AppConfig().platformFeePercentageForSitter
-            : AppConfig().platformFeePercentageForParent;
+    if (_serviceFeePercentage == null) {
+      _serviceFeePercentage =
+          isPlantSitter
+              ? AppConfig().platformFeePercentageForSitter
+              : AppConfig().platformFeePercentageForParent;
+    }
   }
 
   Future<void> _fetchAppointment() async {
@@ -92,6 +98,19 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
           }
         } catch (e) {
           print('Error fetching appointment plants: $e');
+        }
+
+        // Fetch checkout images if appointment is completed
+        if (data['summary']?['status'] == 'completed') {
+          try {
+            final checkoutImagesResult = await AppointmentService()
+                .fetchCheckoutImages(widget.appointmentId);
+            if (checkoutImagesResult['success'] == true) {
+              _checkoutImages = checkoutImagesResult['data'];
+            }
+          } catch (e) {
+            print('Error fetching checkout images: $e');
+          }
         }
 
         setState(() {
@@ -196,7 +215,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         }
         AppointmentOverviewHelpers.recalculateSummary(
           _localServiceSummaries,
-          _serviceFeePercentage,
+          _serviceFeePercentage ?? 0.0,
           _isEditing,
         );
       }
@@ -518,20 +537,45 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
                   if (_appointmentData?['isRecurring'] == true)
                     SizedBox(height: screenHeight * 0.024),
 
-                  // Action Button Section
-                  AppointmentActionsWidget(
-                    appointmentData: _appointmentData,
-                    userType: userType,
-                    isAccepted: _isAccepted,
-                    saveChanges: _saveChanges,
-                    isAcceptLoading: _isAcceptLoading,
-                    isRejectLoading: _isRejectLoading,
-                    onAccept: () => _handleAccept(userType, acceptAll: false),
-                    onAcceptAll: () => _handleAccept(userType, acceptAll: true),
-                    onReject: () => _handleRejectAppointment(rejectAll: false),
-                    onRejectAll:
-                        () => _handleRejectAppointment(rejectAll: true),
-                  ),
+                  // Equipment Used Section (only for completed appointments)
+                  if (_appointmentData?['summary']?['status'] ==
+                      'completed') ...[
+                    EquipmentUsedWidget(
+                      equipments: _appointmentData?['equipments'] ?? [],
+                    ),
+                    SizedBox(height: screenHeight * 0.024),
+                  ],
+
+                  // Service Photos Section (only for completed appointments with images)
+                  if (_appointmentData?['summary']?['status'] == 'completed' &&
+                      _checkoutImages != null &&
+                      _checkoutImages!.isNotEmpty) ...[
+                    ServicePhotosWidget(checkoutImages: _checkoutImages!),
+                    SizedBox(height: screenHeight * 0.024),
+                  ],
+
+                  // Action Button Section - different for completed vs other statuses
+                  if (_appointmentData?['summary']?['status'] == 'completed')
+                    CompletedAppointmentActionsWidget(
+                      appointmentData: _appointmentData,
+                      checkoutImages: _checkoutImages,
+                    )
+                  else
+                    AppointmentActionsWidget(
+                      appointmentData: _appointmentData,
+                      userType: userType,
+                      isAccepted: _isAccepted,
+                      saveChanges: _saveChanges,
+                      isAcceptLoading: _isAcceptLoading,
+                      isRejectLoading: _isRejectLoading,
+                      onAccept: () => _handleAccept(userType, acceptAll: false),
+                      onAcceptAll:
+                          () => _handleAccept(userType, acceptAll: true),
+                      onReject:
+                          () => _handleRejectAppointment(rejectAll: false),
+                      onRejectAll:
+                          () => _handleRejectAppointment(rejectAll: true),
+                    ),
                 ],
               ),
             ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/write-parent-review.dart';
@@ -83,10 +84,8 @@ class _SitterCompletedAppointmentState
                 context,
                 MaterialPageRoute(
                   builder:
-                      (context) => CompletedAppointmentOverview(
-                        appointmentId: appointmentId,
-                        userType: 'plant_sitter',
-                      ),
+                      (context) =>
+                          AppointmentOverview(appointmentId: appointmentId),
                 ),
               );
             },
@@ -140,10 +139,8 @@ class _SitterCompletedAppointmentState
             context,
             MaterialPageRoute(
               builder:
-                  (context) => CompletedAppointmentOverview(
-                    appointmentId: appointment['_id'],
-                    userType: 'plant_sitter',
-                  ),
+                  (context) =>
+                      AppointmentOverview(appointmentId: appointment['_id']),
             ),
           );
         },

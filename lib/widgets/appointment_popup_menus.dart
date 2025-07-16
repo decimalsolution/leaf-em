@@ -6,6 +6,7 @@ import 'package:leaf_em/screens/dispute.dart';
 import 'package:leaf_em/screens/completed-appointment%20overview.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:leaf_em/dialogue-boxes/cancel_appointment_dialog.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 
 class AppointmentPopupMenus {
   // Cancel appointment popup menu for requested appointments
@@ -342,9 +343,7 @@ class AppointmentPopupMenus {
                 context,
                 MaterialPageRoute(
                   builder:
-                      (_) => CompletedAppointmentOverview(
-                        appointmentId: appointmentId,
-                      ),
+                      (_) => AppointmentOverview(appointmentId: appointmentId),
                 ),
               );
             },

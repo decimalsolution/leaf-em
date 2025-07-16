@@ -75,7 +75,6 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                 builder:
                     (context) => SitterAppointmentOverview(
                       appointmentId: appointment['_id'] ?? '',
-                      userType: 'plant_parent',
                     ),
               ),
             );
@@ -87,7 +86,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
             context,
             MaterialPageRoute(
               builder:
-                  (context) => AppointmentOverview(
+                  (context) => SitterAppointmentOverview(
                     appointmentId: appointment['_id'] ?? '',
                   ),
             ),

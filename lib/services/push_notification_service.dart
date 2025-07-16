@@ -207,31 +207,14 @@ class PushNotificationService {
               (route) => false,
             );
             await Future.delayed(Duration(milliseconds: 100));
-            if (isSitter) {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder:
-                      (context) => SitterAppointmentOverview(
-                        appointmentId: appointmentId,
-                        userType: 'plant_sitter',
-                      ),
-                ),
-              );
-              debugPrint(
-                'Navigated to SitterAppointmentOverview: appointmentId=$appointmentId',
-              );
-            } else {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          AppointmentOverview(appointmentId: appointmentId),
-                ),
-              );
-              debugPrint(
-                'Navigated to AppointmentOverview: appointmentId=$appointmentId',
-              );
-            }
+
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        SitterAppointmentOverview(appointmentId: appointmentId),
+              ),
+            );
           } catch (e) {
             debugPrint('Error navigating to appointment details: $e');
             _navigateToMainScreen(context);

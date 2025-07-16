@@ -197,18 +197,141 @@ class PaymentSummaryWidget extends StatelessWidget {
     final services =
         summaries.where((service) => service['type'] == 'services').toList();
 
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: services.length,
-      itemBuilder: (context, index) {
-        final service = services[index];
-        return _buildServiceItem(context, service);
-      },
+    return _buildGroupedServiceItems(context, services);
+  }
+
+  Widget _buildGroupedServiceItems(
+    BuildContext context,
+    List<Map<String, dynamic>> services,
+  ) {
+    // Group services by constantDetail for payment display
+    Map<String, List<Map<String, dynamic>>> groupedServices = {};
+
+    for (var service in services) {
+      // Get the group key from the original appointment data
+      String groupKey = 'Other'; // Default fallback
+
+      // Try to find the service in the original appointment data to get constantDetail
+      if (appointmentData?['services'] != null) {
+        final originalServices = appointmentData!['services'] as List<dynamic>;
+        final matchingService = originalServices.firstWhere(
+          (originalService) =>
+              originalService['label'] == service['label'] ||
+              originalService['_id'] == service['_id'] ||
+              originalService['id'] == service['id'],
+          orElse: () => null,
+        );
+
+        if (matchingService != null) {
+          groupKey = matchingService['constantDetail']?['value'] ?? 'Other';
+        }
+      }
+
+      if (!groupedServices.containsKey(groupKey)) {
+        groupedServices[groupKey] = [];
+      }
+      groupedServices[groupKey]!.add(service);
+    }
+
+    List<Widget> serviceItems = [];
+
+    groupedServices.forEach((groupKey, groupServices) {
+      if (groupKey != 'Other') {
+        // Show group header for all services (except Other)
+        serviceItems.add(_buildGroupHeader(groupKey));
+
+        // Show individual services in group
+        for (var service in groupServices) {
+          serviceItems.add(
+            _buildServiceItem(context, service, isIndented: true),
+          );
+        }
+      } else {
+        // Show individual services for 'Other' category
+        for (var service in groupServices) {
+          serviceItems.add(
+            _buildServiceItem(context, service, isIndented: false),
+          );
+        }
+      }
+    });
+
+    return Column(children: serviceItems);
+  }
+
+  Widget _buildGroupHeader(String groupName) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Flexible(
+            child: Text(
+              StringUtils.capitalizeWords(groupName),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                fontFamily: 'Outfit',
+                color: AppColors.mediumGreen,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildServiceItem(BuildContext context, Map<String, dynamic> service) {
+  String _getServiceDisplayText(
+    Map<String, dynamic> service,
+    int quantity,
+    String unit,
+  ) {
+    // Try to get service type from original appointment data
+    String serviceType = '';
+    if (appointmentData?['services'] != null) {
+      final originalServices = appointmentData!['services'] as List<dynamic>;
+      final matchingService = originalServices.firstWhere(
+        (originalService) =>
+            originalService['label'] == service['label'] ||
+            originalService['_id'] == service['_id'] ||
+            originalService['id'] == service['id'],
+        orElse: () => null,
+      );
+
+      if (matchingService != null) {
+        serviceType =
+            matchingService['constantDetail']?['name']?.toLowerCase() ?? '';
+      }
+    }
+
+    String serviceName = StringUtils.capitalizeWords(service['label'] ?? '');
+
+    // For plant and square-feet types, don't show quantity
+    if (serviceType.contains('plant') || serviceType.contains('square-feet')) {
+      if (unit.isNotEmpty) {
+        return '$serviceName ($unit)';
+      }
+      return serviceName;
+    } else {
+      if (quantity > 1) {
+        if (unit.isNotEmpty) {
+          return '$serviceName ($quantity $unit)';
+        }
+        return '$serviceName ($quantity)';
+      } else {
+        if (unit.isNotEmpty) {
+          return '$serviceName ($unit)';
+        }
+        return serviceName;
+      }
+    }
+  }
+
+  Widget _buildServiceItem(
+    BuildContext context,
+    Map<String, dynamic> service, {
+    bool isIndented = false,
+  }) {
     final isEditable = isEditing && userType == 'plant_sitter';
     final quantity = (service['quantity'] as num?)?.toInt() ?? 1;
     final unit = service['unit'] ?? '';
@@ -235,16 +358,14 @@ class PaymentSummaryWidget extends StatelessWidget {
             Expanded(
               child: Row(
                 children: [
+                  if (isIndented)
+                    const SizedBox(width: 16), // Indent for grouped services
                   if (isEditable)
                     Icon(Icons.edit, color: AppColors.primaryButton, size: 16),
                   if (isEditable) const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      quantity > 1
-                          ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($quantity${unit.isNotEmpty ? ' $unit' : ''})"
-                          : unit.isNotEmpty
-                          ? "${StringUtils.capitalizeWords(service['label'] ?? '')} ($unit)"
-                          : StringUtils.capitalizeWords(service['label'] ?? ''),
+                      _getServiceDisplayText(service, quantity, unit),
                       style: TextStyle(
                         fontSize: 14,
                         fontFamily: 'Outfit',

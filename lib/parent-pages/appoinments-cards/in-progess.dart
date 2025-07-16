@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
@@ -54,8 +55,7 @@ class _InProgressState extends State<InProgress> {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder:
-                  (context) => AppointmentOverview(
-                    showButtonsAndText: false,
+                  (context) => SitterAppointmentOverview(
                     appointmentId: appointment['_id'] ?? '',
                   ),
             ),

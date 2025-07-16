@@ -78,7 +78,6 @@ class PendingAppointments extends StatelessWidget {
                     builder:
                         (context) => SitterAppointmentOverview(
                           appointmentId: appointment['_id'],
-                          userType: "plant_sitter",
                         ),
                   ),
                 );
@@ -102,7 +101,7 @@ class PendingAppointments extends StatelessWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder:
-                              (context) => AppointmentOverview(
+                              (context) => SitterAppointmentOverview(
                                 appointmentId: appointment['_id'],
                               ),
                         ),
@@ -148,7 +147,6 @@ class PendingAppointments extends StatelessWidget {
                   builder:
                       (context) => SitterAppointmentOverview(
                         appointmentId: appointment['_id'],
-                        userType: userType,
                       ),
                 ),
               );

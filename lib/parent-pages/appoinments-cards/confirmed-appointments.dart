@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/appointment-overview.dart';
@@ -77,7 +78,7 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
             context,
             MaterialPageRoute(
               builder:
-                  (context) => AppointmentOverview(
+                  (context) => SitterAppointmentOverview(
                     appointmentId: appointment['_id'] ?? '',
                   ),
             ),

@@ -1,6 +1,8 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/appointment_service.dart';
@@ -11,16 +13,13 @@ import 'package:leaf_em/widgets/appointment/appointment_info_widget.dart';
 import 'package:leaf_em/widgets/appointment/appointment_location_widget.dart';
 import 'package:leaf_em/widgets/appointment/payment_summary_widget.dart';
 import 'package:leaf_em/widgets/appointment/recurring_appointments_widget.dart';
+import 'package:leaf_em/widgets/error_state_widget.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class SitterAppointmentOverview extends StatefulWidget {
   final String appointmentId;
-  final String userType;
 
-  const SitterAppointmentOverview({
-    super.key,
-    required this.appointmentId,
-    required this.userType,
-  });
+  const SitterAppointmentOverview({super.key, required this.appointmentId});
 
   @override
   State<SitterAppointmentOverview> createState() =>
@@ -53,12 +52,21 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
   @override
   void initState() {
     super.initState();
-    _serviceFeePercentage =
-        widget.userType == 'plant_parent'
-            ? AppConfig().platformFeePercentageForParent
-            : AppConfig().platformFeePercentageForSitter;
+    // We'll initialize the service fee percentage in the build method
+    // since we need access to the UserTypeBloc
     _fetchAppointment();
     _fetchNegotiations();
+  }
+
+  String _getUserTypeString(bool isPlantSitter) {
+    return isPlantSitter ? 'plant_sitter' : 'plant_parent';
+  }
+
+  void _initializeServiceFeePercentage(bool isPlantSitter) {
+    _serviceFeePercentage =
+        isPlantSitter
+            ? AppConfig().platformFeePercentageForSitter
+            : AppConfig().platformFeePercentageForParent;
   }
 
   Future<void> _fetchAppointment() async {
@@ -205,13 +213,13 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     }
   }
 
-  Future<void> _handleAccept({bool acceptAll = false}) async {
+  Future<void> _handleAccept(String userType, {bool acceptAll = false}) async {
     setState(() {
       _isAcceptLoading = true;
     });
 
     try {
-      if (widget.userType == 'plant_parent' &&
+      if (userType == 'plant_parent' &&
           _appointmentData?['summary']['status'] == 'negotiated') {
         // Plant parent accepting negotiation
         final result = await AppointmentService().acceptAppointmentNegotiation(
@@ -376,113 +384,161 @@ class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    if (_isLoadingAppointment) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    if (_appointmentError != null) {
-      return Scaffold(body: Center(child: Text('Error: $_appointmentError')));
-    }
+    return BlocBuilder<UserTypeBloc, UserTypeState>(
+      builder: (context, userTypeState) {
+        final isPlantSitter = userTypeState.isPlantSitter;
+        final userType = _getUserTypeString(isPlantSitter);
 
-    // Use local summaries if available and in edit mode or after save
-    final summaries =
-        (_localServiceSummaries != null && (_isEditing || _saveChanges))
-            ? _localServiceSummaries!
-            : AppointmentOverviewHelpers.convertServicesToSummaries(
-              _appointmentData?['services'] as List? ?? [],
-              _appointmentData?['totals'],
-              _appointmentData?['fees'],
-            );
+        // Initialize service fee percentage when we have access to user type
+        _initializeServiceFeePercentage(isPlantSitter);
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
-      appBar: AppBar(
-        titleSpacing: 0,
-        leading: Container(
-          margin: const EdgeInsets.only(left: 8),
-          child: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              size: 20,
-              color: AppColors.darkGreen,
+        if (_isLoadingAppointment) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFFAFAFA),
+            body: AwesomeLoader(message: 'Loading appointment details...'),
+          );
+        }
+        if (_appointmentError != null) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFFAFAFA),
+            appBar: AppBar(
+              titleSpacing: 0,
+              leading: Container(
+                margin: const EdgeInsets.only(left: 8),
+                child: IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 20,
+                    color: AppColors.darkGreen,
+                  ),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ),
+              title: Text(
+                'Appointment Overview',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Unbounded-Medium',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+              backgroundColor: Colors.white,
+              elevation: 0,
+              shadowColor: Colors.black12,
             ),
-            onPressed: () => Navigator.of(context).pop(),
+            body: ErrorStateWidget(
+              title: 'Unable to Load Appointment',
+              message: 'We couldn\'t load the appointment details right now.',
+              errorDetails: _appointmentError,
+              onRetry: _fetchAppointment,
+              retryButtonText: 'Try Again',
+            ),
+          );
+        }
+
+        // Use local summaries if available and in edit mode or after save
+        final summaries =
+            (_localServiceSummaries != null && (_isEditing || _saveChanges))
+                ? _localServiceSummaries!
+                : AppointmentOverviewHelpers.convertServicesToSummaries(
+                  _appointmentData?['services'] as List? ?? [],
+                  _appointmentData?['totals'],
+                  _appointmentData?['fees'],
+                );
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFFAFAFA),
+          appBar: AppBar(
+            titleSpacing: 0,
+            leading: Container(
+              margin: const EdgeInsets.only(left: 8),
+              child: IconButton(
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 20,
+                  color: AppColors.darkGreen,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            title: Text(
+              'Appointment Overview',
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Unbounded-Medium',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            backgroundColor: Colors.white,
+            elevation: 0,
+            shadowColor: Colors.black12,
           ),
-        ),
-        title: Text(
-          'Appointment Overview',
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Unbounded-Medium',
-            color: AppColors.darkGreen,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.all(screenWidth * 0.04),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Location Section
+                  AppointmentLocationWidget(appointmentData: _appointmentData),
+
+                  SizedBox(height: screenHeight * 0.024),
+
+                  // Appointment Information Section
+                  AppointmentInfoWidget(
+                    appointmentData: _appointmentData,
+                    appointmentPlants: _appointmentPlants,
+                    userType: userType,
+                  ),
+
+                  SizedBox(height: screenHeight * 0.024),
+
+                  // Payment Summary Section
+                  PaymentSummaryWidget(
+                    summaries: summaries,
+                    appointmentData: _appointmentData,
+                    negotiations: _negotiations,
+                    userType: userType,
+                    isEditing: _isEditing,
+                    saveChanges: _saveChanges,
+                    onEditToggle: _toggleEditMode,
+                    onServiceUpdate: _handleServiceUpdate,
+                  ),
+
+                  SizedBox(height: screenHeight * 0.024),
+
+                  // Recurring Appointments Timeline Section
+                  RecurringAppointmentsWidget(
+                    appointmentData: _appointmentData,
+                    recurringAppointments: _recurringAppointments,
+                    isLoadingRecurring: _isLoadingRecurring,
+                    recurringError: _recurringError,
+                  ),
+
+                  // Add spacing only if recurring section is shown
+                  if (_appointmentData?['isRecurring'] == true)
+                    SizedBox(height: screenHeight * 0.024),
+
+                  // Action Button Section
+                  AppointmentActionsWidget(
+                    appointmentData: _appointmentData,
+                    userType: userType,
+                    isAccepted: _isAccepted,
+                    saveChanges: _saveChanges,
+                    isAcceptLoading: _isAcceptLoading,
+                    isRejectLoading: _isRejectLoading,
+                    onAccept: () => _handleAccept(userType, acceptAll: false),
+                    onAcceptAll: () => _handleAccept(userType, acceptAll: true),
+                    onReject: () => _handleRejectAppointment(rejectAll: false),
+                    onRejectAll:
+                        () => _handleRejectAppointment(rejectAll: true),
+                  ),
+                ],
+              ),
+            ),
           ),
-        ),
-        backgroundColor: Colors.white,
-        elevation: 0,
-        shadowColor: Colors.black12,
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.all(screenWidth * 0.04),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Location Section
-              AppointmentLocationWidget(appointmentData: _appointmentData),
-
-              SizedBox(height: screenHeight * 0.024),
-
-              // Appointment Information Section
-              AppointmentInfoWidget(
-                appointmentData: _appointmentData,
-                appointmentPlants: _appointmentPlants,
-                userType: widget.userType,
-              ),
-
-              SizedBox(height: screenHeight * 0.024),
-
-              // Payment Summary Section
-              PaymentSummaryWidget(
-                summaries: summaries,
-                appointmentData: _appointmentData,
-                negotiations: _negotiations,
-                userType: widget.userType,
-                isEditing: _isEditing,
-                saveChanges: _saveChanges,
-                onEditToggle: _toggleEditMode,
-                onServiceUpdate: _handleServiceUpdate,
-              ),
-
-              SizedBox(height: screenHeight * 0.024),
-
-              // Recurring Appointments Timeline Section
-              RecurringAppointmentsWidget(
-                appointmentData: _appointmentData,
-                recurringAppointments: _recurringAppointments,
-                isLoadingRecurring: _isLoadingRecurring,
-                recurringError: _recurringError,
-              ),
-
-              // Add spacing only if recurring section is shown
-              if (_appointmentData?['isRecurring'] == true)
-                SizedBox(height: screenHeight * 0.024),
-
-              // Action Button Section
-              AppointmentActionsWidget(
-                appointmentData: _appointmentData,
-                userType: widget.userType,
-                isAccepted: _isAccepted,
-                saveChanges: _saveChanges,
-                isAcceptLoading: _isAcceptLoading,
-                isRejectLoading: _isRejectLoading,
-                onAccept: () => _handleAccept(acceptAll: false),
-                onAcceptAll: () => _handleAccept(acceptAll: true),
-                onReject: () => _handleRejectAppointment(rejectAll: false),
-                onRejectAll: () => _handleRejectAppointment(rejectAll: true),
-              ),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

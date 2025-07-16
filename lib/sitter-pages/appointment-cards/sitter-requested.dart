@@ -23,7 +23,6 @@ class SitterRequestedAppointment extends StatelessWidget {
               builder:
                   (context) => SitterAppointmentOverview(
                     appointmentId: appointment['_id'],
-                    userType: 'plant_sitter',
                   ),
             ),
           );

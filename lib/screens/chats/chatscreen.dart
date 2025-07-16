@@ -459,24 +459,13 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       role = userState.user.role;
     }
 
-    if (role == 'sitter') {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder:
-              (_) => SitterAppointmentOverview(
-                appointmentId: widget.appointmentId!,
-                userType: 'sitter',
-              ),
-        ),
-      );
-    } else {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder:
-              (_) => AppointmentOverview(appointmentId: widget.appointmentId!),
-        ),
-      );
-    }
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder:
+            (_) =>
+                SitterAppointmentOverview(appointmentId: widget.appointmentId!),
+      ),
+    );
   }
 
   Widget _buildModernDialog({

@@ -3,6 +3,9 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/appointment_overview_helpers.dart';
 import 'package:leaf_em/widgets/dialogs/accept_confirmation_dialog.dart';
 import 'package:leaf_em/widgets/dialogs/reject_confirmation_dialog.dart';
+import 'package:leaf_em/widgets/appointment/appointment_status_message_widget.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 
 class AppointmentActionsWidget extends StatelessWidget {
   final Map<String, dynamic>? appointmentData;
@@ -36,14 +39,25 @@ class AppointmentActionsWidget extends StatelessWidget {
       return _buildAcceptedState();
     }
 
+    final showMakePayment = _shouldShowMakePayment();
+    if (showMakePayment) {
+      return _buildMakePaymentButton(context);
+    }
+
     final showButtons = _shouldShowActionButtons();
+    final showWaitingState = _shouldShowWaitingState();
+
+    if (showWaitingState) {
+      return _buildWaitingState();
+    }
+
     if (!showButtons) {
       return const SizedBox.shrink();
     }
 
     final isRescheduledByMe = _isRescheduledByMe();
     if (isRescheduledByMe) {
-      return _buildWaitingState();
+      return _buildRescheduleWaitingState();
     }
 
     return _buildActionButtons(context);
@@ -80,77 +94,73 @@ class AppointmentActionsWidget extends StatelessWidget {
         appointmentData?['appointmentSlot']['rescheduledBy'] == userType;
   }
 
+  bool _shouldShowWaitingState() {
+    // Show waiting state when appointment is pending approval from parent (sitter perspective)
+    final isPendingFromParent =
+        appointmentData?['summary'] != null &&
+        appointmentData?['summary']['status'] == 'requested' &&
+        appointmentData?['summary']['approvalStatus'] == 'pending' &&
+        userType == 'plant_parent';
+
+    return isPendingFromParent;
+  }
+
+  bool _shouldShowMakePayment() {
+    // Show make payment button when sitter has accepted and parent needs to pay
+    final shouldShowPayment =
+        appointmentData?['summary'] != null &&
+        appointmentData?['summary']['status'] == 'requested' &&
+        appointmentData?['summary']['approvalStatus'] == 'accepted' &&
+        userType == 'plant_parent';
+
+    return shouldShowPayment;
+  }
+
   Widget _buildAcceptedState() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.green[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.green[100]!),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.green[100],
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(
-              Icons.check_circle_outline,
-              color: Colors.green[700],
-              size: 16,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              "Appointment accepted! Please wait for the parent to make payment.",
-              style: TextStyle(
-                fontFamily: 'Outfit',
-                fontSize: 14,
-                color: Colors.green[800],
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return AppointmentStatusMessageWidget(
+      type: AppointmentStatusType.accepted,
+      message:
+          "Appointment accepted! Please wait for the parent to make payment.",
     );
   }
 
   Widget _buildWaitingState() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.blue[50],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.blue[100]!),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.blue[100],
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(Icons.info_outline, color: Colors.blue[700], size: 16),
+    return AppointmentStatusMessageWidget(
+      type: AppointmentStatusType.waiting,
+      message:
+          "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
+    );
+  }
+
+  Widget _buildRescheduleWaitingState() {
+    return AppointmentStatusMessageWidget(
+      type: AppointmentStatusType.waiting,
+      message:
+          "Waiting for ${userType == 'plant_sitter' ? 'parent' : 'sitter'} to accept your appointment request. You'll be able to make payment once they confirm.",
+    );
+  }
+
+  Widget _buildMakePaymentButton(BuildContext context) {
+    final totals = appointmentData?['totals'];
+    return CustomButton(
+      text: 'MAKE PAYMENT',
+      onPressed: () {
+        // Extract appointment ID from the appointment data
+        final appointmentId =
+            appointmentData?['_id'] ?? appointmentData?['id'] ?? '';
+        final totalAmount =
+            double.tryParse((totals?['total'] ?? 0).toString()) ?? 0.0;
+
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => SelectPaymentMethod(
+                  appointmentId: appointmentId,
+                  totalAmount: totalAmount,
+                ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              "Waiting for ${userType == 'plant_sitter' ? 'parent' : 'sitter'} to accept your appointment request. You'll be able to make payment once they confirm.",
-              style: TextStyle(
-                fontFamily: 'Outfit',
-                fontSize: 14,
-                color: Colors.blue[800],
-                height: 1.4,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

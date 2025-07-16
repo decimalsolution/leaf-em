@@ -8,6 +8,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.d
 import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/widgets/appointment/appointment_status_message_widget.dart';
 import 'package:intl/intl.dart';
 
 class AppointmentOverview extends StatefulWidget {
@@ -197,7 +198,7 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
           ),
         ),
         title: Text(
-          'Appointment Overview',
+          'Parent Appointment Overview',
           style: TextStyle(
             fontSize: 18,
             fontFamily: 'Unbounded-Medium',
@@ -716,41 +717,10 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         },
       );
     } else if (shouldShowText) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: Colors.blue[50],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.blue[100]!),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.blue[100],
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                Icons.info_outline,
-                color: Colors.blue[700],
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
-                style: TextStyle(
-                  fontFamily: 'Outfit',
-                  fontSize: 14,
-                  color: Colors.blue[800],
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ],
-        ),
+      return AppointmentStatusMessageWidget(
+        type: AppointmentStatusType.waiting,
+        message:
+            "Waiting for sitter to accept your appointment request. You'll be able to make payment once they confirm.",
       );
     }
     return const SizedBox.shrink();

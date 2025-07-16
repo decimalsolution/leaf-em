@@ -472,8 +472,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
         title: 'Upcoming Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'upcoming',
-        primaryButtonText: 'CHECK IN',
-        secondaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'Check In',
+        secondaryButtonText: 'View Details',
         showChatButton: true,
         showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
@@ -486,7 +486,6 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
               builder:
                   (context) => SitterAppointmentOverview(
                     appointmentId: appointment['_id'],
-                    userType: 'plant_sitter',
                   ),
             ),
           );

@@ -115,24 +115,7 @@ class _RequestServicesState extends State<RequestServices> {
                   screenHeight: screenHeight,
                   icon: Icons.settings,
                 ),
-                Center(
-                  child: Container(
-                    width: screenWidth * 0.8,
-                    height: screenHeight * 0.075,
-                    margin: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.07,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    ),
-                    child: Row(
-                      children: [
-                        _buildTabButton('Potted', isPotted),
-                        _buildTabButton('Bed & Garden', !isPotted),
-                      ],
-                    ),
-                  ),
-                ),
+                _buildTabSwitcher(screenWidth, screenHeight),
                 SizedBox(height: screenHeight * 0.02),
                 if (isLoadingServices)
                   const Expanded(
@@ -178,6 +161,36 @@ class _RequestServicesState extends State<RequestServices> {
     );
   }
 
+  Widget _buildTabSwitcher(double screenWidth, double screenHeight) {
+    return Container(
+      width: screenWidth * 0.85,
+      height: screenHeight * 0.08,
+      margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.075),
+      padding: EdgeInsets.all(screenWidth * 0.01),
+      decoration: BoxDecoration(
+        color: AppColors.neutralBeige,
+        borderRadius: BorderRadius.circular(screenWidth * 0.045),
+        border: Border.all(
+          color: AppColors.darkGreen.withOpacity(0.1),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.darkGreen.withOpacity(0.08),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          _buildTabButton('Potted', isPotted),
+          _buildTabButton('Bed & Garden', !isPotted),
+        ],
+      ),
+    );
+  }
+
   Widget _buildTabButton(String text, bool isSelected) {
     final screenWidth = MediaQuery.of(context).size.width;
     return Expanded(
@@ -187,24 +200,35 @@ class _RequestServicesState extends State<RequestServices> {
             isPotted = (text == 'Potted');
           });
         },
-        child: Container(
-          margin: EdgeInsets.all(screenWidth * 0.02),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          margin: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.008,
+            vertical: screenWidth * 0.008,
+          ),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: isSelected ? AppColors.darkGreen : Colors.white,
-            borderRadius: BorderRadius.circular(screenWidth * 0.03),
-            border: Border.all(
-              color: isSelected ? Colors.white : AppColors.primaryButton,
-              width: isSelected ? screenWidth * 0.005 : screenWidth * 0.002,
-            ),
+            color: isSelected ? AppColors.darkGreen : Colors.transparent,
+            borderRadius: BorderRadius.circular(screenWidth * 0.035),
+            boxShadow:
+                isSelected
+                    ? [
+                      BoxShadow(
+                        color: AppColors.darkGreen.withOpacity(0.2),
+                        blurRadius: 4,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                    : null,
           ),
           child: Text(
             text,
             style: TextStyle(
-              color: isSelected ? Colors.white : Colors.black,
-              fontFamily: isSelected ? 'Outfit-Medium' : 'Outfit-Thin',
-              fontWeight: FontWeight.w900,
-              fontSize: 16,
+              color: isSelected ? Colors.white : AppColors.darkGray,
+              fontFamily: isSelected ? 'Outfit-SemiBold' : 'Outfit-Medium',
+              fontSize: 15,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),
         ),

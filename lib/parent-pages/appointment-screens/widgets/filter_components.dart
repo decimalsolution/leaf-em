@@ -64,10 +64,12 @@ class FilterBadgeRow extends StatelessWidget {
         children: [
           FilterBadge(
             label: locationLabel,
-            icon: Icons.location_on,
+            icon: Icons.location_on_outlined,
             onTap: () async {
               final result = await showModalBottomSheet<String>(
                 context: this.context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
                 builder:
                     (ctx) => LocationDropdownSheet(
                       selected: selectedLocation,
@@ -85,11 +87,12 @@ class FilterBadgeRow extends StatelessWidget {
                 selectedServices.isEmpty
                     ? "Services"
                     : "${selectedServices.length} Service${selectedServices.length == 1 ? '' : 's'}",
-            icon: Icons.miscellaneous_services,
+            icon: Icons.miscellaneous_services_outlined,
             onTap: () async {
               final result = await showModalBottomSheet<List<String>>(
                 context: this.context,
                 isScrollControlled: true,
+                backgroundColor: Colors.transparent,
                 builder:
                     (context) => ServicesBottomSheet(
                       availableServices: availableServices,
@@ -103,10 +106,12 @@ class FilterBadgeRow extends StatelessWidget {
           SizedBox(width: 8),
           FilterBadge(
             label: selectedRatingFilter,
-            icon: Icons.star,
+            icon: Icons.star_border_rounded,
             onTap: () async {
               final result = await showModalBottomSheet<String>(
                 context: this.context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
                 builder:
                     (ctx) =>
                         RatingDropdownSheet(selected: selectedRatingFilter),
@@ -138,31 +143,35 @@ class FilterBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: isLoading ? null : onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 200),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: AppColors.darkGreen, width: 1),
+          color: AppColors.cream,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: AppColors.darkGreen.withOpacity(0.2),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black12,
-              blurRadius: 2,
-              offset: Offset(0, 1),
+              color: AppColors.darkGreen.withOpacity(0.06),
+              blurRadius: 4,
+              offset: Offset(0, 2),
             ),
           ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, color: AppColors.darkGreen, size: 18),
+            Icon(icon, color: AppColors.darkGreen, size: 16),
             SizedBox(width: 6),
             isLoading
                 ? SizedBox(
-                  width: 14,
-                  height: 14,
+                  width: 12,
+                  height: 12,
                   child: CircularProgressIndicator(
-                    strokeWidth: 2,
+                    strokeWidth: 1.5,
                     color: AppColors.darkGreen,
                   ),
                 )
@@ -170,12 +179,17 @@ class FilterBadge extends StatelessWidget {
                   label,
                   style: TextStyle(
                     color: AppColors.darkGreen,
-                    fontFamily: 'Outfit-Medium',
-                    fontSize: 14,
+                    fontFamily: 'Outfit-SemiBold',
+                    fontSize: 13,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
-            Icon(Icons.arrow_drop_down, color: AppColors.darkGreen, size: 18),
+            SizedBox(width: 3),
+            Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.darkGreen.withOpacity(0.7),
+              size: 16,
+            ),
           ],
         ),
       ),
@@ -183,7 +197,7 @@ class FilterBadge extends StatelessWidget {
   }
 }
 
-// Helper bottom sheets for dropdowns
+// Enhanced Location Dropdown Sheet
 class LocationDropdownSheet extends StatelessWidget {
   final String selected;
   final List<Address> addresses;
@@ -200,114 +214,274 @@ class LocationDropdownSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      expand: false,
-      maxChildSize: 0.9,
-      minChildSize: 0.3,
-      initialChildSize: 0.9,
-      builder: (context, scrollController) {
-        if (isLoading) {
-          return Center(child: CircularProgressIndicator());
-        }
-        if (error != null) {
-          return Center(child: Text(error!));
-        }
-        if (addresses.isEmpty) {
-          return Center(child: Text('No saved addresses found.'));
-        }
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 10,
-                offset: Offset(0, -2),
-              ),
-            ],
-          ),
-          child: ListView(
-            controller: scrollController,
-            padding: EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
-            shrinkWrap: true,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 5,
-                  margin: EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              Text(
-                'Select Location',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-              SizedBox(height: 8),
-              Divider(),
-              SizedBox(height: 8),
-              ...addresses.map(
-                (address) => Container(
-                  decoration: BoxDecoration(
-                    color:
-                        selected == address.id
-                            ? AppColors.lightGreen.withOpacity(0.15)
-                            : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    title: Text(
-                      address.addressName,
+    return Container(
+      margin: EdgeInsets.only(top: 120),
+      child: DraggableScrollableSheet(
+        expand: false,
+        maxChildSize: 0.75,
+        minChildSize: 0.3,
+        initialChildSize: 0.5,
+        builder: (context, scrollController) {
+          if (isLoading) {
+            return _buildSheetContainer(
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircularProgressIndicator(
+                      color: AppColors.darkGreen,
+                      strokeWidth: 3,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Loading locations...',
                       style: TextStyle(
-                        fontWeight:
-                            selected == address.id
-                                ? FontWeight.bold
-                                : FontWeight.normal,
                         color: AppColors.darkGreen,
-                        fontSize: 16,
                         fontFamily: 'Outfit-Medium',
+                        fontSize: 16,
                       ),
                     ),
-                    subtitle:
-                        address.address != null
-                            ? Text(
-                              address.address!,
-                              style: TextStyle(
-                                color: AppColors.darkGreen.withOpacity(0.7),
-                                fontSize: 14,
-                                fontFamily: 'Outfit',
-                              ),
-                            )
-                            : null,
-                    trailing:
-                        selected == address.id
-                            ? Icon(Icons.check, color: AppColors.darkGreen)
-                            : null,
-                    onTap: () => Navigator.of(context).pop(address.id),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                  ),
+                  ],
                 ),
               ),
-            ],
+            );
+          }
+
+          if (this.error != null) {
+            return _buildSheetContainer(
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.error_outline_rounded,
+                      color: AppColors.coral,
+                      size: 48,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'Error loading locations',
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      this.error!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.gray,
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          if (this.addresses.isEmpty) {
+            return _buildSheetContainer(
+              child: Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.location_off_outlined,
+                      color: AppColors.gray,
+                      size: 48,
+                    ),
+                    SizedBox(height: 16),
+                    Text(
+                      'No saved addresses',
+                      style: TextStyle(
+                        color: AppColors.darkGreen,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 18,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Add an address to continue',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: AppColors.gray,
+                        fontFamily: 'Outfit-Medium',
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }
+
+          return _buildSheetContainer(
+            child: Column(
+              children: [
+                // Header
+                _buildSheetHeader('Select Location'),
+                SizedBox(height: 16),
+
+                // Addresses List
+                Expanded(
+                  child: ListView.separated(
+                    controller: scrollController,
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: this.addresses.length,
+                    separatorBuilder: (context, index) => SizedBox(height: 6),
+                    itemBuilder: (context, index) {
+                      final address = this.addresses[index];
+                      final isSelected = selected == address.id;
+
+                      return AnimatedContainer(
+                        duration: Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          color:
+                              isSelected
+                                  ? AppColors.lightGreen.withOpacity(0.1)
+                                  : AppColors.cream,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color:
+                                isSelected
+                                    ? AppColors.lightGreen
+                                    : AppColors.darkGreen.withOpacity(0.1),
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          leading: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color:
+                                  isSelected
+                                      ? AppColors.lightGreen.withOpacity(0.2)
+                                      : AppColors.darkGreen.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.location_on_rounded,
+                              color:
+                                  isSelected
+                                      ? AppColors.darkGreen
+                                      : AppColors.gray,
+                              size: 18,
+                            ),
+                          ),
+                          title: Text(
+                            address.addressName,
+                            style: TextStyle(
+                              fontWeight:
+                                  isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.w600,
+                              color: AppColors.darkGreen,
+                              fontSize: 14,
+                              fontFamily: 'Outfit-SemiBold',
+                            ),
+                          ),
+                          subtitle:
+                              address.address != null
+                                  ? Text(
+                                    address.address!,
+                                    style: TextStyle(
+                                      color: AppColors.gray,
+                                      fontSize: 12,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  )
+                                  : null,
+                          trailing:
+                              isSelected
+                                  ? Container(
+                                    padding: EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.lightGreen,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
+                                  )
+                                  : null,
+                          onTap: () => Navigator.of(context).pop(address.id),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(height: 16),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSheetContainer({required Widget child}) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 20,
+            offset: Offset(0, -8),
           ),
-        );
-      },
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _buildSheetHeader(String title) {
+    return Column(
+      children: [
+        // Drag handle
+        Container(
+          width: 50,
+          height: 5,
+          margin: EdgeInsets.only(top: 16, bottom: 24),
+          decoration: BoxDecoration(
+            color: AppColors.gray.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+
+        // Title
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkGreen,
+              fontFamily: 'Outfit-Bold',
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
+// Enhanced Rating Dropdown Sheet
 class RatingDropdownSheet extends StatelessWidget {
   final String selected;
 
@@ -315,94 +489,205 @@ class RatingDropdownSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ratings = ['All Ratings', '1 +', '2 +', '3 +', '4 +', '5'];
-    return DraggableScrollableSheet(
-      expand: false,
-      maxChildSize: 0.9,
-      minChildSize: 0.3,
-      initialChildSize: 0.9,
-      builder: (context, scrollController) {
-        return Container(
+    final ratings = [
+      {'value': 'All Ratings', 'icon': Icons.star_border_rounded},
+      {'value': '1 +', 'icon': Icons.star_rounded},
+      {'value': '2 +', 'icon': Icons.star_rounded},
+      {'value': '3 +', 'icon': Icons.star_rounded},
+      {'value': '4 +', 'icon': Icons.star_rounded},
+      {'value': '5', 'icon': Icons.star_rounded},
+    ];
+
+    return Container(
+      margin: EdgeInsets.only(top: 140),
+      child: DraggableScrollableSheet(
+        expand: false,
+        maxChildSize: 0.6,
+        minChildSize: 0.25,
+        initialChildSize: 0.45,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: Offset(0, -8),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                // Header
+                _buildSheetHeader('Select Rating'),
+                SizedBox(height: 12),
+
+                // Ratings List
+                Expanded(
+                  child: ListView.separated(
+                    controller: scrollController,
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    itemCount: ratings.length,
+                    separatorBuilder: (context, index) => SizedBox(height: 4),
+                    itemBuilder: (context, index) {
+                      final rating = ratings[index];
+                      final isSelected = selected == rating['value'];
+                      final ratingValue = rating['value'] as String;
+
+                      return AnimatedContainer(
+                        duration: Duration(milliseconds: 200),
+                        decoration: BoxDecoration(
+                          color:
+                              isSelected
+                                  ? AppColors.lightGreen.withOpacity(0.1)
+                                  : AppColors.cream,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color:
+                                isSelected
+                                    ? AppColors.lightGreen
+                                    : AppColors.darkGreen.withOpacity(0.1),
+                            width: isSelected ? 2 : 1,
+                          ),
+                        ),
+                        child: ListTile(
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          leading: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color:
+                                  isSelected
+                                      ? AppColors.lightGreen.withOpacity(0.2)
+                                      : AppColors.darkGreen.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              rating['icon'] as IconData,
+                              color:
+                                  ratingValue == 'All Ratings'
+                                      ? AppColors.gray
+                                      : Colors.amber[700],
+                              size: 18,
+                            ),
+                          ),
+                          title: Row(
+                            children: [
+                              Text(
+                                ratingValue,
+                                style: TextStyle(
+                                  fontWeight:
+                                      isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.w600,
+                                  color: AppColors.darkGreen,
+                                  fontSize: 14,
+                                  fontFamily: 'Outfit-SemiBold',
+                                ),
+                              ),
+                              if (ratingValue != 'All Ratings' &&
+                                  ratingValue != '5') ...[
+                                SizedBox(width: 8),
+                                Row(
+                                  children: List.generate(5, (starIndex) {
+                                    return Icon(
+                                      Icons.star_rounded,
+                                      size: 14,
+                                      color:
+                                          starIndex <
+                                                  int.parse(
+                                                    ratingValue.split(' ')[0],
+                                                  )
+                                              ? Colors.amber[700]
+                                              : AppColors.gray.withOpacity(0.3),
+                                    );
+                                  }),
+                                ),
+                              ],
+                              if (ratingValue == '5') ...[
+                                SizedBox(width: 8),
+                                Row(
+                                  children: List.generate(5, (starIndex) {
+                                    return Icon(
+                                      Icons.star_rounded,
+                                      size: 14,
+                                      color: Colors.amber[700],
+                                    );
+                                  }),
+                                ),
+                              ],
+                            ],
+                          ),
+                          trailing:
+                              isSelected
+                                  ? Container(
+                                    padding: EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.lightGreen,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Icon(
+                                      Icons.check_rounded,
+                                      color: Colors.white,
+                                      size: 14,
+                                    ),
+                                  )
+                                  : null,
+                          onTap: () => Navigator.of(context).pop(ratingValue),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                SizedBox(height: 24),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSheetHeader(String title) {
+    return Column(
+      children: [
+        // Drag handle
+        Container(
+          width: 50,
+          height: 5,
+          margin: EdgeInsets.only(top: 12, bottom: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 10,
-                offset: Offset(0, -2),
-              ),
-            ],
+            color: AppColors.gray.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(10),
           ),
-          child: ListView(
-            controller: scrollController,
-            padding: EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
-            shrinkWrap: true,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 5,
-                  margin: EdgeInsets.only(bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              ),
-              Text(
-                'Select Rating',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.darkGreen,
-                  fontFamily: 'Outfit-Medium',
-                ),
-              ),
-              SizedBox(height: 8),
-              Divider(),
-              SizedBox(height: 8),
-              ...ratings.map(
-                (r) => Container(
-                  decoration: BoxDecoration(
-                    color:
-                        selected == r
-                            ? AppColors.lightGreen.withOpacity(0.15)
-                            : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: ListTile(
-                    title: Text(
-                      r,
-                      style: TextStyle(
-                        fontWeight:
-                            selected == r ? FontWeight.bold : FontWeight.normal,
-                        color: AppColors.darkGreen,
-                        fontSize: 14,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                    trailing:
-                        selected == r
-                            ? Icon(Icons.check, color: AppColors.darkGreen)
-                            : null,
-                    onTap: () => Navigator.of(context).pop(r),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                ),
-              ),
-            ],
+        ),
+
+        // Title
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: AppColors.darkGreen,
+              fontFamily: 'Outfit-Bold',
+            ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 }
 
-// Services bottom sheet for services selection
+// Enhanced Services Bottom Sheet
 class ServicesBottomSheet extends StatefulWidget {
   final List<dynamic> availableServices;
   final List<String> selectedServices;
@@ -428,198 +713,243 @@ class _ServicesBottomSheetState extends State<ServicesBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    return DraggableScrollableSheet(
-      expand: false,
-      maxChildSize: 0.8,
-      minChildSize: 0.3,
-      initialChildSize: 0.5,
-      builder: (context, scrollController) {
-        return Container(
+    return Container(
+      margin: EdgeInsets.only(top: 100),
+      child: DraggableScrollableSheet(
+        expand: false,
+        maxChildSize: 0.8,
+        minChildSize: 0.3,
+        initialChildSize: 0.65,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 20,
+                  offset: Offset(0, -8),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                // Header with drag handle and title
+                _buildSheetHeader(),
+
+                // Services list
+                Expanded(child: _buildServicesList(scrollController)),
+
+                // Action buttons
+                _buildActionButtons(),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSheetHeader() {
+    return Column(
+      children: [
+        // Drag handle
+        Container(
+          width: 50,
+          height: 5,
+          margin: EdgeInsets.only(top: 12, bottom: 16),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 10,
-                offset: Offset(0, -2),
+            color: AppColors.gray.withOpacity(0.3),
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+
+        // Title and count
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Select Services',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.darkGreen,
+                  fontFamily: 'Outfit-Bold',
+                ),
               ),
+              if (_selected.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    '${_selected.length} selected',
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
             ],
           ),
-          child: Column(
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 5,
-                  margin: EdgeInsets.only(top: 12, bottom: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+        ),
+        SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildServicesList(ScrollController scrollController) {
+    return ListView.separated(
+      controller: scrollController,
+      padding: EdgeInsets.symmetric(horizontal: 24),
+      itemCount: widget.availableServices.length,
+      separatorBuilder: (context, index) => SizedBox(height: 6),
+      itemBuilder: (context, index) {
+        final service = widget.availableServices[index];
+        final isSelected = _selected.contains(service["_id"]);
+
+        return AnimatedContainer(
+          duration: Duration(milliseconds: 200),
+          decoration: BoxDecoration(
+            color:
+                isSelected
+                    ? AppColors.lightGreen.withOpacity(0.1)
+                    : AppColors.cream,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color:
+                  isSelected
+                      ? AppColors.lightGreen
+                      : AppColors.darkGreen.withOpacity(0.1),
+              width: isSelected ? 2 : 1,
+            ),
+          ),
+          child: ListTile(
+            contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            leading: Container(
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color:
+                    isSelected
+                        ? AppColors.lightGreen.withOpacity(0.2)
+                        : AppColors.darkGreen.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.eco_outlined,
+                color: isSelected ? AppColors.darkGreen : AppColors.gray,
+                size: 18,
+              ),
+            ),
+            title: Text(
+              StringUtils.capitalizeWords(service['name'] ?? ''),
+              style: TextStyle(
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                color: AppColors.darkGreen,
+                fontSize: 14,
+                fontFamily: 'Outfit-SemiBold',
+              ),
+            ),
+            trailing: AnimatedContainer(
+              duration: Duration(milliseconds: 200),
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.lightGreen : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color:
+                      isSelected
+                          ? AppColors.lightGreen
+                          : AppColors.gray.withOpacity(0.5),
+                  width: 2,
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Heading
-                    Text(
-                      'Select Services',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.darkGreen,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Divider(),
-                    // Selected chips
-                    if (_selected.isNotEmpty) ...[
-                      SizedBox(height: 8),
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children:
-                              _selected.map((service) {
-                                final serviceName =
-                                    widget.availableServices.firstWhere(
-                                      (s) => s["_id"] == service,
-                                      orElse: () => {"name": "Unknown"},
-                                    )["name"];
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: 8.0),
-                                  child: Chip(
-                                    label: Text(
-                                      StringUtils.capitalizeWords(
-                                        serviceName ?? '',
-                                      ),
-                                    ),
-                                    backgroundColor: AppColors.lightGreen
-                                        .withOpacity(0.2),
-                                    labelStyle: TextStyle(
-                                      color: AppColors.darkGreen,
-                                      fontSize: 12,
-                                      fontFamily: 'Outfit-Medium',
-                                    ),
-                                    deleteIcon: Icon(Icons.close, size: 18),
-                                    onDeleted: () {
-                                      setState(() {
-                                        _selected.remove(service);
-                                      });
-                                    },
-                                  ),
-                                );
-                              }).toList(),
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Divider(),
-                    ],
-                  ],
-                ),
-              ),
-              SizedBox(height: 8),
-              // Scrollable area for checkboxes
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: ListView(
-                    controller: scrollController,
-                    children: [
-                      ...widget.availableServices.map(
-                        (service) => Column(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color:
-                                    _selected.contains(service["_id"])
-                                        ? AppColors.lightGreen.withOpacity(0.15)
-                                        : Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: CheckboxListTile(
-                                value: _selected.contains(service["_id"]),
-                                title: Text(
-                                  StringUtils.capitalizeWords(
-                                    service['name'] ?? '',
-                                  ),
-                                  style: TextStyle(
-                                    fontWeight:
-                                        _selected.contains(service["_id"])
-                                            ? FontWeight.bold
-                                            : FontWeight.normal,
-                                    color: AppColors.darkGreen,
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                                activeColor: AppColors.darkGreen,
-                                onChanged: (checked) {
-                                  setState(() {
-                                    if (checked == true) {
-                                      _selected.add(service["_id"]);
-                                    } else {
-                                      _selected.remove(service["_id"]);
-                                    }
-                                  });
-                                },
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 3),
-                          ],
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                    ],
-                  ),
-                ),
-              ),
-              // Sticky action buttons
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: [
-                    Divider(),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text('Cancel'),
-                        ),
-                        SizedBox(width: 8),
-                        ElevatedButton(
-                          onPressed: () => Navigator.of(context).pop(_selected),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.darkGreen,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          child: Text('Save'),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 16),
-                  ],
-                ),
-              ),
-            ],
+              child:
+                  isSelected
+                      ? Icon(Icons.check_rounded, color: Colors.white, size: 16)
+                      : null,
+            ),
+            onTap: () {
+              setState(() {
+                if (isSelected) {
+                  _selected.remove(service["_id"]);
+                } else {
+                  _selected.add(service["_id"]);
+                }
+              });
+            },
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
           ),
         );
       },
+    );
+  }
+
+  Widget _buildActionButtons() {
+    return Container(
+      padding: EdgeInsets.fromLTRB(24, 12, 24, 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.darkGreen.withOpacity(0.1),
+            width: 1,
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton(
+              onPressed: () => Navigator.of(context).pop(),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.darkGreen,
+                side: BorderSide(
+                  color: AppColors.darkGreen.withOpacity(0.3),
+                  width: 1.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: EdgeInsets.symmetric(vertical: 14),
+              ),
+              child: Text(
+                'Cancel',
+                style: TextStyle(fontFamily: 'Outfit-SemiBold', fontSize: 14),
+              ),
+            ),
+          ),
+          SizedBox(width: 16),
+          Expanded(
+            flex: 2,
+            child: ElevatedButton(
+              onPressed: () => Navigator.of(context).pop(_selected),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.darkGreen,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: EdgeInsets.symmetric(vertical: 14),
+              ),
+              child: Text(
+                'Apply Filters${_selected.isNotEmpty ? ' (${_selected.length})' : ''}',
+                style: TextStyle(fontFamily: 'Outfit-SemiBold', fontSize: 14),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

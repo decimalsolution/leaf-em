@@ -18,7 +18,7 @@ void showAdditionalServicesDialog(
     barrierDismissible: true,
     builder: (BuildContext context) {
       return Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         elevation: 0,
         backgroundColor: Colors.transparent,
         child: TweenAnimationBuilder<double>(
@@ -31,18 +31,18 @@ void showAdditionalServicesDialog(
               child: Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
+                  borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.15),
-                      blurRadius: 40,
-                      offset: Offset(0, 20),
+                      blurRadius: 30,
+                      offset: Offset(0, 15),
                       spreadRadius: 0,
                     ),
                     BoxShadow(
                       color: Colors.black.withOpacity(0.08),
-                      blurRadius: 20,
-                      offset: Offset(0, 8),
+                      blurRadius: 15,
+                      offset: Offset(0, 6),
                       spreadRadius: 0,
                     ),
                   ],
@@ -52,7 +52,7 @@ void showAdditionalServicesDialog(
                   minWidth: screenWidth * 0.8,
                 ),
                 child: Padding(
-                  padding: EdgeInsets.all(24),
+                  padding: EdgeInsets.all(18),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -63,27 +63,27 @@ void showAdditionalServicesDialog(
                         child: GestureDetector(
                           onTap: () => Navigator.of(context).pop(),
                           child: Container(
-                            width: 32,
-                            height: 32,
+                            width: 28,
+                            height: 28,
                             decoration: BoxDecoration(
                               color: Colors.grey[100],
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.close_rounded,
-                              size: 18,
+                              size: 16,
                               color: Colors.grey[600],
                             ),
                           ),
                         ),
                       ),
 
-                      SizedBox(height: 8),
+                      SizedBox(height: 6),
 
-                      // Icon with improved styling
+                      // Compact Icon
                       Container(
-                        width: 80,
-                        height: 80,
+                        width: 60,
+                        height: 60,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
@@ -98,41 +98,41 @@ void showAdditionalServicesDialog(
                         child: Icon(
                           Icons.local_florist_rounded,
                           color: AppColors.mediumGreen,
-                          size: 36,
+                          size: 28,
                         ),
                       ),
 
-                      SizedBox(height: 24),
+                      SizedBox(height: 16),
 
-                      // Title with improved typography
+                      // Compact Title
                       Text(
                         "Select Service Type",
                         style: TextStyle(
                           fontFamily: 'Outfit-Bold',
                           fontWeight: FontWeight.w700,
-                          fontSize: 24,
+                          fontSize: 20,
                           color: Colors.black87,
                           letterSpacing: -0.5,
                         ),
                         textAlign: TextAlign.center,
                       ),
 
-                      SizedBox(height: 8),
+                      SizedBox(height: 6),
 
-                      // Subtitle with better color and spacing
+                      // Compact Subtitle
                       Text(
                         "Choose the type of service you want.\nYou can always change this later!",
                         style: TextStyle(
                           fontFamily: 'Outfit',
                           fontWeight: FontWeight.w400,
-                          fontSize: 16,
+                          fontSize: 14,
                           color: Colors.grey[600],
-                          height: 1.4,
+                          height: 1.3,
                         ),
                         textAlign: TextAlign.center,
                       ),
 
-                      SizedBox(height: 32),
+                      SizedBox(height: 20),
 
                       // Service options with improved design
                       _buildServiceOption(
@@ -156,7 +156,7 @@ void showAdditionalServicesDialog(
                         },
                       ),
 
-                      SizedBox(height: 16),
+                      SizedBox(height: 12),
 
                       _buildServiceOption(
                         context: context,
@@ -181,7 +181,7 @@ void showAdditionalServicesDialog(
                         },
                       ),
 
-                      SizedBox(height: 8),
+                      SizedBox(height: 6),
                     ],
                   ),
                 ),
@@ -259,7 +259,7 @@ Widget _buildServiceOption({
                     : !isPrimary
                     ? Border.all(color: AppColors.mediumGreen, width: 2)
                     : null,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             boxShadow:
                 isDisabled
                     ? []
@@ -269,19 +269,19 @@ Widget _buildServiceOption({
                             isPrimary
                                 ? AppColors.mediumGreen.withOpacity(0.25)
                                 : AppColors.mediumGreen.withOpacity(0.1),
-                        blurRadius: isPrimary ? 16 : 8,
-                        offset: Offset(0, isPrimary ? 8 : 4),
+                        blurRadius: isPrimary ? 12 : 6,
+                        offset: Offset(0, isPrimary ? 6 : 3),
                         spreadRadius: 0,
                       ),
                     ],
           ),
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color:
                       isDisabled
@@ -299,10 +299,10 @@ Widget _buildServiceOption({
                           : isPrimary
                           ? Colors.white
                           : AppColors.mediumGreen,
-                  size: 24,
+                  size: 20,
                 ),
               ),
-              SizedBox(width: 16),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   label.toUpperCase(),
@@ -313,7 +313,7 @@ Widget _buildServiceOption({
                             : isPrimary
                             ? Colors.white
                             : AppColors.mediumGreen,
-                    fontSize: 16,
+                    fontSize: 14,
                     fontFamily: 'Outfit-Bold',
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,

@@ -2,21 +2,73 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/appointment_overview_helpers.dart';
 
-class RejectConfirmationDialog extends StatelessWidget {
+class RejectConfirmationDialog extends StatefulWidget {
   final Map<String, dynamic>? appointmentData;
-  final bool isRejectLoading;
-  final VoidCallback onReject;
-  final VoidCallback? onRejectAll;
+  final Future<void> Function() onReject;
+  final Future<void> Function()? onRejectAll;
   final VoidCallback onCancel;
 
   const RejectConfirmationDialog({
     super.key,
     required this.appointmentData,
-    required this.isRejectLoading,
     required this.onReject,
     this.onRejectAll,
     required this.onCancel,
   });
+
+  @override
+  State<RejectConfirmationDialog> createState() =>
+      _RejectConfirmationDialogState();
+}
+
+class _RejectConfirmationDialogState extends State<RejectConfirmationDialog> {
+  bool _isRejectLoading = false;
+
+  void _handleReject() async {
+    if (_isRejectLoading) return;
+
+    setState(() {
+      _isRejectLoading = true;
+    });
+
+    try {
+      await widget.onReject();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      // Error handling is done by the parent
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRejectLoading = false;
+        });
+      }
+    }
+  }
+
+  void _handleRejectAll() async {
+    if (widget.onRejectAll == null || _isRejectLoading) return;
+
+    setState(() {
+      _isRejectLoading = true;
+    });
+
+    try {
+      await widget.onRejectAll!();
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      // Error handling is done by the parent
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRejectLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +78,9 @@ class RejectConfirmationDialog extends StatelessWidget {
     final availableHeight = screenHeight - keyboardHeight - 40;
 
     final showRecurringOptions =
-        AppointmentOverviewHelpers.shouldShowRecurringOptions(appointmentData);
+        AppointmentOverviewHelpers.shouldShowRecurringOptions(
+          widget.appointmentData,
+        );
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -217,7 +271,7 @@ class RejectConfirmationDialog extends StatelessWidget {
             ],
           ),
           child: ElevatedButton(
-            onPressed: isRejectLoading ? null : onRejectAll,
+            onPressed: _isRejectLoading ? null : _handleRejectAll,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               foregroundColor: Colors.white,
@@ -228,7 +282,7 @@ class RejectConfirmationDialog extends StatelessWidget {
               ),
             ),
             child:
-                isRejectLoading
+                _isRejectLoading
                     ? SizedBox(
                       width: 22,
                       height: 22,
@@ -258,7 +312,7 @@ class RejectConfirmationDialog extends StatelessWidget {
           width: double.infinity,
           margin: EdgeInsets.only(bottom: 16),
           child: OutlinedButton(
-            onPressed: isRejectLoading ? null : onReject,
+            onPressed: _isRejectLoading ? null : _handleReject,
             style: OutlinedButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 18),
               side: BorderSide(color: AppColors.coral, width: 1.5),
@@ -267,7 +321,7 @@ class RejectConfirmationDialog extends StatelessWidget {
               ),
             ),
             child:
-                isRejectLoading
+                _isRejectLoading
                     ? SizedBox(
                       width: 22,
                       height: 22,
@@ -303,7 +357,7 @@ class RejectConfirmationDialog extends StatelessWidget {
         Container(
           width: double.infinity,
           child: TextButton(
-            onPressed: onCancel,
+            onPressed: widget.onCancel,
             style: TextButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(
@@ -347,7 +401,7 @@ class RejectConfirmationDialog extends StatelessWidget {
             ],
           ),
           child: ElevatedButton(
-            onPressed: isRejectLoading ? null : onReject,
+            onPressed: _isRejectLoading ? null : _handleReject,
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.transparent,
               foregroundColor: Colors.white,
@@ -358,7 +412,7 @@ class RejectConfirmationDialog extends StatelessWidget {
               ),
             ),
             child:
-                isRejectLoading
+                _isRejectLoading
                     ? SizedBox(
                       width: 22,
                       height: 22,
@@ -387,7 +441,7 @@ class RejectConfirmationDialog extends StatelessWidget {
         Container(
           width: double.infinity,
           child: TextButton(
-            onPressed: onCancel,
+            onPressed: widget.onCancel,
             style: TextButton.styleFrom(
               padding: EdgeInsets.symmetric(vertical: 16),
               shape: RoundedRectangleBorder(

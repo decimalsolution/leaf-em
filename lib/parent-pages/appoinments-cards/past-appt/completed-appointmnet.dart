@@ -3,7 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/tip-sitter.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 import 'package:leaf_em/screens/write-review.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 

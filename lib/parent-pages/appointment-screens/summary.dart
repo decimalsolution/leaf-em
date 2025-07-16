@@ -7,7 +7,7 @@ import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/widgets/progress-divider.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 
 class Summary extends StatefulWidget {
   const Summary({super.key});

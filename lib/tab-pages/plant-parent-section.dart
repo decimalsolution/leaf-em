@@ -8,7 +8,7 @@ import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 import 'package:leaf_em/screens/complete-profile-combine/address-in-cp.dart';
 import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';

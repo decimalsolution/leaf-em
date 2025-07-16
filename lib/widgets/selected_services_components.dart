@@ -9,19 +9,10 @@ class SelectedServicesHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // Container(
-        //   padding: EdgeInsets.all(8),
-        //   decoration: BoxDecoration(
-        //     color: AppColors.darkGreen.withOpacity(0.1),
-        //     borderRadius: BorderRadius.circular(8),
-        //   ),
-        //   child: Icon(Icons.eco, color: AppColors.darkGreen, size: 20),
-        // ),
-        // SizedBox(width: 8),
         Text(
           "Selected Additional Services",
           style: TextStyle(
-            fontSize: 18,
+            fontSize: 15,
             fontFamily: 'Outfit-Bold',
             color: AppColors.darkGreen,
           ),
@@ -54,8 +45,8 @@ class ServiceCategoryContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+      margin: EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -65,7 +56,7 @@ class ServiceCategoryContainer extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         border: Border.all(color: primaryColor.withOpacity(0.12), width: 0.5),
       ),
       child: Column(
@@ -74,7 +65,7 @@ class ServiceCategoryContainer extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -84,7 +75,7 @@ class ServiceCategoryContainer extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: primaryColor.withOpacity(0.2),
                     width: 0.5,
@@ -93,12 +84,12 @@ class ServiceCategoryContainer extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(categoryIcon, size: 14, color: primaryColor),
-                    SizedBox(width: 6),
+                    Icon(categoryIcon, size: 12, color: primaryColor),
+                    SizedBox(width: 5),
                     Text(
                       categoryName,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         fontFamily: 'Outfit-SemiBold',
                         color: primaryColor,
                         letterSpacing: -0.1,
@@ -109,10 +100,10 @@ class ServiceCategoryContainer extends StatelessWidget {
               ),
               Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: secondaryColor.withOpacity(0.08),
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: secondaryColor.withOpacity(0.15),
                     width: 0.5,
@@ -121,7 +112,7 @@ class ServiceCategoryContainer extends StatelessWidget {
                 child: Text(
                   countText,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     fontFamily: 'Outfit-Medium',
                     color: secondaryColor,
                     letterSpacing: -0.1,
@@ -130,7 +121,7 @@ class ServiceCategoryContainer extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 8),
           ...services.map<Widget>((service) {
             return ServiceCard(
               service: service,
@@ -190,21 +181,21 @@ class ServiceCard extends StatelessWidget {
     }
 
     return Container(
-      margin: EdgeInsets.only(bottom: 6),
-      padding: EdgeInsets.all(12),
+      margin: EdgeInsets.only(bottom: 4),
+      padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 8,
-            offset: Offset(0, 2),
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 6,
+            offset: Offset(0, 1),
             spreadRadius: 0,
           ),
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 3,
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 2,
             offset: Offset(0, 1),
             spreadRadius: 0,
           ),
@@ -217,14 +208,14 @@ class ServiceCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(10),
+            padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: iconColor.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(_getServiceIcon(name), color: iconColor, size: 18),
+            child: Icon(_getServiceIcon(name), color: iconColor, size: 16),
           ),
-          SizedBox(width: 12),
+          SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -232,17 +223,17 @@ class ServiceCard extends StatelessWidget {
                 Text(
                   StringUtils.capitalizeWords(name),
                   style: TextStyle(
-                    fontSize: 15,
+                    fontSize: 13,
                     fontFamily: 'Outfit-Medium',
                     color: AppColors.gray,
                     letterSpacing: -0.2,
                   ),
                 ),
-                SizedBox(height: 2),
+                SizedBox(height: 1),
                 Text(
                   '\$${totalPrice.toStringAsFixed(2)}',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontFamily: 'Outfit-Bold',
                     color: AppColors.primaryButton,
                     letterSpacing: -0.1,
@@ -254,16 +245,16 @@ class ServiceCard extends StatelessWidget {
           GestureDetector(
             onTap: onDelete,
             child: Container(
-              padding: EdgeInsets.all(6),
+              padding: EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: Colors.red.shade100, width: 0.5),
               ),
               child: Icon(
                 Icons.delete_outline,
                 color: Colors.red.shade400,
-                size: 16,
+                size: 14,
               ),
             ),
           ),
@@ -292,12 +283,12 @@ class SelectedServicesSection extends StatelessWidget {
     if (!hasServices) return SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
+      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SelectedServicesHeader(),
-          SizedBox(height: 10),
+          SizedBox(height: 8),
           ...categories.where((category) => category.services.isNotEmpty).map((
             category,
           ) {

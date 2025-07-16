@@ -263,7 +263,7 @@ class AppointmentActionsWidget extends StatelessWidget {
                   ),
                   child: ElevatedButton(
                     onPressed:
-                        isRejectLoading
+                        isRejectLoading || isAcceptLoading
                             ? null
                             : () => _showRejectDialog(context),
                     style: ElevatedButton.styleFrom(
@@ -277,7 +277,7 @@ class AppointmentActionsWidget extends StatelessWidget {
                       ),
                     ),
                     child:
-                        isRejectLoading
+                        isRejectLoading || isAcceptLoading
                             ? SizedBox(
                               width: 22,
                               height: 22,
@@ -337,7 +337,7 @@ class AppointmentActionsWidget extends StatelessWidget {
                   ),
                   child: ElevatedButton(
                     onPressed:
-                        isAcceptLoading
+                        isAcceptLoading || isRejectLoading
                             ? null
                             : () => _showAcceptDialog(context),
                     style: ElevatedButton.styleFrom(
@@ -350,7 +350,7 @@ class AppointmentActionsWidget extends StatelessWidget {
                       ),
                     ),
                     child:
-                        isAcceptLoading
+                        isAcceptLoading || isRejectLoading
                             ? SizedBox(
                               width: 22,
                               height: 22,
@@ -437,9 +437,15 @@ class AppointmentActionsWidget extends StatelessWidget {
           appointmentData: appointmentData,
           userType: userType,
           saveChanges: saveChanges,
-          isAcceptLoading: isAcceptLoading,
-          onAccept: onAccept,
-          onAcceptAll: onAcceptAll,
+          onAccept: () async {
+            onAccept();
+          },
+          onAcceptAll:
+              onAcceptAll != null
+                  ? () async {
+                    onAcceptAll!();
+                  }
+                  : null,
           onCancel: () => Navigator.of(context).pop(),
         );
       },
@@ -454,9 +460,15 @@ class AppointmentActionsWidget extends StatelessWidget {
       builder: (BuildContext context) {
         return RejectConfirmationDialog(
           appointmentData: appointmentData,
-          isRejectLoading: isRejectLoading,
-          onReject: onReject,
-          onRejectAll: onRejectAll,
+          onReject: () async {
+            onReject();
+          },
+          onRejectAll:
+              onRejectAll != null
+                  ? () async {
+                    onRejectAll!();
+                  }
+                  : null,
           onCancel: () => Navigator.of(context).pop(),
         );
       },

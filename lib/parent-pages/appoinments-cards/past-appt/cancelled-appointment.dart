@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
-import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
+import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 
 class CancelledAppointment extends StatefulWidget {
   const CancelledAppointment({super.key});

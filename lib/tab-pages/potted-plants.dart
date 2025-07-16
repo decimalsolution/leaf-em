@@ -350,10 +350,10 @@ class _PottedPlantsState extends State<PottedPlants> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: screenHeight * 0.02),
-            // Modern Watering Service Header
+            SizedBox(height: screenHeight * 0.015),
+            // Compact Watering Service Header
             Container(
-              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -363,73 +363,57 @@ class _PottedPlantsState extends State<PottedPlants> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: AppColors.lightGreen.withOpacity(0.2),
                   width: 0.5,
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightGreen.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                          Icons.water_drop,
-                          color: AppColors.lightGreen,
-                          size: 20,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Watering Service",
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.darkGreen,
-                                letterSpacing: -0.2,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              "Essential care for your plants",
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontFamily: 'Outfit-Medium',
-                                color: AppColors.gray.withOpacity(0.8),
-                                letterSpacing: -0.1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  Container(
+                    padding: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: AppColors.lightGreen.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.water_drop,
+                      color: AppColors.lightGreen,
+                      size: 18,
+                    ),
                   ),
-                  SizedBox(height: 16),
-                  Text(
-                    "Select No. of Plants:",
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColors.darkGreen,
-                      fontFamily: 'Outfit-SemiBold',
-                      letterSpacing: -0.1,
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Watering Service",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-Bold',
+                            color: AppColors.darkGreen,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        Text(
+                          "Select No. of Plants:",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.gray.withOpacity(0.8),
+                            fontFamily: 'Outfit-Medium',
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-            SizedBox(height: screenHeight * 0.015),
-            // Modern Selection Options
+            SizedBox(height: screenHeight * 0.012),
+            // Compact Selection Options
             Column(
               children:
                   _pricing.entries.map((entry) {
@@ -438,13 +422,13 @@ class _PottedPlantsState extends State<PottedPlants> {
                         _selectedOption['service']['_id'] == entry.key;
 
                     return Container(
-                      margin: EdgeInsets.only(bottom: 8),
+                      margin: EdgeInsets.only(bottom: 6),
                       decoration: BoxDecoration(
                         color:
                             isSelected
                                 ? AppColors.lightGreen.withOpacity(0.08)
                                 : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(10),
                         border: Border.all(
                           color:
                               isSelected
@@ -456,24 +440,24 @@ class _PottedPlantsState extends State<PottedPlants> {
                           if (isSelected)
                             BoxShadow(
                               color: AppColors.lightGreen.withOpacity(0.1),
-                              blurRadius: 6,
-                              offset: Offset(0, 2),
+                              blurRadius: 4,
+                              offset: Offset(0, 1),
                             ),
                         ],
                       ),
                       child: Material(
                         color: Colors.transparent,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           onTap: () => _updateWateringCost(entry.key),
                           child: Padding(
-                            padding: EdgeInsets.all(16),
+                            padding: EdgeInsets.all(12),
                             child: Row(
                               children: [
-                                // Custom Radio Button
+                                // Compact Radio Button
                                 Container(
-                                  width: 20,
-                                  height: 20,
+                                  width: 18,
+                                  height: 18,
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     border: Border.all(
@@ -494,8 +478,8 @@ class _PottedPlantsState extends State<PottedPlants> {
                                       isSelected
                                           ? Center(
                                             child: Container(
-                                              width: 8,
-                                              height: 8,
+                                              width: 6,
+                                              height: 6,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
                                                 color: AppColors.lightGreen,
@@ -504,7 +488,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                                           )
                                           : null,
                                 ),
-                                SizedBox(width: 12),
+                                SizedBox(width: 10),
                                 // Service Name
                                 Expanded(
                                   child: Text(
@@ -513,7 +497,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                                     ),
                                     style: TextStyle(
                                       fontFamily: 'Outfit-Medium',
-                                      fontSize: 15,
+                                      fontSize: 14,
                                       color:
                                           isSelected
                                               ? AppColors.darkGreen
@@ -522,11 +506,11 @@ class _PottedPlantsState extends State<PottedPlants> {
                                     ),
                                   ),
                                 ),
-                                // Price
+                                // Compact Price
                                 Container(
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
                                     color:
@@ -536,13 +520,13 @@ class _PottedPlantsState extends State<PottedPlants> {
                                             )
                                             : AppColors.neutralBeige
                                                 .withOpacity(0.3),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
                                     '\$${(entry.value['rate'] as num?)?.toDouble() ?? 0.0}',
                                     style: TextStyle(
                                       fontFamily: 'Outfit-Bold',
-                                      fontSize: 14,
+                                      fontSize: 13,
                                       color:
                                           isSelected
                                               ? AppColors.darkGreen
@@ -559,7 +543,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                     );
                   }).toList(),
             ),
-            SizedBox(height: screenHeight * 0.025),
+            SizedBox(height: screenHeight * 0.015),
 
             // Selected Services Section
             SelectedServicesSection(
@@ -567,13 +551,13 @@ class _PottedPlantsState extends State<PottedPlants> {
               categories: _getCategoryData(),
             ),
 
-            // Add Additional Services Button
+            // Compact Additional Services Button
             Padding(
-              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color:
                         _selectedOption == null
@@ -585,7 +569,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     onTap:
                         _selectedOption == null
                             ? null
@@ -603,20 +587,20 @@ class _PottedPlantsState extends State<PottedPlants> {
                             },
                     child: Padding(
                       padding: EdgeInsets.symmetric(
-                        vertical: 16,
-                        horizontal: 20,
+                        vertical: 12,
+                        horizontal: 16,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            padding: EdgeInsets.all(8),
+                            padding: EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               color:
                                   _selectedOption == null
                                       ? AppColors.gray.withOpacity(0.1)
                                       : AppColors.lightGreen.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Icon(
                               Icons.add,
@@ -624,10 +608,10 @@ class _PottedPlantsState extends State<PottedPlants> {
                                   _selectedOption == null
                                       ? AppColors.gray.withOpacity(0.5)
                                       : AppColors.lightGreen,
-                              size: 18,
+                              size: 16,
                             ),
                           ),
-                          SizedBox(width: 12),
+                          SizedBox(width: 10),
                           Text(
                             "Add Additional Services",
                             style: TextStyle(
@@ -636,7 +620,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                                       ? AppColors.gray.withOpacity(0.5)
                                       : AppColors.darkGreen,
                               fontFamily: 'Outfit-SemiBold',
-                              fontSize: 16,
+                              fontSize: 14,
                               letterSpacing: -0.1,
                             ),
                           ),
@@ -648,12 +632,12 @@ class _PottedPlantsState extends State<PottedPlants> {
               ),
             ),
 
-            SizedBox(height: screenHeight * 0.025),
+            SizedBox(height: screenHeight * 0.015),
 
-            // Modern Cost Summary at Bottom
+            // Compact Cost Summary
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
@@ -663,7 +647,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: AppColors.lightGreen.withOpacity(0.3),
                   width: 1,
@@ -671,7 +655,7 @@ class _PottedPlantsState extends State<PottedPlants> {
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.lightGreen.withOpacity(0.1),
-                    blurRadius: 8,
+                    blurRadius: 6,
                     offset: Offset(0, 2),
                   ),
                 ],
@@ -679,18 +663,18 @@ class _PottedPlantsState extends State<PottedPlants> {
               child: Row(
                 children: [
                   Container(
-                    padding: EdgeInsets.all(10),
+                    padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: AppColors.lightGreen.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
                       Icons.account_balance_wallet_outlined,
                       color: AppColors.lightGreen,
-                      size: 20,
+                      size: 18,
                     ),
                   ),
-                  SizedBox(width: 16),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -699,17 +683,16 @@ class _PottedPlantsState extends State<PottedPlants> {
                           "Total Cost",
                           style: TextStyle(
                             fontFamily: 'Outfit-Medium',
-                            fontSize: 14,
+                            fontSize: 13,
                             color: AppColors.gray,
                             letterSpacing: -0.1,
                           ),
                         ),
-                        SizedBox(height: 2),
                         Text(
                           '\$${_totalCost.toStringAsFixed(2)}',
                           style: TextStyle(
                             fontFamily: 'Outfit-Bold',
-                            fontSize: 24,
+                            fontSize: 20,
                             color: AppColors.darkGreen,
                             letterSpacing: -0.3,
                           ),
@@ -721,12 +704,12 @@ class _PottedPlantsState extends State<PottedPlants> {
               ),
             ),
 
-            SizedBox(height: screenHeight * 0.025),
+            SizedBox(height: screenHeight * 0.02),
             ButtonAble(
               text: 'CONTINUE',
               onPressed: _selectedOption == null ? null : _saveAndNavigate,
             ),
-            SizedBox(height: screenHeight * 0.02),
+            SizedBox(height: screenHeight * 0.015),
           ],
         ),
       ),

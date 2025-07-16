@@ -37,36 +37,36 @@ void showServiceSelectionDialog({
 
           return Dialog(
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(16),
             ),
-            elevation: 8,
+            elevation: 6,
             backgroundColor: Colors.transparent,
             child: Container(
               width: screenWidth * 0.9,
               constraints: BoxConstraints(maxHeight: screenHeight * 0.85),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
-                    blurRadius: 20,
-                    offset: const Offset(0, 8),
+                    blurRadius: 15,
+                    offset: const Offset(0, 6),
                   ),
                 ],
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Header Section
+                  // Compact Header Section
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(screenWidth * 0.06),
+                    padding: EdgeInsets.all(screenWidth * 0.045),
                     decoration: BoxDecoration(
                       color: AppColors.mediumGreen.withOpacity(0.05),
                       borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(20),
-                        topRight: Radius.circular(20),
+                        topLeft: Radius.circular(16),
+                        topRight: Radius.circular(16),
                       ),
                     ),
                     child: Column(
@@ -75,8 +75,8 @@ void showServiceSelectionDialog({
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              width: 50,
-                              height: 50,
+                              width: 40,
+                              height: 40,
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
                                   colors: [
@@ -92,7 +92,7 @@ void showServiceSelectionDialog({
                                     color: AppColors.mediumGreen.withOpacity(
                                       0.3,
                                     ),
-                                    blurRadius: 8,
+                                    blurRadius: 6,
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
@@ -100,16 +100,16 @@ void showServiceSelectionDialog({
                               child: Icon(
                                 Icons.eco_rounded,
                                 color: Colors.white,
-                                size: 24,
+                                size: 20,
                               ),
                             ),
                             Material(
                               color: Colors.transparent,
                               child: InkWell(
                                 onTap: () => Navigator.of(context).pop(),
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(16),
                                 child: Container(
-                                  padding: const EdgeInsets.all(8),
+                                  padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
                                     color: AppColors.gray.withOpacity(0.1),
                                     shape: BoxShape.circle,
@@ -117,31 +117,31 @@ void showServiceSelectionDialog({
                                   child: Icon(
                                     Icons.close_rounded,
                                     color: AppColors.gray,
-                                    size: 20,
+                                    size: 18,
                                   ),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 12),
                         Text(
                           title,
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: 18,
                             fontFamily: 'Outfit-Bold',
                             color: AppColors.darkGreen,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         Text(
                           description,
                           style: TextStyle(
-                            fontSize: 14,
+                            fontSize: 13,
                             fontFamily: 'Outfit',
                             color: AppColors.gray,
-                            height: 1.4,
+                            height: 1.3,
                           ),
                           textAlign: TextAlign.center,
                         ),
@@ -149,46 +149,46 @@ void showServiceSelectionDialog({
                     ),
                   ),
 
-                  // Content Section
+                  // Compact Content Section
                   Flexible(
                     child: SingleChildScrollView(
-                      padding: EdgeInsets.all(screenWidth * 0.06),
+                      padding: EdgeInsets.all(screenWidth * 0.045),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Services Selection Header
+                          // Compact Services Selection Header
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(5),
                                 decoration: BoxDecoration(
                                   color: AppColors.mediumGreen.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: Icon(
                                   Icons.checklist_rounded,
                                   color: AppColors.mediumGreen,
-                                  size: 16,
+                                  size: 14,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Text(
                                 'Available Services',
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontFamily: 'Outfit-SemiBold',
                                   color: AppColors.darkGreen,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
 
-                          // Services List
+                          // Compact Services List
                           Container(
                             decoration: BoxDecoration(
                               color: AppColors.cream.withOpacity(0.3),
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: AppColors.lightGreen.withOpacity(0.3),
                                 width: 1,
@@ -219,17 +219,17 @@ void showServiceSelectionDialog({
                                         borderRadius: BorderRadius.vertical(
                                           top:
                                               idx == 0
-                                                  ? const Radius.circular(12)
+                                                  ? const Radius.circular(10)
                                                   : Radius.zero,
                                           bottom:
                                               idx == allServices.length - 1
-                                                  ? const Radius.circular(12)
+                                                  ? const Radius.circular(10)
                                                   : Radius.zero,
                                         ),
                                         child: Container(
                                           padding: EdgeInsets.symmetric(
-                                            horizontal: screenWidth * 0.04,
-                                            vertical: screenHeight * 0.015,
+                                            horizontal: screenWidth * 0.035,
+                                            vertical: screenHeight * 0.012,
                                           ),
                                           decoration: BoxDecoration(
                                             color:
@@ -241,26 +241,26 @@ void showServiceSelectionDialog({
                                               top:
                                                   idx == 0
                                                       ? const Radius.circular(
-                                                        12,
+                                                        10,
                                                       )
                                                       : Radius.zero,
                                               bottom:
                                                   idx == allServices.length - 1
                                                       ? const Radius.circular(
-                                                        12,
+                                                        10,
                                                       )
                                                       : Radius.zero,
                                             ),
                                           ),
                                           child: Row(
                                             children: [
-                                              // Custom Checkbox
+                                              // Compact Custom Checkbox
                                               AnimatedContainer(
                                                 duration: const Duration(
                                                   milliseconds: 200,
                                                 ),
-                                                width: 20,
-                                                height: 20,
+                                                width: 18,
+                                                height: 18,
                                                 decoration: BoxDecoration(
                                                   color:
                                                       isSelected
@@ -284,14 +284,14 @@ void showServiceSelectionDialog({
                                                     isSelected
                                                         ? Icon(
                                                           Icons.check,
-                                                          size: 12,
+                                                          size: 10,
                                                           color: Colors.white,
                                                         )
                                                         : null,
                                               ),
-                                              const SizedBox(width: 16),
+                                              const SizedBox(width: 12),
 
-                                              // Service Details
+                                              // Compact Service Details
                                               Expanded(
                                                 child: Column(
                                                   crossAxisAlignment:
@@ -304,7 +304,7 @@ void showServiceSelectionDialog({
                                                       style: TextStyle(
                                                         fontFamily:
                                                             'Outfit-Medium',
-                                                        fontSize: 15,
+                                                        fontSize: 14,
                                                         color:
                                                             isSelected
                                                                 ? AppColors
@@ -317,7 +317,7 @@ void showServiceSelectionDialog({
                                                       '\$${(service['rate'] ?? 0.0).toStringAsFixed(2)} per $inputUnit',
                                                       style: TextStyle(
                                                         fontFamily: 'Outfit',
-                                                        fontSize: 12,
+                                                        fontSize: 11,
                                                         color: AppColors.gray,
                                                       ),
                                                     ),
@@ -333,45 +333,44 @@ void showServiceSelectionDialog({
                             ),
                           ),
 
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 16),
 
-                          // Input Section
+                          // Compact Number Input
                           Row(
                             children: [
                               Container(
-                                padding: const EdgeInsets.all(6),
+                                padding: const EdgeInsets.all(5),
                                 decoration: BoxDecoration(
                                   color: AppColors.mediumGreen.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
+                                  borderRadius: BorderRadius.circular(5),
                                 ),
                                 child: Icon(
-                                  Icons.format_list_numbered_rounded,
+                                  Icons.numbers,
                                   color: AppColors.mediumGreen,
-                                  size: 16,
+                                  size: 14,
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                               Text(
                                 inputLabel,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14,
                                   fontFamily: 'Outfit-SemiBold',
                                   color: AppColors.darkGreen,
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 10),
 
-                          // Input Field
                           Container(
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(10),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withOpacity(0.04),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
+                                  blurRadius: 3,
+                                  offset: const Offset(0, 1),
                                 ),
                               ],
                             ),
@@ -380,7 +379,7 @@ void showServiceSelectionDialog({
                               keyboardType: TextInputType.number,
                               style: const TextStyle(
                                 fontFamily: 'Outfit-Medium',
-                                fontSize: 16,
+                                fontSize: 14,
                                 color: Colors.black87,
                               ),
                               decoration: InputDecoration(
@@ -388,37 +387,37 @@ void showServiceSelectionDialog({
                                 labelStyle: TextStyle(
                                   fontFamily: 'Outfit',
                                   color: AppColors.gray,
-                                  fontSize: 14,
+                                  fontSize: 12,
                                 ),
                                 hintText: 'Enter quantity',
                                 hintStyle: TextStyle(
                                   fontFamily: 'Outfit',
                                   color: AppColors.gray.withOpacity(0.6),
-                                  fontSize: 14,
+                                  fontSize: 12,
                                 ),
                                 filled: true,
                                 fillColor: AppColors.cream.withOpacity(0.3),
                                 border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide.none,
                                 ),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide(
                                     color: AppColors.gray.withOpacity(0.2),
                                     width: 1,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(10),
                                   borderSide: BorderSide(
                                     color: AppColors.mediumGreen,
                                     width: 2,
                                   ),
                                 ),
                                 contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 16,
+                                  horizontal: 14,
+                                  vertical: 12,
                                 ),
                               ),
                               onChanged: (value) {
@@ -429,26 +428,26 @@ void showServiceSelectionDialog({
                             ),
                           ),
 
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 16),
 
-                          // Simple Total Display
+                          // Compact Total Display
                           if (tempSelectedServices.isNotEmpty && tempCount > 0)
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.symmetric(
-                                vertical: 14,
-                                horizontal: 20,
+                                vertical: 12,
+                                horizontal: 16,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.mediumGreen,
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
                                     color: AppColors.mediumGreen.withOpacity(
                                       0.25,
                                     ),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 3),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
@@ -461,7 +460,7 @@ void showServiceSelectionDialog({
                                     style: TextStyle(
                                       color: Colors.white.withOpacity(0.9),
                                       fontFamily: 'Outfit-Medium',
-                                      fontSize: 16,
+                                      fontSize: 14,
                                     ),
                                   ),
                                   Text(
@@ -469,7 +468,7 @@ void showServiceSelectionDialog({
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontFamily: 'Outfit-Bold',
-                                      fontSize: 18,
+                                      fontSize: 16,
                                     ),
                                   ),
                                 ],
@@ -480,33 +479,33 @@ void showServiceSelectionDialog({
                     ),
                   ),
 
-                  // Bottom Action Section
+                  // Compact Bottom Action Section
                   Container(
                     padding: EdgeInsets.fromLTRB(
-                      screenWidth * 0.06,
-                      screenWidth * 0.04,
-                      screenWidth * 0.06,
-                      screenWidth * 0.06,
+                      screenWidth * 0.045,
+                      screenWidth * 0.03,
+                      screenWidth * 0.045,
+                      screenWidth * 0.045,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.cream.withOpacity(0.2),
                       borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(20),
-                        bottomRight: Radius.circular(20),
+                        bottomLeft: Radius.circular(16),
+                        bottomRight: Radius.circular(16),
                       ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Cancel Button
+                        // Compact Cancel Button
                         SizedBox(
                           width: screenWidth * 0.25,
                           child: TextButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                             ),
                             child: Text(
@@ -514,15 +513,15 @@ void showServiceSelectionDialog({
                               style: TextStyle(
                                 color: AppColors.gray,
                                 fontFamily: 'Outfit-Medium',
-                                fontSize: 14,
+                                fontSize: 13,
                               ),
                             ),
                           ),
                         ),
 
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
 
-                        // Confirm Button
+                        // Compact Confirm Button
                         SizedBox(
                           width: screenWidth * 0.35,
                           child: ElevatedButton(
@@ -558,16 +557,16 @@ void showServiceSelectionDialog({
                               shadowColor: AppColors.mediumGreen.withOpacity(
                                 0.2,
                               ),
-                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 10),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(6),
                               ),
                             ),
                             child: Text(
                               'Confirm',
                               style: TextStyle(
                                 fontFamily: 'Outfit-SemiBold',
-                                fontSize: 14,
+                                fontSize: 13,
                                 color:
                                     tempCount == 0 ||
                                             tempSelectedServices.isEmpty

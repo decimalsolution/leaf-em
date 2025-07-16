@@ -252,7 +252,10 @@ class AppointmentActionsWidget extends StatelessWidget {
                     ],
                   ),
                   child: ElevatedButton(
-                    onPressed: () => _showRejectDialog(context),
+                    onPressed:
+                        isRejectLoading
+                            ? null
+                            : () => _showRejectDialog(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
                       foregroundColor: Colors.red[600],
@@ -263,25 +266,37 @@ class AppointmentActionsWidget extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.close_rounded,
-                          size: 20,
-                          color: Colors.red[600],
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Reject',
-                          style: TextStyle(
-                            fontFamily: 'Outfit-SemiBold',
-                            fontSize: 16,
-                            color: Colors.red[600],
-                          ),
-                        ),
-                      ],
-                    ),
+                    child:
+                        isRejectLoading
+                            ? SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.red[600]!,
+                                ),
+                              ),
+                            )
+                            : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.close_rounded,
+                                  size: 20,
+                                  color: Colors.red[600],
+                                ),
+                                const SizedBox(width: 8),
+                                Text(
+                                  'Reject',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontSize: 16,
+                                    color: Colors.red[600],
+                                  ),
+                                ),
+                              ],
+                            ),
                   ),
                 ),
               ),

@@ -104,7 +104,7 @@ class _RequestServicesState extends State<RequestServices> {
         resizeToAvoidBottomInset: false,
         body: SafeArea(
           child: Padding(
-            padding: EdgeInsets.all(screenWidth * 0.03),
+            padding: EdgeInsets.symmetric(vertical: screenWidth * 0.03),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [

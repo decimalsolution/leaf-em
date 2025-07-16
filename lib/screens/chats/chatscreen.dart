@@ -228,6 +228,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             'messageId': messageToEdit.id,
             'updatedContent': text,
             'createdAt': messageToEdit.createdAt.toIso8601String(),
+            'senderFirstName': userState.user.firstName,
+            'senderLastName': userState.user.lastName,
+            'receiverFirstName': widget.receiverFirstName,
+            'receiverLastName': widget.receiverLastName,
           });
         }
       }

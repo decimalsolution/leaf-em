@@ -227,17 +227,30 @@ class RejectConfirmationDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.repeat_rounded, size: 20),
-                SizedBox(width: 10),
-                Text(
-                  'Reject All Recurring Appointments',
-                  style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 15),
-                ),
-              ],
-            ),
+            child:
+                isRejectLoading
+                    ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.repeat_rounded, size: 20),
+                        SizedBox(width: 10),
+                        Text(
+                          'Reject All Recurring Appointments',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ),
         // Reject just this appointment (Secondary destructive action)
@@ -253,21 +266,37 @@ class RejectConfirmationDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.event_rounded, size: 18, color: AppColors.coral),
-                SizedBox(width: 8),
-                Text(
-                  'Reject Just This Appointment',
-                  style: TextStyle(
-                    fontFamily: 'Outfit-SemiBold',
-                    fontSize: 15,
-                    color: AppColors.coral,
-                  ),
-                ),
-              ],
-            ),
+            child:
+                isRejectLoading
+                    ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.coral,
+                        ),
+                      ),
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.event_rounded,
+                          size: 18,
+                          color: AppColors.coral,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Reject Just This Appointment',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-SemiBold',
+                            fontSize: 15,
+                            color: AppColors.coral,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ),
         // Cancel button (Tertiary action)

@@ -8,6 +8,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/select-plants.dart';
 import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/widgets/selected_services_components.dart';
 
 class PottedPlants extends StatefulWidget {
   final List<String> selectedItems;
@@ -69,10 +70,8 @@ class _PottedPlantsState extends State<PottedPlants> {
     _outdoorAdditionalServicesCost =
         ServiceSelectionState().outdoorPottedAdditionalServicesCost;
 
-    _wateringCost =
-        _selectedOption != null && _pricing[_selectedOption] != null
-            ? (_pricing[_selectedOption]!['rate'] as num?)?.toDouble() ?? 0.0
-            : 0.0;
+    // Restore watering cost directly from ServiceSelectionState
+    _wateringCost = ServiceSelectionState().pottedWateringCost;
     _additionalServicesCost =
         _indoorAdditionalServicesCost + _outdoorAdditionalServicesCost;
     _updateTotalCost();
@@ -216,24 +215,115 @@ class _PottedPlantsState extends State<PottedPlants> {
     }
   }
 
-  // Helper method to get all selected additional services for display
-  List<dynamic> _getAllSelectedAdditionalServices() {
-    return [
-      ..._selectedIndoorAdditionalServices,
-      ..._selectedOutdoorAdditionalServices,
-    ];
-  }
-
   // Helper method to get combined plant count for display
   int _getTotalPlantCount() {
     return _numberOfPlantsForIndoorServices + _numberOfPlantsForOutdoorServices;
+  }
+
+  // Helper method to prepare indoor services with calculated total prices
+  List<dynamic> _getIndoorServicesWithPrices() {
+    return _selectedIndoorAdditionalServices.map((service) {
+      final price = service['rate'] ?? 0.0;
+      final totalPrice = price * _numberOfPlantsForIndoorServices;
+      return {...service, 'totalPrice': totalPrice};
+    }).toList();
+  }
+
+  // Helper method to prepare outdoor services with calculated total prices
+  List<dynamic> _getOutdoorServicesWithPrices() {
+    return _selectedOutdoorAdditionalServices.map((service) {
+      final price = service['rate'] ?? 0.0;
+      final totalPrice = price * _numberOfPlantsForOutdoorServices;
+      return {...service, 'totalPrice': totalPrice};
+    }).toList();
+  }
+
+  // Helper method to create category data for selected services
+  List<ServiceCategoryData> _getCategoryData() {
+    return [
+      if (_selectedIndoorAdditionalServices.isNotEmpty)
+        ServiceCategoryData(
+          name: "Indoor Potted",
+          icon: Icons.home,
+          primaryColor: AppColors.mediumGreen,
+          secondaryColor: AppColors.primaryButton,
+          countText: "$_numberOfPlantsForIndoorServices plants",
+          services: _getIndoorServicesWithPrices(),
+          onDeleteService: _deleteIndoorService,
+        ),
+      if (_selectedOutdoorAdditionalServices.isNotEmpty)
+        ServiceCategoryData(
+          name: "Outdoor Potted",
+          icon: Icons.wb_sunny,
+          primaryColor: AppColors.mediumGreen,
+          secondaryColor: AppColors.primaryButton,
+          countText: "$_numberOfPlantsForOutdoorServices plants",
+          services: _getOutdoorServicesWithPrices(),
+          onDeleteService: _deleteOutdoorService,
+        ),
+    ];
+  }
+
+  // Delete individual indoor service
+  void _deleteIndoorService(dynamic serviceToDelete) {
+    setState(() {
+      _selectedIndoorAdditionalServices.removeWhere(
+        (service) =>
+            service['service']['_id'] == serviceToDelete['service']['_id'],
+      );
+
+      // Recalculate indoor cost
+      _indoorAdditionalServicesCost = _selectedIndoorAdditionalServices.fold(
+        0.0,
+        (sum, service) {
+          return sum +
+              ((service['rate'] ?? 0.0) * _numberOfPlantsForIndoorServices);
+        },
+      );
+
+      _updateTotalCost();
+
+      // Update ServiceSelectionState
+      ServiceSelectionState().indoorPottedAdditionalServices =
+          _selectedIndoorAdditionalServices;
+      ServiceSelectionState().indoorPottedAdditionalServicesCost =
+          _indoorAdditionalServicesCost;
+      ServiceSelectionState().updateCombinedPottedServices();
+    });
+  }
+
+  // Delete individual outdoor service
+  void _deleteOutdoorService(dynamic serviceToDelete) {
+    setState(() {
+      _selectedOutdoorAdditionalServices.removeWhere(
+        (service) =>
+            service['service']['_id'] == serviceToDelete['service']['_id'],
+      );
+
+      // Recalculate outdoor cost
+      _outdoorAdditionalServicesCost = _selectedOutdoorAdditionalServices.fold(
+        0.0,
+        (sum, service) {
+          return sum +
+              ((service['rate'] ?? 0.0) * _numberOfPlantsForOutdoorServices);
+        },
+      );
+
+      _updateTotalCost();
+
+      // Update ServiceSelectionState
+      ServiceSelectionState().outdoorPottedAdditionalServices =
+          _selectedOutdoorAdditionalServices;
+      ServiceSelectionState().outdoorPottedAdditionalServicesCost =
+          _outdoorAdditionalServicesCost;
+      ServiceSelectionState().updateCombinedPottedServices();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final allSelectedServices = _getAllSelectedAdditionalServices();
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
@@ -242,255 +332,377 @@ class _PottedPlantsState extends State<PottedPlants> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: screenHeight * 0.02),
-            Text(
-              "Watering Service",
-              style: TextStyle(
-                fontSize: 24,
-                fontFamily: 'Outfit-Bold',
-                color: AppColors.darkGreen,
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            Text(
-              "Select No. of Plants:",
-              style: TextStyle(
-                fontSize: 16,
-                color: AppColors.gray,
-                fontFamily: 'Outfit',
-              ),
-            ),
-            SizedBox(height: screenHeight * 0.01),
-            ..._pricing.entries.map((entry) {
-              return Theme(
-                data: ThemeData.light().copyWith(
-                  listTileTheme: ListTileThemeData(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    horizontalTitleGap: 0,
-                  ),
+            // Modern Watering Service Header
+            Container(
+              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.lightGreen.withOpacity(0.08),
+                    AppColors.mediumGreen.withOpacity(0.04),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                child: RadioListTile<String>(
-                  dense: true,
-                  title: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.lightGreen.withOpacity(0.2),
+                  width: 0.5,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
-                      Text(
-                        StringUtils.capitalizeWords(
-                          entry.value['service']['name'],
+                      Container(
+                        padding: EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Light',
-                          fontSize: 14,
+                        child: Icon(
+                          Icons.water_drop,
+                          color: AppColors.lightGreen,
+                          size: 20,
                         ),
                       ),
-                      Text(
-                        '\$${(entry.value['rate'] as num?)?.toDouble() ?? 0.0}',
-                        style: const TextStyle(
-                          fontFamily: 'Outfit-Light',
-                          fontSize: 16,
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Watering Service",
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontFamily: 'Outfit-Bold',
+                                color: AppColors.darkGreen,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              "Essential care for your plants",
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontFamily: 'Outfit-Medium',
+                                color: AppColors.gray.withOpacity(0.8),
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                  value: entry.key,
-                  groupValue:
-                      _selectedOption != null
-                          ? _selectedOption['service']['_id']
-                          : null,
-                  onChanged: (value) => _updateWateringCost(value),
-                  activeColor: AppColors.primaryButton,
-                ),
-              );
-            }),
-            SizedBox(height: screenHeight * 0.02),
-            Container(
-              padding: EdgeInsets.symmetric(
-                vertical: screenHeight * 0.015,
-                horizontal: screenWidth * 0.03,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.neutralBeige,
-                border: Border.all(
-                  color: AppColors.darkGreen,
-                  width: screenWidth * 0.003,
-                ),
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                  SizedBox(height: 16),
                   Text(
-                    "Cost:",
+                    "Select No. of Plants:",
                     style: TextStyle(
-                      fontFamily: 'Outfit-Light',
-                      fontSize: 18,
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  Text(
-                    '\$${_totalCost.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.primaryButton,
-                      fontSize: 16,
+                      fontSize: 15,
+                      color: AppColors.darkGreen,
+                      fontFamily: 'Outfit-SemiBold',
+                      letterSpacing: -0.1,
                     ),
                   ),
                 ],
               ),
             ),
-            if (allSelectedServices.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: screenHeight * 0.02),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "Selected Additional Services:",
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Outfit-Bold',
-                        color: AppColors.darkGreen,
+            SizedBox(height: screenHeight * 0.015),
+            // Modern Selection Options
+            Column(
+              children:
+                  _pricing.entries.map((entry) {
+                    final isSelected =
+                        _selectedOption != null &&
+                        _selectedOption['service']['_id'] == entry.key;
+
+                    return Container(
+                      margin: EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        color:
+                            isSelected
+                                ? AppColors.lightGreen.withOpacity(0.08)
+                                : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color:
+                              isSelected
+                                  ? AppColors.lightGreen.withOpacity(0.4)
+                                  : AppColors.neutralBeige.withOpacity(0.6),
+                          width: isSelected ? 1.5 : 0.8,
+                        ),
+                        boxShadow: [
+                          if (isSelected)
+                            BoxShadow(
+                              color: AppColors.lightGreen.withOpacity(0.1),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                        ],
                       ),
-                    ),
-                    SizedBox(height: 8),
-                    // Indoor potted services
-                    if (_selectedIndoorAdditionalServices.isNotEmpty) ...[
-                      Text(
-                        "Indoor Potted ($_numberOfPlantsForIndoorServices plants):",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => _updateWateringCost(entry.key),
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                // Custom Radio Button
+                                Container(
+                                  width: 20,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color:
+                                          isSelected
+                                              ? AppColors.lightGreen
+                                              : AppColors.gray.withOpacity(0.4),
+                                      width: 2,
+                                    ),
+                                    color:
+                                        isSelected
+                                            ? AppColors.lightGreen.withOpacity(
+                                              0.1,
+                                            )
+                                            : Colors.transparent,
+                                  ),
+                                  child:
+                                      isSelected
+                                          ? Center(
+                                            child: Container(
+                                              width: 8,
+                                              height: 8,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: AppColors.lightGreen,
+                                              ),
+                                            ),
+                                          )
+                                          : null,
+                                ),
+                                SizedBox(width: 12),
+                                // Service Name
+                                Expanded(
+                                  child: Text(
+                                    StringUtils.capitalizeWords(
+                                      entry.value['service']['name'],
+                                    ),
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Medium',
+                                      fontSize: 15,
+                                      color:
+                                          isSelected
+                                              ? AppColors.darkGreen
+                                              : AppColors.gray,
+                                      letterSpacing: -0.1,
+                                    ),
+                                  ),
+                                ),
+                                // Price
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color:
+                                        isSelected
+                                            ? AppColors.lightGreen.withOpacity(
+                                              0.15,
+                                            )
+                                            : AppColors.neutralBeige
+                                                .withOpacity(0.3),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    '\$${(entry.value['rate'] as num?)?.toDouble() ?? 0.0}',
+                                    style: TextStyle(
+                                      fontFamily: 'Outfit-Bold',
+                                      fontSize: 14,
+                                      color:
+                                          isSelected
+                                              ? AppColors.darkGreen
+                                              : AppColors.gray,
+                                      letterSpacing: -0.1,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                      ..._selectedIndoorAdditionalServices.map<Widget>((
-                        service,
-                      ) {
-                        final name = service['service']['name'];
-                        final price = service['rate'] ?? 0.0;
-                        final totalPrice =
-                            price * _numberOfPlantsForIndoorServices;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 2.0,
-                            horizontal: 16.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                StringUtils.capitalizeWords(name),
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontFamily: 'Outfit',
-                                  color: AppColors.gray,
-                                ),
-                              ),
-                              Text(
-                                '\$${totalPrice.toStringAsFixed(2)}',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: AppColors.primaryButton,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ],
-                    // Outdoor potted services
-                    if (_selectedOutdoorAdditionalServices.isNotEmpty) ...[
-                      SizedBox(height: 8),
-                      Text(
-                        "Outdoor Potted ($_numberOfPlantsForOutdoorServices plants):",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontFamily: 'Outfit-Medium',
-                          color: AppColors.mediumGreen,
-                        ),
-                      ),
-                      ..._selectedOutdoorAdditionalServices.map<Widget>((
-                        service,
-                      ) {
-                        final name = service['service']['name'];
-                        final price = service['rate'] ?? 0.0;
-                        final totalPrice =
-                            price * _numberOfPlantsForOutdoorServices;
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 2.0,
-                            horizontal: 16.0,
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                StringUtils.capitalizeWords(name),
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontFamily: 'Outfit',
-                                  color: AppColors.gray,
-                                ),
-                              ),
-                              Text(
-                                '\$${totalPrice.toStringAsFixed(2)}',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontFamily: 'Outfit-Bold',
-                                  color: AppColors.primaryButton,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ],
-                  ],
-                ),
-              ),
-            SizedBox(height: screenHeight * 0.03),
-            Center(
-              child: TextButton.icon(
-                onPressed: () {
-                  if (_selectedOption == null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Please select an option first')),
                     );
-                    return;
-                  }
-                  showAdditionalServicesDialog(
-                    context,
-                    type: 'potted',
-                    disableFirstOption: indoorPottedServices.isEmpty,
-                    disableSecondOption: outdoorPottedServices.isEmpty,
-                    onIndoorPressed: _showIndoorPottedDialog,
-                    onOutdoorPressed: _showOutdoorPottedDialog,
-                  );
-                },
-                icon: Icon(
-                  Icons.add,
-                  color:
-                      _selectedOption == null
-                          ? AppColors.gray.withOpacity(0.5)
-                          : AppColors.darkGreen,
-                  size: screenWidth * 0.05,
-                ),
-                label: Text(
-                  "ADD ADDITIONAL SERVICES",
-                  style: TextStyle(
+                  }).toList(),
+            ),
+            SizedBox(height: screenHeight * 0.025),
+
+            // Selected Services Section
+            SelectedServicesSection(
+              screenHeight: screenHeight,
+              categories: _getCategoryData(),
+            ),
+
+            // Add Additional Services Button
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: screenHeight * 0.015),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
                     color:
                         _selectedOption == null
-                            ? AppColors.gray.withOpacity(0.5)
-                            : AppColors.darkGreen,
-                    fontFamily: 'Outfit-Bold',
-                    fontSize: 16,
+                            ? AppColors.gray.withOpacity(0.3)
+                            : AppColors.lightGreen.withOpacity(0.6),
+                    width: 1.5,
+                  ),
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap:
+                        _selectedOption == null
+                            ? null
+                            : () {
+                              showAdditionalServicesDialog(
+                                context,
+                                type: 'potted',
+                                disableFirstOption:
+                                    indoorPottedServices.isEmpty,
+                                disableSecondOption:
+                                    outdoorPottedServices.isEmpty,
+                                onIndoorPressed: _showIndoorPottedDialog,
+                                onOutdoorPressed: _showOutdoorPottedDialog,
+                              );
+                            },
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 20,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color:
+                                  _selectedOption == null
+                                      ? AppColors.gray.withOpacity(0.1)
+                                      : AppColors.lightGreen.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(
+                              Icons.add,
+                              color:
+                                  _selectedOption == null
+                                      ? AppColors.gray.withOpacity(0.5)
+                                      : AppColors.lightGreen,
+                              size: 18,
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          Text(
+                            "Add Additional Services",
+                            style: TextStyle(
+                              color:
+                                  _selectedOption == null
+                                      ? AppColors.gray.withOpacity(0.5)
+                                      : AppColors.darkGreen,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontSize: 16,
+                              letterSpacing: -0.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-            SizedBox(height: screenHeight * 0.03),
+
+            SizedBox(height: screenHeight * 0.025),
+
+            // Modern Cost Summary at Bottom
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.lightGreen.withOpacity(0.1),
+                    AppColors.mediumGreen.withOpacity(0.05),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.lightGreen.withOpacity(0.3),
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.lightGreen.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.lightGreen.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.account_balance_wallet_outlined,
+                      color: AppColors.lightGreen,
+                      size: 20,
+                    ),
+                  ),
+                  SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Total Cost",
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 14,
+                            color: AppColors.gray,
+                            letterSpacing: -0.1,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          '\$${_totalCost.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 24,
+                            color: AppColors.darkGreen,
+                            letterSpacing: -0.3,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            SizedBox(height: screenHeight * 0.025),
             ButtonAble(
               text: 'CONTINUE',
               onPressed: _selectedOption == null ? null : _saveAndNavigate,

@@ -180,7 +180,7 @@ class AcceptConfirmationDialog extends StatelessWidget {
 
           // Action buttons
           if (showRecurringOptions)
-            _buildRecurringButtons()
+            _buildRecurringButtons(isNegotiating, isNegotiation)
           else
             _buildStandardButtons(isNegotiating, isNegotiation),
         ],
@@ -233,7 +233,7 @@ class AcceptConfirmationDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildRecurringButtons() {
+  Widget _buildRecurringButtons(bool isNegotiating, bool isNegotiation) {
     return Column(
       children: [
         // Accept all recurring appointments (Primary action)
@@ -269,17 +269,32 @@ class AcceptConfirmationDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.repeat_rounded, size: 20),
-                SizedBox(width: 10),
-                Text(
-                  'Accept All Recurring',
-                  style: TextStyle(fontFamily: 'Outfit-Bold', fontSize: 15),
-                ),
-              ],
-            ),
+            child:
+                isAcceptLoading
+                    ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                      ),
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.repeat_rounded, size: 20),
+                        SizedBox(width: 10),
+                        Text(
+                          isNegotiating
+                              ? 'Send for All Recurring'
+                              : 'Accept All Recurring',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-Bold',
+                            fontSize: 15,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ),
         // Accept just this appointment (Secondary action)
@@ -295,25 +310,39 @@ class AcceptConfirmationDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.event_rounded,
-                  size: 18,
-                  color: AppColors.lightGreen,
-                ),
-                SizedBox(width: 8),
-                Text(
-                  'Accept Just This One',
-                  style: TextStyle(
-                    fontFamily: 'Outfit-SemiBold',
-                    fontSize: 15,
-                    color: AppColors.lightGreen,
-                  ),
-                ),
-              ],
-            ),
+            child:
+                isAcceptLoading
+                    ? SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.lightGreen,
+                        ),
+                      ),
+                    )
+                    : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.event_rounded,
+                          size: 18,
+                          color: AppColors.lightGreen,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          isNegotiating
+                              ? 'Send for Just This One'
+                              : 'Accept Just This One',
+                          style: TextStyle(
+                            fontFamily: 'Outfit-SemiBold',
+                            fontSize: 15,
+                            color: AppColors.lightGreen,
+                          ),
+                        ),
+                      ],
+                    ),
           ),
         ),
         // Cancel button (Tertiary action)

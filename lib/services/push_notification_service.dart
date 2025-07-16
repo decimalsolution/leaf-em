@@ -12,7 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/sitter-pages/sitter_appointment_overview_new.dart';
 import 'package:leaf_em/screens/dispute-details.dart';
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
@@ -211,7 +211,7 @@ class PushNotificationService {
               MaterialPageRoute(
                 builder:
                     (context) =>
-                        SitterAppointmentOverview(appointmentId: appointmentId),
+                        AppointmentOverview(appointmentId: appointmentId),
               ),
             );
           } catch (e) {

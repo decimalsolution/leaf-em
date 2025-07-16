@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 
 class SitterRescheduledAppointments extends StatelessWidget {
@@ -22,9 +22,8 @@ class SitterRescheduledAppointments extends StatelessWidget {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder:
-                  (context) => SitterAppointmentOverview(
-                    appointmentId: appointment['_id'],
-                  ),
+                  (context) =>
+                      AppointmentOverview(appointmentId: appointment['_id']),
             ),
           );
         },
@@ -39,9 +38,8 @@ class SitterRescheduledAppointments extends StatelessWidget {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder:
-                    (context) => SitterAppointmentOverview(
-                      appointmentId: appointment['_id'],
-                    ),
+                    (context) =>
+                        AppointmentOverview(appointmentId: appointment['_id']),
               ),
             );
           }

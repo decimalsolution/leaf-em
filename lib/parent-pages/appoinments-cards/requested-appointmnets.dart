@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/bookappointment.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 
@@ -73,9 +73,8 @@ class _RequestedAppointmentState extends State<RequestedAppointment> {
             context,
             MaterialPageRoute(
               builder:
-                  (context) => SitterAppointmentOverview(
-                    appointmentId: appointment['_id'],
-                  ),
+                  (context) =>
+                      AppointmentOverview(appointmentId: appointment['_id']),
             ),
           );
         },

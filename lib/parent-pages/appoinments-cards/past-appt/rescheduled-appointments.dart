@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 
@@ -72,7 +72,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
               context,
               MaterialPageRoute(
                 builder:
-                    (context) => SitterAppointmentOverview(
+                    (context) => AppointmentOverview(
                       appointmentId: appointment['_id'] ?? '',
                     ),
               ),
@@ -85,7 +85,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
             context,
             MaterialPageRoute(
               builder:
-                  (context) => SitterAppointmentOverview(
+                  (context) => AppointmentOverview(
                     appointmentId: appointment['_id'] ?? '',
                   ),
             ),

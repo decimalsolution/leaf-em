@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/flow-screens/check-out.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:geolocator/geolocator.dart';
@@ -484,9 +484,8 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder:
-                  (context) => SitterAppointmentOverview(
-                    appointmentId: appointment['_id'],
-                  ),
+                  (context) =>
+                      AppointmentOverview(appointmentId: appointment['_id']),
             ),
           );
         },

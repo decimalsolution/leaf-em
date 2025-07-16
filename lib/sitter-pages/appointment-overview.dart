@@ -16,17 +16,16 @@ import 'package:leaf_em/widgets/appointment/recurring_appointments_widget.dart';
 import 'package:leaf_em/widgets/error_state_widget.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 
-class SitterAppointmentOverview extends StatefulWidget {
+class AppointmentOverview extends StatefulWidget {
   final String appointmentId;
 
-  const SitterAppointmentOverview({super.key, required this.appointmentId});
+  const AppointmentOverview({super.key, required this.appointmentId});
 
   @override
-  State<SitterAppointmentOverview> createState() =>
-      _SitterAppointmentOverviewState();
+  State<AppointmentOverview> createState() => _AppointmentOverviewState();
 }
 
-class _SitterAppointmentOverviewState extends State<SitterAppointmentOverview> {
+class _AppointmentOverviewState extends State<AppointmentOverview> {
   // State variables
   bool _isAccepted = false;
   bool _saveChanges = false;

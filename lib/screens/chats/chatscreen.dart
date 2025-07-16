@@ -12,7 +12,7 @@ import 'package:leaf_em/models/chat_message.dart';
 import 'package:leaf_em/services/push_notification_service.dart';
 import 'package:leaf_em/services/socket_service.dart';
 import 'package:super_context_menu/super_context_menu.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:intl/intl.dart';
 import 'package:objectid/objectid.dart';
@@ -461,8 +461,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder:
-            (_) =>
-                SitterAppointmentOverview(appointmentId: widget.appointmentId!),
+            (_) => AppointmentOverview(appointmentId: widget.appointmentId!),
       ),
     );
   }

@@ -3,7 +3,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.dart';
-import 'package:leaf_em/sitter-pages/sitter-appointment-overview.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 
@@ -75,7 +75,7 @@ class PendingAppointments extends StatelessWidget {
                 Navigator.of(context).push(
                   MaterialPageRoute(
                     builder:
-                        (context) => SitterAppointmentOverview(
+                        (context) => AppointmentOverview(
                           appointmentId: appointment['_id'],
                         ),
                   ),
@@ -100,7 +100,7 @@ class PendingAppointments extends StatelessWidget {
                       Navigator.of(context).push(
                         MaterialPageRoute(
                           builder:
-                              (context) => SitterAppointmentOverview(
+                              (context) => AppointmentOverview(
                                 appointmentId: appointment['_id'],
                               ),
                         ),
@@ -144,7 +144,7 @@ class PendingAppointments extends StatelessWidget {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder:
-                      (context) => SitterAppointmentOverview(
+                      (context) => AppointmentOverview(
                         appointmentId: appointment['_id'],
                       ),
                 ),

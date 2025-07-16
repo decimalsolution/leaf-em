@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/confirmed-appointments.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/in-progess.dart';
-import 'package:leaf_em/parent-pages/appoinments-cards/past-appt.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/cancelled-appointment.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/completed-appointmnet.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/missed-appointment.dart';
@@ -24,6 +23,7 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -338,6 +338,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['requested_appointments'] != null
                 ? _stats['requested_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -353,6 +354,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['pending_appointments'] != null
                 ? _stats['pending_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -371,6 +373,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['confirmed_appointments'] != null
                 ? _stats['confirmed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -386,6 +389,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['in_progress_appointments'] != null
                 ? _stats['in_progress_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -402,6 +406,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['completed_appointments'] != null
                 ? _stats['completed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -417,6 +422,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['cancelled_appointments'] != null
                 ? _stats['cancelled_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -432,6 +438,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['missed_appointments'] != null
                 ? _stats['missed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -447,6 +454,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['rejected_appointments'] != null
                 ? _stats['rejected_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -462,6 +470,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['rescheduled_appointments'] != null
                 ? _stats['rescheduled_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -479,6 +488,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _stats['refunded_appointments'] != null
                 ? _stats['refunded_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,

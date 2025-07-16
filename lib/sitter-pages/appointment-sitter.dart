@@ -18,6 +18,7 @@ import 'package:leaf_em/sitter-pages/appointment-cards/sitter-rescheduled.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/widgets/appointment_flow_info_sheet_sitter.dart';
+import 'package:leaf_em/widgets/awesome_loader.dart';
 
 class AppointmentSitter extends StatefulWidget {
   const AppointmentSitter({super.key});
@@ -118,71 +119,65 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
           ],
         ),
       ),
-      body:
-          _isLoading
-              ? Center(child: CircularProgressIndicator())
-              : RefreshIndicator(
-                onRefresh: _fetchStats,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Quick Action Card
-                      _buildQuickActionCard(context),
+      body: RefreshIndicator(
+        onRefresh: _fetchStats,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Quick Action Card
+              _buildQuickActionCard(context),
 
-                      const SizedBox(height: 32),
+              const SizedBox(height: 32),
 
-                      Row(
-                        children: [
-                          Text(
-                            'Appointment Status',
-                            style: TextStyle(
-                              color: AppColors.darkGreen,
-                              fontSize: 20,
-                              fontFamily: 'Outfit-SemiBold',
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap:
-                                () => AppointmentFlowInfoSheetSitter.show(
-                                  context,
-                                ),
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: AppColors.darkGreen.withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                Icons.info_outline_rounded,
-                                size: 20,
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      // TODO: Revisit this
-                      // const SizedBox(height: 12),
-
-                      // // Compact Toggle Switch
-                      // Align(
-                      //   alignment: Alignment.centerLeft,
-                      //   child: _buildCompactToggle(),
-                      // ),
-                      const SizedBox(height: 16),
-
-                      // Appointment Status Grid
-                      _buildAppointmentGrid(context),
-                    ],
+              Row(
+                children: [
+                  Text(
+                    'Appointment Status',
+                    style: TextStyle(
+                      color: AppColors.darkGreen,
+                      fontSize: 20,
+                      fontFamily: 'Outfit-SemiBold',
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () => AppointmentFlowInfoSheetSitter.show(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(
+                        Icons.info_outline_rounded,
+                        size: 20,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ),
+                ],
               ),
+
+              // TODO: Revisit this
+              // const SizedBox(height: 12),
+
+              // // Compact Toggle Switch
+              // Align(
+              //   alignment: Alignment.centerLeft,
+              //   child: _buildCompactToggle(),
+              // ),
+              const SizedBox(height: 16),
+
+              // Appointment Status Grid
+              _buildAppointmentGrid(context),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -325,6 +320,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['requested_appointments'] != null
                 ? _stats['requested_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -342,6 +338,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['pending_appointments'] != null
                 ? _stats['pending_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -360,6 +357,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['confirmed_appointments'] != null
                 ? _stats['confirmed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -377,6 +375,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['upcoming_appointments'] != null
                 ? _stats['upcoming_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -392,6 +391,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['in_progress_appointments'] != null
                 ? _stats['in_progress_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -407,6 +407,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['completed_appointments'] != null
                 ? _stats['completed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -424,6 +425,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['cancelled_appointments'] != null
                 ? _stats['cancelled_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -439,6 +441,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['missed_appointments'] != null
                 ? _stats['missed_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -456,6 +459,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['refunded_appointments'] != null
                 ? _stats['refunded_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -473,6 +477,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['rejected_appointments'] != null
                 ? _stats['rejected_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,
@@ -490,6 +495,7 @@ class _AppointmentSitterState extends State<AppointmentSitter> {
             _stats['rescheduled_appointments'] != null
                 ? _stats['rescheduled_appointments'].toString()
                 : '0',
+        isLoading: _isLoading,
         onTap:
             () => Navigator.push(
               context,

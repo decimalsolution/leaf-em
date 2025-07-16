@@ -81,11 +81,11 @@ class _BedGardenState extends State<BedGarden> {
 
     List<dynamic> outdoorBedServicesList =
         widget.allServices
-            .where((service) => service['_id'] == 'outdoor beds')
+            .where((service) => service['_id'] == 'outdoor-beds')
             .toList();
     List<dynamic> outdoorGardenServicesList =
         widget.allServices
-            .where((service) => service['_id'] == 'outdoor garden')
+            .where((service) => service['_id'] == 'outdoor-garden')
             .toList();
     outdoorBedServices =
         outdoorBedServicesList.isNotEmpty

@@ -53,7 +53,15 @@ class _PottedPlantsState extends State<PottedPlants> {
       for (var service in widget.services)
         service['service']['_id'] as String: service,
     };
-    _selectedOption = ServiceSelectionState().selectedPottedOption;
+
+    // Restore selected option properly - ensure it matches the pricing structure
+    final savedOption = ServiceSelectionState().selectedPottedOption;
+    if (savedOption != null && savedOption['service'] != null) {
+      final serviceId = savedOption['service']['_id'] as String?;
+      _selectedOption = serviceId != null ? _pricing[serviceId] : null;
+    } else {
+      _selectedOption = null;
+    }
 
     // Initialize separate indoor and outdoor services
     _selectedIndoorAdditionalServices =
@@ -70,11 +78,22 @@ class _PottedPlantsState extends State<PottedPlants> {
     _outdoorAdditionalServicesCost =
         ServiceSelectionState().outdoorPottedAdditionalServicesCost;
 
-    // Restore watering cost directly from ServiceSelectionState
+    // Restore watering cost - recalculate if needed
     _wateringCost = ServiceSelectionState().pottedWateringCost;
+
+    // If watering cost is 0 but we have a selected option, recalculate it
+    if (_wateringCost == 0.0 && _selectedOption != null) {
+      _wateringCost = (_selectedOption['rate'] as num?)?.toDouble() ?? 0.0;
+      // Update the ServiceSelectionState with the correct cost
+      ServiceSelectionState().pottedWateringCost = _wateringCost;
+    }
+
     _additionalServicesCost =
         _indoorAdditionalServicesCost + _outdoorAdditionalServicesCost;
     _updateTotalCost();
+
+    // Ensure combined services are updated
+    ServiceSelectionState().updateCombinedPottedServices();
 
     List<dynamic> indoorPottedServicesList =
         widget.allServices

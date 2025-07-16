@@ -291,6 +291,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           'receiverId': widget.receiverId,
           'message': text,
           'timestamp': DateTime.now().toIso8601String(),
+          'senderFirstName': userState.user.firstName,
+          'senderLastName': userState.user.lastName,
+          'receiverFirstName': widget.receiverFirstName,
+          'receiverLastName': widget.receiverLastName,
         });
       }
     }
@@ -359,10 +363,11 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             confirmText: 'Delete',
             onConfirm: () {
               final messageToDelete = _messages[index];
+              final userState = context.read<UserBloc>().state;
 
               // Emit socket event for delete message
               final socketService = SocketService();
-              if (socketService.socket != null) {
+              if (socketService.socket != null && userState is UserLoaded) {
                 socketService.socket!.emit('deleteMessage', {
                   'appointmentId': widget.appointmentId,
                   'appointmentSlotId': widget.appointmentSlotId,
@@ -370,6 +375,10 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                   'messageId': messageToDelete.id,
                   'content': messageToDelete.text,
                   'createdAt': messageToDelete.createdAt.toIso8601String(),
+                  'senderFirstName': userState.user.firstName,
+                  'senderLastName': userState.user.lastName,
+                  'receiverFirstName': widget.receiverFirstName,
+                  'receiverLastName': widget.receiverLastName,
                 });
               }
 

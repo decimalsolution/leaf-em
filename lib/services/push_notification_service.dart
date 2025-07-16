@@ -292,9 +292,9 @@ class PushNotificationService {
 
         case 'chat-details':
           try {
-            final receiverFirstName = data['receiverFirstName'] ?? '';
-            final receiverLastName = data['receiverLastName'] ?? '';
-            final receiverId = data['receiverId'] ?? '';
+            final receiverFirstName = data['senderFirstName'] ?? '';
+            final receiverLastName = data['senderLastName'] ?? '';
+            final receiverId = data['senderId'] ?? '';
             final appointmentId = data['appointmentId'];
             final appointmentSlotId = data['appointmentSlotId'];
 

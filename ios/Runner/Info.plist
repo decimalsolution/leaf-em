@@ -55,9 +55,11 @@
 		<key>NSCameraUsageDescription</key>
 		<string>Scan your card to add it automatically</string>
 		<key>NSLocationAlwaysUsageDescription</key>
-		<string>We need your location to find the best plant sitters near you.</string>
+		<string>We need your location to find the best sitters near you.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>We need your location to find the best plant sitters near you.</string>
+		<string>We need your location to find the best sitters near you.</string>
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>We need your location to find the best sitters near you.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true />
 		<key>UIBackgroundModes</key>

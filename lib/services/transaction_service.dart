@@ -22,7 +22,7 @@ class TransactionService {
     String url = '$apiBaseUrl/transactions';
     if (startDate != null && endDate != null) {
       url +=
-          '?startDate=${startDate.toIso8601String()}&endDate=${endDate.toIso8601String()}';
+          '?start_date=${startDate.toIso8601String()}&end_date=${endDate.toIso8601String()}';
     }
 
     try {

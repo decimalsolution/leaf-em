@@ -298,71 +298,182 @@ class AppointmentPopupMenus {
     required String appointmentId,
     required CustomPopupMenuController controller,
   }) {
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      width: 230,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: () {
-              controller.hideMenu();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => DisputeScreen(appointmentId: appointmentId),
-                ),
-              );
-            },
+    return TweenAnimationBuilder<double>(
+      duration: Duration(milliseconds: 200),
+      tween: Tween(begin: 0.0, end: 1.0),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.scale(
+          scale: 0.8 + (0.2 * value),
+          child: Opacity(
+            opacity: value,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(Icons.report_problem_outlined, size: 18),
-                  SizedBox(width: 12),
-                  Text(
-                    'Dispute',
-                    style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
+              width: 230,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15 * value),
+                    blurRadius: 20,
+                    offset: Offset(0, 8),
+                    spreadRadius: 0,
                   ),
                 ],
               ),
-            ),
-          ),
-          Divider(height: 1),
-          InkWell(
-            onTap: () {
-              controller.hideMenu();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (_) => AppointmentOverview(appointmentId: appointmentId),
+              child: Material(
+                color: Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Dispute option
+                    InkWell(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(12),
+                        topRight: Radius.circular(12),
+                      ),
+                      onTap: () {
+                        controller.hideMenu();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) =>
+                                    DisputeScreen(appointmentId: appointmentId),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.coral.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.report_problem_outlined,
+                                color: AppColors.coral,
+                                size: 18,
+                              ),
+                            ),
+                            SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'File Dispute',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'Report an issue',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit',
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // Divider
+                    Divider(height: 1, color: Colors.grey[200]),
+
+                    // View Details option
+                    InkWell(
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(12),
+                        bottomRight: Radius.circular(12),
+                      ),
+                      onTap: () {
+                        controller.hideMenu();
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder:
+                                (_) => AppointmentOverview(
+                                  appointmentId: appointmentId,
+                                ),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.lightGreen.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                Icons.visibility_outlined,
+                                color: AppColors.darkGreen,
+                                size: 18,
+                              ),
+                            ),
+                            SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'View Details',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontSize: 14,
+                                    color: Colors.black87,
+                                    height: 1.2,
+                                  ),
+                                ),
+                                SizedBox(height: 2),
+                                Text(
+                                  'See appointment info',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit',
+                                    fontSize: 12,
+                                    color: Colors.grey[600],
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(Icons.visibility_outlined, size: 18),
-                  SizedBox(width: 12),
-                  Text(
-                    'View Details',
-                    style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-                  ),
-                ],
               ),
             ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

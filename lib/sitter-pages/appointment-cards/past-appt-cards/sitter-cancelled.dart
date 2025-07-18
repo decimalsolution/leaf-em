@@ -13,25 +13,19 @@ class SitterCancelled extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppointmentListScreen(
       config: AppointmentListConfig(
-        title: 'Cancelled Appointment',
+        title: 'Cancelled Appointments',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'cancelled',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'VIEW DETAILS', // Default, overridden by tabs
         showChatButton: false,
         showMoreMenu: false,
+        showTabs: true,
         onPrimaryButtonPressed: (appointment) {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder:
-                  (context) =>
-                      AppointmentOverview(appointmentId: appointment['_id']),
-            ),
-          );
+          // Default implementation, overridden by tabs
         },
         emptyStateConfig: EmptyStateConfig(
           title: "No Cancelled Appointments",
-          subtitle:
-              "Your cancelled appointments will appear here. Start by finding the perfect plant parent to help!",
+          subtitle: "Your cancelled appointments will appear here.",
           imageAsset: 'assets/images/plant.png',
           buttonText: 'FIND A PARENT',
           buttonIconAsset: 'assets/icons/plant.svg',
@@ -46,6 +40,93 @@ class SitterCancelled extends StatelessWidget {
           infoIcon: Icons.info_outline,
           isSitterEmptyState: true,
         ),
+        tabs: [
+          // Cancelled by Me Tab
+          AppointmentTabConfig(
+            tabName: 'Cancelled by Me',
+            userType: 'plant_sitter',
+            appointmentSlotStatus: 'cancelled',
+            cancelledBy: 'plant_sitter',
+            statusText: 'Cancelled',
+            statusColor: AppColors.coral,
+            statusBackgroundColor: AppColors.coral.withOpacity(0.1),
+            statusBorderColor: AppColors.coral.withOpacity(0.3),
+            primaryButtonText: 'VIEW DETAILS',
+            showChatButton: false,
+            showMoreMenu: false,
+            onPrimaryButtonPressed: (appointment) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) => AppointmentOverview(
+                        appointmentId: appointment['_id'],
+                      ),
+                ),
+              );
+            },
+            emptyStateConfig: EmptyStateConfig(
+              title: "No Appointments Cancelled by You",
+              subtitle:
+                  "Appointments you cancelled will appear here. Start by finding the perfect plant parent to help!",
+              imageAsset: 'assets/images/plant.png',
+              buttonText: 'FIND A PARENT',
+              buttonIconAsset: 'assets/icons/plant.svg',
+              onButtonPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => MainScreen(initialIndex: 0),
+                  ),
+                );
+              },
+              infoText: "Need help? Contact our support team",
+              infoIcon: Icons.info_outline,
+              isSitterEmptyState: true,
+            ),
+          ),
+
+          // Cancelled by Parent Tab
+          AppointmentTabConfig(
+            tabName: 'Cancelled by Parent',
+            userType: 'plant_sitter',
+            appointmentSlotStatus: 'cancelled',
+            cancelledBy: 'plant_parent',
+            statusText: 'Cancelled',
+            statusColor: AppColors.coral,
+            statusBackgroundColor: AppColors.coral.withOpacity(0.1),
+            statusBorderColor: AppColors.coral.withOpacity(0.3),
+            primaryButtonText: 'VIEW DETAILS',
+            showChatButton: false,
+            showMoreMenu: false,
+            onPrimaryButtonPressed: (appointment) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder:
+                      (context) => AppointmentOverview(
+                        appointmentId: appointment['_id'],
+                      ),
+                ),
+              );
+            },
+            emptyStateConfig: EmptyStateConfig(
+              title: "No Appointments Cancelled by Parent",
+              subtitle:
+                  "Appointments cancelled by the parent will appear here. Start by finding the perfect plant parent to help!",
+              imageAsset: 'assets/images/plant.png',
+              buttonText: 'FIND A PARENT',
+              buttonIconAsset: 'assets/icons/plant.svg',
+              onButtonPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) => MainScreen(initialIndex: 0),
+                  ),
+                );
+              },
+              infoText: "Need help? Contact our support team",
+              infoIcon: Icons.info_outline,
+              isSitterEmptyState: true,
+            ),
+          ),
+        ],
       ),
     );
   }

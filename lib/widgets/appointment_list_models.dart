@@ -32,6 +32,7 @@ class AppointmentTabConfig {
   final String userType;
   final String appointmentSlotStatus;
   final String? appointmentApprovalStatus;
+  final String? cancelledBy;
   final String? statusText;
   final Color? statusColor;
   final Color? statusBackgroundColor;
@@ -63,6 +64,7 @@ class AppointmentTabConfig {
     required this.userType,
     required this.appointmentSlotStatus,
     this.appointmentApprovalStatus,
+    this.cancelledBy,
     this.statusText,
     this.statusColor,
     this.statusBackgroundColor,
@@ -90,6 +92,7 @@ class AppointmentListConfig {
   final String userType;
   final String appointmentSlotStatus;
   final String? appointmentApprovalStatus;
+  final String? cancelledBy;
   final String primaryButtonText;
   final String? secondaryButtonText;
   final bool showChatButton;
@@ -118,6 +121,7 @@ class AppointmentListConfig {
     required this.userType,
     required this.appointmentSlotStatus,
     this.appointmentApprovalStatus,
+    this.cancelledBy,
     required this.primaryButtonText,
     this.secondaryButtonText,
     this.showChatButton = true,

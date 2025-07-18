@@ -51,6 +51,7 @@ class AppointmentService {
     required String userType,
     required String appointmentSlotStatus,
     String? appointmentApprovalStatus,
+    String? cancelledBy,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
@@ -61,6 +62,9 @@ class AppointmentService {
         'userType=$userType&appointmentSlotStatus=$appointmentSlotStatus';
     if (appointmentApprovalStatus != null && appointmentApprovalStatus != '') {
       queryParams += '&appointmentApprovalStatus=$appointmentApprovalStatus';
+    }
+    if (cancelledBy != null && cancelledBy != '') {
+      queryParams += '&cancelledBy=$cancelledBy';
     }
 
     try {

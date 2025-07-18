@@ -322,6 +322,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       userType: widget.config.userType,
       appointmentSlotStatus: widget.config.appointmentSlotStatus,
       appointmentApprovalStatus: widget.config.appointmentApprovalStatus,
+      cancelledBy: widget.config.cancelledBy,
     );
 
     if (result['success'] == true && result['data'] != null) {
@@ -380,6 +381,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       userType: tabConfig.userType,
       appointmentSlotStatus: tabConfig.appointmentSlotStatus,
       appointmentApprovalStatus: tabConfig.appointmentApprovalStatus,
+      cancelledBy: tabConfig.cancelledBy,
     );
 
     if (result['success'] == true && result['data'] != null) {

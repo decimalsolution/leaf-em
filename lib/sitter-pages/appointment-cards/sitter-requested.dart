@@ -14,7 +14,7 @@ class SitterRequestedAppointment extends StatelessWidget {
         userType: 'plant_sitter',
         appointmentSlotStatus: 'requested',
         appointmentApprovalStatus: 'pending',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'View Details',
         showChatButton: true,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {

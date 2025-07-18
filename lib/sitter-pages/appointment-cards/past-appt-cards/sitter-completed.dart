@@ -1,12 +1,10 @@
+import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/screens/write-parent-review.dart';
 import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
-import 'package:leaf_em/screens/dispute.dart';
-import 'package:leaf_em/screens/write-parent-review.dart';
-import 'package:leaf_em/screens/completed-appointment%20overview.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 
 class SitterCompletedAppointment extends StatefulWidget {
   const SitterCompletedAppointment({super.key});
@@ -31,83 +29,6 @@ class _SitterCompletedAppointmentState
     }
   }
 
-  Widget _buildPopupMenu(
-    String appointmentId,
-    int index,
-    List<CustomPopupMenuController> controllers,
-  ) {
-    final popupController = controllers[index];
-
-    return Container(
-      padding: EdgeInsets.symmetric(vertical: 8),
-      width: 230,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          InkWell(
-            onTap: () {
-              popupController.hideMenu();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => DisputeScreen(appointmentId: appointmentId),
-                ),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(Icons.report_problem_outlined, size: 18),
-                  SizedBox(width: 12),
-                  Text(
-                    'Dispute',
-                    style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Divider(height: 1),
-          InkWell(
-            onTap: () {
-              popupController.hideMenu();
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) =>
-                          AppointmentOverview(appointmentId: appointmentId),
-                ),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(Icons.visibility_outlined, size: 18),
-                  SizedBox(width: 12),
-                  Text(
-                    'View Details',
-                    style: TextStyle(fontFamily: 'Outfit', fontSize: 16),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return AppointmentListScreen(
@@ -116,8 +37,8 @@ class _SitterCompletedAppointmentState
         title: 'Completed Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'completed',
-        primaryButtonText: 'WRITE REVIEW',
-        secondaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'Write Review',
+        secondaryButtonText: 'View Details',
         showChatButton: false,
         showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
@@ -145,7 +66,11 @@ class _SitterCompletedAppointmentState
           );
         },
         moreMenuBuilder: (appointmentId, index, controllers, appointment) {
-          return _buildPopupMenu(appointmentId, index, controllers);
+          return AppointmentPopupMenus.buildCompletedAppointmentMenu(
+            context: context,
+            appointmentId: appointmentId,
+            controller: controllers[index],
+          );
         },
         emptyStateConfig: EmptyStateConfig(
           title: "No Completed Appointments",

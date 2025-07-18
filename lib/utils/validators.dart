@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
+import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 
 class Validators {
   // First Name Validation
@@ -668,6 +669,76 @@ class Validators {
     if (images == null || images.isEmpty) {
       return 'At least one image is required';
     }
+    return null;
+  }
+
+  // International Phone Number Validation (US only for now)
+  static String? validateInternationalPhone(PhoneNumber? phoneNumber) {
+    if (phoneNumber == null ||
+        phoneNumber.phoneNumber == null ||
+        phoneNumber.phoneNumber!.isEmpty) {
+      return 'Phone number is required';
+    }
+
+    // Check if the phone number is valid using library validation
+    try {
+      // Extract just the phone number without country code for US validation
+      String phoneNumberString = phoneNumber.phoneNumber!;
+
+      // Remove all non-digit characters
+      String digitsOnly = phoneNumberString.replaceAll(RegExp(r'[^\d]'), '');
+
+      // Handle US country code
+      if (digitsOnly.startsWith('1') && digitsOnly.length == 11) {
+        digitsOnly = digitsOnly.substring(1);
+      }
+
+      // US phone numbers should have exactly 10 digits
+      if (digitsOnly.length != 10) {
+        return 'Please enter a valid US phone number';
+      }
+
+      // Check if area code is valid (first digit can't be 0 or 1)
+      String areaCode = digitsOnly.substring(0, 3);
+      if (areaCode.startsWith('0') || areaCode.startsWith('1')) {
+        return 'Area code cannot start with 0 or 1';
+      }
+
+      // Check if exchange code is valid (first digit can't be 0 or 1)
+      String exchangeCode = digitsOnly.substring(3, 6);
+      if (exchangeCode.startsWith('0') || exchangeCode.startsWith('1')) {
+        return 'Invalid phone number format';
+      }
+
+      return null;
+    } catch (e) {
+      return 'Please enter a valid phone number';
+    }
+  }
+
+  // Enhanced phone number validation for string input (international)
+  static String? validatePhoneString(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Phone number is required';
+    }
+
+    // Remove all non-digit characters except +
+    final cleanedNumber = value.replaceAll(RegExp(r'[^\d+]'), '');
+
+    // Check if it starts with + for international format
+    if (cleanedNumber.startsWith('+')) {
+      // International format validation
+      if (cleanedNumber.length < 8 || cleanedNumber.length > 15) {
+        return 'Please enter a valid international phone number';
+      }
+    } else {
+      // Fallback to US validation for backward compatibility
+      final digitsOnly = cleanedNumber.replaceAll(RegExp(r'\D'), '');
+      if (digitsOnly.length != 10) {
+        return 'Please enter a valid 10-digit phone number';
+      }
+    }
+
     return null;
   }
 }

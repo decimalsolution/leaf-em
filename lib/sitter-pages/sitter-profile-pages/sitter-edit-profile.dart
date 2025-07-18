@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/intl_phone_input.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/models/user.dart';
@@ -33,6 +35,7 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   TextEditingController contactController = TextEditingController();
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
+  PhoneNumber? phoneNumber;
   // List<String> selectedGenders = [];
   // final genderOptions = [
   //   "Select All",
@@ -63,6 +66,9 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
       lastnameController.text = user.lastName ?? "";
       emailController.text = user.email ?? "";
       contactController.text = user.phoneNumber ?? "";
+      if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty) {
+        phoneNumber = PhoneNumber(phoneNumber: user.phoneNumber);
+      }
       genderController.text = user.gender?.join(', ') ?? "";
       selectedGenders = user.gender ?? [];
       if (user.dateOfBirth != null) {
@@ -132,7 +138,7 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
 
   void _validateContact() {
     setState(() {
-      contactError = Validators.validatePhoneEnhanced(contactController.text);
+      contactError = Validators.validateInternationalPhone(phoneNumber);
     });
   }
 
@@ -236,14 +242,15 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
         final profileData = {
           'first_name': firstnameController.text.trim(),
           'last_name': lastnameController.text.trim(),
-          'phone_number': contactController.text.trim(),
+          'phone_number': phoneNumber?.phoneNumber ?? '',
           'gender': selectedGenders.where((g) => g != "Select All").toList(),
           'date_of_birth':
               selectedDate != null
                   ? "${selectedDate!.year.toString().padLeft(4, '0')}-${selectedDate!.month.toString().padLeft(2, '0')}-${selectedDate!.day.toString().padLeft(2, '0')}"
                   : null,
         };
-        if (contactController.text.trim().isEmpty) {
+        if (phoneNumber?.phoneNumber == null ||
+            phoneNumber!.phoneNumber!.isEmpty) {
           profileData.remove('phone_number');
         }
         final AuthService _authService = AuthService();
@@ -458,18 +465,16 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
                           ),
                           _buildEditFormField(
                             'Contact Number *',
-                            CustomTextInput(
+                            IntlPhoneInput(
                               controller: contactController,
-                              placeholder: 'Contact Number',
-                              maxLines: 1,
-                              keyboardType: TextInputType.phone,
+                              hintText: 'Contact Number',
                               hasError: contactError != null,
                               errorText: contactError,
-                              onChanged: (value) => _validateContact(),
-                              inputFormatters: [
-                                LengthLimitingTextInputFormatter(10),
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
+                              initialValue: phoneNumber?.phoneNumber,
+                              onInputChanged: (PhoneNumber number) {
+                                phoneNumber = number;
+                                _validateContact();
+                              },
                             ),
                             screenHeight,
                           ),

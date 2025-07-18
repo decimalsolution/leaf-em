@@ -1,12 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/button-able-disable.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/password-field.dart';
+import 'package:leaf_em/widgets/intl_phone_input.dart';
 import 'package:leaf_em/services/auth_service.dart';
 
 class Signup extends StatefulWidget {
@@ -21,6 +23,7 @@ class _SignupState extends State<Signup> {
   final _lastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
+  PhoneNumber? _phoneNumber;
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
@@ -81,7 +84,7 @@ class _SignupState extends State<Signup> {
 
   void _validatePhone() {
     setState(() {
-      _phoneError = Validators.validatePhoneEnhanced(_phoneController.text);
+      _phoneError = Validators.validateInternationalPhone(_phoneNumber);
     });
   }
 
@@ -153,7 +156,7 @@ class _SignupState extends State<Signup> {
       _emailController.text.trim(),
       _passwordController.text,
       _confirmPasswordController.text,
-      _phoneController.text.trim(),
+      _phoneNumber?.phoneNumber ?? '',
       userType!,
     );
     setState(() {
@@ -705,18 +708,13 @@ Electronic Communications. You consent to receive electronic communications from
                   },
                 ),
                 SizedBox(height: 16),
-                CustomTextInput(
+                IntlPhoneInput(
                   controller: _phoneController,
-                  placeholder: 'Cell Number (+1 415 555 0132) *',
-                  maxLines: 1,
-                  keyboardType: TextInputType.phone,
-                  inputFormatters: [
-                    LengthLimitingTextInputFormatter(10),
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
+                  hintText: 'Cell Number *',
                   hasError: _phoneError != null,
                   errorText: _phoneError,
-                  onChanged: (value) {
+                  onInputChanged: (PhoneNumber number) {
+                    _phoneNumber = number;
                     _validatePhone();
                   },
                 ),

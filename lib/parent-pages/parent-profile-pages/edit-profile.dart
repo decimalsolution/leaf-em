@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/intl_phone_input.dart';
 import 'package:intl/intl.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
@@ -32,6 +34,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   TextEditingController dobController = TextEditingController();
   List<String> selectedGenders = [];
   bool isGenderDropdownOpen = false;
+  PhoneNumber? phoneNumber;
 
   // Validation error states
   String? firstNameError;
@@ -74,6 +77,9 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
       lastnameController.text = user.lastName ?? "";
       emailController.text = user.email ?? "";
       contactController.text = user.phoneNumber ?? "";
+      if (user.phoneNumber != null && user.phoneNumber!.isNotEmpty) {
+        phoneNumber = PhoneNumber(phoneNumber: user.phoneNumber);
+      }
       genderController.text = user.gender?.join(', ') ?? "";
       selectedGenders = user.gender ?? [];
       dobController.text =
@@ -109,7 +115,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   void _validateContact() {
     setState(() {
-      contactError = Validators.validatePhoneEnhanced(contactController.text);
+      contactError = Validators.validateInternationalPhone(phoneNumber);
     });
   }
 
@@ -208,12 +214,13 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
       final profileData = {
         'first_name': firstnameController.text.trim(),
         'last_name': lastnameController.text.trim(),
-        'phone_number': contactController.text.trim(),
+        'phone_number': phoneNumber?.phoneNumber ?? '',
         'gender': selectedGenders.where((g) => g != "Select All").toList(),
         'date_of_birth': DateFormat('yyyy-MM-dd').format(selectedDate!),
       };
 
-      if (contactController.text.trim().isEmpty) {
+      if (phoneNumber?.phoneNumber == null ||
+          phoneNumber!.phoneNumber!.isEmpty) {
         profileData.remove('phone_number');
       }
 
@@ -365,18 +372,16 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                               color: Colors.black,
                             ),
                           ),
-                          CustomTextInput(
+                          IntlPhoneInput(
                             controller: contactController,
-                            placeholder: 'Contact Number',
-                            maxLines: 1,
-                            keyboardType: TextInputType.phone,
+                            hintText: 'Contact Number',
                             hasError: contactError != null,
                             errorText: contactError,
-                            onChanged: (value) => _validateContact(),
-                            inputFormatters: [
-                              LengthLimitingTextInputFormatter(10),
-                              FilteringTextInputFormatter.digitsOnly,
-                            ],
+                            initialValue: phoneNumber?.phoneNumber,
+                            onInputChanged: (PhoneNumber number) {
+                              phoneNumber = number;
+                              _validateContact();
+                            },
                           ),
                           SizedBox(height: screenHeight * 0.01),
                           Text(
@@ -682,7 +687,7 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                           buildReadOnlyField("Email", emailController.text),
                           buildReadOnlyField(
                             "Contact Number",
-                            contactController.text,
+                            phoneNumber?.phoneNumber ?? contactController.text,
                           ),
                           buildReadOnlyField(
                             selectedGenders.length > 1 ? 'Genders' : 'Gender',

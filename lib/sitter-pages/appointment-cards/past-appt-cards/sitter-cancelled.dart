@@ -51,7 +51,7 @@ class SitterCancelled extends StatelessWidget {
             statusColor: AppColors.coral,
             statusBackgroundColor: AppColors.coral.withOpacity(0.1),
             statusBorderColor: AppColors.coral.withOpacity(0.3),
-            primaryButtonText: 'VIEW DETAILS',
+            primaryButtonText: 'View Details',
             showChatButton: false,
             showMoreMenu: false,
             onPrimaryButtonPressed: (appointment) {
@@ -94,7 +94,7 @@ class SitterCancelled extends StatelessWidget {
             statusColor: AppColors.coral,
             statusBackgroundColor: AppColors.coral.withOpacity(0.1),
             statusBorderColor: AppColors.coral.withOpacity(0.3),
-            primaryButtonText: 'VIEW DETAILS',
+            primaryButtonText: 'View Details',
             showChatButton: false,
             showMoreMenu: false,
             onPrimaryButtonPressed: (appointment) {

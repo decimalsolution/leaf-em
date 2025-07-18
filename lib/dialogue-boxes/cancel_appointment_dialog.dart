@@ -126,6 +126,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
         userType: _userType,
         rejectAll: false,
         cancellationReason: cancellationReason,
+        isCancellationCall: true,
       );
 
       if (!mounted) return;

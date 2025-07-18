@@ -55,7 +55,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
             statusColor: AppColors.coral,
             statusBackgroundColor: AppColors.coral.withOpacity(0.1),
             statusBorderColor: AppColors.coral.withOpacity(0.3),
-            primaryButtonText: 'BOOK AGAIN',
+            primaryButtonText: 'Book Again',
             showChatButton: false,
             showMoreMenu: false,
             onPrimaryButtonPressed: (appointment) {
@@ -97,8 +97,8 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
             statusColor: AppColors.coral,
             statusBackgroundColor: AppColors.coral.withOpacity(0.1),
             statusBorderColor: AppColors.coral.withOpacity(0.3),
-            primaryButtonText: 'VIEW DETAILS',
-            secondaryButtonText: 'BOOK AGAIN',
+            primaryButtonText: 'View Details',
+            secondaryButtonText: 'Book Again',
             showChatButton: false,
             showMoreMenu: false,
             onPrimaryButtonPressed: (appointment) {

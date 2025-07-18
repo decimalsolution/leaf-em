@@ -100,14 +100,21 @@ class AppointmentService {
     required String userType,
     required bool rejectAll,
     String? cancellationReason,
+    bool? isCancellationCall,
   }) async {
     final accessToken = _storage.accessToken;
     if (accessToken == null) {
       return {'success': false, 'message': 'No access token'};
     }
     try {
+      String url =
+          '$apiBaseUrl/appointments/$appointmentId/cancel?rejectAll=$rejectAll';
+      if (isCancellationCall != null && isCancellationCall == true) {
+        url =
+            '$apiBaseUrl/appointments/$appointmentId/cancel?is_cancellation_call=true';
+      }
       final response = await _dio.patch(
-        '$apiBaseUrl/appointments/$appointmentId/cancel?rejectAll=$rejectAll',
+        url,
         data:
             cancellationReason != null
                 ? {'cancellation_reason': cancellationReason}

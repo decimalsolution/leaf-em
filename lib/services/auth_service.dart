@@ -487,6 +487,8 @@ class AuthService {
     String? lastName,
     String? email,
     String? idToken,
+    String? firebaseToken,
+    String? deviceId,
   }) async {
     final data = {
       'token': token,
@@ -495,6 +497,9 @@ class AuthService {
       if (lastName != null && lastName.isNotEmpty) 'last_name': lastName,
       if (email != null && email.isNotEmpty) 'email': email,
       if (idToken != null && idToken.isNotEmpty) 'id_token': idToken,
+      if (firebaseToken != null && firebaseToken.isNotEmpty)
+        'firebase_token': firebaseToken,
+      if (deviceId != null && deviceId.isNotEmpty) 'device_id': deviceId,
       'is_ios': isIOS,
     };
 

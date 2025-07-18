@@ -24,6 +24,9 @@ class GroupedRecurringCard extends StatefulWidget {
   final bool showMoreMenu;
   final bool showPrimaryButton;
   final bool isPrimaryButtonEnabled;
+  final bool isPrimaryButtonLoading;
+  final bool isSecondaryButtonLoading;
+  final bool isChatButtonLoading;
   final Widget? moreMenuWidget;
   final CustomPopupMenuController? popupController;
   final AnimationController? buttonAnimationController;
@@ -49,6 +52,9 @@ class GroupedRecurringCard extends StatefulWidget {
     this.showMoreMenu = false,
     this.showPrimaryButton = true,
     this.isPrimaryButtonEnabled = true,
+    this.isPrimaryButtonLoading = false,
+    this.isSecondaryButtonLoading = false,
+    this.isChatButtonLoading = false,
     this.moreMenuWidget,
     this.popupController,
     this.buttonAnimationController,
@@ -642,6 +648,10 @@ class _GroupedRecurringCardState extends State<GroupedRecurringCard> {
                           showMoreMenu: widget.showMoreMenu,
                           showPrimaryButton: widget.showPrimaryButton,
                           isPrimaryButtonEnabled: widget.isPrimaryButtonEnabled,
+                          isPrimaryButtonLoading: widget.isPrimaryButtonLoading,
+                          isSecondaryButtonLoading:
+                              widget.isSecondaryButtonLoading,
+                          isChatButtonLoading: widget.isChatButtonLoading,
                           moreMenuWidget: widget.moreMenuWidget,
                           popupController: widget.popupController,
                           buttonAnimationController:

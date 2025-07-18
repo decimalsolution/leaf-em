@@ -45,6 +45,10 @@ class AppointmentTabConfig {
   final double secondaryButtonFontSize;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
+  final bool Function(Map<String, dynamic> appointment)? isPrimaryButtonLoading;
+  final bool Function(Map<String, dynamic> appointment)?
+  isSecondaryButtonLoading;
+  final bool Function(Map<String, dynamic> appointment)? isChatButtonLoading;
   final Widget Function(
     String appointmentId,
     int index,
@@ -72,6 +76,9 @@ class AppointmentTabConfig {
     this.secondaryButtonFontSize = 14,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
+    this.isPrimaryButtonLoading,
+    this.isSecondaryButtonLoading,
+    this.isChatButtonLoading,
     this.moreMenuBuilder,
     required this.emptyStateConfig,
   });
@@ -91,6 +98,10 @@ class AppointmentListConfig {
   final double secondaryButtonFontSize;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
+  final bool Function(Map<String, dynamic> appointment)? isPrimaryButtonLoading;
+  final bool Function(Map<String, dynamic> appointment)?
+  isSecondaryButtonLoading;
+  final bool Function(Map<String, dynamic> appointment)? isChatButtonLoading;
   final Widget Function(
     String appointmentId,
     int index,
@@ -115,6 +126,9 @@ class AppointmentListConfig {
     this.secondaryButtonFontSize = 14,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
+    this.isPrimaryButtonLoading,
+    this.isSecondaryButtonLoading,
+    this.isChatButtonLoading,
     this.moreMenuBuilder,
     required this.emptyStateConfig,
     this.tabs,

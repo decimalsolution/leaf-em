@@ -1064,7 +1064,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
                           ),
                         );
 
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => SitterCompletedAppointment(),

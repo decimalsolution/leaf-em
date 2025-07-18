@@ -24,6 +24,8 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'dart:io' show Platform;
 import 'package:leaf_em/utils/auth_navigator.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -71,6 +73,45 @@ class _SignInState extends State<SignIn> {
     _validateEmail();
     _validatePassword();
     return _emailError == null && _passwordError == null;
+  }
+
+  /// Gets the Firebase FCM token
+  Future<String?> _getFirebaseToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      return token;
+    } catch (e) {
+      print('Error getting Firebase token: $e');
+      return null;
+    }
+  }
+
+  /// Gets the device ID
+  Future<String?> _getDeviceId() async {
+    final deviceInfo = DeviceInfoPlugin();
+    try {
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        return androidInfo.id;
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        return iosInfo.identifierForVendor;
+      } else if (Platform.isMacOS) {
+        final macInfo = await deviceInfo.macOsInfo;
+        return macInfo.systemGUID;
+      } else if (Platform.isWindows) {
+        final windowsInfo = await deviceInfo.windowsInfo;
+        return windowsInfo.deviceId;
+      } else if (Platform.isLinux) {
+        final linuxInfo = await deviceInfo.linuxInfo;
+        return linuxInfo.machineId;
+      } else {
+        return null;
+      }
+    } catch (e) {
+      print('Error obtaining device id: $e');
+      return null;
+    }
   }
 
   void _handleLogin() async {
@@ -168,6 +209,10 @@ class _SignInState extends State<SignIn> {
         return;
       }
 
+      // Get Firebase token and device ID
+      final firebaseToken = await _getFirebaseToken();
+      final deviceId = await _getDeviceId();
+
       final authService = AuthService();
       final result = await authService.loginWithSocial(
         idToken ?? '',
@@ -177,6 +222,8 @@ class _SignInState extends State<SignIn> {
         firstName: userCredential?.additionalUserInfo?.profile?['given_name'],
         lastName: userCredential?.additionalUserInfo?.profile?['family_name'],
         idToken: userCredential?.additionalUserInfo?.profile?['id'],
+        firebaseToken: firebaseToken,
+        deviceId: deviceId,
       );
 
       setState(() => _isLoading = false);
@@ -261,11 +308,17 @@ class _SignInState extends State<SignIn> {
 
         print("fbToken: ${fbToken.tokenString}");
 
+        // Get Firebase token and device ID
+        final firebaseToken = await _getFirebaseToken();
+        final deviceId = await _getDeviceId();
+
         final authService = AuthService();
         final result = await authService.loginWithSocial(
           fbToken.tokenString,
           'facebook',
           Platform.isIOS,
+          firebaseToken: firebaseToken,
+          deviceId: deviceId,
         );
 
         setState(() => _isLoading = false);
@@ -397,6 +450,10 @@ class _SignInState extends State<SignIn> {
         return;
       }
 
+      // Get Firebase token and device ID
+      final firebaseToken = await _getFirebaseToken();
+      final deviceId = await _getDeviceId();
+
       final authService = AuthService();
       final result = await authService.loginWithSocial(
         idToken,
@@ -404,6 +461,8 @@ class _SignInState extends State<SignIn> {
         Platform.isIOS,
         firstName: credential.givenName,
         lastName: credential.familyName,
+        firebaseToken: firebaseToken,
+        deviceId: deviceId,
       );
 
       setState(() => _isLoading = false);

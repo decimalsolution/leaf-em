@@ -7,6 +7,7 @@ import 'package:leaf_em/bloc/notification/notification_state.dart';
 import 'package:leaf_em/models/notification.dart';
 import 'package:leaf_em/widgets/notification_item_widget.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
+import 'package:leaf_em/services/notification_navigation_service.dart';
 
 class Notifications extends StatefulWidget {
   const Notifications({super.key});
@@ -376,25 +377,70 @@ class _NotificationsState extends State<Notifications> {
   }
 
   void _handleNotificationTap(AppNotification notification) {
-    // Handle notification tap based on type
-    switch (notification.type.toLowerCase()) {
-      case 'booking':
-      case 'appointment':
-        // Navigate to appointment details
-        break;
-      case 'chat':
-      case 'message':
-        // Navigate to chat
-        break;
-      case 'payment':
-        // Navigate to payment details
-        break;
-      case 'review':
-        // Navigate to reviews
-        break;
-      default:
-        // Default action
-        break;
+    // Extract navigation data from the notification
+    final Map<String, dynamic> navigationData = {
+      'type': notification.type,
+      'typeId': notification.typeId,
+      'appointmentId': notification.typeId, // For appointment notifications
+      'disputeId': notification.typeId, // For dispute notifications
+      'senderId': notification.senderId,
+      'receiverId': notification.receiverId,
+      ...?notification
+          .data, // Include any additional data from the notification
+    };
+
+    // Handle both path-based and legacy navigation
+    if (notification.data != null &&
+        notification.data!.containsKey('notification_path')) {
+      // Use path-based navigation if available
+      navigationData['notification_path'] =
+          notification.data!['notification_path'];
+    } else {
+      // Fall back to legacy navigation based on notification type
+      switch (notification.type.toLowerCase()) {
+        case 'booking':
+        case 'appointment':
+          navigationData['navigateTo'] = 'appointment-details';
+          navigationData['appointmentId'] = notification.typeId;
+          break;
+        case 'chat':
+        case 'message':
+          navigationData['navigateTo'] = 'chat-details';
+          // Extract chat details from notification data if available
+          if (notification.data != null) {
+            navigationData['senderFirstName'] =
+                notification.data!['senderFirstName'];
+            navigationData['senderLastName'] =
+                notification.data!['senderLastName'];
+            navigationData['senderId'] =
+                notification.data!['senderId'] ?? notification.senderId;
+            navigationData['appointmentId'] =
+                notification.data!['appointmentId'];
+            navigationData['appointmentSlotId'] =
+                notification.data!['appointmentSlotId'];
+          }
+          break;
+        case 'payment':
+        case 'transaction':
+          navigationData['navigateTo'] = 'transaction-details';
+          break;
+        case 'dispute':
+          navigationData['navigateTo'] = 'dispute-details';
+          navigationData['disputeId'] = notification.typeId;
+          break;
+        case 'review':
+          // Handle review navigation if needed
+          break;
+        default:
+          // Default to main screen
+          break;
+      }
     }
+
+    // Use the centralized navigation service
+    NotificationNavigationService.handleNotificationNavigation(
+      context,
+      navigationData,
+    );
   }
 }

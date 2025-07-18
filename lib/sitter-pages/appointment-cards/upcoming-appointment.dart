@@ -480,6 +480,10 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
           // Use a simple index for now - this will be handled by the UI
           _handleCheckIn(appointment, 0);
         },
+        isPrimaryButtonLoading: (appointment) {
+          // Return true if this specific appointment is being checked in
+          return checkInLoadingIndex != null;
+        },
         onSecondaryButtonPressed: (appointment) {
           Navigator.of(context).push(
             MaterialPageRoute(

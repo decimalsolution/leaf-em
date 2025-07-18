@@ -8,16 +8,9 @@ import 'package:dio/dio.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
-import 'package:leaf_em/screens/chats/chatscreen.dart';
-import 'package:leaf_em/sitter-pages/appointment-overview.dart';
-import 'package:leaf_em/screens/dispute-details.dart';
-import 'package:leaf_em/parent-pages/payment/view-payments.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/services/notification_navigation_service.dart';
 
 // Create a navigator key for handling navigation from outside of widget tree
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -169,176 +162,16 @@ class PushNotificationService {
     BuildContext context,
     Map<String, dynamic> data,
   ) async {
-    try {
-      final String? navigateTo = data['navigateTo'];
-      final String? appointmentId =
-          data['appointmentId']; // This could be appointmentId, disputeId, etc.
-      final String? disputeId = data['disputeId'];
-      final String? appointmentSlotId = data['appointmentSlotId'];
+    // Extract and normalize the navigation data
+    final navigationData = NotificationNavigationService.extractNavigationData(
+      data,
+    );
 
-      // if (id == null) {
-      //   debugPrint('No ID provided in notification data');
-      //   return;
-      // }
-
-      final userState = context.read<UserBloc>().state;
-      final isSitter =
-          userState is UserLoaded && userState.user.role == 'plant_sitter';
-      final userId = userState is UserLoaded ? userState.user.id : '';
-
-      debugPrint(
-        'Handling notification navigation: type=$navigateTo, appointmentId=$appointmentId, disputeId=$disputeId, appointmentSlotId=$appointmentSlotId, isSitter=$isSitter',
-      );
-
-      switch (navigateTo) {
-        case 'appointment-details':
-          try {
-            if (appointmentId == null) {
-              debugPrint('No appointment ID provided in notification data');
-              _navigateToMainScreen(context);
-              return;
-            }
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const MainScreen(initialIndex: 0),
-              ),
-              (route) => false,
-            );
-            await Future.delayed(Duration(milliseconds: 100));
-
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder:
-                    (context) =>
-                        AppointmentOverview(appointmentId: appointmentId),
-              ),
-            );
-          } catch (e) {
-            debugPrint('Error navigating to appointment details: $e');
-            _navigateToMainScreen(context);
-          }
-          break;
-
-        case 'dispute-details':
-          try {
-            if (disputeId == null) {
-              debugPrint('No dispute ID provided in notification data');
-              _navigateToMainScreen(context);
-              return;
-            }
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const MainScreen(initialIndex: 0),
-              ),
-              (route) => false,
-            );
-            await Future.delayed(Duration(milliseconds: 100));
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder:
-                    (context) => DisputeDetails(
-                      disputeId: disputeId,
-                      userType: isSitter ? 'plant_sitter' : 'plant_parent',
-                      userId: userId,
-                    ),
-              ),
-            );
-            debugPrint(
-              'Navigated to DisputeDetails: disputeId=$disputeId, userType=${isSitter ? 'plant_sitter' : 'plant_parent'}',
-            );
-          } catch (e) {
-            debugPrint('Error navigating to dispute details: $e');
-            _navigateToMainScreen(context);
-          }
-          break;
-
-        case 'transaction-details':
-          try {
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const MainScreen(initialIndex: 0),
-              ),
-              (route) => false,
-            );
-            await Future.delayed(Duration(milliseconds: 100));
-            Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: (context) => ViewPayments()));
-            debugPrint('Navigated to ViewPayments');
-          } catch (e) {
-            debugPrint('Error navigating to transaction details: $e');
-            _navigateToMainScreen(context);
-          }
-          break;
-
-        case 'chat-details':
-          try {
-            final receiverFirstName = data['senderFirstName'] ?? '';
-            final receiverLastName = data['senderLastName'] ?? '';
-            final receiverId = data['senderId'] ?? '';
-            final appointmentId = data['appointmentId'];
-            final appointmentSlotId = data['appointmentSlotId'];
-
-            if (receiverId.isEmpty) {
-              debugPrint('No receiver ID provided in notification data');
-              _navigateToMainScreen(context);
-              return;
-            }
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) => const MainScreen(initialIndex: 0),
-              ),
-              (route) => false,
-            );
-            await Future.delayed(Duration(milliseconds: 100));
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder:
-                    (context) => ChatScreen(
-                      receiverFirstName: receiverFirstName,
-                      receiverLastName: receiverLastName,
-                      receiverId: receiverId,
-                      appointmentId: appointmentId,
-                      appointmentSlotId: appointmentSlotId,
-                    ),
-              ),
-            );
-            debugPrint(
-              'Navigated to ChatScreen: receiverId=$receiverId, appointmentId=$appointmentId',
-            );
-          } catch (e) {
-            debugPrint('Error navigating to chat screen: $e');
-            _navigateToMainScreen(context);
-          }
-          break;
-
-        default:
-          debugPrint(
-            'Unknown navigation type: $navigateTo, falling back to MainScreen',
-          );
-          _navigateToMainScreen(context);
-      }
-    } catch (e) {
-      debugPrint('Error handling notification navigation: $e');
-      if (context.mounted) {
-        _navigateToMainScreen(context);
-      }
-    }
-  }
-
-  /// Helper method to navigate to the main screen as a fallback
-  static void _navigateToMainScreen(BuildContext context) {
-    try {
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(
-          builder: (context) => const MainScreen(initialIndex: 0),
-        ),
-        (route) => false,
-      );
-      debugPrint('Navigated to MainScreen as fallback');
-    } catch (e) {
-      debugPrint('Error navigating to main screen: $e');
-    }
+    // Use the centralized navigation service
+    await NotificationNavigationService.handleNotificationNavigation(
+      context,
+      navigationData,
+    );
   }
 
   /// Call this during app start-up to configure FCM.
@@ -480,7 +313,7 @@ class PushNotificationService {
     // Ensure we have an access token before trying to talk to the backend.
     final accessToken = AuthStorage().accessToken;
     if (accessToken == null) {
-      debugPrint('No access token yet – deferring FCM token upload');
+      debugPrint('No access token yet - deferring FCM token upload');
       _pendingToken = token; // Save for later.
       return;
     }
@@ -488,7 +321,7 @@ class PushNotificationService {
     try {
       final deviceId = await _getDeviceId();
       if (deviceId.isEmpty) {
-        debugPrint('Unable to determine device id – skipping token upload');
+        debugPrint('Unable to determine device id - skipping token upload');
         return;
       }
 

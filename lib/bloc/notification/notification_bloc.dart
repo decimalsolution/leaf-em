@@ -354,6 +354,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
 
     if (_socketService.socket != null) {
       _socketService.socket!.on('newNotification', (data) {
+        print("Received socket notification: $data");
         add(ReceivedSocketNotification(notificationData: data));
       });
 

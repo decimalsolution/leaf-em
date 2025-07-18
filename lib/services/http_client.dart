@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/push_notification_service.dart';
@@ -19,12 +20,24 @@ class HttpClient {
   final AuthStorage _authStorage = AuthStorage();
 
   HttpClient._internal() {
+    final now = DateTime.now();
+    final timezoneOffset = now.timeZoneOffset;
+    final offsetHours = timezoneOffset.inHours;
+    final offsetMinutes = (timezoneOffset.inMinutes % 60).abs();
+    final timezoneOffsetString =
+        '${offsetHours >= 0 ? '+' : ''}${offsetHours.toString().padLeft(2, '0')}:${offsetMinutes.toString().padLeft(2, '0')}';
+    final timezoneName = now.timeZoneName;
+
     _dio = Dio(
       BaseOptions(
         baseUrl: apiBaseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Timezone-Offset': timezoneOffsetString,
+          'X-Timezone-Name': timezoneName,
+        },
       ),
     );
 
@@ -53,9 +66,19 @@ class HttpClient {
   // Helper method to get authenticated headers
   Options getAuthOptions() {
     final token = _authStorage.accessToken;
+    final now = DateTime.now();
+    final timezoneOffset = now.timeZoneOffset;
+    final offsetHours = timezoneOffset.inHours;
+    final offsetMinutes = (timezoneOffset.inMinutes % 60).abs();
+    final timezoneOffsetString =
+        '${offsetHours >= 0 ? '+' : ''}${offsetHours.toString().padLeft(2, '0')}:${offsetMinutes.toString().padLeft(2, '0')}';
+    final timezoneName = now.timeZoneName;
+
     return Options(
       headers: {
         'Content-Type': 'application/json',
+        'X-Timezone-Offset': timezoneOffsetString,
+        'X-Timezone-Name': timezoneName,
         if (token != null) 'Authorization': 'Bearer $token',
       },
     );

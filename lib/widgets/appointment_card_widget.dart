@@ -23,6 +23,9 @@ class AppointmentCardWidget extends StatefulWidget {
   final bool showMoreMenu;
   final bool showPrimaryButton;
   final bool isPrimaryButtonEnabled;
+  final bool isPrimaryButtonLoading;
+  final bool isSecondaryButtonLoading;
+  final bool isChatButtonLoading;
   final Widget? moreMenuWidget;
   final CustomPopupMenuController? popupController;
   final AnimationController? buttonAnimationController;
@@ -48,6 +51,9 @@ class AppointmentCardWidget extends StatefulWidget {
     this.showMoreMenu = false,
     this.showPrimaryButton = true,
     this.isPrimaryButtonEnabled = true,
+    this.isPrimaryButtonLoading = false,
+    this.isSecondaryButtonLoading = false,
+    this.isChatButtonLoading = false,
     this.moreMenuWidget,
     this.popupController,
     this.buttonAnimationController,
@@ -569,7 +575,9 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
-                                widget.isPrimaryButtonEnabled
+                                widget.isPrimaryButtonLoading
+                                    ? AppColors.primaryButton.withOpacity(0.7)
+                                    : widget.isPrimaryButtonEnabled
                                     ? AppColors.primaryButton
                                     : Colors.grey[300],
                             foregroundColor:
@@ -582,15 +590,30 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          onPressed: widget.onPrimaryButtonPressed,
-                          child: Text(
-                            widget.primaryButtonText,
-                            style: TextStyle(
-                              fontSize: widget.primaryButtonFontSize,
-                              fontFamily: 'Outfit-SemiBold',
-                              height: 1.2,
-                            ),
-                          ),
+                          onPressed:
+                              widget.isPrimaryButtonLoading
+                                  ? null
+                                  : widget.onPrimaryButtonPressed,
+                          child:
+                              widget.isPrimaryButtonLoading
+                                  ? SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        Colors.white,
+                                      ),
+                                    ),
+                                  )
+                                  : Text(
+                                    widget.primaryButtonText,
+                                    style: TextStyle(
+                                      fontSize: widget.primaryButtonFontSize,
+                                      fontFamily: 'Outfit-SemiBold',
+                                      height: 1.2,
+                                    ),
+                                  ),
                         ),
                       ),
                     ),
@@ -601,25 +624,48 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                       child: Container(
                         height: screenHeight * 0.045,
                         child: OutlinedButton(
-                          onPressed: widget.onSecondaryButtonPressed,
+                          onPressed:
+                              widget.isSecondaryButtonLoading
+                                  ? null
+                                  : widget.onSecondaryButtonPressed,
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
-                              color: AppColors.darkGreen,
+                              color:
+                                  widget.isSecondaryButtonLoading
+                                      ? AppColors.darkGreen.withOpacity(0.5)
+                                      : AppColors.darkGreen,
                               width: 1.2,
                             ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: Text(
-                            widget.secondaryButtonText!,
-                            style: TextStyle(
-                              fontSize: widget.secondaryButtonFontSize,
-                              fontFamily: 'Outfit-SemiBold',
-                              color: AppColors.darkGreen,
-                              height: 1.2,
-                            ),
-                          ),
+                          child:
+                              widget.isSecondaryButtonLoading
+                                  ? SizedBox(
+                                    height: 20,
+                                    width: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  )
+                                  : Text(
+                                    widget.secondaryButtonText!,
+                                    style: TextStyle(
+                                      fontSize: widget.secondaryButtonFontSize,
+                                      fontFamily: 'Outfit-SemiBold',
+                                      color:
+                                          widget.isSecondaryButtonLoading
+                                              ? AppColors.darkGreen.withOpacity(
+                                                0.5,
+                                              )
+                                              : AppColors.darkGreen,
+                                      height: 1.2,
+                                    ),
+                                  ),
                         ),
                       ),
                     ),
@@ -632,18 +678,39 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
                       width: screenHeight * 0.045,
                       height: screenHeight * 0.045,
                       decoration: BoxDecoration(
-                        color: AppColors.darkGreen.withOpacity(0.1),
+                        color:
+                            widget.isChatButtonLoading
+                                ? AppColors.darkGreen.withOpacity(0.05)
+                                : AppColors.darkGreen.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        onPressed: _handleChatButtonPressed,
-                        icon: SvgPicture.asset(
-                          'assets/icons/chat.svg',
-                          color: AppColors.darkGreen,
-                          width: 18,
-                          height: 18,
-                        ),
+                        onPressed:
+                            widget.isChatButtonLoading
+                                ? null
+                                : _handleChatButtonPressed,
+                        icon:
+                            widget.isChatButtonLoading
+                                ? SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      AppColors.darkGreen,
+                                    ),
+                                  ),
+                                )
+                                : SvgPicture.asset(
+                                  'assets/icons/chat.svg',
+                                  color:
+                                      widget.isChatButtonLoading
+                                          ? AppColors.darkGreen.withOpacity(0.5)
+                                          : AppColors.darkGreen,
+                                  width: 18,
+                                  height: 18,
+                                ),
                       ),
                     ),
                   ],

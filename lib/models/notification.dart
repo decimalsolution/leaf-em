@@ -10,6 +10,7 @@ class AppNotification {
   final String? receiverId;
   final DateTime dateTime;
   final bool isRead;
+  final String notificationPath;
   final Map<String, dynamic>? data;
 
   AppNotification({
@@ -22,6 +23,7 @@ class AppNotification {
     this.receiverId,
     required this.dateTime,
     required this.isRead,
+    required this.notificationPath,
     this.data,
   });
 
@@ -34,9 +36,12 @@ class AppNotification {
       typeId: json['type_id']?.toString(),
       senderId: json['sender_id']?.toString(),
       receiverId: json['receiver_id']?.toString(),
-      dateTime: DateTime.tryParse(json['date_time'] ?? '') ?? DateTime.now(),
+      dateTime:
+          DateTime.tryParse(json['date_time'] ?? '')?.toLocal() ??
+          DateTime.now(),
       isRead: json['is_read'] ?? false,
       data: json['data'] is Map<String, dynamic> ? json['data'] : null,
+      notificationPath: json['notification_path'] ?? '',
     );
   }
 
@@ -52,6 +57,7 @@ class AppNotification {
       'date_time': dateTime.toIso8601String(),
       'is_read': isRead,
       'data': data,
+      'notification_path': notificationPath,
     };
   }
 
@@ -66,6 +72,7 @@ class AppNotification {
     DateTime? dateTime,
     bool? isRead,
     Map<String, dynamic>? data,
+    String? notificationPath,
   }) {
     return AppNotification(
       id: id ?? this.id,
@@ -78,6 +85,7 @@ class AppNotification {
       dateTime: dateTime ?? this.dateTime,
       isRead: isRead ?? this.isRead,
       data: data ?? this.data,
+      notificationPath: notificationPath ?? this.notificationPath,
     );
   }
 

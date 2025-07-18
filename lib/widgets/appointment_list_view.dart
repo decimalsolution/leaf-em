@@ -117,6 +117,21 @@ class AppointmentListView extends StatelessWidget {
                     tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
                 showPrimaryButton: true,
                 isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+                isPrimaryButtonLoading:
+                    (tabConfig?.isPrimaryButtonLoading ??
+                            parentConfig.isPrimaryButtonLoading)
+                        ?.call(primaryAppointment) ??
+                    false,
+                isSecondaryButtonLoading:
+                    (tabConfig?.isSecondaryButtonLoading ??
+                            parentConfig.isSecondaryButtonLoading)
+                        ?.call(primaryAppointment) ??
+                    false,
+                isChatButtonLoading:
+                    (tabConfig?.isChatButtonLoading ??
+                            parentConfig.isChatButtonLoading)
+                        ?.call(primaryAppointment) ??
+                    false,
                 moreMenuWidget:
                     tabConfig?.moreMenuBuilder?.call(
                       primaryAppointment['_id'],
@@ -179,6 +194,21 @@ class AppointmentListView extends StatelessWidget {
                 showMoreMenu:
                     tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
                 isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+                isPrimaryButtonLoading:
+                    (tabConfig?.isPrimaryButtonLoading ??
+                            parentConfig.isPrimaryButtonLoading)
+                        ?.call(appointment) ??
+                    false,
+                isSecondaryButtonLoading:
+                    (tabConfig?.isSecondaryButtonLoading ??
+                            parentConfig.isSecondaryButtonLoading)
+                        ?.call(appointment) ??
+                    false,
+                isChatButtonLoading:
+                    (tabConfig?.isChatButtonLoading ??
+                            parentConfig.isChatButtonLoading)
+                        ?.call(appointment) ??
+                    false,
                 primaryButtonFontSize:
                     tabConfig?.primaryButtonFontSize ??
                     parentConfig.primaryButtonFontSize,

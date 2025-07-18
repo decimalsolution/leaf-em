@@ -320,8 +320,9 @@ class Validators {
       return 'City is required';
     }
 
-    if (!RegExp(r'^[a-zA-Z\s-]+$').hasMatch(value.trim())) {
-      return 'City should contain only letters, spaces, and hyphens';
+    // Allow letters, spaces, hyphens, periods, and apostrophes for cities like "St. Mary's"
+    if (!RegExp(r"^[a-zA-Z\s\-\.\'+]+$").hasMatch(value.trim())) {
+      return 'City contains invalid characters';
     }
 
     if (value.trim().length < 2) {
@@ -350,14 +351,16 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Apartment number is required';
     }
-    if (!RegExp(r'^[a-zA-Z0-9]+$').hasMatch(value)) {
-      return 'Apartment number should contain only letters and numbers';
+
+    // Allow letters, numbers, hyphens, slashes, periods, and hashtags (common apartment formats)
+    // Examples: 123, 12A, 12-B, #5, Apt 5, 5/B, 12.5, etc.
+    if (!RegExp(r'^[a-zA-Z0-9\s\-\/\.\#]+$').hasMatch(value.trim())) {
+      return 'Apartment number contains invalid characters';
     }
-    // Check if it contains only digits and no spaces
 
     // Maximum length check
-    if (value.length > 15) {
-      return 'Apartment number should not exceed 15 digits';
+    if (value.trim().length > 20) {
+      return 'Apartment number should not exceed 20 characters';
     }
 
     return null;
@@ -373,12 +376,13 @@ class Validators {
       return 'Street address must be at least 3 characters';
     }
 
-    if (value.trim().length > 50) {
-      return 'Street address cannot exceed 50 characters';
+    if (value.trim().length > 100) {
+      return 'Street address cannot exceed 100 characters';
     }
 
     // Allow letters, numbers, spaces, and common address characters
-    if (!RegExp(r'^[a-zA-Z0-9\s\-\.,#]+$').hasMatch(value.trim())) {
+    // Including: hyphens, periods, commas, hashtags, slashes, apostrophes, parentheses
+    if (!RegExp(r"^[a-zA-Z0-9\s\-\.,#\/\'\(\)]+$").hasMatch(value.trim())) {
       return 'Street address contains invalid characters';
     }
 
@@ -467,14 +471,15 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Location is required';
     }
-    if (value.trim().length < 3) {
-      return 'Location must be at least 3 characters';
+    if (value.trim().length < 2) {
+      return 'Location must be at least 2 characters';
     }
     if (value.trim().length > 50) {
       return 'Location cannot exceed 50 characters';
     }
-    if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(value.trim())) {
-      return 'Location should contain only letters and spaces';
+    // Allow letters, numbers, spaces, hyphens, slashes, periods, apostrophes, and hashtags
+    if (!RegExp(r"^[a-zA-Z0-9\s\-\/\.\'\#]+$").hasMatch(value.trim())) {
+      return 'Location contains invalid characters';
     }
     return null;
   }
@@ -539,13 +544,9 @@ class Validators {
     }
 
     // US zip code pattern: either 5 digits or 5+4 format
+    // Note: ZIP codes starting with 0 are valid (e.g., Massachusetts: 01xxx, Connecticut: 06xxx)
     if (!RegExp(r'^\d{5}(-\d{4})?$').hasMatch(value.trim())) {
       return 'Enter a valid zip code (e.g., 12345 or 12345-6789)';
-    }
-
-    // Additional validation for first digit (cannot be 0)
-    if (value.trim().startsWith('0')) {
-      return 'Invalid zip code format';
     }
 
     return null;
@@ -565,22 +566,12 @@ class Validators {
       return 'Entry instructions cannot exceed 250 characters';
     }
 
-    // Count special characters
-    int specialCharCount = 0;
-    for (int i = 0; i < value.length; i++) {
-      if (value[i] == '@' || value[i] == '#') {
-        specialCharCount++;
-      }
-    }
-
-    if (specialCharCount > 2) {
-      return 'Only @ and # are allowed as special characters (max 2)';
-    }
-
-    // Check for other special characters
-    final RegExp specialCharRegex = RegExp(r'[^a-zA-Z0-9\s@#]');
-    if (specialCharRegex.hasMatch(value)) {
-      return 'Only @ and # are allowed as special characters';
+    // Allow common characters used in instructions: letters, numbers, spaces, and common punctuation
+    // Including: periods, commas, hyphens, slashes, apostrophes, parentheses, hashtags, etc.
+    if (!RegExp(
+      r"^[a-zA-Z0-9\s\-\/\.\,\'\(\)\#\:\;\!\?\&]+$",
+    ).hasMatch(value.trim())) {
+      return 'Entry instructions contain invalid characters';
     }
 
     return null;

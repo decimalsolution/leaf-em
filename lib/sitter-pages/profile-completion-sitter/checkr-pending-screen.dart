@@ -493,7 +493,7 @@ class _CheckrPendingScreenState extends State<CheckrPendingScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  'Open Background Check Link',
+                                  'Open Background Check',
                                   style: TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,

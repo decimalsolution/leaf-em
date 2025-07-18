@@ -139,7 +139,18 @@ class PendingAppointments extends StatelessWidget {
             primaryButtonText: 'VIEW DETAILS',
             secondaryButtonText: 'CANCEL',
             showChatButton: true,
-            showMoreMenu: false,
+            showMoreMenu: true,
+            moreMenuBuilder: (appointmentId, index, controllers, appointment) {
+              return AppointmentPopupMenus.buildCancelAppointmentMenu(
+                context: context,
+                appointmentId: appointmentId,
+                index: index,
+                controllers: controllers,
+                onAppointmentCancelled: () {
+                  // Handle refresh - this could be enhanced to trigger a specific tab refresh
+                },
+              );
+            },
             onPrimaryButtonPressed: (appointment) {
               Navigator.of(context).push(
                 MaterialPageRoute(

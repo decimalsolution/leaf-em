@@ -136,8 +136,8 @@ class PendingAppointments extends StatelessWidget {
             statusColor: Colors.blue[700],
             statusBackgroundColor: Colors.blue[200],
             statusBorderColor: Colors.blue[300],
-            primaryButtonText: 'VIEW DETAILS',
-            secondaryButtonText: 'CANCEL',
+            primaryButtonText: 'View Details',
+            secondaryButtonText: 'Cancel',
             showChatButton: true,
             showMoreMenu: true,
             moreMenuBuilder: (appointmentId, index, controllers, appointment) {

@@ -44,16 +44,16 @@ class HttpClient {
     // Add the token expiration interceptor
     _dio.interceptors.add(TokenExpirationInterceptor(_authStorage));
 
-    // Add logging interceptor in debug mode
-    _dio.interceptors.add(
-      LogInterceptor(
-        requestBody: true,
-        responseBody: true,
-        requestHeader: true,
-        responseHeader: false,
-        error: true,
-      ),
-    );
+    // // Add logging interceptor in debug mode
+    // _dio.interceptors.add(
+    //   LogInterceptor(
+    //     requestBody: true,
+    //     responseBody: true,
+    //     requestHeader: true,
+    //     responseHeader: false,
+    //     error: true,
+    //   ),
+    // );
   }
 
   static HttpClient get instance {

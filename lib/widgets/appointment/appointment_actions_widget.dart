@@ -136,7 +136,7 @@ class AppointmentActionsWidget extends StatelessWidget {
     return AppointmentStatusMessageWidget(
       type: AppointmentStatusType.waiting,
       message:
-          "Waiting for ${userType == 'plant_sitter' ? 'parent' : 'sitter'} to accept your appointment request. You'll be able to make payment once they confirm.",
+          "Waiting for ${userType == 'plant_sitter' ? 'parent' : 'sitter'} to accept your appointment request. Your appointment will be rescheduled once they confirm.",
     );
   }
 

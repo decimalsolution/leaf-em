@@ -222,8 +222,8 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
 
     if (hasReschedule) {
       final originalDate =
-          DateTime.parse(slots['rescheduled_start_date']).toLocal();
-      final newDate = DateTime.parse(slots['appointment_start_date']).toLocal();
+          DateTime.parse(slots['appointment_start_date']).toLocal();
+      final newDate = DateTime.parse(slots['rescheduled_start_date']).toLocal();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -275,12 +275,12 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
 
     if (hasReschedule) {
       final originalStart =
-          DateTime.parse(slots['rescheduled_start_date']).toLocal();
-      final originalEnd =
-          DateTime.parse(slots['rescheduled_end_date']).toLocal();
-      final newStart =
           DateTime.parse(slots['appointment_start_date']).toLocal();
-      final newEnd = DateTime.parse(slots['appointment_end_date']).toLocal();
+      final originalEnd =
+          DateTime.parse(slots['appointment_end_date']).toLocal();
+      final newStart =
+          DateTime.parse(slots['rescheduled_start_date']).toLocal();
+      final newEnd = DateTime.parse(slots['rescheduled_end_date']).toLocal();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

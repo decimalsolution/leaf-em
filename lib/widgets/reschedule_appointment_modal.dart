@@ -294,8 +294,6 @@ class RescheduleAppointmentModal {
                                                             .toString())
                                                     : appointmentEndDateTime
                                                         .toString(),
-                                            userType: userType,
-                                            deductionAmount: deductionAmount,
                                           ),
                                     ),
                                   );

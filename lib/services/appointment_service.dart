@@ -868,4 +868,43 @@ class AppointmentService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Fetches rescheduling charges for an appointment by sending a GET request to /appointments/:id/rescheduling-charges
+  Future<Map<String, dynamic>> fetchReschedulingCharges(
+    String appointmentId,
+  ) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/appointments/$appointmentId/rescheduling-charges',
+        options: _httpClient.getAuthOptions(),
+      );
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message':
+              response.data['message'] ??
+              'Fetched rescheduling charges successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ??
+              'Failed to fetch rescheduling charges',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
 }

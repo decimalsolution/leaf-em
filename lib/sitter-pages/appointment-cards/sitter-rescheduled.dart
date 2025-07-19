@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/sitter-pages/rescheduling-screen.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
@@ -14,8 +15,8 @@ class SitterRescheduledAppointments extends StatelessWidget {
         title: 'Rescheduled Appointments',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'rescheduled',
-        primaryButtonText: 'VIEW DETAILS',
-        secondaryButtonText: 'RESCHEDULE',
+        primaryButtonText: 'View Details',
+        secondaryButtonText: 'Reschedule',
         showChatButton: true,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {
@@ -33,13 +34,22 @@ class SitterRescheduledAppointments extends StatelessWidget {
               appointment['appointment_slots']['rescheduled_by'] ==
               'plant_sitter';
 
+          print(appointment);
+
           if (rescheduledBySitter) {
             // Show reschedule functionality if rescheduled by sitter
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder:
-                    (context) =>
-                        AppointmentOverview(appointmentId: appointment['_id']),
+                    (context) => ReschedulingScreen(
+                      appointmentId: appointment['_id'] ?? '',
+                      appointmentDate:
+                          appointment['appointment_start_date'] ?? '',
+                      appointmentStartTime:
+                          appointment['appointment_start_date'] ?? '',
+                      appointmentEndTime:
+                          appointment['appointment_end_date'] ?? '',
+                    ),
               ),
             );
           }

@@ -1,8 +1,8 @@
 // Global variables for the app
 
-// const String apiBaseUrl = 'http://192.168.100.13:4000/api';
+const String apiBaseUrl = 'http://192.168.100.24:4000/api';
 // const String apiBaseUrl = 'http://192.168.18.113:4000/api';
-const String apiBaseUrl = 'http://192.168.18.39:4000/api';
+// const String apiBaseUrl = 'http://192.168.18.39:4000/api';
 
 // const String apiBaseUrl = 'https://leaf-em-b03eec0ca6ef.herokuapp.com/api';
 const String appName = 'LeafEm';

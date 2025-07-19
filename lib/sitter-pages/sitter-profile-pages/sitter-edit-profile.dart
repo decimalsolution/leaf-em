@@ -9,6 +9,7 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/utils/phone_utils.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:flutter/services.dart';
 
@@ -242,7 +243,9 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
         final profileData = {
           'first_name': firstnameController.text.trim(),
           'last_name': lastnameController.text.trim(),
-          'phone_number': phoneNumber?.phoneNumber ?? '',
+          'phone_number': PhoneUtils.removeUSCountryCode(
+            phoneNumber?.phoneNumber ?? '',
+          ),
           'gender': selectedGenders.where((g) => g != "Select All").toList(),
           'date_of_birth':
               selectedDate != null

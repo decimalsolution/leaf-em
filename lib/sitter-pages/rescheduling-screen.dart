@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/services/appointment_service.dart';
-import 'package:leaf_em/services/card_service.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 
 class ReschedulingScreen extends StatefulWidget {
@@ -10,8 +11,6 @@ class ReschedulingScreen extends StatefulWidget {
   final String appointmentDate;
   final String appointmentStartTime;
   final String appointmentEndTime;
-  final String userType; // 'sitter' or 'parent'
-  final double? deductionAmount;
 
   const ReschedulingScreen({
     super.key,
@@ -19,8 +18,6 @@ class ReschedulingScreen extends StatefulWidget {
     required this.appointmentDate,
     required this.appointmentStartTime,
     required this.appointmentEndTime,
-    this.userType = 'sitter',
-    this.deductionAmount,
   });
 
   @override
@@ -53,11 +50,17 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   late Animation<double> _errorAnimation;
   late Animation<double> _successAnimation;
 
+  // Rescheduling charges
+  double? _reschedulingCharges;
+  bool _isLoadingCharges = false;
+  String? _chargesError;
+
   @override
   void initState() {
     super.initState();
     _setupAnimations();
     _initializeDateTime();
+    _fetchReschedulingCharges();
   }
 
   void _setupAnimations() {
@@ -494,47 +497,27 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   }
 
   String get _headerTitle {
-    switch (widget.userType) {
-      case 'parent':
-        return 'When do you need a sitter?';
-      case 'sitter':
-        return 'When are you available?';
-      default:
-        return 'When do you need a sitter?';
-    }
+    return BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter
+        ? 'When are you available?'
+        : 'When do you need a sitter?';
   }
 
   String get _headerDescription {
-    switch (widget.userType) {
-      case 'parent':
-        return 'Select your preferred date and time window for the rescheduled appointment.';
-      case 'sitter':
-        return 'Select your preferred date and time window when you\'ll be available for the rescheduled appointment.';
-      default:
-        return 'Select your preferred date and time window for the rescheduled appointment.';
-    }
+    return BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter
+        ? 'Select your preferred date and time window when you\'ll be available for the rescheduled appointment.'
+        : 'Select your preferred date and time window for the rescheduled appointment.';
   }
 
   String get _timeWindowTitle {
-    switch (widget.userType) {
-      case 'parent':
-        return 'Preferred Time Window';
-      case 'sitter':
-        return 'Available Time Window';
-      default:
-        return 'Preferred Time Window';
-    }
+    return BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter
+        ? 'Available Time Window'
+        : 'Preferred Time Window';
   }
 
   String get _timeWindowDescription {
-    switch (widget.userType) {
-      case 'parent':
-        return 'Select your preferred window when you\'d like your sitter to arrive. If you don\'t have a preference, just select the entire day.';
-      case 'sitter':
-        return 'Select the time window when you\'ll be available to provide sitting services. You can select the entire day if you\'re flexible.';
-      default:
-        return 'Select your preferred window when you\'d like your sitter to arrive. If you don\'t have a preference, just select the entire day.';
-    }
+    return BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter
+        ? 'Select the time window when you\'ll be available to provide sitting services. You can select the entire day if you\'re flexible.'
+        : 'Select your preferred window when you\'d like your sitter to arrive. If you don\'t have a preference, just select the entire day.';
   }
 
   String get _buttonText {
@@ -549,14 +532,9 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   }
 
   IconData get _headerIcon {
-    switch (widget.userType) {
-      case 'parent':
-        return Icons.schedule;
-      case 'sitter':
-        return Icons.event_available;
-      default:
-        return Icons.schedule;
-    }
+    return BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter
+        ? Icons.event_available
+        : Icons.schedule;
   }
 
   Future<void> _handleReschedule() async {
@@ -591,7 +569,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       final isWithin48Hours =
           originalStartDateTime.difference(now).inHours <= 48;
       if (isWithin48Hours) {
-        final totalAmount = widget.deductionAmount ?? 0.0; // Example: $10 fee
+        final totalAmount = _reschedulingCharges ?? 0.0; // Example: $10 fee
         final paymentResult = await Navigator.push(
           context,
           MaterialPageRoute(
@@ -654,10 +632,13 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
         if (_paymentAmount != null) 'currency': 'usd',
       };
       final service = AppointmentService();
+      final isPlantSitter =
+          BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter;
+      final userTypeString = isPlantSitter ? 'sitter' : 'parent';
       final result = await service.rescheduleAppointment(
         widget.appointmentId,
         body: body,
-        userType: widget.userType,
+        userType: userTypeString,
       );
       if (result['success'] == true) {
         if (mounted) {
@@ -693,6 +674,40 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
           _isLoading = false;
         });
       }
+    }
+  }
+
+  Future<void> _fetchReschedulingCharges() async {
+    setState(() {
+      _isLoadingCharges = true;
+      _chargesError = null;
+    });
+
+    try {
+      final service = AppointmentService();
+      final result = await service.fetchReschedulingCharges(
+        widget.appointmentId,
+      );
+
+      if (result['success'] == true) {
+        print(result);
+        setState(() {
+          _reschedulingCharges =
+              (result['data']['charges'] as num?)?.toDouble() ?? 0.0;
+          _isLoadingCharges = false;
+        });
+      } else {
+        setState(() {
+          _chargesError =
+              result['message'] ?? 'Failed to fetch rescheduling charges';
+          _isLoadingCharges = false;
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _chargesError = 'Error fetching rescheduling charges: ${e.toString()}';
+        _isLoadingCharges = false;
+      });
     }
   }
 
@@ -741,933 +756,1050 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
 
-    return Scaffold(
-      backgroundColor: AppColors.cream,
-      appBar: AppBar(
-        backgroundColor: AppColors.darkGreen,
-        elevation: 0,
-        title: Text(
-          _appBarTitle,
-          style: TextStyle(
-            fontSize: 18,
-            fontFamily: 'Unbounded-Bold',
-            color: Colors.white,
-            letterSpacing: 0.5,
-          ),
-        ),
-        centerTitle: true,
-        leading: IconButton(
-          icon: Container(
-            padding: EdgeInsets.all(8),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-            child: Icon(Icons.arrow_back_ios, color: Colors.white, size: 16),
-          ),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
-      body: SafeArea(
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppColors.cream,
-                AppColors.neutralBeige.withOpacity(0.3),
-              ],
+    return BlocBuilder<UserTypeBloc, UserTypeState>(
+      builder: (context, state) {
+        return Scaffold(
+          backgroundColor: AppColors.cream,
+          appBar: AppBar(
+            backgroundColor: AppColors.darkGreen,
+            elevation: 0,
+            title: Text(
+              _appBarTitle,
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Unbounded-Bold',
+                color: Colors.white,
+                letterSpacing: 0.5,
+              ),
+            ),
+            centerTitle: true,
+            leading: IconButton(
+              icon: Container(
+                padding: EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                  size: 16,
+                ),
+              ),
+              onPressed: () => Navigator.pop(context),
             ),
           ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: screenHeight * 0.03),
+          body: SafeArea(
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.cream,
+                    AppColors.neutralBeige.withOpacity(0.3),
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.05),
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: screenHeight * 0.03),
 
-                  // Header section with improved styling
-                  Container(
-                    padding: EdgeInsets.all(screenWidth * 0.05),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white,
-                          AppColors.cream.withOpacity(0.5),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.darkGreen.withOpacity(0.1),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                      border: Border.all(
-                        color: AppColors.lightGreen.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [
-                                    AppColors.lightGreen,
-                                    AppColors.mediumGreen,
-                                  ],
-                                ),
-                                borderRadius: BorderRadius.circular(12),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.lightGreen.withOpacity(
-                                      0.3,
-                                    ),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                _headerIcon,
-                                color: Colors.white,
-                                size: 20,
-                              ),
+                      // Header section with improved styling
+                      Container(
+                        padding: EdgeInsets.all(screenWidth * 0.05),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              Colors.white,
+                              AppColors.cream.withOpacity(0.5),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.darkGreen.withOpacity(0.1),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
                             ),
-                            SizedBox(width: screenWidth * 0.03),
-                            Expanded(
-                              child: Text(
-                                _headerTitle,
-                                style: TextStyle(
-                                  color: AppColors.darkGreen,
-                                  fontSize: 18,
-                                  fontFamily: 'Outfit-Bold',
-                                  letterSpacing: 0.5,
+                          ],
+                          border: Border.all(
+                            color: AppColors.lightGreen.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        AppColors.lightGreen,
+                                        AppColors.mediumGreen,
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.lightGreen.withOpacity(
+                                          0.3,
+                                        ),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Icon(
+                                    _headerIcon,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                 ),
+                                SizedBox(width: screenWidth * 0.03),
+                                Expanded(
+                                  child: Text(
+                                    _headerTitle,
+                                    style: TextStyle(
+                                      color: AppColors.darkGreen,
+                                      fontSize: 18,
+                                      fontFamily: 'Outfit-Bold',
+                                      letterSpacing: 0.5,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: screenHeight * 0.01),
+                            Text(
+                              _headerDescription,
+                              style: TextStyle(
+                                color: AppColors.darkGray,
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Regular',
+                                height: 1.4,
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: screenHeight * 0.01),
-                        Text(
-                          _headerDescription,
-                          style: TextStyle(
-                            color: AppColors.darkGray,
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Regular',
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: screenHeight * 0.03),
-
-                  // Fee information section
-                  if (widget.deductionAmount != null &&
-                      widget.deductionAmount! > 0)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16),
-                      margin: EdgeInsets.only(bottom: screenHeight * 0.03),
-                      decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.orange.withOpacity(0.2),
-                          width: 1,
-                        ),
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.warning_amber_outlined,
-                            color: Colors.orange[700],
-                            size: 24,
+
+                      SizedBox(height: screenHeight * 0.03),
+
+                      // Fee information section
+                      if (_isLoadingCharges)
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16),
+                          margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.blue.withOpacity(0.2),
+                              width: 1,
+                            ),
                           ),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Platform fee applies",
-                                  style: TextStyle(
-                                    fontFamily: 'Outfit-Bold',
-                                    fontSize: 14,
-                                    color: Colors.orange[700],
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.blue[700]!,
                                   ),
                                 ),
-                                SizedBox(height: 4),
-                                RichText(
-                                  text: TextSpan(
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Regular',
-                                      fontSize: 12,
-                                      color: Colors.orange[600],
-                                      height: 1.4,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text:
-                                            "Rescheduling within 48 hours will incur a platform fee of ",
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  "Loading rescheduling charges...",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 14,
+                                    color: Colors.blue[700],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (_chargesError != null)
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16),
+                          margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                          decoration: BoxDecoration(
+                            color: Colors.red.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.red.withOpacity(0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: Colors.red[700],
+                                size: 24,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Error loading charges",
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 14,
+                                        color: Colors.red[700],
                                       ),
-                                      TextSpan(
-                                        text:
-                                            "\$${widget.deductionAmount!.toStringAsFixed(2)}",
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      _chargesError!,
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Regular',
+                                        fontSize: 12,
+                                        color: Colors.red[600],
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: _fetchReschedulingCharges,
+                                icon: Icon(
+                                  Icons.refresh,
+                                  color: Colors.red[700],
+                                  size: 20,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (_reschedulingCharges != null &&
+                          _reschedulingCharges! > 0)
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16),
+                          margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.orange.withOpacity(0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.warning_amber_outlined,
+                                color: Colors.orange[700],
+                                size: 24,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Platform fee applies",
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 14,
+                                        color: Colors.orange[700],
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    RichText(
+                                      text: TextSpan(
+                                        style: TextStyle(
+                                          fontFamily: 'Outfit-Regular',
+                                          fontSize: 12,
+                                          color: Colors.orange[600],
+                                          height: 1.4,
+                                        ),
+                                        children: [
+                                          TextSpan(
+                                            text:
+                                                "Rescheduling within 48 hours will incur a platform fee of ",
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                "\$${_reschedulingCharges!.toStringAsFixed(2)}",
+                                            style: TextStyle(
+                                              fontFamily: 'Outfit-Bold',
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.orange[700],
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text:
+                                                " (10% of the service charges).",
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Selected payment card section
+                      if (_selectedCard != null)
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(16),
+                          margin: EdgeInsets.only(bottom: screenHeight * 0.03),
+                          decoration: BoxDecoration(
+                            color: Colors.green.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.green.withOpacity(0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.credit_card,
+                                color: Colors.green[700],
+                                size: 24,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Payment Method Selected",
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Bold',
+                                        fontSize: 14,
+                                        color: Colors.green[700],
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Text(
+                                      "${_selectedCard.maskedCardNumber} - ${_selectedCard.cardHolderName}",
+                                      style: TextStyle(
+                                        fontFamily: 'Outfit-Medium',
+                                        fontSize: 13,
+                                        color: Colors.green[600],
+                                      ),
+                                    ),
+                                    if (_paymentAmount != null) ...[
+                                      SizedBox(height: 4),
+                                      Text(
+                                        "Amount: \$${_paymentAmount!.toStringAsFixed(2)}",
                                         style: TextStyle(
                                           fontFamily: 'Outfit-Bold',
-                                          fontWeight: FontWeight.w700,
-                                          color: Colors.orange[700],
                                           fontSize: 13,
+                                          color: Colors.green[700],
                                         ),
                                       ),
-                                      TextSpan(
-                                        text: " (10% of the service charges).",
-                                      ),
                                     ],
-                                  ),
+                                  ],
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _selectedCard = null;
+                                    _paymentAmount = null;
+                                  });
+                                },
+                                icon: Icon(
+                                  Icons.close,
+                                  color: Colors.green[700],
+                                  size: 20,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                      // Date selection section
+                      Text(
+                        "Appointment Date",
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 16,
+                          fontFamily: 'Outfit-SemiBold',
+                          letterSpacing: 0.3,
+                        ),
+                      ),
+                      SizedBox(height: screenHeight * 0.01),
+                      _buildAnimatedContainer(
+                        hasError: _dateError != null,
+                        hasSuccess: _hasSelectedDate && _dateError == null,
+                        child: InkWell(
+                          onTap: () => _selectDate(context),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              color: Colors.white,
+                              border: Border.all(
+                                color:
+                                    _dateError != null
+                                        ? AppColors.coral
+                                        : _hasSelectedDate && _dateError == null
+                                        ? AppColors.lightGreen
+                                        : AppColors.darkGreen.withOpacity(0.5),
+                                width: _dateError != null ? 2 : 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color:
+                                      _dateError != null
+                                          ? AppColors.coral.withOpacity(0.1)
+                                          : _hasSelectedDate &&
+                                              _dateError == null
+                                          ? AppColors.lightGreen.withOpacity(
+                                            0.1,
+                                          )
+                                          : Colors.black.withOpacity(0.05),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  // Selected payment card section
-                  if (_selectedCard != null)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(16),
-                      margin: EdgeInsets.only(bottom: screenHeight * 0.03),
-                      decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.green.withOpacity(0.2),
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.credit_card,
-                            color: Colors.green[700],
-                            size: 24,
-                          ),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Payment Method Selected",
-                                  style: TextStyle(
-                                    fontFamily: 'Outfit-Bold',
-                                    fontSize: 14,
-                                    color: Colors.green[700],
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: screenWidth * 0.05,
+                                vertical: screenHeight * 0.018,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      _dateText,
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        color:
+                                            _hasSelectedDate
+                                                ? AppColors.darkGreen
+                                                : AppColors.gray,
+                                        fontFamily:
+                                            _hasSelectedDate
+                                                ? 'Outfit-SemiBold'
+                                                : 'Outfit-Medium',
+                                        letterSpacing: 0.3,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: 4),
-                                Text(
-                                  "${_selectedCard.maskedCardNumber} - ${_selectedCard.cardHolderName}",
-                                  style: TextStyle(
-                                    fontFamily: 'Outfit-Medium',
-                                    fontSize: 13,
-                                    color: Colors.green[600],
-                                  ),
-                                ),
-                                if (_paymentAmount != null) ...[
-                                  SizedBox(height: 4),
-                                  Text(
-                                    "Amount: \$${_paymentAmount!.toStringAsFixed(2)}",
-                                    style: TextStyle(
-                                      fontFamily: 'Outfit-Bold',
-                                      fontSize: 13,
-                                      color: Colors.green[700],
+                                  Container(
+                                    padding: EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: (_dateError != null
+                                              ? AppColors.coral
+                                              : _hasSelectedDate &&
+                                                  _dateError == null
+                                              ? AppColors.lightGreen
+                                              : AppColors.darkGreen)
+                                          .withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: Icon(
+                                      Icons.calendar_today_outlined,
+                                      size: 18,
+                                      color:
+                                          _dateError != null
+                                              ? AppColors.coral
+                                              : _hasSelectedDate &&
+                                                  _dateError == null
+                                              ? AppColors.lightGreen
+                                              : AppColors.darkGreen,
                                     ),
                                   ),
                                 ],
-                              ],
+                              ),
                             ),
                           ),
-                          IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _selectedCard = null;
-                                _paymentAmount = null;
-                              });
-                            },
-                            icon: Icon(
-                              Icons.close,
-                              color: Colors.green[700],
-                              size: 20,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                      if (_dateError != null)
+                        AnimatedBuilder(
+                          animation: _errorAnimation,
+                          builder: (context, child) {
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                left: screenWidth * 0.02,
+                                top: screenHeight * 0.005,
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    size: 16,
+                                    color: AppColors.coral,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    _dateError!,
+                                    style: TextStyle(
+                                      color: AppColors.coral,
+                                      fontSize: 13,
+                                      fontFamily: 'Outfit-Medium',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
 
-                  // Date selection section
-                  Text(
-                    "Appointment Date",
-                    style: TextStyle(
-                      color: AppColors.darkGreen,
-                      fontSize: 16,
-                      fontFamily: 'Outfit-SemiBold',
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.01),
-                  _buildAnimatedContainer(
-                    hasError: _dateError != null,
-                    hasSuccess: _hasSelectedDate && _dateError == null,
-                    child: InkWell(
-                      onTap: () => _selectDate(context),
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
+                      SizedBox(height: screenHeight * 0.03),
+
+                      // Time window section
+                      Container(
+                        padding: EdgeInsets.all(screenWidth * 0.05),
                         decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.lightGreen.withOpacity(0.08),
+                              AppColors.mediumGreen.withOpacity(0.05),
+                            ],
+                          ),
                           borderRadius: BorderRadius.circular(16),
-                          color: Colors.white,
                           border: Border.all(
-                            color:
-                                _dateError != null
-                                    ? AppColors.coral
-                                    : _hasSelectedDate && _dateError == null
-                                    ? AppColors.lightGreen
-                                    : AppColors.darkGreen.withOpacity(0.5),
-                            width: _dateError != null ? 2 : 1.5,
+                            color: AppColors.lightGreen.withOpacity(0.4),
+                            width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  _dateError != null
-                                      ? AppColors.coral.withOpacity(0.1)
-                                      : _hasSelectedDate && _dateError == null
-                                      ? AppColors.lightGreen.withOpacity(0.1)
-                                      : Colors.black.withOpacity(0.05),
+                              color: AppColors.lightGreen.withOpacity(0.1),
                               blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
                           ],
                         ),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: screenWidth * 0.05,
-                            vertical: screenHeight * 0.018,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  _dateText,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.info_outline,
+                                  color: AppColors.darkGreen,
+                                  size: 18,
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _timeWindowTitle,
+                                    style: TextStyle(
+                                      color: AppColors.darkGreen,
+                                      fontSize: 16,
+                                      fontFamily: 'Outfit-SemiBold',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              _timeWindowDescription,
+                              style: TextStyle(
+                                color: AppColors.darkGray,
+                                fontSize: 14,
+                                fontFamily: 'Outfit-Regular',
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: screenHeight * 0.02),
+
+                      // Time selection row
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "Start Time",
                                   style: TextStyle(
-                                    fontSize: 17,
-                                    color:
-                                        _hasSelectedDate
-                                            ? AppColors.darkGreen
-                                            : AppColors.gray,
-                                    fontFamily:
-                                        _hasSelectedDate
-                                            ? 'Outfit-SemiBold'
-                                            : 'Outfit-Medium',
+                                    color: AppColors.darkGreen,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-SemiBold',
                                     letterSpacing: 0.3,
                                   ),
                                 ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  color: (_dateError != null
-                                          ? AppColors.coral
-                                          : _hasSelectedDate &&
-                                              _dateError == null
-                                          ? AppColors.lightGreen
-                                          : AppColors.darkGreen)
-                                      .withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Icon(
-                                  Icons.calendar_today_outlined,
-                                  size: 18,
-                                  color:
-                                      _dateError != null
-                                          ? AppColors.coral
-                                          : _hasSelectedDate &&
-                                              _dateError == null
-                                          ? AppColors.lightGreen
-                                          : AppColors.darkGreen,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (_dateError != null)
-                    AnimatedBuilder(
-                      animation: _errorAnimation,
-                      builder: (context, child) {
-                        return Padding(
-                          padding: EdgeInsets.only(
-                            left: screenWidth * 0.02,
-                            top: screenHeight * 0.005,
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                size: 16,
-                                color: AppColors.coral,
-                              ),
-                              SizedBox(width: 4),
-                              Text(
-                                _dateError!,
-                                style: TextStyle(
-                                  color: AppColors.coral,
-                                  fontSize: 13,
-                                  fontFamily: 'Outfit-Medium',
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-
-                  SizedBox(height: screenHeight * 0.03),
-
-                  // Time window section
-                  Container(
-                    padding: EdgeInsets.all(screenWidth * 0.05),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          AppColors.lightGreen.withOpacity(0.08),
-                          AppColors.mediumGreen.withOpacity(0.05),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.lightGreen.withOpacity(0.4),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.lightGreen.withOpacity(0.1),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: AppColors.darkGreen,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _timeWindowTitle,
-                                style: TextStyle(
-                                  color: AppColors.darkGreen,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-SemiBold',
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 8),
-                        Text(
-                          _timeWindowDescription,
-                          style: TextStyle(
-                            color: AppColors.darkGray,
-                            fontSize: 14,
-                            fontFamily: 'Outfit-Regular',
-                            height: 1.4,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  SizedBox(height: screenHeight * 0.02),
-
-                  // Time selection row
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Start Time",
-                              style: TextStyle(
-                                color: AppColors.darkGreen,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-SemiBold',
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                            SizedBox(height: screenHeight * 0.01),
-                            _buildAnimatedContainer(
-                              hasError: _startTimeError != null,
-                              hasSuccess:
-                                  _startTime != null && _startTimeError == null,
-                              child: GestureDetector(
-                                onTap: () => _selectStartTime(context),
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.04,
-                                    vertical: screenHeight * 0.018,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(
-                                      color:
-                                          _startTimeError != null
-                                              ? AppColors.coral
-                                              : _startTime != null &&
-                                                  _startTimeError == null
-                                              ? AppColors.mediumGreen
-                                              : AppColors.darkGreen.withOpacity(
-                                                0.5,
-                                              ),
-                                      width: _startTimeError != null ? 2 : 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:
-                                            _startTimeError != null
-                                                ? AppColors.coral.withOpacity(
-                                                  0.1,
-                                                )
-                                                : _startTime != null &&
-                                                    _startTimeError == null
-                                                ? AppColors.mediumGreen
-                                                    .withOpacity(0.1)
-                                                : Colors.black.withOpacity(
-                                                  0.05,
-                                                ),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
+                                SizedBox(height: screenHeight * 0.01),
+                                _buildAnimatedContainer(
+                                  hasError: _startTimeError != null,
+                                  hasSuccess:
+                                      _startTime != null &&
+                                      _startTimeError == null,
+                                  child: GestureDetector(
+                                    onTap: () => _selectStartTime(context),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.04,
+                                        vertical: screenHeight * 0.018,
                                       ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        _startTime != null
-                                            ? _formatTime(_startTime!)
-                                            : 'Select Time',
-                                        style: TextStyle(
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(
                                           color:
-                                              _startTime != null
-                                                  ? AppColors.darkGray
-                                                  : AppColors.gray,
-                                          fontSize: 16,
-                                          fontFamily: 'Outfit-Regular',
-                                          fontWeight: FontWeight.w500,
+                                              _startTimeError != null
+                                                  ? AppColors.coral
+                                                  : _startTime != null &&
+                                                      _startTimeError == null
+                                                  ? AppColors.mediumGreen
+                                                  : AppColors.darkGreen
+                                                      .withOpacity(0.5),
+                                          width:
+                                              _startTimeError != null ? 2 : 1.5,
                                         ),
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                                _startTimeError != null
+                                                    ? AppColors.coral
+                                                        .withOpacity(0.1)
+                                                    : _startTime != null &&
+                                                        _startTimeError == null
+                                                    ? AppColors.mediumGreen
+                                                        .withOpacity(0.1)
+                                                    : Colors.black.withOpacity(
+                                                      0.05,
+                                                    ),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                       ),
-                                      Icon(
-                                        Icons.access_time,
-                                        color:
-                                            _startTimeError != null
-                                                ? AppColors.coral
-                                                : _startTime != null &&
-                                                    _startTimeError == null
-                                                ? AppColors.lightGreen
-                                                : AppColors.darkGray,
-                                        size: 18,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            _startTime != null
+                                                ? _formatTime(_startTime!)
+                                                : 'Select Time',
+                                            style: TextStyle(
+                                              color:
+                                                  _startTime != null
+                                                      ? AppColors.darkGray
+                                                      : AppColors.gray,
+                                              fontSize: 16,
+                                              fontFamily: 'Outfit-Regular',
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.access_time,
+                                            color:
+                                                _startTimeError != null
+                                                    ? AppColors.coral
+                                                    : _startTime != null &&
+                                                        _startTimeError == null
+                                                    ? AppColors.lightGreen
+                                                    : AppColors.darkGray,
+                                            size: 18,
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ),
-                            if (_startTimeError != null)
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: screenHeight * 0.005,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline,
-                                      size: 14,
-                                      color: AppColors.coral,
+                                if (_startTimeError != null)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      top: screenHeight * 0.005,
                                     ),
-                                    SizedBox(width: 4),
-                                    Expanded(
-                                      child: Text(
-                                        _startTimeError!,
-                                        style: TextStyle(
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.error_outline,
+                                          size: 14,
                                           color: AppColors.coral,
-                                          fontSize: 12,
-                                          fontFamily: 'Outfit-Medium',
                                         ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: screenWidth * 0.04),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "End Time",
-                              style: TextStyle(
-                                color: AppColors.darkGreen,
-                                fontSize: 16,
-                                fontFamily: 'Outfit-SemiBold',
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                            SizedBox(height: screenHeight * 0.01),
-                            _buildAnimatedContainer(
-                              hasError: _endTimeError != null,
-                              hasSuccess:
-                                  _endTime != null && _endTimeError == null,
-                              child: GestureDetector(
-                                onTap: () => _selectEndTime(context),
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.04,
-                                    vertical: screenHeight * 0.018,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    border: Border.all(
-                                      color:
-                                          _endTimeError != null
-                                              ? AppColors.coral
-                                              : _endTime != null &&
-                                                  _endTimeError == null
-                                              ? AppColors.sage
-                                              : AppColors.darkGreen.withOpacity(
-                                                0.5,
-                                              ),
-                                      width: _endTimeError != null ? 2 : 1.5,
-                                    ),
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:
-                                            _endTimeError != null
-                                                ? AppColors.coral.withOpacity(
-                                                  0.1,
-                                                )
-                                                : _endTime != null &&
-                                                    _endTimeError == null
-                                                ? AppColors.sage.withOpacity(
-                                                  0.1,
-                                                )
-                                                : Colors.black.withOpacity(
-                                                  0.05,
-                                                ),
-                                        blurRadius: 6,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        _endTime != null
-                                            ? _formatTime(_endTime!)
-                                            : 'Select Time',
-                                        style: TextStyle(
-                                          color:
-                                              _endTime != null
-                                                  ? AppColors.darkGray
-                                                  : AppColors.gray,
-                                          fontSize: 16,
-                                          fontFamily: 'Outfit-Regular',
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                      Icon(
-                                        Icons.access_time,
-                                        color:
-                                            _endTimeError != null
-                                                ? AppColors.coral
-                                                : _endTime != null &&
-                                                    _endTimeError == null
-                                                ? AppColors.lightGreen
-                                                : AppColors.darkGray,
-                                        size: 18,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            if (_endTimeError != null)
-                              Padding(
-                                padding: EdgeInsets.only(
-                                  top: screenHeight * 0.005,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.error_outline,
-                                      size: 14,
-                                      color: AppColors.coral,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Expanded(
-                                      child: Text(
-                                        _endTimeError!,
-                                        style: TextStyle(
-                                          color: AppColors.coral,
-                                          fontSize: 12,
-                                          fontFamily: 'Outfit-Medium',
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: screenHeight * 0.025),
-                  // Reschedule note
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: screenWidth * 0.04,
-                      vertical: screenHeight * 0.02,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.neutralBeige.withOpacity(0.5),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.gray.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          color: AppColors.darkGray,
-                          size: 16,
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            widget.userType == 'sitter'
-                                ? 'This reschedule request will be sent to the parent. The appointment will only be rescheduled upon their acceptance.'
-                                : 'This reschedule request will be sent to the sitter. The appointment will only be rescheduled upon their acceptance.',
-                            style: TextStyle(
-                              color: AppColors.darkGray,
-                              fontSize: 13,
-                              fontFamily: 'Outfit-Medium',
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Disclaimer section
-
-                  // Error message display
-                  if (_errorMessage != null) ...[
-                    SizedBox(height: screenHeight * 0.03),
-                    AnimatedBuilder(
-                      animation: _errorAnimation,
-                      builder: (context, child) {
-                        return Container(
-                          margin: EdgeInsets.only(top: screenHeight * 0.02),
-                          padding: EdgeInsets.all(screenWidth * 0.04),
-                          decoration: BoxDecoration(
-                            color: AppColors.coral.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.coral.withOpacity(0.3),
-                              width: 1,
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                color: AppColors.coral,
-                                size: 20,
-                              ),
-                              SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  _errorMessage!,
-                                  style: TextStyle(
-                                    color: AppColors.coral,
-                                    fontSize: 14,
-                                    fontFamily: 'Outfit-Medium',
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-
-                  SizedBox(height: screenHeight * 0.04),
-
-                  // Enhanced CTA button
-                  AnimatedBuilder(
-                    animation: _successAnimation,
-                    builder: (context, child) {
-                      return Container(
-                        width: double.infinity,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient:
-                              _isLoading
-                                  ? null
-                                  : LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-                                    colors: [
-                                      AppColors.primaryButton,
-                                      AppColors.primaryButton.withOpacity(0.85),
-                                    ],
-                                  ),
-                          boxShadow:
-                              _isLoading
-                                  ? []
-                                  : [
-                                    BoxShadow(
-                                      color: AppColors.primaryButton
-                                          .withOpacity(0.2),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 10),
-                                    ),
-                                  ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _handleReschedule,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                _isLoading
-                                    ? AppColors.gray.withOpacity(0.6)
-                                    : Colors.transparent,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          ),
-                          child:
-                              _isLoading
-                                  ? Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      SizedBox(
-                                        width: 22,
-                                        height: 22,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2.5,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                Colors.white,
-                                              ),
-                                        ),
-                                      ),
-                                      SizedBox(width: 14),
-                                      Text(
-                                        _loadingText,
-                                        style: TextStyle(
-                                          fontSize: 17,
-                                          fontFamily: 'Outfit-Bold',
-                                          color: Colors.white,
-                                          letterSpacing: 0.5,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                  : Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        padding: EdgeInsets.all(4),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(
-                                            6,
+                                        SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            _startTimeError!,
+                                            style: TextStyle(
+                                              color: AppColors.coral,
+                                              fontSize: 12,
+                                              fontFamily: 'Outfit-Medium',
+                                            ),
                                           ),
                                         ),
-                                        child: Icon(
-                                          _headerIcon,
-                                          size: 18,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      SizedBox(width: 12),
-                                      Text(
-                                        _buttonText,
-                                        style: TextStyle(
-                                          fontSize: 18,
-                                          fontFamily: 'Outfit-Bold',
-                                          color: Colors.white,
-                                          letterSpacing: 0.8,
-                                        ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                        ),
-                      );
-                    },
-                  ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: screenWidth * 0.04),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  "End Time",
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontSize: 16,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                                SizedBox(height: screenHeight * 0.01),
+                                _buildAnimatedContainer(
+                                  hasError: _endTimeError != null,
+                                  hasSuccess:
+                                      _endTime != null && _endTimeError == null,
+                                  child: GestureDetector(
+                                    onTap: () => _selectEndTime(context),
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: screenWidth * 0.04,
+                                        vertical: screenHeight * 0.018,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        border: Border.all(
+                                          color:
+                                              _endTimeError != null
+                                                  ? AppColors.coral
+                                                  : _endTime != null &&
+                                                      _endTimeError == null
+                                                  ? AppColors.sage
+                                                  : AppColors.darkGreen
+                                                      .withOpacity(0.5),
+                                          width:
+                                              _endTimeError != null ? 2 : 1.5,
+                                        ),
+                                        borderRadius: BorderRadius.circular(16),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color:
+                                                _endTimeError != null
+                                                    ? AppColors.coral
+                                                        .withOpacity(0.1)
+                                                    : _endTime != null &&
+                                                        _endTimeError == null
+                                                    ? AppColors.sage
+                                                        .withOpacity(0.1)
+                                                    : Colors.black.withOpacity(
+                                                      0.05,
+                                                    ),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            _endTime != null
+                                                ? _formatTime(_endTime!)
+                                                : 'Select Time',
+                                            style: TextStyle(
+                                              color:
+                                                  _endTime != null
+                                                      ? AppColors.darkGray
+                                                      : AppColors.gray,
+                                              fontSize: 16,
+                                              fontFamily: 'Outfit-Regular',
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                          Icon(
+                                            Icons.access_time,
+                                            color:
+                                                _endTimeError != null
+                                                    ? AppColors.coral
+                                                    : _endTime != null &&
+                                                        _endTimeError == null
+                                                    ? AppColors.lightGreen
+                                                    : AppColors.darkGray,
+                                            size: 18,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (_endTimeError != null)
+                                  Padding(
+                                    padding: EdgeInsets.only(
+                                      top: screenHeight * 0.005,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.error_outline,
+                                          size: 14,
+                                          color: AppColors.coral,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Expanded(
+                                          child: Text(
+                                            _endTimeError!,
+                                            style: TextStyle(
+                                              color: AppColors.coral,
+                                              fontSize: 12,
+                                              fontFamily: 'Outfit-Medium',
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
 
-                  SizedBox(height: screenHeight * 0.03),
-                ],
+                      SizedBox(height: screenHeight * 0.025),
+                      // Reschedule note
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: screenWidth * 0.04,
+                          vertical: screenHeight * 0.02,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.neutralBeige.withOpacity(0.5),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.gray.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.info_outline_rounded,
+                              color: AppColors.darkGray,
+                              size: 16,
+                            ),
+                            SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                BlocProvider.of<UserTypeBloc>(
+                                      context,
+                                    ).state.isPlantSitter
+                                    ? 'This reschedule request will be sent to the parent. The appointment will only be rescheduled upon their acceptance.'
+                                    : 'This reschedule request will be sent to the sitter. The appointment will only be rescheduled upon their acceptance.',
+                                style: TextStyle(
+                                  color: AppColors.darkGray,
+                                  fontSize: 13,
+                                  fontFamily: 'Outfit-Medium',
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // Disclaimer section
+
+                      // Error message display
+                      if (_errorMessage != null) ...[
+                        SizedBox(height: screenHeight * 0.03),
+                        AnimatedBuilder(
+                          animation: _errorAnimation,
+                          builder: (context, child) {
+                            return Container(
+                              margin: EdgeInsets.only(top: screenHeight * 0.02),
+                              padding: EdgeInsets.all(screenWidth * 0.04),
+                              decoration: BoxDecoration(
+                                color: AppColors.coral.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.coral.withOpacity(0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.error_outline,
+                                    color: AppColors.coral,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      _errorMessage!,
+                                      style: TextStyle(
+                                        color: AppColors.coral,
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Medium',
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+
+                      SizedBox(height: screenHeight * 0.04),
+
+                      // Enhanced CTA button
+                      AnimatedBuilder(
+                        animation: _successAnimation,
+                        builder: (context, child) {
+                          return Container(
+                            width: double.infinity,
+                            height: 58,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              gradient:
+                                  _isLoading
+                                      ? null
+                                      : LinearGradient(
+                                        begin: Alignment.centerLeft,
+                                        end: Alignment.centerRight,
+                                        colors: [
+                                          AppColors.primaryButton,
+                                          AppColors.primaryButton.withOpacity(
+                                            0.85,
+                                          ),
+                                        ],
+                                      ),
+                              boxShadow:
+                                  _isLoading
+                                      ? []
+                                      : [
+                                        BoxShadow(
+                                          color: AppColors.primaryButton
+                                              .withOpacity(0.2),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                            ),
+                            child: ElevatedButton(
+                              onPressed: _isLoading ? null : _handleReschedule,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    _isLoading
+                                        ? AppColors.gray.withOpacity(0.6)
+                                        : Colors.transparent,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                              ),
+                              child:
+                                  _isLoading
+                                      ? Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          SizedBox(
+                                            width: 22,
+                                            height: 22,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2.5,
+                                              valueColor:
+                                                  AlwaysStoppedAnimation<Color>(
+                                                    Colors.white,
+                                                  ),
+                                            ),
+                                          ),
+                                          SizedBox(width: 14),
+                                          Text(
+                                            _loadingText,
+                                            style: TextStyle(
+                                              fontSize: 17,
+                                              fontFamily: 'Outfit-Bold',
+                                              color: Colors.white,
+                                              letterSpacing: 0.5,
+                                            ),
+                                          ),
+                                        ],
+                                      )
+                                      : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Container(
+                                            padding: EdgeInsets.all(4),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withOpacity(
+                                                0.2,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Icon(
+                                              _headerIcon,
+                                              size: 18,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          SizedBox(width: 12),
+                                          Text(
+                                            _buttonText,
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              fontFamily: 'Outfit-Bold',
+                                              color: Colors.white,
+                                              letterSpacing: 0.8,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      SizedBox(height: screenHeight * 0.03),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

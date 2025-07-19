@@ -3,6 +3,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
+import 'package:leaf_em/utils/phone_utils.dart';
 
 class AuthService {
   // Use the centralized HTTP client instead of creating a new Dio instance
@@ -59,7 +60,7 @@ class AuthService {
           'last_name': lastName,
           'email': email,
           'password': password,
-          'phone_number': phoneNumber,
+          'phone_number': PhoneUtils.removeUSCountryCode(phoneNumber),
           'role': userType,
           'tos_accepted': true,
           'type': "email",
@@ -321,14 +322,21 @@ class AuthService {
   }
 
   /// Initiates a background check by posting to /checkr/candidate-and-invitation
-  Future<Map<String, dynamic>> runBackgroundCheck() async {
+  Future<Map<String, dynamic>> runBackgroundCheck({String? cardId}) async {
     try {
       final accessToken = _storage.accessToken;
       if (accessToken == null) {
         return {'success': false, 'message': 'No access token'};
       }
+
+      final data = <String, dynamic>{};
+      if (cardId != null) {
+        data['card_id'] = cardId;
+      }
+
       final response = await _dio.post(
         '$apiBaseUrl/checkr/candidate-and-invitation',
+        data: data.isNotEmpty ? data : null,
         options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200 || response.statusCode == 201) {

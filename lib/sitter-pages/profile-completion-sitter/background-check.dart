@@ -33,6 +33,7 @@ class _SitterOnboardingState extends State<SitterOnboarding>
   final TextEditingController _couponController = TextEditingController();
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
+  String? _selectedCardId; // Track the user's selected card
 
   @override
   void initState() {
@@ -358,13 +359,27 @@ class _SitterOnboardingState extends State<SitterOnboarding>
         // Card Display
         Consumer<PaymentCardProvider>(
           builder: (context, cardProvider, child) {
-            final defaultCard =
-                cardProvider.cards.isNotEmpty
+            // Show the user's selected card if available, otherwise show default card
+            final selectedCard =
+                _selectedCardId != null
                     ? cardProvider.cards.firstWhere(
-                      (card) => card.isDefault,
-                      orElse: () => cardProvider.cards.first,
+                      (card) => card.id == _selectedCardId,
+                      orElse:
+                          () =>
+                              cardProvider.cards.isNotEmpty
+                                  ? cardProvider.cards.firstWhere(
+                                    (card) => card.isDefault,
+                                    orElse: () => cardProvider.cards.first,
+                                  )
+                                  : null as dynamic,
                     )
-                    : null;
+                    : (cardProvider.cards.isNotEmpty
+                        ? cardProvider.cards.firstWhere(
+                          (card) => card.isDefault,
+                          orElse: () => cardProvider.cards.first,
+                        )
+                        : null);
+            final defaultCard = selectedCard;
 
             if (defaultCard == null) {
               return Container(
@@ -1074,6 +1089,12 @@ class _SitterOnboardingState extends State<SitterOnboarding>
       builder:
           (context) => _PaymentMethodBottomSheet(
             showAddCardBottomSheet: showAddCardBottomSheet,
+            initialSelectedCardId: _selectedCardId,
+            onCardSelected: (cardId) {
+              setState(() {
+                _selectedCardId = cardId;
+              });
+            },
           ),
     );
   }
@@ -1100,8 +1121,24 @@ class _SitterOnboardingState extends State<SitterOnboarding>
       _isBackgroundCheckLoading = true;
     });
 
+    // Get the selected card ID from the PaymentCardProvider
+    final cardProvider = Provider.of<PaymentCardProvider>(
+      context,
+      listen: false,
+    );
+
+    // Use the user's selected card if available, otherwise use default card
+    String? cardIdToUse = _selectedCardId;
+    if (cardIdToUse == null && cardProvider.cards.isNotEmpty) {
+      final defaultCard = cardProvider.cards.firstWhere(
+        (card) => card.isDefault,
+        orElse: () => cardProvider.cards.first,
+      );
+      cardIdToUse = defaultCard.id;
+    }
+
     final authService = AuthService();
-    final result = await authService.runBackgroundCheck();
+    final result = await authService.runBackgroundCheck(cardId: cardIdToUse);
 
     setState(() {
       _isBackgroundCheckLoading = false;
@@ -1354,8 +1391,14 @@ class _SitterOnboardingState extends State<SitterOnboarding>
 
 class _PaymentMethodBottomSheet extends StatefulWidget {
   final void Function(BuildContext) showAddCardBottomSheet;
+  final String? initialSelectedCardId;
+  final void Function(String) onCardSelected;
 
-  const _PaymentMethodBottomSheet({required this.showAddCardBottomSheet});
+  const _PaymentMethodBottomSheet({
+    required this.showAddCardBottomSheet,
+    this.initialSelectedCardId,
+    required this.onCardSelected,
+  });
 
   @override
   _PaymentMethodBottomSheetState createState() =>
@@ -1372,15 +1415,18 @@ class _PaymentMethodBottomSheetState extends State<_PaymentMethodBottomSheet> {
       context,
       listen: false,
     );
+
+    // Use the initially selected card ID if provided, otherwise use default
     selectedCardId =
-        cardProvider.cards.isNotEmpty
+        widget.initialSelectedCardId ??
+        (cardProvider.cards.isNotEmpty
             ? cardProvider.cards
                 .firstWhere(
                   (c) => c.isDefault,
                   orElse: () => cardProvider.cards.first,
                 )
                 .id
-            : null;
+            : null);
   }
 
   @override
@@ -1739,6 +1785,7 @@ class _PaymentMethodBottomSheetState extends State<_PaymentMethodBottomSheet> {
         listen: false,
       );
       cardProvider.setDefaultCard(selectedCardId!);
+      widget.onCardSelected(selectedCardId!);
       Navigator.pop(context);
     }
   }

@@ -47,8 +47,6 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
               appointment['appointment_slots']['rescheduled_by'] ==
               'plant_parent';
 
-          log("RescheduledAppointments: $appointment");
-
           if (rescheduledByParent) {
             // Show reschedule screen if rescheduled by parent
             Navigator.of(context).push(
@@ -62,7 +60,6 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
                           appointment['appointment_start_date'] ?? '',
                       appointmentEndTime:
                           appointment['appointment_end_date'] ?? '',
-                      userType: 'parent',
                     ),
               ),
             );
@@ -85,8 +82,14 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
             context,
             MaterialPageRoute(
               builder:
-                  (context) => AppointmentOverview(
+                  (context) => ReschedulingScreen(
                     appointmentId: appointment['_id'] ?? '',
+                    appointmentDate:
+                        appointment['appointment_start_date'] ?? '',
+                    appointmentStartTime:
+                        appointment['appointment_start_date'] ?? '',
+                    appointmentEndTime:
+                        appointment['appointment_end_date'] ?? '',
                   ),
             ),
           );

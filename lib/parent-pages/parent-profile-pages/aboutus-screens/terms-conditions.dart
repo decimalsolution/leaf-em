@@ -305,6 +305,7 @@ class _TermsScreenState extends State<TermsScreen>
                       ),
                     ],
                   ),
+                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -456,7 +457,6 @@ class _TermsScreenState extends State<TermsScreen>
                 "ul": Style(
                   margin: Margins.only(bottom: 16),
                   padding: HtmlPaddings.only(left: 20),
-                  
                 ),
                 "li": Style(
                   fontSize: FontSize(14),

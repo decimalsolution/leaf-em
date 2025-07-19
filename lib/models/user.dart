@@ -106,7 +106,12 @@ class User {
       stripeCustomerId: json['stripe_customer_id'],
       role: json['role'] ?? '',
       status: json['status'] ?? '',
-      gender: json['gender'] != null ? List<String>.from(json['gender']) : null,
+      gender:
+          json['gender'] != null
+              ? (json['gender'] is List
+                  ? List<String>.from(json['gender'])
+                  : [json['gender'].toString()])
+              : null,
       dateOfBirth:
           json['date_of_birth'] != null
               ? DateTime.tryParse(json['date_of_birth'])
@@ -131,14 +136,23 @@ class User {
       isVerified: json['is_verified'] ?? false,
       verifiedType: json['verified_type'],
       timeZone: json['time_zone'],
-      createdAt: DateTime.parse(json['created_at']),
-      updatedAt: DateTime.parse(json['updated_at']),
+      createdAt: DateTime.parse(
+        json['created_at'] ?? DateTime.now().toString(),
+      ),
+      updatedAt: DateTime.parse(
+        json['updated_at'] ?? DateTime.now().toString(),
+      ),
       deletedAt:
           json['deleted_at'] != null
               ? DateTime.tryParse(json['deleted_at'])
               : null,
       isOnboarded: json['is_onboarded'] ?? false,
-      skills: json['skills'] != null ? List<String>.from(json['skills']) : null,
+      skills:
+          json['skills'] != null
+              ? (json['skills'] is List
+                  ? List<String>.from(json['skills'])
+                  : [json['skills'].toString()])
+              : null,
       couponCode: json['coupon_code'],
       tosAccepted: json['tos_accepted'] ?? false,
       countryId: json['country_id']?.toString(),

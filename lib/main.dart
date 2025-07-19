@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
@@ -19,6 +20,12 @@ import 'package:leaf_em/bloc/notification/notification_bloc.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Lock orientation to portrait mode only
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
   // Initialise Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -50,6 +57,14 @@ void main() async {
       child: ChangeNotifierProvider(
         create: (_) => PaymentCardProvider(),
         child: MaterialApp(
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(1.0)),
+              child: child!,
+            );
+          },
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
@@ -93,66 +108,4 @@ void main() async {
       ),
     ),
   );
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => PaymentCardProvider(),
-      child: BlocProvider<UserTypeBloc>(
-        create: (_) => UserTypeBloc(),
-        child: BlocProvider(
-          create: (context) => UserBloc(),
-          child: MaterialApp(
-            navigatorKey: navigatorKey,
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-              datePickerTheme: DatePickerThemeData(
-                cancelButtonStyle: ButtonStyle(
-                  foregroundColor: MaterialStateProperty.all(
-                    AppColors.darkGreen,
-                  ),
-                ),
-                confirmButtonStyle: ButtonStyle(
-                  foregroundColor: MaterialStateProperty.all(
-                    AppColors.darkGreen,
-                  ),
-                ),
-                backgroundColor: AppColors.cream,
-                yearStyle: TextStyle(color: AppColors.darkGreen),
-                dayStyle: TextStyle(color: AppColors.darkGreen),
-                inputDecorationTheme: InputDecorationTheme(
-                  labelStyle: TextStyle(color: AppColors.darkGreen),
-                  hintStyle: TextStyle(color: AppColors.darkGreen),
-                ),
-              ),
-              snackBarTheme: SnackBarThemeData(
-                // backgroundColor: AppColors.coral,
-                behavior: SnackBarBehavior.floating,
-                contentTextStyle: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14,
-                  fontFamily: 'Outfit',
-                ),
-                actionTextColor: AppColors.cream,
-              ),
-              visualDensity: VisualDensity.adaptivePlatformDensity,
-              primarySwatch: Colors.grey,
-              scaffoldBackgroundColor: AppColors.cream,
-              fontFamily: 'Unbounded',
-              textSelectionTheme: TextSelectionThemeData(
-                cursorColor: AppColors.mediumGreen,
-                selectionColor: AppColors.mediumGreen,
-                selectionHandleColor: AppColors.mediumGreen,
-              ),
-            ),
-            home: SplashScreen(),
-          ),
-        ),
-      ),
-    );
-  }
 }

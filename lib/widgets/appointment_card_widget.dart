@@ -59,8 +59,8 @@ class AppointmentCardWidget extends StatefulWidget {
     this.buttonAnimationController,
     this.buttonAnimation,
     this.useDefaultChatFunctionality = true,
-    this.primaryButtonFontSize = 14,
-    this.secondaryButtonFontSize = 14,
+    this.primaryButtonFontSize = 13,
+    this.secondaryButtonFontSize = 13,
     this.showRecurringIndicator = true,
   });
 

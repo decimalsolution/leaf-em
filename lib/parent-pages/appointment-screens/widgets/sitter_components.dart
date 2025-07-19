@@ -332,7 +332,7 @@ class ModernSitterCard extends StatelessWidget {
                                 SizedBox(width: 6),
                                 Text(
                                   sitter.experience != null
-                                      ? "${sitter.experience} years experience"
+                                      ? "${sitter.experience} years exp."
                                       : "Experience varies",
                                   style: TextStyle(
                                     color: AppColors.darkGreen,

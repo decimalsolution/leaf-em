@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/string_utils.dart';
 import 'package:leaf_em/utils/appointment_overview_helpers.dart';
+import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/sitter-pages/view-parent-reviews.dart';
 
 class AppointmentInfoWidget extends StatelessWidget {
   final Map<String, dynamic>? appointmentData;
@@ -66,7 +68,7 @@ class AppointmentInfoWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildPersonInfo(),
+              _buildPersonInfo(context),
               const SizedBox(height: 24),
               _buildDateTimeInfo(),
               const SizedBox(height: 24),
@@ -88,7 +90,7 @@ class AppointmentInfoWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildPersonInfo() {
+  Widget _buildPersonInfo(BuildContext context) {
     return Row(
       children: [
         Container(
@@ -109,16 +111,55 @@ class AppointmentInfoWidget extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                userType == 'plant_parent'
-                    ? '${appointmentData?['plantSitter']['firstName']} ${appointmentData?['plantSitter']['lastName']}'
-                    : '${appointmentData?['plantParent']['firstName']} ${appointmentData?['plantParent']['lastName']}',
-                style: const TextStyle(
-                  fontFamily: 'Outfit-SemiBold',
-                  fontSize: 16,
-                  color: Colors.black87,
-                ),
-              ),
+              userType == 'plant_sitter'
+                  ? GestureDetector(
+                    onTap: () {
+                      print(appointmentData?['plantParent']);
+                      if (appointmentData?['plantParent'] != null) {
+                        final parentId =
+                            appointmentData!['plantParent']['id']?.toString();
+                        if (parentId != null) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder:
+                                  (context) =>
+                                      ViewParentReviews(parentId: parentId),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            '${appointmentData?['plantParent']['firstName']} ${appointmentData?['plantParent']['lastName']}',
+                            style: TextStyle(
+                              fontFamily: 'Outfit-SemiBold',
+                              fontSize: 16,
+                              color: AppColors.mediumGreen,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.star_border,
+                          size: 16,
+                          color: AppColors.mediumGreen,
+                        ),
+                      ],
+                    ),
+                  )
+                  : Text(
+                    userType == 'plant_parent'
+                        ? '${appointmentData?['plantSitter']['firstName']} ${appointmentData?['plantSitter']['lastName']}'
+                        : '${appointmentData?['plantParent']['firstName']} ${appointmentData?['plantParent']['lastName']}',
+                    style: const TextStyle(
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 16,
+                      color: Colors.black87,
+                    ),
+                  ),
               const SizedBox(height: 2),
               Text(
                 'ID: ${appointmentData?['id'].substring(0, 8)}',

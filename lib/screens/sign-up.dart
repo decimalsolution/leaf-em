@@ -620,6 +620,7 @@ Electronic Communications. You consent to receive electronic communications from
                       color: AppColors.darkGreen,
                       fontFamily: 'Unbounded-Medium',
                     ),
+                    textAlign: TextAlign.center,
                   ),
                 ),
                 SizedBox(height: 32),

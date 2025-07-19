@@ -167,22 +167,24 @@ class _MainScreenState extends State<MainScreen> {
             index: _selectedIndex,
             children: _buildPages(maxTabs, state.isPlantSitter),
           ),
-          bottomNavigationBar: Padding(
-            padding: EdgeInsets.only(
-              left: size.width * 0.02,
-              right: size.width * 0.02,
-              bottom: size.height * 0.04,
-              top: size.height * 0.02,
-            ),
-            child: BottomNavBar(
-              isPlantSitter: state.isPlantSitter,
-              selectedIndex: _selectedIndex,
-              unreadChatCount: unreadChatCount,
-              onPageChanged: (index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: size.width * 0.02,
+                right: size.width * 0.02,
+                bottom: size.height * 0.02,
+                top: size.height * 0.02,
+              ),
+              child: BottomNavBar(
+                isPlantSitter: state.isPlantSitter,
+                selectedIndex: _selectedIndex,
+                unreadChatCount: unreadChatCount,
+                onPageChanged: (index) {
+                  setState(() {
+                    _selectedIndex = index;
+                  });
+                },
+              ),
             ),
           ),
         );

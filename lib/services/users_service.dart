@@ -92,6 +92,41 @@ class UsersService {
     }
   }
 
+  /// Fetches a plant parent by ID from the /users/plant-parents/:id endpoint
+  Future<Map<String, dynamic>> fetchPlantParentById(String parentId) async {
+    try {
+      final accessToken = _storage.accessToken;
+      if (accessToken == null) {
+        return {'success': false, 'message': 'No access token'};
+      }
+
+      final response = await _dio.get(
+        '$apiBaseUrl/users/plant-parents/$parentId',
+        options: _httpClient.getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Parent fetched successfully',
+        };
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to fetch parent',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
   /// Fetches a specific plant sitter by ID
   Future<Map<String, dynamic>> fetchSitterById(String sitterId) async {
     try {

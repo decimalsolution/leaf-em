@@ -75,15 +75,16 @@ class LogoutService {
       // Call backend logout endpoint (if available)
       final authService = AuthService();
       try {
-        await authService.logout();
-        print('[LogoutService] Backend logout completed');
+        final logoutResult = await authService.logout();
+        print(
+          '[LogoutService] Backend logout result: '
+          'success: ${logoutResult['success']}\n  message: ${logoutResult['message']}',
+        );
       } catch (e) {
         print('[LogoutService] Backend logout failed (continuing): $e');
       }
 
-      // Clear authentication storage
-      final authStorage = AuthStorage();
-      await authStorage.clear();
+      // No need to clear authentication storage here, handled in AuthService.logout
       print('[LogoutService] Authentication storage cleared');
     } catch (e) {
       print('[LogoutService] Error in authentication cleanup: $e');
@@ -203,13 +204,20 @@ class LogoutService {
     try {
       print('[LogoutService] Phase 7: Resetting navigation...');
 
-      if (context.mounted) {
-        // Navigate to sign-in screen and clear all previous routes
-        Navigator.of(context).pushAndRemoveUntil(
+      // Always use global navigatorKey for navigation
+      final navState = navigatorKey.currentState;
+      if (navState != null) {
+        navState.pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const SignIn(userType: '')),
           (route) => false,
         );
-        print('[LogoutService] Navigation reset to sign-in screen');
+        print(
+          '[LogoutService] Navigation reset to sign-in screen (global key)',
+        );
+      } else {
+        print(
+          '[LogoutService] navigatorKey.currentState is null, cannot navigate',
+        );
       }
     } catch (e) {
       print('[LogoutService] Error in navigation reset: $e');
@@ -220,12 +228,20 @@ class LogoutService {
   /// Force navigation to sign-in if normal navigation fails
   void _forceNavigationToSignIn(BuildContext context) {
     try {
-      if (context.mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
+      // Use global navigatorKey for navigation
+      final navState = navigatorKey.currentState;
+      if (navState != null) {
+        navState.pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const SignIn(userType: '')),
           (route) => false,
         );
-        print('[LogoutService] Force navigation to sign-in completed');
+        print(
+          '[LogoutService] Force navigation to sign-in completed (global key)',
+        );
+      } else {
+        print(
+          '[LogoutService] navigatorKey.currentState is null, cannot navigate',
+        );
       }
     } catch (e) {
       print('[LogoutService] Force navigation failed: $e');

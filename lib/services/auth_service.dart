@@ -81,8 +81,39 @@ class AuthService {
     }
   }
 
-  Future<void> logout() async {
-    await _storage.clear();
+  Future<Map<String, dynamic>> logout() async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      await _storage.clear();
+      return {
+        'success': true,
+        'message': 'No access token, local storage cleared',
+      };
+    }
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/logout',
+        options: _httpClient.getAuthOptions(),
+      );
+      await _storage.clear();
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return {'success': true, 'message': 'Logged out successfully'};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Logout failed',
+        };
+      }
+    } on DioException catch (e) {
+      await _storage.clear();
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      await _storage.clear();
+      return {'success': false, 'message': 'Unexpected error'};
+    }
   }
 
   Future<Map<String, dynamic>> completeProfile(
@@ -522,6 +553,51 @@ class AuthService {
         return {
           'success': false,
           'message': response.data['message'] ?? 'Login failed',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Verifies the user's password by posting to /auth/verify-password
+  Future<bool> verifyPassword(String password) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/verify-password',
+        data: {'password': password},
+        options: _httpClient.getAuthOptions(),
+      );
+      return response.statusCode == 200;
+    } on DioException catch (_) {
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Deletes the user's account by posting to /auth/delete-account
+  Future<Map<String, dynamic>> deleteAccount({
+    required String password,
+    required String deletionReason,
+  }) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/delete-account',
+        data: {'password': password, 'deletion_reason': deletionReason},
+        options: _httpClient.getAuthOptions(),
+      );
+      if (response.statusCode == 200) {
+        return {'success': true};
+      } else {
+        return {
+          'success': false,
+          'message': response.data['message'] ?? 'Failed to delete account',
         };
       }
     } on DioException catch (e) {

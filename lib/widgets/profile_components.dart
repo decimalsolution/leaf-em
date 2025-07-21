@@ -269,8 +269,47 @@ class ProfileComponents {
                     child: ElevatedButton(
                       onPressed: () async {
                         Navigator.pop(context);
+                        // Show loader dialog
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder:
+                              (context) => Dialog(
+                                backgroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 32.0,
+                                    horizontal: 24.0,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CircularProgressIndicator(
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              AppColors.coral,
+                                            ),
+                                      ),
+                                      SizedBox(height: 20),
+                                      Text(
+                                        'Logging out...',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontFamily: 'Outfit-Medium',
+                                          color: AppColors.darkGreen,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                        );
                         // Use comprehensive logout service
                         await LogoutService.logout(context, isParent: isParent);
+                        // Loader will be dismissed by navigation in LogoutService
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.coral,

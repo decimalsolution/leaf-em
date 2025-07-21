@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/auth_storage.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_event.dart';
+import 'package:leaf_em/services/app_initializer.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:leaf_em/services/logout_service.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   final bool isParent;
@@ -46,6 +52,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
   void initState() {
     super.initState();
     _setupAnimations();
+    _passwordController.addListener(() {
+      setState(() {});
+    });
   }
 
   void _setupAnimations() {
@@ -116,9 +125,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
       _passwordError = null;
     });
 
-    await Future.delayed(const Duration(seconds: 1));
+    final isValid = await AuthService().verifyPassword(
+      _passwordController.text,
+    );
 
-    if (_passwordController.text.length < 6) {
+    if (!isValid) {
       setState(() {
         _passwordError = 'Incorrect password';
         _isLoading = false;
@@ -138,11 +149,20 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
     });
 
     try {
-      await Future.delayed(const Duration(seconds: 2));
-      await AuthStorage().clear();
-
-      if (mounted) {
-        _showSuccessDialog();
+      final result = await AuthService().deleteAccount(
+        password: _passwordController.text,
+        deletionReason: _reasonController.text,
+      );
+      if (result['success'] == true) {
+        await LogoutService.logout(context);
+        // No need to call _showSuccessDialog() or clear state here, LogoutService handles navigation and cleanup
+        return;
+      } else {
+        if (mounted) {
+          _showErrorSnackBar(
+            result['message'] ?? 'Failed to delete account. Please try again.',
+          );
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -920,7 +940,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'This action cannot be undone. All your data will be permanently deleted:',
+                  'This action cannot be undone. All your data will be permanently deleted. If you are both a Plant Parent and a Plant Sitter, all of the following will be deleted:',
                   style: TextStyle(
                     fontSize: 16,
                     fontFamily: 'Outfit-Regular',
@@ -932,16 +952,18 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen>
                 const SizedBox(height: 20),
                 // Warning items
                 Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildWarningItem('Profile information'),
+                    _buildWarningItem('Profile information (for both roles)'),
                     _buildWarningItem(
-                      widget.isParent
-                          ? 'Plants and appointments'
-                          : 'Service history and earnings',
+                      'Plants and appointments (as a Plant Parent)',
                     ),
-                    _buildWarningItem('Payment history'),
-                    _buildWarningItem('Messages and reviews'),
-                    _buildWarningItem('All account settings'),
+                    _buildWarningItem(
+                      'Service history and earnings (as a Plant Sitter)',
+                    ),
+                    _buildWarningItem('Payment history (for both roles)'),
+                    _buildWarningItem('Messages and reviews (for both roles)'),
+                    _buildWarningItem('All account settings (for both roles)'),
                   ],
                 ),
               ],

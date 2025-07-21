@@ -286,7 +286,11 @@ class _AvailabilityState extends State<Availability>
   }
 
   Future<void> _removeUnavailableDate(DateTime date) async {
-    final String? idToDelete = _unavailabilityIds[date];
+    // Normalize the date to local midnight for consistent key lookup
+    final DateTime normalizedDate = DateTime(date.year, date.month, date.day);
+    final String? idToDelete = _unavailabilityIds[normalizedDate];
+    print('_unavailabilityIds:  _unavailabilityIds');
+    print('idToDelete: $idToDelete');
     if (idToDelete == null) {
       _showSnackBar('Unable to remove date - ID not found', isError: true);
       return;
@@ -296,34 +300,25 @@ class _AvailabilityState extends State<Availability>
     _showLoadingDialog();
 
     try {
-      // Optimistically update UI
-      final DateTime dateToRemove = _unavailableDates.firstWhere(
-        (d) => _isSameDay(d, date),
-        orElse: () => date,
-      );
-      final String? backupId = _unavailabilityIds[dateToRemove];
-
-      setState(() {
-        _unavailableDates.removeWhere((d) => _isSameDay(d, date));
-        _unavailabilityIds.remove(dateToRemove);
-      });
-
+      // Do NOT update UI optimistically. Only update after backend confirms.
       await _unavailabilityService.deleteUnavailableDate(idToDelete);
 
       if (mounted) {
+        setState(() {
+          // Remove the date from the calendar after successful deletion
+          final DateTime dateToRemove = _unavailableDates.firstWhere(
+            (d) => _isSameDay(d, normalizedDate),
+            orElse: () => normalizedDate,
+          );
+          _unavailableDates.removeWhere((d) => _isSameDay(d, normalizedDate));
+          _unavailabilityIds.remove(dateToRemove);
+        });
         _hideLoadingDialog();
         _showSnackBar('Date removed from unavailable list!');
         _performHapticFeedback();
       }
     } catch (e) {
-      // Revert optimistic update
       if (mounted) {
-        setState(() {
-          _unavailableDates.add(date);
-          if (idToDelete != null) {
-            _unavailabilityIds[date] = idToDelete;
-          }
-        });
         _hideLoadingDialog();
         _showSnackBar('Failed to remove unavailable date', isError: true);
       }

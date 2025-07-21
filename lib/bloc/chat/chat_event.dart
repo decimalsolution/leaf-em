@@ -35,22 +35,26 @@ class LoadChatMessages extends ChatEvent {
   final String appointmentSlotId;
   final String senderId;
   final String receiverId;
+  final bool forceRefresh;
 
   LoadChatMessages({
     required this.appointmentId,
     required this.appointmentSlotId,
     required this.senderId,
     required this.receiverId,
+    this.forceRefresh = false,
   });
 }
 
 class LoadChatMessagesByReceiver extends ChatEvent {
   final String senderId;
   final String receiverId;
+  final bool forceRefresh;
 
   LoadChatMessagesByReceiver({
     required this.senderId,
     required this.receiverId,
+    this.forceRefresh = false,
   });
 }
 
@@ -120,4 +124,18 @@ class ArchiveChat extends ChatEvent {
 class UnarchiveChat extends ChatEvent {
   final String appointmentId;
   UnarchiveChat({required this.appointmentId});
+}
+
+/// Fired when a message is reported by a user
+class ReportMessage extends ChatEvent {
+  final String messageId;
+
+  ReportMessage({required this.messageId});
+}
+
+/// Fired when a socket event notifies that a message has been reported
+class MessageReported extends ChatEvent {
+  final String messageId;
+
+  MessageReported({required this.messageId});
 }

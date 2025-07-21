@@ -120,10 +120,28 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       return;
     }
 
-    setState(() {
-      _isLoadingMessages = true;
-    });
+    // First, check if we have cached messages and show them immediately
+    final currentState = context.read<ChatBloc>().state;
+    if (currentState is ChatLoaded) {
+      final messageKey = widget.appointmentId ?? widget.receiverId;
+      if (currentState.messages.containsKey(messageKey)) {
+        final cachedMessages = currentState.messages[messageKey] ?? [];
+        final converted =
+            cachedMessages
+                .map(
+                  (m) => ChatMessage.fromJson(m, currentUserId: senderId ?? ''),
+                )
+                .toList();
 
+        setState(() {
+          _messages = converted;
+          _isLoadingMessages =
+              true; // Keep loading state true as we fetch fresh data
+        });
+      }
+    }
+
+    // Always fetch fresh messages from backend
     if (widget.appointmentId != null && widget.appointmentSlotId != null) {
       // Load messages using appointment info
       context.read<ChatBloc>().add(
@@ -132,6 +150,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
           appointmentSlotId: widget.appointmentSlotId!,
           senderId: senderId,
           receiverId: widget.receiverId,
+          forceRefresh: true, // Indicate this should bypass any caching
         ),
       );
     } else {
@@ -140,6 +159,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
         LoadChatMessagesByReceiver(
           senderId: senderId,
           receiverId: widget.receiverId,
+          forceRefresh: true, // Indicate this should bypass any caching
         ),
       );
     }
@@ -407,7 +427,16 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
             content:
                 'Are you sure you want to report this message? Our team will review it.',
             confirmText: 'Report',
-            onConfirm: () => _showSnackBar('Message reported'),
+            onConfirm: () {
+              final messageToReport = _messages[index];
+
+              // Dispatch bloc event to report the message
+              context.read<ChatBloc>().add(
+                ReportMessage(messageId: messageToReport.id),
+              );
+
+              _showSnackBar('Message reported');
+            },
             icon: Icons.report_outlined,
           ),
     );
@@ -676,13 +705,18 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
       ]);
     }
 
-    items.add(
-      MenuAction(
-        title: 'Report Message',
-        image: MenuImage.icon(Icons.report_rounded),
-        callback: () => _reportMessage(index),
-      ),
-    );
+    // Only add report option if:
+    // 1. Message is not from the current user (isMe is false)
+    // 2. Message is not already reported
+    if (!_messages[index].isMe && !_messages[index].isReported) {
+      items.add(
+        MenuAction(
+          title: 'Report Message',
+          image: MenuImage.icon(Icons.report_rounded),
+          callback: () => _reportMessage(index),
+        ),
+      );
+    }
 
     return items;
   }
@@ -814,7 +848,7 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
               ),
             ),
           ],
-          Flexible(
+          Expanded(
             child: Column(
               crossAxisAlignment:
                   isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
@@ -874,16 +908,35 @@ class _ChatScreenState extends State<ChatScreen> with TickerProviderStateMixin {
                   },
                 ),
                 SizedBox(height: 6),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 6),
-                  child: Text(
-                    message.formattedTime,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontFamily: 'Outfit-Regular',
-                      color: AppColors.gray.withOpacity(0.8),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      message.formattedTime,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.gray.withOpacity(0.8),
+                      ),
                     ),
-                  ),
+                    if (message.isReported && !message.isMe) ...[
+                      SizedBox(width: 4),
+                      Icon(
+                        Icons.report_problem_outlined,
+                        size: 12,
+                        color: Colors.red.withOpacity(0.7),
+                      ),
+                      SizedBox(width: 4),
+                      Text(
+                        'Reported',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontFamily: 'Outfit-Regular',
+                          color: Colors.red.withOpacity(0.7),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),

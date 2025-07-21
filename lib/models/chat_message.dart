@@ -10,6 +10,8 @@ class ChatMessage {
   final bool isSentByCurrentUser;
   final bool isUnread;
   final bool isDeleted;
+  final DateTime? reportedAt; // When the message was reported
+  final String? reportReason; // Optional reason for reporting
 
   ChatMessage({
     required this.id,
@@ -20,6 +22,8 @@ class ChatMessage {
     required this.isSentByCurrentUser,
     this.isUnread = false,
     this.isDeleted = false,
+    this.reportedAt,
+    this.reportReason,
   });
 
   factory ChatMessage.fromJson(
@@ -31,11 +35,19 @@ class ChatMessage {
       text: json['message'] ?? json['text'] ?? '',
       senderId: json['senderId'] ?? json['sender_id'] ?? '',
       receiverId: json['receiverId'] ?? json['receiver_id'] ?? '',
-      createdAt: _parseDateTime(json['createdAt'] ?? json['created_at']),
+      createdAt:
+          _parseDateTime(json['createdAt'] ?? json['created_at']).toLocal(),
       isSentByCurrentUser:
           (json['senderId'] ?? json['sender_id']) == currentUserId,
       isUnread: json['isUnread'] ?? json['is_unread'] ?? false,
       isDeleted: json['isDeleted'] ?? (json['deleted_at'] != null),
+      reportedAt:
+          json['reportedAt'] != null || json['reported_at'] != null
+              ? _parseDateTime(
+                json['reportedAt'] ?? json['reported_at'],
+              ).toLocal()
+              : null,
+      reportReason: json['reportReason'] ?? json['report_reason'],
     );
   }
 
@@ -48,6 +60,8 @@ class ChatMessage {
       'createdAt': createdAt.toIso8601String(),
       'isUnread': isUnread,
       'isDeleted': isDeleted,
+      'reportedAt': reportedAt?.toIso8601String(),
+      'reportReason': reportReason,
     };
   }
 
@@ -70,4 +84,7 @@ class ChatMessage {
   late final String _censoredText = ContentFilter.filter(text);
 
   String get censoredText => _censoredText;
+
+  // Helper to check if message is reported
+  bool get isReported => reportedAt != null;
 }

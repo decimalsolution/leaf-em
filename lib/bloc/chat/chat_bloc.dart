@@ -28,6 +28,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ArchiveChat>(_onArchiveChat);
     on<UnarchiveChat>(_onUnarchiveChat);
     on<LoadChatMessagesByReceiver>(_onLoadChatMessagesByReceiver);
+    // Report message
+    on<ReportMessage>(_onReportMessage);
+    on<MessageReported>(_onMessageReported);
   }
 
   void _onInitializeGlobalSocketListener(
@@ -67,7 +70,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       // Listen for message update (edit) events
       _socketService.socket!.on('messageUpdated', (data) {
-        print(data);
         try {
           final appointmentId = data['appointmentId'];
           final messageId = data['messageId'] ?? data['_id'] ?? '';
@@ -89,6 +91,19 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           print('Error processing messageUpdated socket event: $e');
         }
       });
+
+      // Listen for message report events
+      _socketService.socket!.on('messageReported', (data) {
+        try {
+          final messageId = data['messageId'] ?? '';
+          if (messageId.isNotEmpty) {
+            add(MessageReported(messageId: messageId));
+          }
+        } catch (e) {
+          print('Error processing messageReported socket event: $e');
+        }
+      });
+
       _socketListenerInitialized = true;
       print(
         'Global socket listener initialized for user: ${event.currentUserId}',
@@ -200,9 +215,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     final currentState = state as ChatLoaded;
 
-    // Check if messages are already loaded for this chat
-    if (currentState.messages.containsKey(event.appointmentId)) {
-      return; // Messages already loaded
+    // Check if messages are already loaded and we don't need to force refresh
+    if (!event.forceRefresh &&
+        currentState.messages.containsKey(event.appointmentId)) {
+      return; // Use cached messages
     }
 
     final result = await _chatService.fetchMessages(
@@ -261,9 +277,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     // Use receiverId as the key for storing messages.
     final messageKey = event.receiverId;
 
-    // Check if messages are already loaded.
-    if (currentState.messages.containsKey(messageKey)) {
-      return;
+    // Check if messages are already loaded and we don't need to force refresh
+    if (!event.forceRefresh && currentState.messages.containsKey(messageKey)) {
+      return; // Use cached messages
     }
 
     final result = await _chatService.fetchMessagesByReceiver(
@@ -673,6 +689,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     });
 
     if (index != -1) {
+      // Check if this was the last message (most recent)
+      final isLastMessage = index == messagesForAppointment.length - 1;
+
       // Replace content with placeholder text indicating deletion
       final updatedMsg = {
         ...messagesForAppointment[index],
@@ -684,7 +703,50 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       updatedMessages[event.appointmentId] = messagesForAppointment;
 
-      emit(currentState.copyWith(messages: updatedMessages));
+      // Update chat list - always update if this affects the last message display
+      List<Map<String, dynamic>> updatedChatList = currentState.chatList;
+
+      updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              // Find the last message to display in the chat list
+              String lastMessageText = 'Tap to start chatting';
+              Map<String, dynamic>? updatedLastMessage =
+                  chat['lastMessageData'];
+
+              if (messagesForAppointment.isNotEmpty) {
+                // Get the actual last message (which might be the deleted one we just updated)
+                final lastMessage = messagesForAppointment.last;
+                lastMessageText =
+                    lastMessage['text'] ??
+                    lastMessage['message'] ??
+                    'This message was deleted';
+
+                updatedLastMessage =
+                    chat['lastMessageData'] != null
+                        ? {
+                          ...chat['lastMessageData'],
+                          'message': lastMessageText,
+                        }
+                        : null;
+              }
+
+              return {
+                ...chat,
+                'lastMessage': updatedLastMessage,
+                'lastMessageData': updatedLastMessage,
+                'lastMessageText': lastMessageText,
+              };
+            }
+            return chat;
+          }).toList();
+
+      emit(
+        currentState.copyWith(
+          messages: updatedMessages,
+          chatList: updatedChatList,
+        ),
+      );
     }
   }
 
@@ -712,6 +774,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     });
 
     if (index != -1) {
+      // Check if this was the last message (most recent)
+      final isLastMessage = index == messagesForAppointment.length - 1;
+
       final updatedMsg = {
         ...messagesForAppointment[index],
         'text': event.updatedContent,
@@ -722,7 +787,50 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       messagesForAppointment[index] = updatedMsg;
       updatedMessages[event.appointmentId] = messagesForAppointment;
 
-      emit(currentState.copyWith(messages: updatedMessages));
+      // Update chat list - always update if this affects the last message display
+      List<Map<String, dynamic>> updatedChatList = currentState.chatList;
+
+      updatedChatList =
+          currentState.chatList.map((chat) {
+            if (chat['appointmentId'] == event.appointmentId) {
+              // Find the last message to display in the chat list
+              String lastMessageText = 'Tap to start chatting';
+              Map<String, dynamic>? updatedLastMessage =
+                  chat['lastMessageData'];
+
+              if (messagesForAppointment.isNotEmpty) {
+                // Get the actual last message (which might be the updated one)
+                final lastMessage = messagesForAppointment.last;
+                lastMessageText =
+                    lastMessage['text'] ??
+                    lastMessage['message'] ??
+                    event.updatedContent;
+
+                updatedLastMessage =
+                    chat['lastMessageData'] != null
+                        ? {
+                          ...chat['lastMessageData'],
+                          'message': lastMessageText,
+                        }
+                        : null;
+              }
+
+              return {
+                ...chat,
+                'lastMessage': updatedLastMessage,
+                'lastMessageData': updatedLastMessage,
+                'lastMessageText': lastMessageText,
+              };
+            }
+            return chat;
+          }).toList();
+
+      emit(
+        currentState.copyWith(
+          messages: updatedMessages,
+          chatList: updatedChatList,
+        ),
+      );
     }
   }
 
@@ -789,5 +897,49 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     });
 
     emit(currentState.copyWith(chatList: active, archivedChats: archived));
+  }
+
+  void _onReportMessage(ReportMessage event, Emitter<ChatState> emit) {
+    // Emit socket event for reporting message
+    if (_socketService.socket != null) {
+      _socketService.socket!.emit('reportMessage', {
+        'messageId': event.messageId,
+      });
+    }
+
+    // Update local state immediately for better UX
+    add(MessageReported(messageId: event.messageId));
+  }
+
+  void _onMessageReported(MessageReported event, Emitter<ChatState> emit) {
+    if (state is! ChatLoaded) return;
+
+    final currentState = state as ChatLoaded;
+
+    // Update all instances of this message in any chat
+    final updatedMessages = Map<String, List<Map<String, dynamic>>>.from(
+      currentState.messages,
+    );
+
+    // Update the message in all chats where it appears
+    for (final key in updatedMessages.keys) {
+      final messages = updatedMessages[key]!;
+      final index = messages.indexWhere((m) {
+        final id = m['id'] ?? m['_id'] ?? '';
+        return id.toString() == event.messageId.toString();
+      });
+
+      if (index != -1) {
+        final updatedMsg = {
+          ...messages[index],
+          'reportedAt': DateTime.now().toIso8601String(),
+        };
+
+        messages[index] = updatedMsg;
+        updatedMessages[key] = messages;
+      }
+    }
+
+    emit(currentState.copyWith(messages: updatedMessages));
   }
 }

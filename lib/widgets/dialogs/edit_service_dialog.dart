@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/string_utils.dart';
+import 'package:flutter/services.dart';
 
 class EditServiceDialog extends StatefulWidget {
   final Map<String, dynamic> service;
@@ -241,6 +242,10 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
               color: AppColors.darkGreen,
               fontWeight: FontWeight.w600,
             ),
+            inputFormatters: [
+              DecimalTextInputFormatter(decimalRange: 2),
+              LengthLimitingTextInputFormatter(7),
+            ],
             decoration: InputDecoration(
               hintText: '0.00',
               hintStyle: TextStyle(
@@ -426,5 +431,43 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
         errorText = 'Please enter a valid rate greater than 0';
       });
     }
+  }
+}
+
+// Add DecimalTextInputFormatter if not globally available
+class DecimalTextInputFormatter extends TextInputFormatter {
+  DecimalTextInputFormatter({this.decimalRange = 2});
+
+  final int decimalRange;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String newText = newValue.text;
+
+    // Allow empty string
+    if (newText.isEmpty) {
+      return newValue;
+    }
+
+    // Check if it's a valid number format
+    if (!RegExp(r'^\d*\.?\d*$').hasMatch(newText)) {
+      return oldValue;
+    }
+
+    // Check decimal places
+    if (newText.contains('.')) {
+      List<String> parts = newText.split('.');
+      if (parts.length > 2) {
+        return oldValue;
+      }
+      if (parts.length == 2 && parts[1].length > decimalRange) {
+        return oldValue;
+      }
+    }
+
+    return newValue;
   }
 }

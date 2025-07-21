@@ -193,7 +193,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
       bottomNavigationBar:
           _isLoading || _error != null
               ? null
-              : Container(
+              : Container(  
                 padding: EdgeInsets.symmetric(
                   horizontal: screenWidth * 0.04,
                   vertical: screenHeight * 0.02,

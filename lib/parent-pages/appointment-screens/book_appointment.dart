@@ -550,73 +550,75 @@ class _BookappointmentState extends State<Bookappointment> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Icon
-                Container(
-                  padding: EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.coral.withOpacity(0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.person_off_rounded,
-                    color: AppColors.coral,
-                    size: 40,
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.025),
-
-                // Title and description
-                Text(
-                  'Sitter Not Available',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.darkGreen,
-                    fontFamily: 'Outfit-Bold',
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.015),
-                Text(
-                  'This sitter is currently not available for booking. Please choose another sitter from the list below.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: AppColors.darkGreen.withOpacity(0.8),
-                    fontFamily: 'Outfit-Medium',
-                    height: 1.4,
-                  ),
-                ),
-                SizedBox(height: screenHeight * 0.03),
-
-                // Action button
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      // Stay on current screen to choose another sitter
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryButton,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: EdgeInsets.symmetric(vertical: 14),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Icon
+                  Container(
+                    padding: EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: AppColors.coral.withOpacity(0.1),
+                      shape: BoxShape.circle,
                     ),
-                    child: Text(
-                      'Choose Another Sitter',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontFamily: 'Outfit-SemiBold',
-                        fontSize: 15,
-                      ),
+                    child: Icon(
+                      Icons.person_off_rounded,
+                      color: AppColors.coral,
+                      size: 40,
                     ),
                   ),
-                ),
-              ],
+                  SizedBox(height: screenHeight * 0.025),
+
+                  // Title and description
+                  Text(
+                    'Sitter Not Available',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.darkGreen,
+                      fontFamily: 'Outfit-Bold',
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.015),
+                  Text(
+                    'This sitter is currently not available for booking. Please choose another sitter from the list below.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: AppColors.darkGreen.withOpacity(0.8),
+                      fontFamily: 'Outfit-Medium',
+                      height: 1.4,
+                    ),
+                  ),
+                  SizedBox(height: screenHeight * 0.03),
+
+                  // Action button
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        // Stay on current screen to choose another sitter
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryButton,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        padding: EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: Text(
+                        'Choose Another Sitter',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontFamily: 'Outfit-SemiBold',
+                          fontSize: 15,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

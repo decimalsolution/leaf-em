@@ -463,6 +463,7 @@ class _BookappointmentState extends State<Bookappointment> {
                       child: OutlinedButton(
                         onPressed: () {
                           Navigator.of(context).pop();
+                          ServiceSelectionState().clearSelections();
                           // Stay on current screen to choose another sitter
                         },
                         style: OutlinedButton.styleFrom(

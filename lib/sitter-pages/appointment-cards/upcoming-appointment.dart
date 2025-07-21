@@ -19,9 +19,49 @@ class UpcomingAppointment extends StatefulWidget {
 }
 
 class _UpcomingAppointmentState extends State<UpcomingAppointment> {
-  int? checkInLoadingIndex;
   Key _appointmentListKey = UniqueKey();
   List<CustomPopupMenuController> _controllers = [];
+
+  // Track loading states for each appointment
+  Map<String, bool> _checkInLoadingStates = {};
+  Map<String, bool> _chatButtonLoadingStates = {};
+  Map<String, bool> _secondaryButtonLoadingStates = {};
+
+  bool _isCheckInLoading(String appointmentId) {
+    return _checkInLoadingStates[appointmentId] ?? false;
+  }
+
+  bool _isChatButtonLoading(String appointmentId) {
+    return _chatButtonLoadingStates[appointmentId] ?? false;
+  }
+
+  bool _isSecondaryButtonLoading(String appointmentId) {
+    return _secondaryButtonLoadingStates[appointmentId] ?? false;
+  }
+
+  void _setCheckInLoading(String appointmentId, bool loading) {
+    if (mounted) {
+      setState(() {
+        _checkInLoadingStates[appointmentId] = loading;
+      });
+    }
+  }
+
+  void _setChatButtonLoading(String appointmentId, bool loading) {
+    if (mounted) {
+      setState(() {
+        _chatButtonLoadingStates[appointmentId] = loading;
+      });
+    }
+  }
+
+  void _setSecondaryButtonLoading(String appointmentId, bool loading) {
+    if (mounted) {
+      setState(() {
+        _secondaryButtonLoadingStates[appointmentId] = loading;
+      });
+    }
+  }
 
   // Method to refresh the appointment list after check-in
   void _refreshAppointmentList() {
@@ -402,20 +442,18 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
     }
   }
 
-  Future<void> _handleCheckIn(
-    Map<String, dynamic> appointment,
-    int index,
-  ) async {
-    if (checkInLoadingIndex != null) return; // Prevent multiple check-ins
+  Future<void> _handleCheckIn(Map<String, dynamic> appointment) async {
+    final appointmentId = appointment['_id'] ?? appointment['id'];
+
+    // Prevent multiple check-ins for the same appointment
+    if (_isCheckInLoading(appointmentId)) return;
 
     // Show confirmation dialog first
     bool confirmed = await _showCheckInConfirmationDialog(context);
 
     if (!confirmed) return;
 
-    setState(() {
-      checkInLoadingIndex = index;
-    });
+    _setCheckInLoading(appointmentId, true);
 
     try {
       Position? position = await _getCurrentLocation();
@@ -457,9 +495,7 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
       );
     } finally {
       if (mounted) {
-        setState(() {
-          checkInLoadingIndex = null;
-        });
+        _setCheckInLoading(appointmentId, false);
       }
     }
   }
@@ -477,12 +513,22 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
         showChatButton: true,
         showMoreMenu: true,
         onPrimaryButtonPressed: (appointment) {
-          // Use a simple index for now - this will be handled by the UI
-          _handleCheckIn(appointment, 0);
+          _handleCheckIn(appointment);
         },
         isPrimaryButtonLoading: (appointment) {
           // Return true if this specific appointment is being checked in
-          return checkInLoadingIndex != null;
+          final appointmentId = appointment['_id'] ?? appointment['id'];
+          return _isCheckInLoading(appointmentId);
+        },
+
+        isSecondaryButtonLoading: (appointment) {
+          final appointmentId = appointment['_id'] ?? appointment['id'];
+          return _isSecondaryButtonLoading(appointmentId);
+        },
+
+        isChatButtonLoading: (appointment) {
+          final appointmentId = appointment['_id'] ?? appointment['id'];
+          return _isChatButtonLoading(appointmentId);
         },
         onSecondaryButtonPressed: (appointment) {
           Navigator.of(context).push(

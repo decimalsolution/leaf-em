@@ -17,6 +17,34 @@ class CancelledAppointment extends StatefulWidget {
 class _CancelledAppointmentState extends State<CancelledAppointment> {
   Key _appointmentListKey = UniqueKey();
 
+  // Track loading states for each appointment
+  Map<String, bool> _bookAgainLoadingStates = {};
+  Map<String, bool> _chatButtonLoadingStates = {};
+
+  bool _isBookAgainLoading(String appointmentId) {
+    return _bookAgainLoadingStates[appointmentId] ?? false;
+  }
+
+  bool _isChatButtonLoading(String appointmentId) {
+    return _chatButtonLoadingStates[appointmentId] ?? false;
+  }
+
+  void _setBookAgainLoading(String appointmentId, bool loading) {
+    if (mounted) {
+      setState(() {
+        _bookAgainLoadingStates[appointmentId] = loading;
+      });
+    }
+  }
+
+  void _setChatButtonLoading(String appointmentId, bool loading) {
+    if (mounted) {
+      setState(() {
+        _chatButtonLoadingStates[appointmentId] = loading;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppointmentListScreen(
@@ -63,30 +91,63 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
             showMoreMenu: false,
             onPrimaryButtonPressed: (appointment) async {
               final appointmentId = appointment['_id'] ?? appointment['id'];
-              final bookAgainService = BookAgainService();
-              final result = await bookAgainService.bookAgainFromAppointmentId(
-                appointmentId,
-                userType: 'plant_parent',
-              );
-              if (result['success'] == true) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder:
-                        (context) => Bookappointment(
-                          sitterId: ServiceSelectionState().sitterId,
-                        ),
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      result['message'] ?? 'Failed to fetch appointment data',
+
+              // Set loading state
+              _setBookAgainLoading(appointmentId, true);
+
+              try {
+                final bookAgainService = BookAgainService();
+                final result = await bookAgainService
+                    .bookAgainFromAppointmentId(
+                      appointmentId,
+                      userType: 'plant_parent',
+                    );
+
+                if (result['success'] == true) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => Bookappointment(
+                            sitterId: ServiceSelectionState().sitterId,
+                          ),
                     ),
-                  ),
-                );
+                  );
+                } else {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          result['message'] ??
+                              'Failed to fetch appointment data',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: ${e.toString()}')),
+                  );
+                }
+              } finally {
+                // Clear loading state
+                if (mounted) {
+                  _setBookAgainLoading(appointmentId, false);
+                }
               }
+            },
+
+            // Add loading state callbacks
+            isPrimaryButtonLoading: (appointment) {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+              return _isBookAgainLoading(appointmentId);
+            },
+
+            isChatButtonLoading: (appointment) {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+              return _isChatButtonLoading(appointmentId);
             },
             emptyStateConfig: EmptyStateConfig(
               title: "No Appointments Cancelled by You",
@@ -131,7 +192,66 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                 ),
               );
             },
-            onSecondaryButtonPressed: (appointment) async {},
+            onSecondaryButtonPressed: (appointment) async {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+
+              // Set loading state
+              _setBookAgainLoading(appointmentId, true);
+
+              try {
+                final bookAgainService = BookAgainService();
+                final result = await bookAgainService
+                    .bookAgainFromAppointmentId(
+                      appointmentId,
+                      userType: 'plant_parent',
+                    );
+
+                if (result['success'] == true) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => Bookappointment(
+                            sitterId: ServiceSelectionState().sitterId,
+                          ),
+                    ),
+                  );
+                } else {
+                  if (mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          result['message'] ??
+                              'Failed to fetch appointment data',
+                        ),
+                      ),
+                    );
+                  }
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Error: ${e.toString()}')),
+                  );
+                }
+              } finally {
+                // Clear loading state
+                if (mounted) {
+                  _setBookAgainLoading(appointmentId, false);
+                }
+              }
+            },
+
+            // Add loading state callbacks
+            isSecondaryButtonLoading: (appointment) {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+              return _isBookAgainLoading(appointmentId);
+            },
+
+            isChatButtonLoading: (appointment) {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+              return _isChatButtonLoading(appointmentId);
+            },
             emptyStateConfig: EmptyStateConfig(
               title: "No Appointments Cancelled by Sitter",
               subtitle:

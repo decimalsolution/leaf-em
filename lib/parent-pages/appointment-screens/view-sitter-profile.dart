@@ -81,6 +81,105 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
     }
   }
 
+  void _showAddressSelectionErrorDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Container(
+            padding: EdgeInsets.all(screenWidth * 0.06),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icon
+                Container(
+                  padding: EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.coral.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.location_off_rounded,
+                    color: AppColors.coral,
+                    size: 40,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.025),
+
+                // Title and description
+                Text(
+                  'Address Required',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.darkGreen,
+                    fontFamily: 'Outfit-Bold',
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.015),
+                Text(
+                  'Please go back and select an address from the location dropdown before sending a request to the sitter.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Medium',
+                    height: 1.4,
+                  ),
+                ),
+                SizedBox(height: screenHeight * 0.03),
+
+                // Action button
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      Navigator.of(context).pop(); // Go back to booking screen
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primaryButton,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: Text(
+                      'Go Back & Select Address',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 15,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  bool _validateAddressSelection() {
+    final selectedLocation = ServiceSelectionState().selectedLocation;
+    return selectedLocation != null &&
+        selectedLocation != "Location" &&
+        selectedLocation.toString().isNotEmpty;
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -345,6 +444,10 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                   child: CustomButton(
                     text: 'SEND A REQUEST',
                     onPressed: () {
+                      if (!_validateAddressSelection()) {
+                        _showAddressSelectionErrorDialog();
+                        return;
+                      }
                       ServiceSelectionState().sitterId = widget.sitter.id;
                       Navigator.of(context).push(
                         MaterialPageRoute(

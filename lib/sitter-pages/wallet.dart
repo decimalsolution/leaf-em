@@ -23,15 +23,18 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   bool _hasSelectedRange = false;
   List<Map<String, dynamic>> paidTransactions = [];
   List<Map<String, dynamic>> unpaidTransactions = [];
+  List<Map<String, dynamic>> paidDeductions = [];
+  List<Map<String, dynamic>> unpaidDeductions = [];
   bool isLoading = true;
   String? errorMessage;
   double totalAmount = 0.0;
+  double totalDeductions = 0.0;
   TabController? _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 3, vsync: this);
     _initializeDateRange();
     _fetchTransactions();
   }
@@ -69,13 +72,21 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     });
 
     try {
-      final result = await _transactionService.fetchTransactions(
+      // Fetch transactions
+      final transactionResult = await _transactionService.fetchTransactions(
         startDate: _hasSelectedRange ? _selectedDateRange.start : null,
         endDate: _hasSelectedRange ? _selectedDateRange.end : null,
       );
 
-      if (result['success']) {
-        final data = result['data'];
+      // Fetch sitter deductions
+      final deductionResult = await _transactionService.fetchSitterDeductions(
+        startDate: _hasSelectedRange ? _selectedDateRange.start : null,
+        endDate: _hasSelectedRange ? _selectedDateRange.end : null,
+      );
+      print('Sitter deductions data: ${deductionResult['data']}');
+
+      if (transactionResult['success']) {
+        final data = transactionResult['data'];
         print(data);
         paidTransactions = List<Map<String, dynamic>>.from(
           data['paidTransactions'] ?? [],
@@ -106,10 +117,59 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               };
             }).toList();
       } else {
-        errorMessage = result['message'] ?? 'Failed to fetch transactions';
+        errorMessage =
+            transactionResult['message'] ?? 'Failed to fetch transactions';
+      }
+
+      // Handle sitter deductions data
+      if (deductionResult['success']) {
+        final deductionData = deductionResult['data'];
+        print(deductionData);
+
+        // Map according to actual API response structure
+        paidDeductions = List<Map<String, dynamic>>.from(
+          deductionData['processedDeductions'] ?? [],
+        );
+        unpaidDeductions = List<Map<String, dynamic>>.from(
+          deductionData['pendingDeductions'] ?? [],
+        );
+        totalDeductions = (deductionData['total'] ?? 0).toDouble();
+
+        // Map the deductions to include formatted date
+        paidDeductions =
+            paidDeductions.map((deduction) {
+              final createdAt = DateTime.parse(deduction['created_at']);
+              return {
+                ...deduction,
+                'date': DateFormat('MM-dd-yyyy').format(createdAt),
+                'createdAt': createdAt,
+                'status':
+                    'processed', // Processed deductions are considered paid
+              };
+            }).toList();
+
+        unpaidDeductions =
+            unpaidDeductions.map((deduction) {
+              final createdAt = DateTime.parse(deduction['created_at']);
+              return {
+                ...deduction,
+                'date': DateFormat('MM-dd-yyyy').format(createdAt),
+                'createdAt': createdAt,
+                'status': 'pending', // Pending deductions are not yet deducted
+              };
+            }).toList();
+      } else {
+        // If deductions API fails, set empty lists (non-blocking)
+        paidDeductions = [];
+        unpaidDeductions = [];
+        totalDeductions = 0.0;
+        print('Sitter deductions fetch failed: ${deductionResult['message']}');
       }
     } catch (e) {
-      errorMessage = 'An error occurred while fetching transactions';
+      errorMessage = 'An error occurred while fetching data';
+      paidDeductions = [];
+      unpaidDeductions = [];
+      totalDeductions = 0.0;
     }
 
     if (!mounted) return;
@@ -123,7 +183,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     return paidTransactions.fold(
       0.0,
       (sum, transaction) =>
-          sum + (transaction['amount_received'] ?? 0).toDouble(),
+          sum + (transaction['sitter_percentage'] ?? 0).toDouble(),
     );
   }
 
@@ -131,8 +191,27 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     return unpaidTransactions.fold(
       0.0,
       (sum, transaction) =>
-          sum + (transaction['amount_received'] ?? 0).toDouble(),
+          sum + (transaction['sitter_percentage'] ?? 0).toDouble(),
     );
+  }
+
+  double get totalPaidDeductions {
+    return paidDeductions.fold(
+      0.0,
+      (sum, deduction) => sum + (deduction['amount'] ?? 0).toDouble(),
+    );
+  }
+
+  double get totalUnpaidDeductions {
+    return unpaidDeductions.fold(
+      0.0,
+      (sum, deduction) => sum + (deduction['amount'] ?? 0).toDouble(),
+    );
+  }
+
+  double get netEarnings {
+    // Only subtract processed (paid) deductions
+    return totalAmount - totalPaidDeductions;
   }
 
   void _updateDateRangeText(PickerDateRange range) {
@@ -222,6 +301,58 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     } else {
       return status.toUpperCase();
     }
+  }
+
+  String _getDeductionDescription(Map<String, dynamic> deduction) {
+    final reason = deduction['reason']?.toString().toLowerCase() ?? '';
+    final type = deduction['type']?.toString().toLowerCase() ?? '';
+
+    if (reason.contains('reschedule') || type.contains('reschedule')) {
+      return 'Deduction for rescheduling appointment';
+    } else if (reason.contains('cancel') || type.contains('cancel')) {
+      return 'Deduction for cancelling appointment';
+    } else if (reason.contains('late') || type.contains('late')) {
+      return 'Deduction for late cancellation/reschedule';
+    } else if (reason.contains('penalty') || type.contains('penalty')) {
+      return 'Penalty deduction for policy violation';
+    } else {
+      return 'Service deduction';
+    }
+  }
+
+  Color _getDeductionStatusColor(Map<String, dynamic> deduction) {
+    final status = deduction['status']?.toString().toLowerCase() ?? '';
+    final isDeducted = deduction['is_deducted'] ?? false;
+
+    if (status == 'processed' || isDeducted) {
+      return Colors.red;
+    } else if (status == 'pending' || !isDeducted) {
+      return Colors.orange;
+    } else {
+      return Colors.orange;
+    }
+  }
+
+  String _getDeductionStatusText(Map<String, dynamic> deduction) {
+    final status = deduction['status']?.toString().toLowerCase() ?? '';
+    final isDeducted = deduction['is_deducted'] ?? false;
+
+    if (status == 'processed' || isDeducted) {
+      return 'Deducted';
+    } else if (status == 'pending' || !isDeducted) {
+      return 'Pending';
+    } else {
+      return 'Pending';
+    }
+  }
+
+  String _getAppointmentId(dynamic appointmentData) {
+    if (appointmentData is Map) {
+      return appointmentData['_id']?.toString() ??
+          appointmentData['id']?.toString() ??
+          '';
+    }
+    return appointmentData?.toString() ?? '';
   }
 
   @override
@@ -395,6 +526,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                                       tabs: const [
                                         Tab(text: 'Paid'),
                                         Tab(text: 'Unpaid'),
+                                        Tab(text: 'Deductions'),
                                       ],
                                     ),
                                     Container(
@@ -415,6 +547,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                                             size,
                                             'UNPAID',
                                           ),
+                                          _buildDeductionsList(size),
                                         ],
                                       ),
                                     ),
@@ -497,7 +630,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.015),
           Text(
-            'Current Earnings',
+            'Net Earnings',
             style: TextStyle(
               color: Colors.white.withOpacity(0.9),
               fontSize: 14,
@@ -506,7 +639,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
           ),
           SizedBox(height: size.height * 0.003),
           Text(
-            '\$${totalAmount.toStringAsFixed(2)}',
+            '\$${netEarnings.toStringAsFixed(2)}',
             style: TextStyle(
               color: Colors.white,
               fontSize: 28,
@@ -514,6 +647,51 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               fontWeight: FontWeight.w900,
             ),
           ),
+          SizedBox(height: size.height * 0.005),
+          Row(
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: Colors.white.withOpacity(0.7),
+                size: size.width * 0.03,
+              ),
+              SizedBox(width: size.width * 0.015),
+              Flexible(
+                child: Text(
+                  'Gross: \$${totalAmount.toStringAsFixed(2)} - Processed Deductions: \$${totalPaidDeductions.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 11,
+                    fontFamily: 'Outfit-Regular',
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (totalUnpaidDeductions > 0)
+            Padding(
+              padding: EdgeInsets.only(top: size.height * 0.003),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    color: Colors.orange.shade200,
+                    size: size.width * 0.03,
+                  ),
+                  SizedBox(width: size.width * 0.015),
+                  Flexible(
+                    child: Text(
+                      'Pending Deductions: \$${totalUnpaidDeductions.toStringAsFixed(2)} (will be deducted in the future)',
+                      style: TextStyle(
+                        color: Colors.orange.shade100,
+                        fontSize: 11,
+                        fontFamily: 'Outfit-Regular',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           SizedBox(height: size.height * 0.015),
           Row(
             children: [
@@ -558,16 +736,49 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                         ),
                       ],
                     ),
+                    SizedBox(height: size.height * 0.005),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.remove_circle_outline,
+                          color: Colors.red.shade200,
+                          size: size.width * 0.035,
+                        ),
+                        SizedBox(width: size.width * 0.015),
+                        Text(
+                          'Deductions: \$${totalDeductions.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontSize: 12,
+                            fontFamily: 'Outfit-Regular',
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              Text(
-                '${paidTransactions.length + unpaidTransactions.length} transactions',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.9),
-                  fontSize: 12,
-                  fontFamily: 'Outfit-Regular',
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '${paidTransactions.length + unpaidTransactions.length} transactions',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 12,
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                  ),
+                  SizedBox(height: size.height * 0.003),
+                  Text(
+                    '${paidDeductions.length + unpaidDeductions.length} deductions',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 12,
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -898,7 +1109,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '\$${transaction['amount_received'].toStringAsFixed(2)}',
+                '\$${transaction['sitter_percentage'].toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: 18,
                   fontFamily: 'Unbounded-SemiBold',
@@ -927,6 +1138,197 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDeductionsList(Size size) {
+    List<Map<String, dynamic>> allDeductions = [
+      ...paidDeductions,
+      ...unpaidDeductions,
+    ];
+
+    if (allDeductions.isEmpty) {
+      return _buildDeductionEmptyState(size);
+    }
+
+    // Sort deductions by date (newest first)
+    allDeductions.sort((a, b) => b['createdAt'].compareTo(a['createdAt']));
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: AlwaysScrollableScrollPhysics(),
+      itemCount: allDeductions.length,
+      separatorBuilder:
+          (context, index) => SizedBox(height: size.height * 0.008),
+      itemBuilder: (context, index) {
+        return _buildDeductionCard(allDeductions[index], size);
+      },
+    );
+  }
+
+  Widget _buildDeductionCard(Map<String, dynamic> deduction, Size size) {
+    final isPaid =
+        deduction['status']?.toString().toLowerCase().contains('paid') ?? false;
+
+    return Container(
+      padding: EdgeInsets.all(size.width * 0.03),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size.width * 0.025),
+        border: Border.all(color: Colors.red.shade100, width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.red.withOpacity(0.05),
+            blurRadius: 4,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: size.width * 0.1,
+            height: size.width * 0.1,
+            decoration: BoxDecoration(
+              color: Colors.red.shade50,
+              borderRadius: BorderRadius.circular(size.width * 0.015),
+            ),
+            child: Icon(
+              Icons.remove_circle,
+              color: Colors.red.shade600,
+              size: size.width * 0.05,
+            ),
+          ),
+          SizedBox(width: size.width * 0.03),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  deduction['appointment_id'] != null
+                      ? 'Appointment #${_getAppointmentId(deduction['appointment_id']).substring(0, 8)}...'
+                      : 'Deduction #${deduction['_id'].toString().substring(0, 8)}...',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Outfit-SemiBold',
+                    color: Colors.red.shade700,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.003),
+                Text(
+                  _getDeductionDescription(deduction),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontFamily: 'Outfit-Regular',
+                    color: AppColors.gray,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.005),
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: size.width * 0.02,
+                    vertical: size.height * 0.003,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.red.shade50,
+                    borderRadius: BorderRadius.circular(size.width * 0.01),
+                  ),
+                  child: Text(
+                    deduction['date'],
+                    style: TextStyle(
+                      color: Colors.red.shade700,
+                      fontSize: 10,
+                      fontFamily: 'Outfit-Medium',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '-\$${deduction['amount'].toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontFamily: 'Unbounded-SemiBold',
+                  color: Colors.red.shade700,
+                ),
+              ),
+              SizedBox(height: size.height * 0.003),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: size.width * 0.015,
+                  vertical: size.height * 0.002,
+                ),
+                decoration: BoxDecoration(
+                  color: _getDeductionStatusColor(deduction).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(size.width * 0.008),
+                ),
+                child: Text(
+                  _getDeductionStatusText(deduction),
+                  style: TextStyle(
+                    color: _getDeductionStatusColor(deduction),
+                    fontSize: 9,
+                    fontFamily: 'Outfit-Medium',
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeductionEmptyState(Size size) {
+    return Center(
+      child: Container(
+        height: size.height * 0.3,
+        padding: EdgeInsets.all(size.width * 0.06),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: size.width * 0.15,
+              height: size.width * 0.15,
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.check_circle_outline,
+                size: size.width * 0.08,
+                color: AppColors.mediumGreen,
+              ),
+            ),
+            SizedBox(height: size.height * 0.02),
+            Text(
+              "No deductions",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 18,
+                fontFamily: 'Unbounded-SemiBold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            SizedBox(height: size.height * 0.008),
+            Text(
+              !_hasSelectedRange
+                  ? "Great! You haven't incurred any deductions for rescheduling or cancelling appointments."
+                  : "No deductions found for the selected date range.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 12,
+                fontFamily: 'Outfit-Regular',
+                color: AppColors.gray,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/stripe_service.dart';
 import 'package:leaf_em/screens/stripe_onboarding_webview.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class StripeAccount extends StatefulWidget {
   const StripeAccount({super.key});
@@ -295,7 +296,7 @@ class _StripeAccountState extends State<StripeAccount> {
                         )
                         : Text(
                           isConnected
-                              ? 'MANAGE ACCOUNT'
+                              ? 'TAKE ME TO STRIPE'
                               : 'CONNECT STRIPE ACCOUNT',
                           style: const TextStyle(
                             fontFamily: 'Outfit-Bold',
@@ -334,8 +335,8 @@ class _StripeAccountState extends State<StripeAccount> {
 
   void _handleStripeAction() async {
     if (isConnected) {
-      // If already connected, open manage account
-      _openManageAccount();
+      // If already connected, open stripe.com in external browser
+      _openStripeInBrowser();
     } else {
       // If not connected, start onboarding
       _startOnboarding();
@@ -431,6 +432,16 @@ class _StripeAccountState extends State<StripeAccount> {
           isLoading = false;
         });
       }
+    }
+  }
+
+  void _openStripeInBrowser() async {
+    const url = 'https://stripe.com';
+    // ignore: use_build_context_synchronously
+    if (await canLaunchUrl(Uri.parse(url))) {
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } else {
+      _showErrorMessage('Could not open Stripe website');
     }
   }
 

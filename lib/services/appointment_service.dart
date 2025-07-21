@@ -907,4 +907,42 @@ class AppointmentService {
       return {'success': false, 'message': 'Unexpected error'};
     }
   }
+
+  /// Fetches appointment data for the Book Again flow, returning all necessary fields for preselection
+  Future<Map<String, dynamic>> fetchAppointmentForBookAgain(
+    String appointmentId, {
+    required String userType,
+  }) async {
+    final result = await fetchAppointmentById(
+      appointmentId,
+      userType: userType,
+    );
+    if (result['success'] != true || result['data'] == null) {
+      return {
+        'success': false,
+        'message': result['message'] ?? 'Failed to fetch appointment',
+      };
+    }
+    final data = result['data'];
+    // Extract relevant fields for preselection
+    return {
+      'success': true,
+      'data': {
+        'id': data['id'] ?? data['_id'],
+        'services': data['services'] ?? [],
+        'equipments': data['equipments'] ?? [],
+        'plants': data['appointmentSlotPlants'] ?? [],
+        'address': data['address'],
+        'plantSitter': data['plantSitter'],
+        'plantParent': data['plantParent'],
+        'appointmentType': data['appointmentType'],
+        'appointmentSlot': data['appointmentSlot'],
+        'fees': data['fees'],
+        'totals': data['totals'],
+        'customChemicalEquipment': data['customChemicalEquipment'] ?? [],
+        'isRecurring': data['isRecurring'] ?? false,
+        'summary': data['summary'],
+      },
+    };
+  }
 }

@@ -68,6 +68,10 @@ class _ConfirmedAppointmentsState extends State<ConfirmedAppointments> {
             ),
             userType: 'parent',
             deductionAmount: deductionAmount,
+            sitterId:
+                appointment['plant_sitter'] != null
+                    ? appointment['plant_sitter']['_id'] ?? ''
+                    : '',
           );
         },
 

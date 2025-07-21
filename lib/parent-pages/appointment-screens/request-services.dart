@@ -29,11 +29,66 @@ class _RequestServicesState extends State<RequestServices> {
   @override
   void initState() {
     super.initState();
-    final hasPottedSelection =
-        ServiceSelectionState().selectedPottedOption != null;
-    if (hasPottedSelection) {
+
+    // Determine which tab to show based on existing selections
+    final state = ServiceSelectionState();
+    final hasPottedSelection = state.selectedPottedOption != null;
+    final hasBedGardenSelection = state.bedGardenOption != null;
+
+    // Check for additional services to determine the most relevant tab
+    final hasPottedAdditionalServices =
+        state.indoorPottedAdditionalServices.isNotEmpty ||
+        state.outdoorPottedAdditionalServices.isNotEmpty;
+    final hasBedGardenAdditionalServices =
+        state.outdoorGardenAdditionalServices.isNotEmpty ||
+        state.outdoorBedAdditionalServices.isNotEmpty;
+
+    // Priority logic: If both categories have services, show the one with more services
+    if (hasPottedSelection && hasBedGardenSelection) {
+      final pottedServicesCount =
+          (hasPottedSelection ? 1 : 0) +
+          state.indoorPottedAdditionalServices.length +
+          state.outdoorPottedAdditionalServices.length;
+      final bedGardenServicesCount =
+          (hasBedGardenSelection ? 1 : 0) +
+          state.outdoorGardenAdditionalServices.length +
+          state.outdoorBedAdditionalServices.length;
+
+      isPotted = pottedServicesCount >= bedGardenServicesCount;
+
+      print(
+        '🔄 BookAgain: Both service types found - Potted: $pottedServicesCount, BedGarden: $bedGardenServicesCount, Showing: ${isPotted ? "Potted" : "BedGarden"}',
+      );
+    } else if (hasPottedSelection || hasPottedAdditionalServices) {
       isPotted = true;
+      print(
+        '🔄 BookAgain: Showing Potted tab - Main: $hasPottedSelection, Additional: $hasPottedAdditionalServices',
+      );
+    } else if (hasBedGardenSelection || hasBedGardenAdditionalServices) {
+      isPotted = false;
+      print(
+        '🔄 BookAgain: Showing BedGarden tab - Main: $hasBedGardenSelection, Additional: $hasBedGardenAdditionalServices',
+      );
+    } else {
+      isPotted = true; // Default to potted
+      print('🔄 BookAgain: No services found, defaulting to Potted tab');
     }
+
+    // Debug: Print all restored services
+    print('📋 BookAgain Services Restored:');
+    print(
+      '  • Indoor Potted: ${state.indoorPottedAdditionalServices.length} services',
+    );
+    print(
+      '  • Outdoor Potted: ${state.outdoorPottedAdditionalServices.length} services',
+    );
+    print(
+      '  • Outdoor Garden: ${state.outdoorGardenAdditionalServices.length} services',
+    );
+    print(
+      '  • Outdoor Beds: ${state.outdoorBedAdditionalServices.length} services',
+    );
+
     _fetchSitterServices();
   }
 

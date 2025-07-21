@@ -5,12 +5,15 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
+import 'package:leaf_em/services/unavailability_service.dart';
+import 'package:leaf_em/widgets/custom_calendar.dart';
 
 class ReschedulingScreen extends StatefulWidget {
   final String appointmentId;
   final String appointmentDate;
   final String appointmentStartTime;
   final String appointmentEndTime;
+  final String sitterId;
 
   const ReschedulingScreen({
     super.key,
@@ -18,6 +21,7 @@ class ReschedulingScreen extends StatefulWidget {
     required this.appointmentDate,
     required this.appointmentStartTime,
     required this.appointmentEndTime,
+    required this.sitterId,
   });
 
   @override
@@ -39,6 +43,10 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
   DateTime? _originalDate;
   TimeOfDay? _originalStartTime;
   TimeOfDay? _originalEndTime;
+
+  // Sitter availability state
+  bool _isCheckingAvailability = false;
+  bool _isSitterAvailable = true;
 
   // Payment card information
   dynamic _selectedCard;
@@ -130,6 +138,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     if (!_hasSelectedDate) {
       setState(() {
         _dateText = 'Select a date';
+        _isSitterAvailable = true;
       });
       return;
     }
@@ -326,49 +335,173 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     return selectedDateTime.isAfter(now.add(Duration(hours: 12)));
   }
 
-  Future<void> _selectDate(BuildContext context) async {
-    final picked = await showDatePicker(
-      context: context,
-      firstDate: DateTime.now(),
-      lastDate: DateTime.now().add(const Duration(days: 365)),
-      initialDate: _selectedDate ?? DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.light().copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.primaryButton,
-              onPrimary: Colors.white,
-              surface: AppColors.cream,
-              onSurface: AppColors.darkGray,
-              secondary: AppColors.lightGreen,
-            ),
-            dialogTheme: DialogThemeData(
-              backgroundColor: AppColors.cream,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+  Future<void> _checkSitterAvailability(DateTime date) async {
+    setState(() {
+      _isCheckingAvailability = true;
+    });
+    try {
+      final result = await UnavailabilityService().checkSitterAvailability(
+        sitterId: widget.sitterId,
+        date: date,
+      );
+      setState(() {
+        _isCheckingAvailability = false;
+        _isSitterAvailable =
+            result['success'] == true &&
+            (result['data']?['available'] ?? false);
+      });
+      if (!_isSitterAvailable) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'The sitter is not available on the selected date. Please choose a different date.',
               ),
+              backgroundColor: AppColors.coral,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              duration: Duration(seconds: 4),
+            ),
+          );
+        });
+      }
+    } catch (e) {
+      setState(() {
+        _isCheckingAvailability = false;
+        _isSitterAvailable = false;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Error checking availability. Please reselect the date to verify.',
+            ),
+            backgroundColor: AppColors.coral,
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
             ),
           ),
-          child: child!,
+        );
+      });
+    }
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: EdgeInsets.all(16),
+          child: Container(
+            constraints: BoxConstraints(
+              maxWidth: 400,
+              maxHeight: MediaQuery.of(context).size.height * 0.8,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header with close button
+                Container(
+                  margin: EdgeInsets.only(bottom: 8),
+                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.mediumGreen,
+                        AppColors.mediumGreen.withOpacity(0.5),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.mediumGreen.withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Select Appointment Date',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontFamily: 'Outfit-SemiBold',
+                            color: Colors.white,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => Navigator.of(context).pop(),
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            padding: EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 1,
+                              ),
+                            ),
+                            child: Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Flexible(
+                  child: CustomCalendar(
+                    selectedDate: _selectedDate,
+                    originalAppointmentDate: _originalDate,
+                    sitterId: widget.sitterId,
+                    checkAvailability: (DateTime date) async {
+                      return await UnavailabilityService()
+                          .checkSitterAvailability(
+                            sitterId: widget.sitterId,
+                            date: date,
+                          );
+                    },
+                    onDateSelected: (DateTime selectedDate) async {
+                      Navigator.of(context).pop();
+                      setState(() {
+                        _selectedDate = selectedDate;
+                        _hasSelectedDate = true;
+                        _updateDateText();
+                      });
+                      await _checkSitterAvailability(selectedDate);
+                      _validateDate();
+                      if (_dateError == null && _isSitterAvailable) {
+                        _successAnimationController.forward().then((_) {
+                          _successAnimationController.reverse();
+                        });
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
-
-    if (picked != null) {
-      setState(() {
-        _selectedDate = picked;
-        _hasSelectedDate = true;
-        _updateDateText();
-        _validateDate();
-      });
-
-      // Provide visual feedback for successful selection
-      if (_dateError == null) {
-        _successAnimationController.forward().then((_) {
-          _successAnimationController.reverse();
-        });
-      }
-    }
   }
 
   Future<void> _selectStartTime(BuildContext context) async {
@@ -1248,6 +1381,73 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                           ),
                         ),
                       ),
+                      // Sitter availability feedback
+                      if (_hasSelectedDate && !_isCheckingAvailability)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: screenWidth * 0.02,
+                            top: screenHeight * 0.005,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color:
+                                      _isSitterAvailable
+                                          ? AppColors.mediumGreen
+                                          : AppColors.coral,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              SizedBox(width: 6),
+                              Text(
+                                _isSitterAvailable
+                                    ? 'Sitter available'
+                                    : 'Sitter not available',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit-Medium',
+                                  color:
+                                      _isSitterAvailable
+                                          ? AppColors.mediumGreen
+                                          : AppColors.coral,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (_isCheckingAvailability)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            left: screenWidth * 0.02,
+                            top: screenHeight * 0.005,
+                          ),
+                          child: Row(
+                            children: [
+                              SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    AppColors.mediumGreen,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Checking availability...',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: AppColors.mediumGreen,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                       if (_dateError != null)
                         AnimatedBuilder(
                           animation: _errorAnimation,
@@ -1719,7 +1919,10 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                       ],
                             ),
                             child: ElevatedButton(
-                              onPressed: _isLoading ? null : _handleReschedule,
+                              onPressed:
+                                  _isLoading || !_isSitterAvailable
+                                      ? null
+                                      : _handleReschedule,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor:
                                     _isLoading

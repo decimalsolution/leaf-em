@@ -14,7 +14,7 @@ class SitterRejectedAppointment extends StatelessWidget {
         title: 'Rejected Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'rejected',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'View Details',
         showChatButton: false,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {

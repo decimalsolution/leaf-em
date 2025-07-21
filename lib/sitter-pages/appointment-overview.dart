@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -88,6 +90,8 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
 
       if (result['success'] == true) {
         final data = result['data'];
+
+        log('data: $data');
 
         // Fetch plants linked to this appointment
         try {

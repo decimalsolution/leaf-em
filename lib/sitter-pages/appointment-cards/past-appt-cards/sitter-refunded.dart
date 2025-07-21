@@ -14,7 +14,7 @@ class SitterRefundedAppointment extends StatelessWidget {
         title: 'Refunded Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'refunded',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'View Details',
         showChatButton: false,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {

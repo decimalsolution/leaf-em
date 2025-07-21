@@ -6,6 +6,8 @@ import 'package:leaf_em/widgets/appointment_popup_menus.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 import 'package:leaf_em/screens/write-review.dart';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
+import 'package:leaf_em/services/book_again_service.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class CompletedAppointmnet extends StatefulWidget {
   const CompletedAppointmnet({super.key});
@@ -230,15 +232,32 @@ class _CompletedAppointmnetState extends State<CompletedAppointmnet> {
           }
         },
 
-        onSecondaryButtonPressed: (appointment) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (_) =>
-                      Bookappointment(sitterId: appointment['plant_sitter_id']),
-            ),
+        onSecondaryButtonPressed: (appointment) async {
+          final appointmentId = appointment['_id'] ?? appointment['id'];
+          final bookAgainService = BookAgainService();
+          final result = await bookAgainService.bookAgainFromAppointmentId(
+            appointmentId,
+            userType: 'plant_parent',
           );
+          if (result['success'] == true) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => Bookappointment(
+                      sitterId: ServiceSelectionState().sitterId,
+                    ),
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  result['message'] ?? 'Failed to fetch appointment data',
+                ),
+              ),
+            );
+          }
         },
 
         // Custom popup menu builder for completed appointments

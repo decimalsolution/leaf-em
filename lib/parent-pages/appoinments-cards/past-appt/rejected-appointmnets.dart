@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
+import 'package:leaf_em/services/book_again_service.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 
 class RejectedAppointmnet extends StatefulWidget {
   const RejectedAppointmnet({super.key});
@@ -21,18 +23,35 @@ class _RejectedAppointmnetState extends State<RejectedAppointmnet> {
         title: 'Rejected Appointment',
         userType: 'plant_parent',
         appointmentSlotStatus: 'rejected',
-        primaryButtonText: 'BOOK AGAIN',
+        primaryButtonText: 'Book Again',
         showChatButton: false,
         showMoreMenu: false,
-        onPrimaryButtonPressed: (appointment) {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder:
-                  (context) =>
-                      Bookappointment(sitterId: appointment['plant_sitter_id']),
-            ),
+        onPrimaryButtonPressed: (appointment) async {
+          final appointmentId = appointment['_id'] ?? appointment['id'];
+          final bookAgainService = BookAgainService();
+          final result = await bookAgainService.bookAgainFromAppointmentId(
+            appointmentId,
+            userType: 'plant_parent',
           );
+          if (result['success'] == true) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => Bookappointment(
+                      sitterId: ServiceSelectionState().sitterId,
+                    ),
+              ),
+            );
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  result['message'] ?? 'Failed to fetch appointment data',
+                ),
+              ),
+            );
+          }
         },
 
         emptyStateConfig: EmptyStateConfig(

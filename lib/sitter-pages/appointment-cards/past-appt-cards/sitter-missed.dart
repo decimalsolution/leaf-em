@@ -14,7 +14,7 @@ class SitterMissedAppointment extends StatelessWidget {
         title: 'Missed Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'missed',
-        primaryButtonText: 'VIEW DETAILS',
+        primaryButtonText: 'View Details',
         showChatButton: false,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {

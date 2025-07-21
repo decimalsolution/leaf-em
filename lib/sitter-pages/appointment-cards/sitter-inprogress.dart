@@ -14,7 +14,7 @@ class SitterInProgress extends StatelessWidget {
         title: 'In Progress Appointment',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'current',
-        primaryButtonText: 'ADD PHOTOS & CHECKOUT',
+        primaryButtonText: 'Add Photos & Checkout',
         showChatButton: true,
         showMoreMenu: false,
         onPrimaryButtonPressed: (appointment) {

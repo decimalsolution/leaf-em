@@ -10,6 +10,7 @@ class RescheduleAppointmentModal {
     required DateTime appointmentStartDateTime,
     required DateTime appointmentEndDateTime,
     required String userType, // 'parent' or 'sitter'
+    required String sitterId,
     String? appointmentDateStr,
     String? appointmentStartTimeStr,
     String? appointmentEndTimeStr,
@@ -294,6 +295,7 @@ class RescheduleAppointmentModal {
                                                             .toString())
                                                     : appointmentEndDateTime
                                                         .toString(),
+                                            sitterId: sitterId,
                                           ),
                                     ),
                                   );

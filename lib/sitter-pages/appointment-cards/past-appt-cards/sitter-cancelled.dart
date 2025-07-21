@@ -16,7 +16,7 @@ class SitterCancelled extends StatelessWidget {
         title: 'Cancelled Appointments',
         userType: 'plant_sitter',
         appointmentSlotStatus: 'cancelled',
-        primaryButtonText: 'VIEW DETAILS', // Default, overridden by tabs
+        primaryButtonText: 'View Details', // Default, overridden by tabs
         showChatButton: false,
         showMoreMenu: false,
         showTabs: true,

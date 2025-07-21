@@ -50,6 +50,10 @@ class SitterRescheduledAppointments extends StatelessWidget {
                           appointment['appointment_start_date'] ?? '',
                       appointmentEndTime:
                           appointment['appointment_end_date'] ?? '',
+                      sitterId:
+                          appointment['plant_sitter'] != null
+                              ? appointment['plant_sitter']['_id'] ?? ''
+                              : '',
                     ),
               ),
             );

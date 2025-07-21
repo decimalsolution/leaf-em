@@ -53,6 +53,10 @@ class _SitterConfirmedAppointmentState
               appointment['appointment_end_date'],
             ),
             userType: 'sitter',
+            sitterId:
+                appointment['plant_sitter'] != null
+                    ? appointment['plant_sitter']['_id'] ?? ''
+                    : '',
           );
         },
         onSecondaryButtonPressed: (appointment) {

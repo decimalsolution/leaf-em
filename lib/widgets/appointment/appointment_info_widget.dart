@@ -199,6 +199,8 @@ class AppointmentInfoWidget extends StatelessWidget {
     final rescheduledStartDate =
         appointmentData?['appointmentSlot']?['rescheduledSchedule']?['startDate'];
 
+    final status = appointmentData?['appointmentSlot']?['status'];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -220,7 +222,7 @@ class AppointmentInfoWidget extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        if (hasRescheduledSchedule) ...[
+        if (hasRescheduledSchedule && status == 'rescheduled') ...[
           Text(
             originalStartDate != null
                 ? DateFormat(
@@ -283,6 +285,8 @@ class AppointmentInfoWidget extends StatelessWidget {
     final rescheduledEndDate =
         appointmentData?['appointmentSlot']?['rescheduledSchedule']?['endDate'];
 
+    final status = appointmentData?['appointmentSlot']?['status'];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -304,7 +308,7 @@ class AppointmentInfoWidget extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 4),
-        if (hasRescheduledSchedule) ...[
+        if (hasRescheduledSchedule && status == 'rescheduled') ...[
           Text(
             originalStartDate != null && originalEndDate != null
                 ? "${DateFormat('h:mm a').format(DateTime.parse(originalStartDate).toLocal())} - ${DateFormat('h:mm a').format(DateTime.parse(originalEndDate).toLocal())}"

@@ -518,6 +518,10 @@ class _UpcomingAppointmentState extends State<UpcomingAppointment> {
                 appointmentStartDateTime: startDateTime,
                 appointmentEndDateTime: endDateTime,
                 userType: userType,
+                sitterId:
+                    appointment['plant_sitter'] != null
+                        ? appointment['plant_sitter']['_id'] ?? ''
+                        : '',
               ).then((_) => _refreshAppointmentList());
             },
             onAppointmentCancelled: _refreshAppointmentList,

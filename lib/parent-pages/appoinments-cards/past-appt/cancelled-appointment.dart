@@ -3,6 +3,9 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 import 'package:leaf_em/sitter-pages/appointment-overview.dart';
+import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/services/book_again_service.dart';
 
 class CancelledAppointment extends StatefulWidget {
   const CancelledAppointment({super.key});
@@ -22,7 +25,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
         title: 'Cancelled Appointments',
         userType: 'plant_parent',
         appointmentSlotStatus: 'cancelled',
-        primaryButtonText: 'BOOK AGAIN', // Default, overridden by tabs
+        primaryButtonText: 'Book Again', // Default, overridden by tabs
         showChatButton: false,
         showMoreMenu: false,
         showTabs: true,
@@ -58,16 +61,32 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
             primaryButtonText: 'Book Again',
             showChatButton: false,
             showMoreMenu: false,
-            onPrimaryButtonPressed: (appointment) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => Bookappointment(
-                        sitterId: appointment['plant_sitter_id'],
-                      ),
-                ),
+            onPrimaryButtonPressed: (appointment) async {
+              final appointmentId = appointment['_id'] ?? appointment['id'];
+              final bookAgainService = BookAgainService();
+              final result = await bookAgainService.bookAgainFromAppointmentId(
+                appointmentId,
+                userType: 'plant_parent',
               );
+              if (result['success'] == true) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder:
+                        (context) => Bookappointment(
+                          sitterId: ServiceSelectionState().sitterId,
+                        ),
+                  ),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      result['message'] ?? 'Failed to fetch appointment data',
+                    ),
+                  ),
+                );
+              }
             },
             emptyStateConfig: EmptyStateConfig(
               title: "No Appointments Cancelled by You",
@@ -112,17 +131,7 @@ class _CancelledAppointmentState extends State<CancelledAppointment> {
                 ),
               );
             },
-            onSecondaryButtonPressed: (appointment) {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder:
-                      (context) => Bookappointment(
-                        sitterId: appointment['plant_sitter_id'],
-                      ),
-                ),
-              );
-            },
+            onSecondaryButtonPressed: (appointment) async {},
             emptyStateConfig: EmptyStateConfig(
               title: "No Appointments Cancelled by Sitter",
               subtitle:

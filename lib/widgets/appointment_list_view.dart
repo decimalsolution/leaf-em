@@ -7,6 +7,7 @@ import 'package:leaf_em/widgets/appointment_card_widget.dart';
 import 'package:leaf_em/widgets/grouped_recurring_card.dart';
 
 import 'appointment_list_models.dart';
+import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 
 class AppointmentListView extends StatelessWidget {
   final List<Map<String, dynamic>> displayAppointments;
@@ -178,7 +179,130 @@ class AppointmentListView extends StatelessWidget {
                 tabConfig: tabConfig,
               );
 
-              return AppointmentCardWidget(
+              return GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder:
+                          (context) => AppointmentOverview(
+                            appointmentId: appointment['_id'],
+                          ),
+                    ),
+                  );
+                },
+                child: AppointmentCardWidget(
+                  appointment: appointment,
+                  statusText: statusData['statusText'],
+                  statusColor: statusData['statusColor'],
+                  statusBackgroundColor: statusData['statusBackgroundColor'],
+                  statusBorderColor: statusData['statusBorderColor'],
+                  primaryButtonText:
+                      statusData['overridePrimaryButtonText'] ?? false
+                          ? statusData['primaryButtonText']
+                          : tabConfig?.primaryButtonText ??
+                              parentConfig.primaryButtonText,
+                  secondaryButtonText:
+                      tabConfig?.secondaryButtonText ??
+                      parentConfig.secondaryButtonText,
+                  showChatButton:
+                      tabConfig?.showChatButton ?? parentConfig.showChatButton,
+                  showMoreMenu:
+                      tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
+                  isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+                  isPrimaryButtonLoading:
+                      (tabConfig?.isPrimaryButtonLoading ??
+                              parentConfig.isPrimaryButtonLoading)
+                          ?.call(appointment) ??
+                      false,
+                  isSecondaryButtonLoading:
+                      (tabConfig?.isSecondaryButtonLoading ??
+                              parentConfig.isSecondaryButtonLoading)
+                          ?.call(appointment) ??
+                      false,
+                  isChatButtonLoading:
+                      (tabConfig?.isChatButtonLoading ??
+                              parentConfig.isChatButtonLoading)
+                          ?.call(appointment) ??
+                      false,
+                  primaryButtonFontSize:
+                      tabConfig?.primaryButtonFontSize ??
+                      parentConfig.primaryButtonFontSize,
+                  secondaryButtonFontSize:
+                      tabConfig?.secondaryButtonFontSize ??
+                      parentConfig.secondaryButtonFontSize,
+                  showRescheduledTime:
+                      tabConfig?.showRescheduledTime ??
+                      parentConfig.showRescheduledTime,
+                  moreMenuWidget:
+                      tabConfig?.moreMenuBuilder?.call(
+                        appointment['_id'],
+                        index,
+                        controllers,
+                        appointment,
+                      ) ??
+                      parentConfig.moreMenuBuilder?.call(
+                        appointment['_id'],
+                        index,
+                        controllers,
+                        appointment,
+                      ),
+                  popupController:
+                      ((tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu) &&
+                              index < controllers.length)
+                          ? controllers[index]
+                          : null,
+                  buttonAnimationController: buttonAnimationController,
+                  buttonAnimation: buttonAnimation,
+                  onPrimaryButtonPressed:
+                      () => (tabConfig?.onPrimaryButtonPressed ??
+                          parentConfig.onPrimaryButtonPressed)(appointment),
+                  onSecondaryButtonPressed:
+                      (tabConfig?.onSecondaryButtonPressed ??
+                                  parentConfig.onSecondaryButtonPressed) !=
+                              null
+                          ? () => (tabConfig?.onSecondaryButtonPressed ??
+                              parentConfig.onSecondaryButtonPressed)!(
+                            appointment,
+                          )
+                          : null,
+                ),
+              );
+            }
+          },
+        ),
+      );
+    } else {
+      // Regular list view
+
+      return RefreshIndicator(
+        onRefresh: onRefresh,
+        child: ListView.builder(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.symmetric(
+            horizontal: screenWidth * 0.03,
+            vertical: screenHeight * 0.01,
+          ),
+          itemCount: displayAppointments.length,
+          itemBuilder: (context, index) {
+            final appointment = displayAppointments[index];
+            final statusData = AppointmentStatusUtils.calculateStatus(
+              appointment: appointment,
+              userType: parentConfig.userType,
+              tabConfig: tabConfig,
+            );
+
+            return GestureDetector(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder:
+                        (context) => AppointmentOverview(
+                          appointmentId: appointment['_id'],
+                        ),
+                  ),
+                );
+              },
+              child: AppointmentCardWidget(
                 appointment: appointment,
                 statusText: statusData['statusText'],
                 statusColor: statusData['statusColor'],
@@ -197,27 +321,6 @@ class AppointmentListView extends StatelessWidget {
                 showMoreMenu:
                     tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
                 isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-                isPrimaryButtonLoading:
-                    (tabConfig?.isPrimaryButtonLoading ??
-                            parentConfig.isPrimaryButtonLoading)
-                        ?.call(appointment) ??
-                    false,
-                isSecondaryButtonLoading:
-                    (tabConfig?.isSecondaryButtonLoading ??
-                            parentConfig.isSecondaryButtonLoading)
-                        ?.call(appointment) ??
-                    false,
-                isChatButtonLoading:
-                    (tabConfig?.isChatButtonLoading ??
-                            parentConfig.isChatButtonLoading)
-                        ?.call(appointment) ??
-                    false,
-                primaryButtonFontSize:
-                    tabConfig?.primaryButtonFontSize ??
-                    parentConfig.primaryButtonFontSize,
-                secondaryButtonFontSize:
-                    tabConfig?.secondaryButtonFontSize ??
-                    parentConfig.secondaryButtonFontSize,
                 showRescheduledTime:
                     tabConfig?.showRescheduledTime ??
                     parentConfig.showRescheduledTime,
@@ -251,83 +354,7 @@ class AppointmentListView extends StatelessWidget {
                         ? () => (tabConfig?.onSecondaryButtonPressed ??
                             parentConfig.onSecondaryButtonPressed)!(appointment)
                         : null,
-              );
-            }
-          },
-        ),
-      );
-    } else {
-      // Regular list view
-
-      return RefreshIndicator(
-        onRefresh: onRefresh,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.03,
-            vertical: screenHeight * 0.01,
-          ),
-          itemCount: displayAppointments.length,
-          itemBuilder: (context, index) {
-            final appointment = displayAppointments[index];
-            final statusData = AppointmentStatusUtils.calculateStatus(
-              appointment: appointment,
-              userType: parentConfig.userType,
-              tabConfig: tabConfig,
-            );
-
-            return AppointmentCardWidget(
-              appointment: appointment,
-              statusText: statusData['statusText'],
-              statusColor: statusData['statusColor'],
-              statusBackgroundColor: statusData['statusBackgroundColor'],
-              statusBorderColor: statusData['statusBorderColor'],
-              primaryButtonText:
-                  statusData['overridePrimaryButtonText'] ?? false
-                      ? statusData['primaryButtonText']
-                      : tabConfig?.primaryButtonText ??
-                          parentConfig.primaryButtonText,
-              secondaryButtonText:
-                  tabConfig?.secondaryButtonText ??
-                  parentConfig.secondaryButtonText,
-              showChatButton:
-                  tabConfig?.showChatButton ?? parentConfig.showChatButton,
-              showMoreMenu:
-                  tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
-              isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
-              showRescheduledTime:
-                  tabConfig?.showRescheduledTime ??
-                  parentConfig.showRescheduledTime,
-              moreMenuWidget:
-                  tabConfig?.moreMenuBuilder?.call(
-                    appointment['_id'],
-                    index,
-                    controllers,
-                    appointment,
-                  ) ??
-                  parentConfig.moreMenuBuilder?.call(
-                    appointment['_id'],
-                    index,
-                    controllers,
-                    appointment,
-                  ),
-              popupController:
-                  ((tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu) &&
-                          index < controllers.length)
-                      ? controllers[index]
-                      : null,
-              buttonAnimationController: buttonAnimationController,
-              buttonAnimation: buttonAnimation,
-              onPrimaryButtonPressed:
-                  () => (tabConfig?.onPrimaryButtonPressed ??
-                      parentConfig.onPrimaryButtonPressed)(appointment),
-              onSecondaryButtonPressed:
-                  (tabConfig?.onSecondaryButtonPressed ??
-                              parentConfig.onSecondaryButtonPressed) !=
-                          null
-                      ? () => (tabConfig?.onSecondaryButtonPressed ??
-                          parentConfig.onSecondaryButtonPressed)!(appointment)
-                      : null,
+              ),
             );
           },
         ),

@@ -565,9 +565,9 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
 
     if (result['success'] == true) {
       _showSnackBar('Payment successful.', isSuccess: true);
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (context) => ConfirmedAppointments()));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => ConfirmedAppointments()),
+      );
     } else {
       _showSnackBar(result['message'] ?? 'Payment failed.');
     }

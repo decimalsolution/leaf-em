@@ -15,6 +15,7 @@ import 'package:leaf_em/parent-pages/appointment-screens/payment-overviewscreen.
 import 'package:leaf_em/parent-pages/payment/view-payments.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/screens/dispute-details.dart';
+import 'package:leaf_em/screens/dispute-status.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-completed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/past-appt-cards/sitter-missed.dart';
@@ -251,6 +252,10 @@ class NotificationNavigationService {
         return _getChatScreen(segment, data);
       }
 
+      if (segment == 'disputes') {
+        return DisputeStatus();
+      }
+
       // Handle dispute-related paths
       if (segment == 'dispute-details') {
         return _getDisputeScreen(data, isSitter, userId);
@@ -405,11 +410,7 @@ class NotificationNavigationService {
   ) {
     final disputeId = data['disputeId'];
     if (disputeId != null) {
-      return DisputeDetails(
-        disputeId: disputeId,
-        userType: isSitter ? 'plant_sitter' : 'plant_parent',
-        userId: userId,
-      );
+      return DisputeDetails(disputeId: disputeId);
     }
     return null;
   }
@@ -476,12 +477,7 @@ class NotificationNavigationService {
       await Future.delayed(Duration(milliseconds: 100));
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder:
-              (context) => DisputeDetails(
-                disputeId: disputeId,
-                userType: isSitter ? 'plant_sitter' : 'plant_parent',
-                userId: userId,
-              ),
+          builder: (context) => DisputeDetails(disputeId: disputeId),
         ),
       );
       debugPrint(

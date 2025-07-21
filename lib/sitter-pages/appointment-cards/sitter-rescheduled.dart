@@ -19,6 +19,7 @@ class SitterRescheduledAppointments extends StatelessWidget {
         secondaryButtonText: 'Reschedule',
         showChatButton: true,
         showMoreMenu: false,
+        showRescheduledTime: true,
         onPrimaryButtonPressed: (appointment) {
           Navigator.of(context).push(
             MaterialPageRoute(

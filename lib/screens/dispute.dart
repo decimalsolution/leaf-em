@@ -9,6 +9,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:leaf_em/utils/validators.dart';
 import 'package:leaf_em/widgets/local_image_gallery.dart';
 import 'package:leaf_em/services/dispute_service.dart';
+import 'package:leaf_em/screens/dispute-details.dart';
 
 class DisputeScreen extends StatefulWidget {
   final String appointmentId;
@@ -63,6 +64,7 @@ class _DisputeScreenState extends State<DisputeScreen> {
     super.initState();
     _titleController.addListener(_validateTitle);
     _reasonController.addListener(_validateReason);
+    _checkExistingDispute();
   }
 
   @override
@@ -102,6 +104,24 @@ class _DisputeScreenState extends State<DisputeScreen> {
         _imagesError = 'At least one image is required';
       }
     });
+  }
+
+  Future<void> _checkExistingDispute() async {
+    try {
+      final result = await _disputeService.checkDisputeExists(
+        widget.appointmentId,
+      );
+
+      if (result['success'] == true && result['exists'] == true) {
+        // Show modal that dispute already exists
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showExistingDisputeModal(result['data']);
+        });
+      }
+    } catch (e) {
+      // Silently handle errors - if the check fails, allow user to proceed
+      print('Error checking existing dispute: $e');
+    }
   }
 
   bool _validateAllFields() {
@@ -265,6 +285,210 @@ class _DisputeScreenState extends State<DisputeScreen> {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
+    );
+  }
+
+  void _showExistingDisputeModal(dynamic disputeData) {
+    print("Dispute Data $disputeData");
+    final screenWidth = MediaQuery.of(context).size.width;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          child: Container(
+            width: screenWidth * 0.85,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 20,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Header with icon
+                Container(
+                  padding: EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.warning_rounded,
+                          color: Colors.orange,
+                          size: 32,
+                        ),
+                      ),
+                      SizedBox(height: 16),
+                      Text(
+                        'Dispute Already Exists',
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 22,
+                          fontFamily: 'Outfit-SemiBold',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Content
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Column(
+                    children: [
+                      Text(
+                        'A dispute has already been submitted for this appointment.',
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Medium',
+                          fontSize: 16,
+                          color: AppColors.darkGreen,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      SizedBox(height: 16),
+                      Container(
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.orange.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.info_rounded,
+                                  color: Colors.orange,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'You can track the progress of your existing dispute in your account.',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.darkGreen,
+                                      fontFamily: 'Outfit-Regular',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Action button
+                Container(
+                  padding: EdgeInsets.all(24),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close modal
+                              Navigator.of(
+                                context,
+                              ).pop(); // Go back to previous screen
+                            },
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
+                                color: AppColors.gray.withOpacity(0.3),
+                                width: 1.5,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Go Back',
+                              style: TextStyle(
+                                color: AppColors.gray,
+                                fontFamily: 'Outfit-Medium',
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 6),
+                      Expanded(
+                        child: SizedBox(
+                          height: 48,
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.of(context).pop(); // Close modal
+                              Navigator.of(
+                                context,
+                              ).pop(); // Go back to previous screen
+                              // Navigate to dispute details
+                              if (disputeData != null &&
+                                  disputeData['_id'] != null) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder:
+                                        (context) => DisputeDetails(
+                                          disputeId:
+                                              disputeData['_id'].toString(),
+                                        ),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primaryButton,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'View Dispute',
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1329,6 +1553,9 @@ class _DisputeScreenState extends State<DisputeScreen> {
                                       backgroundColor: Colors.transparent,
                                       child: Container(
                                         width: screenWidth * 0.85,
+                                        constraints: BoxConstraints(
+                                          maxHeight: screenHeight * 0.8,
+                                        ),
                                         decoration: BoxDecoration(
                                           color: Colors.white,
                                           borderRadius: BorderRadius.circular(
@@ -1384,128 +1611,147 @@ class _DisputeScreenState extends State<DisputeScreen> {
                                               ),
                                             ),
 
-                                            // Content
-                                            Container(
-                                              padding: EdgeInsets.symmetric(
-                                                horizontal: 24,
-                                              ),
-                                              child: Column(
-                                                children: [
-                                                  Text(
-                                                    'Are you ready to submit your dispute?',
-                                                    style: TextStyle(
-                                                      fontFamily:
-                                                          'Outfit-Medium',
-                                                      fontSize: 16,
-                                                      color:
-                                                          AppColors.darkGreen,
-                                                    ),
-                                                    textAlign: TextAlign.center,
+                                            // Scrollable content
+                                            Flexible(
+                                              child: SingleChildScrollView(
+                                                child: Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: 24,
                                                   ),
-                                                  SizedBox(height: 16),
-                                                  Container(
-                                                    padding: EdgeInsets.all(16),
-                                                    decoration: BoxDecoration(
-                                                      color: AppColors
-                                                          .lightGreen
-                                                          .withOpacity(0.1),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            12,
-                                                          ),
-                                                      border: Border.all(
-                                                        color: AppColors
-                                                            .lightGreen
-                                                            .withOpacity(0.3),
-                                                        width: 1,
+                                                  child: Column(
+                                                    children: [
+                                                      Text(
+                                                        'Are you ready to submit your dispute?',
+                                                        style: TextStyle(
+                                                          fontFamily:
+                                                              'Outfit-Medium',
+                                                          fontSize: 16,
+                                                          color:
+                                                              AppColors
+                                                                  .darkGreen,
+                                                        ),
+                                                        textAlign:
+                                                            TextAlign.center,
                                                       ),
-                                                    ),
-                                                    child: Column(
-                                                      children: [
-                                                        Row(
+                                                      SizedBox(height: 16),
+                                                      Container(
+                                                        padding: EdgeInsets.all(
+                                                          16,
+                                                        ),
+                                                        decoration: BoxDecoration(
+                                                          color: AppColors
+                                                              .lightGreen
+                                                              .withOpacity(0.1),
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                12,
+                                                              ),
+                                                          border: Border.all(
+                                                            color: AppColors
+                                                                .lightGreen
+                                                                .withOpacity(
+                                                                  0.3,
+                                                                ),
+                                                            width: 1,
+                                                          ),
+                                                        ),
+                                                        child: Column(
                                                           children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .mark_email_read_rounded,
-                                                              color:
-                                                                  AppColors
-                                                                      .primaryButton,
-                                                              size: 20,
-                                                            ),
-                                                            SizedBox(width: 8),
-                                                            Expanded(
-                                                              child: Text(
-                                                                'Confirmation email will be sent',
-                                                                style: TextStyle(
-                                                                  fontSize: 12,
+                                                            Row(
+                                                              children: [
+                                                                Icon(
+                                                                  Icons
+                                                                      .mark_email_read_rounded,
                                                                   color:
                                                                       AppColors
-                                                                          .darkGreen,
-                                                                  fontFamily:
-                                                                      'Outfit-Regular',
+                                                                          .primaryButton,
+                                                                  size: 20,
                                                                 ),
-                                                              ),
+                                                                SizedBox(
+                                                                  width: 8,
+                                                                ),
+                                                                Expanded(
+                                                                  child: Text(
+                                                                    'Confirmation email will be sent',
+                                                                    style: TextStyle(
+                                                                      fontSize:
+                                                                          12,
+                                                                      color:
+                                                                          AppColors
+                                                                              .darkGreen,
+                                                                      fontFamily:
+                                                                          'Outfit-Regular',
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                            SizedBox(height: 8),
+                                                            Row(
+                                                              children: [
+                                                                Icon(
+                                                                  Icons
+                                                                      .timeline_rounded,
+                                                                  color:
+                                                                      AppColors
+                                                                          .primaryButton,
+                                                                  size: 20,
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 8,
+                                                                ),
+                                                                Expanded(
+                                                                  child: Text(
+                                                                    'Track progress in your account',
+                                                                    style: TextStyle(
+                                                                      fontSize:
+                                                                          12,
+                                                                      color:
+                                                                          AppColors
+                                                                              .darkGreen,
+                                                                      fontFamily:
+                                                                          'Outfit-Regular',
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                            SizedBox(height: 8),
+                                                            Row(
+                                                              children: [
+                                                                Icon(
+                                                                  Icons
+                                                                      .access_time_rounded,
+                                                                  color:
+                                                                      AppColors
+                                                                          .primaryButton,
+                                                                  size: 20,
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 8,
+                                                                ),
+                                                                Expanded(
+                                                                  child: Text(
+                                                                    'Response within 2-3 business days',
+                                                                    style: TextStyle(
+                                                                      fontSize:
+                                                                          12,
+                                                                      color:
+                                                                          AppColors
+                                                                              .darkGreen,
+                                                                      fontFamily:
+                                                                          'Outfit-Regular',
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ],
                                                             ),
                                                           ],
                                                         ),
-                                                        SizedBox(height: 8),
-                                                        Row(
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .timeline_rounded,
-                                                              color:
-                                                                  AppColors
-                                                                      .primaryButton,
-                                                              size: 20,
-                                                            ),
-                                                            SizedBox(width: 8),
-                                                            Expanded(
-                                                              child: Text(
-                                                                'Track progress in your account',
-                                                                style: TextStyle(
-                                                                  fontSize: 12,
-                                                                  color:
-                                                                      AppColors
-                                                                          .darkGreen,
-                                                                  fontFamily:
-                                                                      'Outfit-Regular',
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        SizedBox(height: 8),
-                                                        Row(
-                                                          children: [
-                                                            Icon(
-                                                              Icons
-                                                                  .access_time_rounded,
-                                                              color:
-                                                                  AppColors
-                                                                      .primaryButton,
-                                                              size: 20,
-                                                            ),
-                                                            SizedBox(width: 8),
-                                                            Expanded(
-                                                              child: Text(
-                                                                'Response within 2-3 business days',
-                                                                style: TextStyle(
-                                                                  fontSize: 12,
-                                                                  color:
-                                                                      AppColors
-                                                                          .darkGreen,
-                                                                  fontFamily:
-                                                                      'Outfit-Regular',
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ],
-                                                    ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
+                                                ),
                                               ),
                                             ),
 

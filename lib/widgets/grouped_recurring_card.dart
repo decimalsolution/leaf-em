@@ -34,6 +34,7 @@ class GroupedRecurringCard extends StatefulWidget {
   final bool? useDefaultChatFunctionality;
   final double? primaryButtonFontSize;
   final double? secondaryButtonFontSize;
+  final bool showRescheduledTime;
   final VoidCallback? onExpandPressed;
 
   const GroupedRecurringCard({
@@ -62,6 +63,7 @@ class GroupedRecurringCard extends StatefulWidget {
     this.useDefaultChatFunctionality = true,
     this.primaryButtonFontSize = 14,
     this.secondaryButtonFontSize = 14,
+    this.showRescheduledTime = false,
     this.onExpandPressed,
   });
 
@@ -662,6 +664,7 @@ class _GroupedRecurringCardState extends State<GroupedRecurringCard> {
                           primaryButtonFontSize: widget.primaryButtonFontSize,
                           secondaryButtonFontSize:
                               widget.secondaryButtonFontSize,
+                          showRescheduledTime: widget.showRescheduledTime,
                           onPrimaryButtonPressed: widget.onPrimaryButtonPressed,
                           onSecondaryButtonPressed:
                               widget.onSecondaryButtonPressed,

@@ -132,6 +132,9 @@ class AppointmentListView extends StatelessWidget {
                             parentConfig.isChatButtonLoading)
                         ?.call(primaryAppointment) ??
                     false,
+                showRescheduledTime:
+                    tabConfig?.showRescheduledTime ??
+                    parentConfig.showRescheduledTime,
                 moreMenuWidget:
                     tabConfig?.moreMenuBuilder?.call(
                       primaryAppointment['_id'],
@@ -215,6 +218,9 @@ class AppointmentListView extends StatelessWidget {
                 secondaryButtonFontSize:
                     tabConfig?.secondaryButtonFontSize ??
                     parentConfig.secondaryButtonFontSize,
+                showRescheduledTime:
+                    tabConfig?.showRescheduledTime ??
+                    parentConfig.showRescheduledTime,
                 moreMenuWidget:
                     tabConfig?.moreMenuBuilder?.call(
                       appointment['_id'],
@@ -289,6 +295,9 @@ class AppointmentListView extends StatelessWidget {
               showMoreMenu:
                   tabConfig?.showMoreMenu ?? parentConfig.showMoreMenu,
               isPrimaryButtonEnabled: statusData['isPrimaryButtonEnabled'],
+              showRescheduledTime:
+                  tabConfig?.showRescheduledTime ??
+                  parentConfig.showRescheduledTime,
               moreMenuWidget:
                   tabConfig?.moreMenuBuilder?.call(
                     appointment['_id'],

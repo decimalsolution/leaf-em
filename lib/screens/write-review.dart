@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/dialogue-boxes/submit-review.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:leaf_em/services/appointment_service.dart';
@@ -93,6 +95,15 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
         _feedbackController.text.trim().isNotEmpty;
   }
 
+  String _getPlaceholderText() {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    if (isPlantSitter) {
+      return 'Describe your experience with this plant parent... *';
+    } else {
+      return 'Describe your experience with this plant sitter... *';
+    }
+  }
+
   void _submitReview() async {
     _validateRating();
     _validateFeedback();
@@ -106,12 +117,15 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
     });
 
     try {
+      final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+      final subject = isPlantSitter ? 'Parent Review' : 'Sitter Review';
+
       final result = await _appointmentService.submitReview(
         widget.appointmentId,
         revieweeId: widget.revieweeId,
         rating: _rating,
         review: _feedbackController.text.trim(),
-        subject: 'Sitter Review',
+        subject: subject,
       );
 
       setState(() {
@@ -241,6 +255,12 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
   }
 
   Widget _buildProfileSection(double screenWidth, double screenHeight) {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    final experienceText =
+        isPlantSitter
+            ? 'How was your experience with plant parent'
+            : 'How was your experience with plant sitter';
+
     return Column(
       children: [
         Container(
@@ -267,7 +287,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
         ),
         SizedBox(height: screenHeight * 0.018),
         Text(
-          'How was your experience with',
+          experienceText,
           style: TextStyle(
             fontSize: 15,
             fontFamily: 'Outfit-Regular',
@@ -385,6 +405,12 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
   }
 
   Widget _buildFeedbackSection(double screenWidth) {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    final helpText =
+        isPlantSitter
+            ? 'Help other plant sitters by describing your experience'
+            : 'Help other plant parents by describing your experience';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -398,7 +424,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
         ),
         const SizedBox(height: 8),
         Text(
-          'Help others by describing your experience',
+          helpText,
           style: TextStyle(
             fontFamily: 'Outfit-Regular',
             fontSize: 14,
@@ -407,7 +433,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
         ),
         const SizedBox(height: 16),
         CustomTextInput(
-          placeholder: 'Write your review here... *',
+          placeholder: _getPlaceholderText(),
           controller: _feedbackController,
           hasError: _feedbackError != null,
           errorText: _feedbackError,
@@ -445,6 +471,12 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
   }
 
   Widget _buildTipsSection(double screenWidth) {
+    final isPlantSitter = context.read<UserTypeBloc>().state.isPlantSitter;
+    final tipsText =
+        isPlantSitter
+            ? 'Tips: Be honest, constructive, and specific. Your feedback helps other plant sitters understand what to expect when working with plant parents!'
+            : 'Tips: Be honest, constructive, and specific. Your feedback helps other plant parents choose the right plant sitter!';
+
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(
@@ -475,7 +507,7 @@ class _WriteReviewScreenState extends State<WriteReviewScreen>
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Tips: Be honest, constructive, and specific. Reviews help others make better choices!',
+              tipsText,
               style: TextStyle(
                 color: AppColors.darkGreen,
                 fontSize: 14,

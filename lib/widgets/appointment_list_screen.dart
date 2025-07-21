@@ -1,9 +1,12 @@
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
+import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import 'appointment_list_header.dart';
 import 'appointment_list_models.dart';
@@ -61,13 +64,22 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
   // Search and filter state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
-  String _sortBy = 'date'; // date, distance
-  bool _sortAscending = false;
+  String _sortBy = 'date'; // date only
+  bool _sortAscending = true;
   bool _showSearchBar = false;
   bool _showAdvancedFilters = false;
 
   // Recurring appointments grouping state
   bool _groupRecurringAppointments = false;
+
+  // Date range filter state
+  bool _showDateRangeFilter = true;
+  bool _isDateRangePickerVisible = false;
+  bool _hasSelectedDateRange = false;
+  String _dateRangeText = 'Select date range';
+  final DateRangePickerController _datePickerController =
+      DateRangePickerController();
+  DateTimeRange? _selectedDateRange;
 
   @override
   void initState() {
@@ -108,6 +120,7 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     _buttonAnimationController.dispose();
     _tabController?.dispose();
     _searchController.dispose();
+    _datePickerController.dispose();
 
     // Dispose single tab controllers
     for (var controller in _controllers) {
@@ -129,6 +142,197 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       _searchQuery = query;
       _applyFiltersAndSort();
     });
+  }
+
+  void _updateDateRangeText(PickerDateRange range) {
+    if (range.startDate != null && range.endDate != null) {
+      final formatter = DateFormat('MMM d');
+      final startText = formatter.format(range.startDate!);
+      final endText = formatter.format(range.endDate!);
+      final yearText = DateFormat(', yyyy').format(range.endDate!);
+
+      setState(() {
+        _dateRangeText = '$startText - $endText$yearText';
+        _selectedDateRange = DateTimeRange(
+          start: range.startDate!,
+          end: range.endDate!,
+        );
+        _hasSelectedDateRange = true;
+      });
+    }
+  }
+
+  void _applyDateFilter() {
+    setState(() {
+      _isDateRangePickerVisible = false;
+    });
+    _applyFiltersAndSort();
+  }
+
+  void _clearDateFilter() {
+    setState(() {
+      _hasSelectedDateRange = false;
+      _dateRangeText = 'Select date range';
+      _isDateRangePickerVisible = false;
+      _selectedDateRange = null;
+    });
+    _applyFiltersAndSort();
+  }
+
+  void _showDateRangeDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Select Date Range',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontFamily: 'Outfit-Bold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: Icon(Icons.close, color: Colors.grey[600]),
+                      padding: EdgeInsets.zero,
+                      constraints: BoxConstraints(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  height: 300,
+                  child: SfDateRangePicker(
+                    controller: _datePickerController,
+                    selectionMode: DateRangePickerSelectionMode.range,
+                    view: DateRangePickerView.month,
+                    maxDate: DateTime.now(),
+                    backgroundColor: Colors.white,
+                    selectionColor: AppColors.darkGreen,
+                    rangeSelectionColor: AppColors.darkGreen.withOpacity(0.1),
+                    startRangeSelectionColor: AppColors.darkGreen,
+                    endRangeSelectionColor: AppColors.darkGreen,
+                    todayHighlightColor: AppColors.darkGreen.withOpacity(0.7),
+                    headerStyle: DateRangePickerHeaderStyle(
+                      textStyle: TextStyle(
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 16,
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    monthViewSettings: DateRangePickerMonthViewSettings(
+                      viewHeaderStyle: DateRangePickerViewHeaderStyle(
+                        textStyle: TextStyle(
+                          fontFamily: 'Outfit-Medium',
+                          fontSize: 12,
+                          color: AppColors.darkGreen,
+                        ),
+                      ),
+                    ),
+                    monthCellStyle: DateRangePickerMonthCellStyle(
+                      textStyle: TextStyle(
+                        fontFamily: 'Outfit-Regular',
+                        fontSize: 14,
+                        color: Colors.black,
+                      ),
+                      todayTextStyle: TextStyle(
+                        fontFamily: 'Outfit-SemiBold',
+                        fontSize: 14,
+                        color: AppColors.darkGreen,
+                      ),
+                      leadingDatesTextStyle: TextStyle(
+                        fontFamily: 'Outfit-Regular',
+                        fontSize: 14,
+                        color: Colors.grey[400],
+                      ),
+                      trailingDatesTextStyle: TextStyle(
+                        fontFamily: 'Outfit-Regular',
+                        fontSize: 14,
+                        color: Colors.grey[400],
+                      ),
+                    ),
+                    onSelectionChanged: (args) {
+                      if (args.value is PickerDateRange) {
+                        _updateDateRangeText(args.value);
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          _clearDateFilter();
+                          Navigator.of(context).pop();
+                        },
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(color: AppColors.darkGreen),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: Text(
+                          'Clear',
+                          style: TextStyle(
+                            color: AppColors.darkGreen,
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      flex: 2,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          _applyDateFilter();
+                          Navigator.of(context).pop();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.darkGreen,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        child: Text(
+                          'Apply Filter',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 14,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   void _applyFiltersAndSort() {
@@ -191,26 +395,34 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
             }).toList();
       }
 
+      // Apply date range filter
+      if (_hasSelectedDateRange && _selectedDateRange != null) {
+        filtered =
+            filtered.where((appointment) {
+              final appointmentDate = DateTime.tryParse(
+                appointment['appointment_slots']?['date'] ?? '',
+              );
+              if (appointmentDate != null) {
+                return appointmentDate.isAfter(
+                      _selectedDateRange!.start.subtract(Duration(days: 1)),
+                    ) &&
+                    appointmentDate.isBefore(
+                      _selectedDateRange!.end.add(Duration(days: 1)),
+                    );
+              }
+              return false;
+            }).toList();
+      }
+
       // Apply sorting
       filtered.sort((a, b) {
-        int comparison = 0;
-        switch (_sortBy) {
-          case 'date':
-            final dateA =
-                DateTime.tryParse(a['appointment_slots']?['date'] ?? '') ??
-                DateTime.now();
-            final dateB =
-                DateTime.tryParse(b['appointment_slots']?['date'] ?? '') ??
-                DateTime.now();
-            comparison = dateA.compareTo(dateB);
-            break;
-          case 'distance':
-            // Distance comparison - using sitter location data if available
-            final distanceA = a['distance_km']?.toDouble() ?? 0.0;
-            final distanceB = b['distance_km']?.toDouble() ?? 0.0;
-            comparison = distanceA.compareTo(distanceB);
-            break;
-        }
+        final dateA =
+            DateTime.tryParse(a['appointment_slots']?['date'] ?? '') ??
+            DateTime.now();
+        final dateB =
+            DateTime.tryParse(b['appointment_slots']?['date'] ?? '') ??
+            DateTime.now();
+        final comparison = dateA.compareTo(dateB);
         return _sortAscending ? comparison : -comparison;
       });
 
@@ -277,26 +489,34 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
               }).toList();
         }
 
+        // Apply date range filter
+        if (_hasSelectedDateRange && _selectedDateRange != null) {
+          filtered =
+              filtered.where((appointment) {
+                final appointmentDate = DateTime.tryParse(
+                  appointment['appointment_slots']?['date'] ?? '',
+                );
+                if (appointmentDate != null) {
+                  return appointmentDate.isAfter(
+                        _selectedDateRange!.start.subtract(Duration(days: 1)),
+                      ) &&
+                      appointmentDate.isBefore(
+                        _selectedDateRange!.end.add(Duration(days: 1)),
+                      );
+                }
+                return false;
+              }).toList();
+        }
+
         // Apply sorting
         filtered.sort((a, b) {
-          int comparison = 0;
-          switch (_sortBy) {
-            case 'date':
-              final dateA =
-                  DateTime.tryParse(a['appointment_slots']?['date'] ?? '') ??
-                  DateTime.now();
-              final dateB =
-                  DateTime.tryParse(b['appointment_slots']?['date'] ?? '') ??
-                  DateTime.now();
-              comparison = dateA.compareTo(dateB);
-              break;
-            case 'distance':
-              // Distance comparison - using sitter location data if available
-              final distanceA = a['distance_km']?.toDouble() ?? 0.0;
-              final distanceB = b['distance_km']?.toDouble() ?? 0.0;
-              comparison = distanceA.compareTo(distanceB);
-              break;
-          }
+          final dateA =
+              DateTime.tryParse(a['appointment_slots']?['date'] ?? '') ??
+              DateTime.now();
+          final dateB =
+              DateTime.tryParse(b['appointment_slots']?['date'] ?? '') ??
+              DateTime.now();
+          final comparison = dateA.compareTo(dateB);
           return _sortAscending ? comparison : -comparison;
         });
 
@@ -506,6 +726,18 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
               _groupRecurringAppointments = !_groupRecurringAppointments;
             });
           },
+          // Date range filter parameters
+          showDateRangeFilter: _showDateRangeFilter,
+          isDateRangePickerVisible: _isDateRangePickerVisible,
+          hasSelectedDateRange: _hasSelectedDateRange,
+          dateRangeText: _dateRangeText,
+          datePickerController: _datePickerController,
+          onToggleDateRangePicker: () {
+            _showDateRangeDialog();
+          },
+          onDateRangeChanged: _updateDateRangeText,
+          onApplyDateFilter: _applyDateFilter,
+          onClearDateFilter: _clearDateFilter,
         ),
         // Appointment list
         Expanded(

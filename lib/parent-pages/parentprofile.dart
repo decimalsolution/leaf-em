@@ -179,7 +179,7 @@ class _ParentprofileState extends State<Parentprofile> {
           subtitle: 'Check payment disputes',
           icon: Icons.gavel,
           iconColor: AppColors.coral,
-          screen: DisputeStatus(userType: 'Plant Parent'),
+          screen: DisputeStatus(),
         ),
       ],
     );

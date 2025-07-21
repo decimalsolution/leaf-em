@@ -11,8 +11,7 @@ import 'package:leaf_em/widgets/dispute_card.dart';
 import 'package:leaf_em/widgets/dispute_state_widgets.dart';
 
 class DisputeStatus extends StatefulWidget {
-  final String userType;
-  DisputeStatus({super.key, required this.userType});
+  DisputeStatus({super.key});
 
   @override
   _DisputeStatusState createState() => _DisputeStatusState();
@@ -27,6 +26,7 @@ class _DisputeStatusState extends State<DisputeStatus>
   bool isLoading = true;
   String? errorMessage;
   User? currentUser;
+  String? userType;
   late TabController _tabController;
 
   @override
@@ -36,6 +36,7 @@ class _DisputeStatusState extends State<DisputeStatus>
     final state = context.read<UserBloc>().state;
     if (state is UserLoaded) {
       currentUser = state.user;
+      userType = state.user.role;
     }
     _fetchDisputes();
   }
@@ -136,8 +137,6 @@ class _DisputeStatusState extends State<DisputeStatus>
         builder:
             (context) => DisputeDetails(
               disputeId: dispute['id'],
-              userType: widget.userType,
-              userId: currentUser?.id ?? '',
               autoRespond: autoRespond,
             ),
       ),

@@ -2,6 +2,7 @@ import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/screens/write-parent-review.dart';
+import 'package:leaf_em/screens/write-review.dart';
 import 'package:leaf_em/sitter-pages/appointment-overview.dart';
 import 'package:leaf_em/widgets/appointment_list_screen.dart';
 import 'package:leaf_em/widgets/appointment_popup_menus.dart';
@@ -46,7 +47,7 @@ class _SitterCompletedAppointmentState
             context,
             MaterialPageRoute(
               builder:
-                  (context) => WriteParentReviewScreen(
+                  (context) => WriteReviewScreen(
                     appointmentId: appointment['_id'],
                     revieweeId: appointment['plant_parent']['_id'],
                     revieweeName:

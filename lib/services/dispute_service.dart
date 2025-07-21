@@ -205,6 +205,51 @@ class DisputeService {
     }
   }
 
+  /// Checks if a dispute already exists for the given appointment
+  Future<Map<String, dynamic>> checkDisputeExists(String appointmentId) async {
+    final accessToken = _storage.accessToken;
+    if (accessToken == null) {
+      return {'success': false, 'message': 'No access token'};
+    }
+
+    try {
+      final response = await _dio.get(
+        '$apiBaseUrl/disputes/$appointmentId/check-disputed',
+        options: _httpClient.getAuthOptions(),
+      );
+
+      if (response.statusCode == 200) {
+        return {
+          'success': true,
+          'exists': true,
+          'data': response.data['data'] ?? response.data,
+          'message': response.data['message'] ?? 'Dispute already exists',
+        };
+      } else {
+        return {
+          'success': false,
+          'exists': false,
+          'message':
+              response.data['message'] ?? 'Failed to check dispute status',
+        };
+      }
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return {
+          'success': true,
+          'exists': false,
+          'message': 'No dispute exists for this appointment',
+        };
+      }
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error: ${e.toString()}'};
+    }
+  }
+
   /// Submits a response to a dispute
   /// First uploads images and then submits the response with image IDs
   Future<Map<String, dynamic>> submitDisputeResponse({

@@ -44,6 +44,7 @@ class AppointmentTabConfig {
   final bool isPrimaryButtonEnabled;
   final double primaryButtonFontSize;
   final double secondaryButtonFontSize;
+  final bool showRescheduledTime;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
   final bool Function(Map<String, dynamic> appointment)? isPrimaryButtonLoading;
@@ -76,6 +77,7 @@ class AppointmentTabConfig {
     this.isPrimaryButtonEnabled = true,
     this.primaryButtonFontSize = 14,
     this.secondaryButtonFontSize = 14,
+    this.showRescheduledTime = false,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
     this.isPrimaryButtonLoading,
@@ -99,6 +101,7 @@ class AppointmentListConfig {
   final bool showMoreMenu;
   final double primaryButtonFontSize;
   final double secondaryButtonFontSize;
+  final bool showRescheduledTime;
   final Function(Map<String, dynamic> appointment) onPrimaryButtonPressed;
   final Function(Map<String, dynamic> appointment)? onSecondaryButtonPressed;
   final bool Function(Map<String, dynamic> appointment)? isPrimaryButtonLoading;
@@ -128,6 +131,7 @@ class AppointmentListConfig {
     this.showMoreMenu = false,
     this.primaryButtonFontSize = 14,
     this.secondaryButtonFontSize = 14,
+    this.showRescheduledTime = false,
     required this.onPrimaryButtonPressed,
     this.onSecondaryButtonPressed,
     this.isPrimaryButtonLoading,

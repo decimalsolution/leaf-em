@@ -34,6 +34,7 @@ class AppointmentCardWidget extends StatefulWidget {
   final double? primaryButtonFontSize;
   final double? secondaryButtonFontSize;
   final bool showRecurringIndicator;
+  final bool showRescheduledTime;
 
   const AppointmentCardWidget({
     super.key,
@@ -62,6 +63,7 @@ class AppointmentCardWidget extends StatefulWidget {
     this.primaryButtonFontSize = 13,
     this.secondaryButtonFontSize = 13,
     this.showRecurringIndicator = true,
+    this.showRescheduledTime = false,
   });
 
   @override
@@ -220,7 +222,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
       height: 1.2,
     );
 
-    if (hasReschedule) {
+    if (hasReschedule && widget.showRescheduledTime) {
       final originalDate =
           DateTime.parse(slots['appointment_start_date']).toLocal();
       final newDate = DateTime.parse(slots['rescheduled_start_date']).toLocal();
@@ -273,7 +275,7 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
       height: 1.2,
     );
 
-    if (hasReschedule) {
+    if (hasReschedule && widget.showRescheduledTime) {
       final originalStart =
           DateTime.parse(slots['appointment_start_date']).toLocal();
       final originalEnd =

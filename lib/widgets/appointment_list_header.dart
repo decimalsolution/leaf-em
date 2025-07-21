@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+// ignore: depend_on_referenced_packages
+import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 /// Compact header widget extracted from `appointment_list_screen.dart`. It
 /// displays the appointment count, search bar, quick-action buttons and the
@@ -21,6 +24,17 @@ class AppointmentListHeader extends StatelessWidget {
   final bool groupRecurring;
   final VoidCallback onToggleGroupRecurring;
 
+  // Date range filter parameters
+  final bool showDateRangeFilter;
+  final bool isDateRangePickerVisible;
+  final bool hasSelectedDateRange;
+  final String dateRangeText;
+  final DateRangePickerController datePickerController;
+  final VoidCallback onToggleDateRangePicker;
+  final void Function(PickerDateRange) onDateRangeChanged;
+  final VoidCallback onApplyDateFilter;
+  final VoidCallback onClearDateFilter;
+
   const AppointmentListHeader({
     super.key,
     required this.appointmentCount,
@@ -37,6 +51,15 @@ class AppointmentListHeader extends StatelessWidget {
     required this.onSortChanged,
     required this.groupRecurring,
     required this.onToggleGroupRecurring,
+    required this.showDateRangeFilter,
+    required this.isDateRangePickerVisible,
+    required this.hasSelectedDateRange,
+    required this.dateRangeText,
+    required this.datePickerController,
+    required this.onToggleDateRangePicker,
+    required this.onDateRangeChanged,
+    required this.onApplyDateFilter,
+    required this.onClearDateFilter,
   });
 
   @override
@@ -47,7 +70,7 @@ class AppointmentListHeader extends StatelessWidget {
     return Container(
       margin: EdgeInsets.symmetric(
         horizontal: screenWidth * 0.03,
-        vertical: screenHeight * 0.01,
+        vertical: screenHeight * 0.005, // Reduced from 0.01
       ),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -63,14 +86,14 @@ class AppointmentListHeader extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16), // Reduced from 20
             child: Column(
               children: [
                 _buildTopRow(),
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeInOut,
-                  height: showSearchBar ? 64 : 0,
+                  height: showSearchBar ? 56 : 0, // Reduced from 64
                   child:
                       showSearchBar
                           ? _buildSearchBar()
@@ -209,8 +232,8 @@ class AppointmentListHeader extends StatelessWidget {
 
   Widget _buildSearchBar() {
     return Container(
-      margin: const EdgeInsets.only(top: 16),
-      height: 52,
+      margin: const EdgeInsets.only(top: 12), // Reduced from 16
+      height: 48, // Reduced from 52
       decoration: BoxDecoration(
         color: Colors.grey[50],
         borderRadius: BorderRadius.circular(12),
@@ -228,7 +251,7 @@ class AppointmentListHeader extends StatelessWidget {
           textAlignVertical: TextAlignVertical.center,
           style: TextStyle(
             fontFamily: 'Outfit-Medium',
-            fontSize: 16,
+            fontSize: 15, // Reduced from 16
             color: Colors.black,
             fontWeight: FontWeight.w500,
           ),
@@ -240,17 +263,20 @@ class AppointmentListHeader extends StatelessWidget {
             hintStyle: TextStyle(
               fontFamily: 'Outfit-Regular',
               color: Colors.grey[500],
-              fontSize: 16,
+              fontSize: 15, // Reduced from 16
             ),
             prefixIcon: Icon(
               Icons.search_rounded,
               color: AppColors.darkGreen.withOpacity(0.7),
-              size: 22,
+              size: 20, // Reduced from 22
             ),
             suffixIcon:
                 searchQuery.isNotEmpty
                     ? IconButton(
-                      icon: const Icon(Icons.clear_rounded, size: 22),
+                      icon: const Icon(
+                        Icons.clear_rounded,
+                        size: 20,
+                      ), // Reduced from 22
                       color: Colors.grey[600],
                       onPressed: () {
                         searchController.clear();
@@ -276,143 +302,68 @@ class AppointmentListHeader extends StatelessWidget {
           bottomRight: Radius.circular(16),
         ),
       ),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header
           Row(
             children: [
-              Icon(Icons.tune_rounded, size: 18, color: AppColors.darkGreen),
-              const SizedBox(width: 8),
+              Icon(Icons.tune_rounded, size: 16, color: AppColors.darkGreen),
+              const SizedBox(width: 6),
               Text(
                 'Advanced Filters',
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: 15,
                   fontFamily: 'Outfit-Bold',
                   color: AppColors.darkGreen,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildSortSelector(),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Text(
-                    'Options',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.darkGreen,
-                    ),
+          const SizedBox(height: 12),
+
+          // Horizontal Scrolling Filters
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                // Sort Filter Chip
+                _buildFilterChip(
+                  label: sortAscending ? 'Date ↑' : 'Date ↓',
+                  icon: Icons.sort_rounded,
+                  isActive: true,
+                  onTap: () => onSortChanged(sortBy, !sortAscending),
+                ),
+                const SizedBox(width: 8),
+
+                // Date Range Filter Chip
+                if (showDateRangeFilter) ...[
+                  _buildFilterChip(
+                    label: hasSelectedDateRange ? dateRangeText : 'Date Range',
+                    icon: Icons.calendar_today_outlined,
+                    isActive: hasSelectedDateRange,
+                    onTap: () => _showDateRangeDialog(),
                   ),
-                  const SizedBox(width: 12),
-                  _buildToggleChip(
-                    label: 'Group Recurring',
-                    icon: Icons.layers_rounded,
-                    isActive: groupRecurring,
-                    onTap: onToggleGroupRecurring,
-                  ),
+                  const SizedBox(width: 8),
                 ],
-              ),
-            ],
+
+                // Group Recurring Filter Chip
+                _buildFilterChip(
+                  label: 'Group Recurring',
+                  icon: Icons.layers_rounded,
+                  isActive: groupRecurring,
+                  onTap: onToggleGroupRecurring,
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildSortSelector() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Sort By',
-          style: TextStyle(
-            fontSize: 14,
-            fontFamily: 'Outfit-Medium',
-            color: AppColors.darkGreen,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _buildSortChip('Date', Icons.calendar_today_rounded, 'date'),
-            _buildSortChip('Distance', Icons.location_on_rounded, 'distance'),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSortChip(String label, IconData icon, String value) {
-    final bool selected = sortBy == value;
-    return GestureDetector(
-      onTap:
-          () =>
-              selected
-                  ? onSortChanged(value, !sortAscending)
-                  : onSortChanged(value, false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.darkGreen : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: selected ? AppColors.darkGreen : Colors.grey[300]!,
-          ),
-          boxShadow:
-              selected
-                  ? [
-                    BoxShadow(
-                      color: AppColors.darkGreen.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: selected ? Colors.white : AppColors.darkGreen,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontFamily: 'Outfit-Medium',
-                color: selected ? Colors.white : AppColors.darkGreen,
-              ),
-            ),
-            if (selected) ...[
-              const SizedBox(width: 4),
-              Icon(
-                sortAscending
-                    ? Icons.keyboard_arrow_up_rounded
-                    : Icons.keyboard_arrow_down_rounded,
-                size: 16,
-                color: Colors.white,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildToggleChip({
+  Widget _buildFilterChip({
     required String label,
     required IconData icon,
     required bool isActive,
@@ -425,41 +376,48 @@ class AppointmentListHeader extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? AppColors.darkGreen : Colors.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? AppColors.darkGreen : Colors.grey[300]!,
+            color:
+                isActive
+                    ? AppColors.darkGreen
+                    : AppColors.darkGreen.withOpacity(0.2),
+            width: 1,
           ),
-          boxShadow:
-              isActive
-                  ? [
-                    BoxShadow(
-                      color: AppColors.darkGreen.withOpacity(0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                  : null,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.darkGreen.withOpacity(isActive ? 0.15 : 0.06),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
-              size: 18,
+              size: 16,
               color: isActive ? Colors.white : AppColors.darkGreen,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                fontSize: 14,
-                fontFamily: 'Outfit-Medium',
+                fontSize: 13,
+                fontFamily: 'Outfit-SemiBold',
                 color: isActive ? Colors.white : AppColors.darkGreen,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
       ),
     );
+  }
+
+  void _showDateRangeDialog() {
+    // This will be handled by the parent widget through a callback
+    onToggleDateRangePicker();
   }
 }

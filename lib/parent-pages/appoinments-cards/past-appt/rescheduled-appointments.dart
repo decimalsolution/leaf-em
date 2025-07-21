@@ -41,6 +41,7 @@ class _RescheduledAppointmentsState extends State<RescheduledAppointments> {
         primaryButtonText: 'View Details', // This will be set dynamically
         showChatButton: true,
         showMoreMenu: false, // This will be set dynamically
+        showRescheduledTime: true,
         onPrimaryButtonPressed: (appointment) {
           // Check who rescheduled the appointment
           bool rescheduledByParent =

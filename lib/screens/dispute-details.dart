@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/dispute_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/image_gallery_modal.dart';
@@ -8,15 +11,11 @@ import 'dart:io';
 
 class DisputeDetails extends StatefulWidget {
   final String disputeId;
-  final String userType;
-  final String userId;
   final bool autoRespond;
 
   const DisputeDetails({
     super.key,
     required this.disputeId,
-    required this.userType,
-    required this.userId,
     this.autoRespond = false,
   });
 
@@ -51,6 +50,23 @@ class _DisputeDetailsState extends State<DisputeDetails> {
     _scrollController.dispose();
     _responseFocusNode.dispose();
     super.dispose();
+  }
+
+  // Helper methods to get user info from bloc
+  String get userId {
+    final userState = context.read<UserBloc>().state;
+    if (userState is UserLoaded) {
+      return userState.user.id;
+    }
+    return '';
+  }
+
+  String get userType {
+    final userState = context.read<UserBloc>().state;
+    if (userState is UserLoaded) {
+      return userState.user.role;
+    }
+    return '';
   }
 
   Future<void> _fetchDisputeDetails() async {
@@ -711,7 +727,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
 
   void _autoTriggerResponse() async {
     // Check if the user can respond (is the dispute filed against them and pending)
-    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == userId;
     final String status = _getDisputeField('status');
 
     if (isFiledAgainstMe && status == 'pending' && !_hasUserResponded()) {
@@ -897,7 +913,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildStatusTimeline() {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final bool isSitter = userType.toLowerCase().contains('sitter');
 
     return Container(
       margin: EdgeInsets.symmetric(vertical: 20),
@@ -1072,7 +1088,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildDisputeInfo() {
-    final bool isSitter = widget.userType.toLowerCase().contains('sitter');
+    final bool isSitter = userType.toLowerCase().contains('sitter');
 
     return Container(
       margin: EdgeInsets.only(bottom: 20),
@@ -1195,8 +1211,8 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildComplaintSection() {
-    // final bool isSitter = widget.userType.toLowerCase().contains('sitter');
-    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    // final bool isSitter = userType.toLowerCase().contains('sitter');
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == userId;
     final String role =
         isFiledAgainstMe
             ? dispute?['raisedBy']?['role']
@@ -1318,7 +1334,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
       return SizedBox.shrink();
     }
 
-    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == userId;
     final String responseAuthor =
         isFiledAgainstMe ? 'Your Response' : 'Sitter\'s Response';
 
@@ -1765,7 +1781,7 @@ class _DisputeDetailsState extends State<DisputeDetails> {
   }
 
   Widget _buildResponseForm() {
-    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == userId;
 
     if (_getDisputeField('status') != 'pending' ||
         _hasUserResponded() ||
@@ -1975,8 +1991,8 @@ class _DisputeDetailsState extends State<DisputeDetails> {
 
   @override
   Widget build(BuildContext context) {
-    // final bool isSitter = widget.userType.toLowerCase().contains('sitter');
-    final bool isFiledAgainstMe = dispute?['against']?['id'] == widget.userId;
+    // final bool isSitter = userType.toLowerCase().contains('sitter');
+    final bool isFiledAgainstMe = dispute?['against']?['id'] == userId;
     final screenWidth = MediaQuery.of(context).size.width;
 
     return Scaffold(

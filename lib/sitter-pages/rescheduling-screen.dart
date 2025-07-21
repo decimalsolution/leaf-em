@@ -568,7 +568,13 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
       final now = DateTime.now();
       final isWithin48Hours =
           originalStartDateTime.difference(now).inHours <= 48;
-      if (isWithin48Hours) {
+      final isPlantSitter =
+          BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter;
+
+      print('isPlantSitter: $isPlantSitter');
+
+      // Only require payment selection for parents, not sitters
+      if (isWithin48Hours && !isPlantSitter) {
         final totalAmount = _reschedulingCharges ?? 0.0; // Example: $10 fee
         final paymentResult = await Navigator.push(
           context,

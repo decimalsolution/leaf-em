@@ -1,247 +1,163 @@
-# AppointmentListScreen - Reusable Component Usage Guide
+# Appointment List Component Usage
 
-This documentation explains how to use the reusable `AppointmentListScreen` component to replace your multiple appointment listing screens with a single, configurable component.
+This document explains how to use the appointment list components in the Leafem Flutter app.
 
-## Overview
+## AppointmentListHeader
 
-Instead of having separate files like:
+The `AppointmentListHeader` widget provides a compact header with appointment count, search functionality, sorting options, and filtering capabilities including date range filtering.
 
-- `requested-appointmnets.dart`
-- `pending-appointments.dart`
-- `completed-appointmnet.dart`
-- `cancelled-appointment.dart`
-
-You can now use a single `AppointmentListScreen` component with different configurations.
-
-## Component Structure
-
-### Main Components
-
-1. **`AppointmentListScreen`** - The main reusable screen component
-2. **`AppointmentListConfig`** - Configuration class for the screen
-3. **`EmptyStateConfig`** - Configuration for empty state display
-4. **`AppointmentPopupMenus`** - Helper class for reusable popup menus
-
-## How to Use
-
-### Step 1: Basic Implementation
-
-Replace your existing appointment screen with:
+### Required Parameters
 
 ```dart
-import 'package:leaf_em/widgets/appointment_list_screen.dart';
+AppointmentListHeader(
+  // Basic display
+  appointmentCount: 25,
+  userType: 'plant_parent', // or 'plant_sitter'
 
-class RequestedAppointment extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return AppointmentListScreen(
-      config: AppointmentListConfig(
-        // Configuration parameters here
-      ),
-    );
+  // Search functionality
+  showSearchBar: false,
+  searchController: _searchController,
+  searchQuery: '',
+  onToggleSearchBar: () => setState(() => showSearch = !showSearch),
+  onSearchQueryChanged: (query) => setState(() => searchQuery = query),
+
+  // Advanced filters
+  showAdvancedFilters: false,
+  onToggleAdvancedFilters: () => setState(() => showFilters = !showFilters),
+
+  // Sorting
+  sortBy: 'date',
+  sortAscending: true,
+  onSortChanged: (sortBy, ascending) {
+    setState(() {
+      this.sortBy = sortBy;
+      this.sortAscending = ascending;
+    });
+  },
+
+  // Recurring appointments grouping
+  groupRecurring: false,
+  onToggleGroupRecurring: () => setState(() => groupRecurring = !groupRecurring),
+
+  // Date range filtering (NEW)
+  showDateRangeFilter: true,
+  isDateRangePickerVisible: false,
+  hasSelectedDateRange: false,
+  dateRangeText: 'Select date range',
+  datePickerController: DateRangePickerController(),
+  onToggleDateRangePicker: () => setState(() =>
+    isDateRangePickerVisible = !isDateRangePickerVisible),
+  onDateRangeChanged: (PickerDateRange range) {
+    if (range.startDate != null && range.endDate != null) {
+      final formatter = DateFormat('MMM d');
+      final startText = formatter.format(range.startDate!);
+      final endText = formatter.format(range.endDate!);
+      final yearText = DateFormat(', yyyy').format(range.endDate!);
+
+      setState(() {
+        dateRangeText = '$startText - $endText$yearText';
+        selectedDateRange = DateTimeRange(
+          start: range.startDate!,
+          end: range.endDate!,
+        );
+        hasSelectedDateRange = true;
+      });
+    }
+  },
+  onApplyDateFilter: () {
+    setState(() => isDateRangePickerVisible = false);
+    // Apply the date filter to your appointment list
+    _filterAppointmentsByDateRange();
+  },
+  onClearDateFilter: () {
+    setState(() {
+      hasSelectedDateRange = false;
+      dateRangeText = 'Select date range';
+      isDateRangePickerVisible = false;
+    });
+    // Clear the date filter
+    _clearDateRangeFilter();
+  },
+)
+```
+
+### State Management Example
+
+```dart
+class _AppointmentScreenState extends State<AppointmentScreen> {
+  // Search state
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+  bool _showSearchBar = false;
+
+  // Filter state
+  bool _showAdvancedFilters = false;
+  String _sortBy = 'date';
+  bool _sortAscending = true;
+  bool _groupRecurring = false;
+
+  // Date range filter state
+  bool _showDateRangeFilter = true;
+  bool _isDateRangePickerVisible = false;
+  bool _hasSelectedDateRange = false;
+  String _dateRangeText = 'Select date range';
+  final DateRangePickerController _datePickerController = DateRangePickerController();
+  DateTimeRange? _selectedDateRange;
+
+  void _filterAppointmentsByDateRange() {
+    if (_selectedDateRange != null) {
+      // Filter appointments by the selected date range
+      final filteredAppointments = appointments.where((appointment) {
+        final appointmentDate = DateTime.tryParse(
+          appointment['appointment_slots']?['date'] ?? ''
+        );
+        if (appointmentDate != null) {
+          return appointmentDate.isAfter(_selectedDateRange!.start.subtract(Duration(days: 1))) &&
+                 appointmentDate.isBefore(_selectedDateRange!.end.add(Duration(days: 1)));
+        }
+        return false;
+      }).toList();
+
+      setState(() {
+        this.filteredAppointments = filteredAppointments;
+      });
+    }
+  }
+
+  void _clearDateRangeFilter() {
+    setState(() {
+      filteredAppointments = List.from(appointments);
+      _selectedDateRange = null;
+    });
   }
 }
 ```
 
-### Step 2: Configuration Parameters
+### Features
 
-#### Required Parameters
+1. **Appointment Count Display**: Shows total number of appointments with visual badge
+2. **Search Functionality**: Toggle search bar with real-time filtering
+3. **Advanced Filters Panel**: Expandable panel with sorting and options
+4. **Date Sorting**: Sort appointments by date (ascending/descending)
+5. **Recurring Grouping**: Option to group recurring appointments
+6. **Date Range Filtering**: Select custom date ranges to filter appointments
+7. **Smooth Animations**: All panels use smooth expand/collapse animations
 
-- **`title`**: AppBar title text
-- **`userType`**: 'plant_parent' or 'plant_sitter'
-- **`appointmentSlotStatus`**: 'requested', 'confirmed', 'completed', 'cancelled', etc.
-- **`statusText`**: Text to display on appointment cards
-- **`primaryButtonText`**: Text for the primary action button
-- **`onPrimaryButtonPressed`**: Callback for primary button
-- **`emptyStateConfig`**: Configuration for empty state
+### Styling
 
-#### Optional Parameters
+The component uses the app's design system with:
 
-- **`appointmentApprovalStatus`**: Additional filter for appointments
-- **`statusColor`**: Color for status text
-- **`statusBackgroundColor`**: Background color for status badge
-- **`statusBorderColor`**: Border color for status badge
-- **`secondaryButtonText`**: Text for secondary button
-- **`onSecondaryButtonPressed`**: Callback for secondary button
-- **`showChatButton`**: Whether to show chat button (default: true)
-- **`showMoreMenu`**: Whether to show more options menu (default: false)
-- **`isPrimaryButtonEnabled`**: Whether primary button is enabled (default: true)
-- **`moreMenuBuilder`**: Function to build custom popup menu
+- `AppColors.darkGreen` for primary elements
+- `Outfit` font family variants
+- Consistent border radius and shadows
+- Responsive sizing based on screen dimensions
 
-### Step 3: Example Configurations
+The date range picker follows the same styling as other date pickers in the app (wallet, payments) for consistency.
 
-#### Requested Appointments
+## Integration Notes
 
-```dart
-AppointmentListConfig(
-  title: 'Requested Appointment',
-  userType: 'plant_parent',
-  appointmentSlotStatus: 'requested',
-  appointmentApprovalStatus: 'pending',
-  statusText: 'Pending',
-  statusColor: Color(0xFFE67E22),
-  statusBackgroundColor: Color(0xFFFFF4E6),
-  statusBorderColor: Color(0xFFFFB020).withOpacity(0.4),
-  primaryButtonText: 'Make Payment',
-  secondaryButtonText: 'View Details',
-  showChatButton: true,
-  showMoreMenu: true,
-  onPrimaryButtonPressed: (appointment) {
-    // Handle payment navigation
-  },
-  onSecondaryButtonPressed: (appointment) {
-    // Handle view details navigation
-  },
-  emptyStateConfig: EmptyStateConfig(
-    title: "No Appointments Yet",
-    subtitle: "Your requested appointments will appear here.",
-    imageAsset: 'assets/images/plant.png',
-    buttonText: 'FIND A SITTER',
-    buttonIconAsset: 'assets/icons/plant.svg',
-    onButtonPressed: () {
-      // Navigate to booking screen
-    },
-    infoText: "Need help? Contact our support team",
-    infoIcon: Icons.info_outline,
-  ),
-)
-```
-
-#### Cancelled Appointments
-
-```dart
-AppointmentListConfig(
-  title: 'Cancelled Appointments',
-  userType: 'plant_parent',
-  appointmentSlotStatus: 'cancelled',
-  statusText: 'CANCELLED',
-  statusColor: AppColors.cream,
-  statusBackgroundColor: AppColors.coral,
-  primaryButtonText: 'BOOK AGAIN',
-  showChatButton: false,
-  showMoreMenu: false,
-  onPrimaryButtonPressed: (appointment) {
-    // Navigate to booking with same sitter
-  },
-  emptyStateConfig: EmptyStateConfig(
-    // Empty state configuration
-  ),
-)
-```
-
-#### Completed Appointments
-
-```dart
-AppointmentListConfig(
-  title: 'Completed Appointment',
-  userType: 'plant_parent',
-  appointmentSlotStatus: 'completed',
-  statusText: 'COMPLETED',
-  statusColor: AppColors.darkGreen,
-  statusBackgroundColor: Colors.green[100],
-  primaryButtonText: 'Review & Tip',
-  secondaryButtonText: 'Book Again',
-  showMoreMenu: true,
-  moreMenuBuilder: (appointmentId, index) {
-    return AppointmentPopupMenus.buildCompletedAppointmentMenu(
-      context: context,
-      appointmentId: appointmentId,
-      controller: CustomPopupMenuController(),
-    );
-  },
-  onPrimaryButtonPressed: (appointment) {
-    // Navigate to review screen
-  },
-  onSecondaryButtonPressed: (appointment) {
-    // Navigate to booking screen
-  },
-  emptyStateConfig: EmptyStateConfig(
-    // Empty state configuration
-  ),
-)
-```
-
-## Custom Popup Menus
-
-Use the `AppointmentPopupMenus` helper class for common popup menu patterns:
-
-### Cancel Appointment Menu
-
-```dart
-moreMenuBuilder: (appointmentId, index) {
-  return AppointmentPopupMenus.buildCancelAppointmentMenu(
-    context: context,
-    appointmentId: appointmentId,
-    index: index,
-    controllers: controllers, // List of CustomPopupMenuController
-    onAppointmentCancelled: () {
-      // Refresh appointment list
-    },
-  );
-}
-```
-
-### Completed Appointment Menu
-
-```dart
-moreMenuBuilder: (appointmentId, index) {
-  return AppointmentPopupMenus.buildCompletedAppointmentMenu(
-    context: context,
-    appointmentId: appointmentId,
-    controller: controller, // CustomPopupMenuController
-  );
-}
-```
-
-## Migration Steps
-
-1. **Identify screens to replace** - List all appointment listing screens
-2. **Create configurations** - Define `AppointmentListConfig` for each screen type
-3. **Replace screen implementations** - Replace StatefulWidget with StatelessWidget using `AppointmentListScreen`
-4. **Test functionality** - Ensure all buttons, navigation, and data loading work correctly
-5. **Clean up** - Remove old screen files and unused code
-
-## Benefits
-
-- **Code Reusability**: Single component handles all appointment list scenarios
-- **Consistency**: Uniform UI/UX across all appointment screens
-- **Maintainability**: Changes to list behavior only need to be made in one place
-- **Flexibility**: Easy to add new appointment types with different configurations
-- **Reduced Duplication**: Eliminates repeated code patterns
-
-## Advanced Usage
-
-### Custom Status Logic
-
-```dart
-onPrimaryButtonPressed: (appointment) {
-  final status = appointment['appointment_slots']['approval_status'];
-  if (status == 'pending') {
-    // Handle pending state
-  } else if (status == 'accepted') {
-    // Handle accepted state
-  }
-}
-```
-
-### Conditional Button States
-
-```dart
-isPrimaryButtonEnabled: false, // Will be overridden in component based on logic
-```
-
-### Custom Empty States for Sitters
-
-```dart
-emptyStateConfig: EmptyStateConfig(
-  // ... other config
-  isSitterEmptyState: true, // Uses EmptyStateSitter widget
-)
-```
-
-## Notes
-
-- The component automatically handles loading states, error states, and pagination
-- Controllers for popup menus need to be managed at the component level
-- The component includes built-in animation controllers for button interactions
-- All navigation callbacks receive the full appointment object for flexibility
+- Import `intl` package for date formatting
+- Import `syncfusion_flutter_datepicker` for the date picker component
+- The component is stateless - all state management is handled by the parent
+- Callbacks are provided for all interactive elements
+- The date range filter can be conditionally shown using `showDateRangeFilter`

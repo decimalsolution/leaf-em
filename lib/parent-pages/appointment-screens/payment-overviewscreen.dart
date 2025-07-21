@@ -218,7 +218,7 @@ class _PaymentOverviewScreenState extends State<PaymentOverviewScreen> {
                               _appointmentData == null
                                   ? null
                                   : () {
-                                    Navigator.of(context).push(
+                                    Navigator.of(context).pushReplacement(
                                       MaterialPageRoute(
                                         builder: (context) {
                                           return SelectPaymentMethod(

@@ -247,7 +247,7 @@ class _SitterProfileState extends State<SitterProfile> {
             'Check payment disputes',
             Icons.gavel,
             AppColors.coral,
-            DisputeStatus(userType: 'Sitter'),
+            DisputeStatus(),
           ),
         ],
       ),

@@ -25,6 +25,7 @@ class _ViewParentReviewsState extends State<ViewParentReviews> {
   bool isLoadingReviews = false;
   String? parentError;
   String? reviewsError;
+  double averageRating = 0.0;
 
   @override
   void initState() {
@@ -42,7 +43,6 @@ class _ViewParentReviewsState extends State<ViewParentReviews> {
     if (result['success'] == true) {
       if (!mounted) return;
       try {
-        print(result['data']);
         final parent = User.fromJson(result['data']);
         setState(() {
           this.parent = parent;
@@ -77,8 +77,18 @@ class _ViewParentReviewsState extends State<ViewParentReviews> {
     final result = await _reviewService.getUserReviews(parent!.id);
     if (result['success'] == true) {
       if (!mounted) return;
+      final reviews = result['data'] as List<dynamic>;
+      double avg = 0.0;
+      if (reviews.isNotEmpty) {
+        avg =
+            reviews
+                .map((r) => (r['rating'] ?? 0).toDouble())
+                .reduce((a, b) => a + b) /
+            reviews.length;
+      }
       setState(() {
-        parentReviews = result['data'];
+        parentReviews = reviews;
+        averageRating = avg;
         isLoadingReviews = false;
       });
     } else {
@@ -130,7 +140,7 @@ class _ViewParentReviewsState extends State<ViewParentReviews> {
         parent != null
             ? ('${parent!.firstName ?? ''} ${parent!.lastName ?? ''}').trim()
             : 'Parent';
-    final double parentRating = parent?.avgRating ?? 0.0;
+    final double parentRating = averageRating;
 
     return Container(
       padding: EdgeInsets.all(16),

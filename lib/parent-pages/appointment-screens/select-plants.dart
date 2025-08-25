@@ -73,13 +73,16 @@ class _SelectPlantsState extends State<SelectPlants> {
             // Header Section
             Container(
               child: Padding(
-                padding: EdgeInsets.all(size.width * 0.04),
+                padding: EdgeInsets.symmetric(vertical: size.width * 0.04),
                 child: AppointmentHeader(
                   title: 'SELECT PLANTS',
                   currentStep: 4,
                   totalSteps: 6,
                   screenHeight: size.height,
                   icon: Icons.local_florist,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
             ),

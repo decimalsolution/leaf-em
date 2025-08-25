@@ -106,13 +106,16 @@ class _SummaryState extends State<Summary> with TickerProviderStateMixin {
             // Header Section
             Container(
               child: Padding(
-                padding: EdgeInsets.all(size.width * 0.03),
+                padding: EdgeInsets.symmetric(vertical: size.width * 0.04),
                 child: AppointmentHeader(
                   title: 'SUMMARY',
                   currentStep: 6,
                   totalSteps: 6,
                   screenHeight: size.height,
                   icon: Icons.receipt_long_rounded,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
             ),

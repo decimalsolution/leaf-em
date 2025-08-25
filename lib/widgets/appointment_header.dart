@@ -8,6 +8,7 @@ class AppointmentHeader extends StatelessWidget {
   final int totalSteps;
   final double screenHeight;
   final IconData? icon;
+  final VoidCallback? onBackPressed;
 
   const AppointmentHeader({
     super.key,
@@ -16,6 +17,7 @@ class AppointmentHeader extends StatelessWidget {
     required this.totalSteps,
     required this.screenHeight,
     this.icon,
+    this.onBackPressed,
   });
 
   @override
@@ -31,6 +33,16 @@ class AppointmentHeader extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (onBackPressed != null)
+                GestureDetector(
+                  onTap: onBackPressed,
+                  child: Icon(
+                    Icons.chevron_left,
+                    color: AppColors.darkGreen,
+                    size: 24,
+                  ),
+                ),
+              if (onBackPressed != null) SizedBox(width: 12),
               if (icon != null)
                 Icon(icon!, color: AppColors.darkGreen, size: 18),
               if (icon != null) SizedBox(width: 12),
@@ -38,7 +50,7 @@ class AppointmentHeader extends StatelessWidget {
                 child: Text(
                   title,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     color: AppColors.darkGreen,
                     fontFamily: 'Unbounded-Bold',
                   ),

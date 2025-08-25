@@ -167,6 +167,9 @@ class _RequestServicesState extends State<RequestServices> {
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.settings,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
                 _buildTabSwitcher(screenWidth, screenHeight),
                 SizedBox(height: screenHeight * 0.02),

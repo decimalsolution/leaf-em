@@ -163,9 +163,12 @@ class _MainScreenState extends State<MainScreen> {
         final maxTabs = state.isPlantSitter ? 5 : 6;
 
         return Scaffold(
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: _buildPages(maxTabs, state.isPlantSitter),
+          body: PopScope(
+            canPop: false,
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: _buildPages(maxTabs, state.isPlantSitter),
+            ),
           ),
           bottomNavigationBar: SafeArea(
             child: Padding(

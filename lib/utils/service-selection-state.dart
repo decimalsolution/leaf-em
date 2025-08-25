@@ -106,6 +106,26 @@ class ServiceSelectionState {
   // Method to get overall cost from both tabs
   double get overallCost => totalPottedCost + totalBedGardenCost;
 
+  // Helper methods for plant selection
+  bool isPlantSelected(Plant plant) {
+    return selectedPlants.any((p) => p.id == plant.id);
+  }
+
+  void togglePlantSelection(Plant plant) {
+    final existingPlant =
+        selectedPlants.where((p) => p.id == plant.id).firstOrNull;
+
+    if (existingPlant != null) {
+      selectedPlants.remove(existingPlant);
+    } else {
+      selectedPlants.add(plant);
+    }
+  }
+
+  void clearPlantSelections() {
+    selectedPlants.clear();
+  }
+
   void clearSelections() {
     selectedPottedOption = null;
     pottedWateringCost = 0.0;

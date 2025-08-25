@@ -406,7 +406,7 @@ class _AvailabilityState extends State<Availability>
                       ),
                       SizedBox(width: 8),
                       Text(
-                        '${date.day}/${date.month}/${date.year}',
+                        '${date.month}/${date.day}/${date.year}',
                         style: TextStyle(
                           fontSize: 16,
                           fontFamily: 'Outfit-Medium',
@@ -1016,7 +1016,7 @@ class _AvailabilityState extends State<Availability>
                                           ),
                                         ),
                                         title: Text(
-                                          '${date.day}/${date.month}/${date.year}',
+                                          '${date.month}/${date.day}/${date.year}',
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontFamily: 'Outfit-Medium',

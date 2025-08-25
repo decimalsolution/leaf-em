@@ -260,7 +260,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
         widget.title,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 24,
+          fontSize: 20,
           fontFamily: 'Unbounded-Bold',
         ),
       ),
@@ -357,7 +357,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                 Text(
                   'Privacy Policy',
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 24,
                     fontFamily: 'Unbounded-Bold',
                     color: Colors.white,
                     shadows: [
@@ -373,7 +373,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
                 Text(
                   'Your privacy is our priority 🔐',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontFamily: 'Outfit-Medium',
                     color: Colors.white.withOpacity(0.9),
                   ),

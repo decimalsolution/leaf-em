@@ -197,7 +197,7 @@ class _TermsScreenState extends State<TermsScreen>
         widget.title,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 24,
+          fontSize: 20,
           fontFamily: 'Unbounded-Bold',
         ),
       ),
@@ -294,7 +294,7 @@ class _TermsScreenState extends State<TermsScreen>
                 Text(
                   'Terms & Conditions',
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: 24,
                     fontFamily: 'Unbounded-Bold',
                     color: Colors.white,
                     shadows: [
@@ -311,7 +311,7 @@ class _TermsScreenState extends State<TermsScreen>
                 Text(
                   'Legal framework for our services 📋',
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontFamily: 'Outfit-Medium',
                     color: Colors.white.withOpacity(0.9),
                   ),

@@ -800,6 +800,60 @@ class _ServicesBottomSheetState extends State<ServicesBottomSheet> {
           ),
         ),
         SizedBox(height: 12),
+
+        // Select All button
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () {
+                    setState(() {
+                      if (_selected.length == widget.availableServices.length) {
+                        // If all are selected, clear selection
+                        _selected.clear();
+                      } else {
+                        // Select all available services
+                        _selected =
+                            widget.availableServices
+                                .map((service) => service["_id"] as String)
+                                .toList();
+                      }
+                    });
+                  },
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.darkGreen,
+                    side: BorderSide(
+                      color: AppColors.darkGreen.withOpacity(0.3),
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+                  ),
+                  icon: Icon(
+                    _selected.length == widget.availableServices.length
+                        ? Icons.clear_all_rounded
+                        : Icons.select_all_rounded,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _selected.length == widget.availableServices.length
+                        ? 'Clear All'
+                        : 'Select All',
+                    style: TextStyle(
+                      fontFamily: 'Outfit-SemiBold',
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 12),
       ],
     );
   }

@@ -178,8 +178,14 @@ class _SetMyRateState extends State<SetMyRate> {
               service['constant_details_id']?.toString() == option.constantId,
           orElse: () => null,
         );
+
+        // Check if this is a watering service that should be pre-selected and locked
+        final isWateringService = _isWateringService(category.title);
+
         final serviceOption = ServiceOption(
-          checked: userService != null,
+          checked:
+              userService != null ||
+              isWateringService, // Pre-select watering services
           rate:
               userService != null &&
                       userService['rate'] != null &&
@@ -207,8 +213,11 @@ class _SetMyRateState extends State<SetMyRate> {
       _selectedOptions[category.title] = {};
       _rateControllers[category.title] = {};
       for (final option in category.options) {
+        // Check if this is a watering service that should be pre-selected and locked
+        final isWateringService = _isWateringService(category.title);
+
         final serviceOption = ServiceOption(
-          checked: false,
+          checked: isWateringService, // Pre-select watering services
           rate: option.minRate.toStringAsFixed(2),
           id: option.id,
           constantId: option.constantId,
@@ -224,12 +233,30 @@ class _SetMyRateState extends State<SetMyRate> {
     }
   }
 
+  // Helper method to identify watering services that should be pre-selected and locked
+  bool _isWateringService(String categoryTitle) {
+    // Convert to lowercase for case-insensitive comparison
+    final lowerTitle = categoryTitle.toLowerCase();
+    return lowerTitle.contains('plant') ||
+        lowerTitle.contains('square-feet') ||
+        lowerTitle.contains('indoor watering') ||
+        lowerTitle.contains('outdoor watering');
+  }
+
   void _onServiceToggled(
     String category,
     String option,
     bool? value,
     double minRate,
   ) {
+    // Check if this is a watering service that cannot be unchecked
+    final isWateringService = _isWateringService(category);
+
+    // If trying to uncheck a watering service, prevent it
+    if (isWateringService && value == false) {
+      return; // Don't allow unchecking watering services
+    }
+
     setState(() {
       final serviceOption = _selectedOptions[category]![option]!;
       serviceOption.checked = value ?? false;
@@ -272,6 +299,7 @@ class _SetMyRateState extends State<SetMyRate> {
         }
       });
     });
+
     return isValid;
   }
 
@@ -279,7 +307,9 @@ class _SetMyRateState extends State<SetMyRate> {
     final serviceRates = <Map<String, dynamic>>[];
     _selectedOptions.forEach((category, options) {
       options.forEach((option, data) {
-        if (data.checked) {
+        // Always include watering services, even if somehow unchecked
+        final isWateringService = _isWateringService(category);
+        if (data.checked || isWateringService) {
           final rate = double.tryParse(data.rate);
           if (rate != null) {
             serviceRates.add({
@@ -295,6 +325,9 @@ class _SetMyRateState extends State<SetMyRate> {
   }
 
   Future<void> _handleSave() async {
+    // Ensure watering services are always checked before saving
+    _ensureWateringServicesChecked();
+
     if (!_validateRates()) return;
     setState(() => _isSubmitting = true);
     try {
@@ -313,6 +346,24 @@ class _SetMyRateState extends State<SetMyRate> {
     } finally {
       setState(() => _isSubmitting = false);
     }
+  }
+
+  // Safety method to ensure watering services are always checked
+  void _ensureWateringServicesChecked() {
+    _selectedOptions.forEach((category, options) {
+      if (_isWateringService(category)) {
+        options.forEach((option, data) {
+          if (!data.checked) {
+            data.checked = true;
+            // Set default rate if not already set
+            if (data.rate.isEmpty || double.tryParse(data.rate) == null) {
+              data.rate = data.minRate.toStringAsFixed(2);
+              _rateControllers[category]?[option]?.text = data.rate;
+            }
+          }
+        });
+      }
+    });
   }
 
   void _showErrorMessage(String message) {
@@ -370,6 +421,17 @@ class _SetMyRateState extends State<SetMyRate> {
                     fontFamily: 'Outfit-Regular',
                     fontSize: 13,
                     height: 1.4,
+                  ),
+                ),
+                SizedBox(height: size.height * 0.01),
+                Text(
+                  'Note: Indoor and outdoor watering services are required and cannot be unchecked. You can adjust their rates as needed.',
+                  style: TextStyle(
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Regular',
+                    fontSize: 12,
+                    height: 1.4,
+                    fontStyle: FontStyle.italic,
                   ),
                 ),
               ],
@@ -620,31 +682,39 @@ class _SetMyRateState extends State<SetMyRate> {
       ),
       child: Row(
         children: [
-          Transform.scale(
-            scale: 1.2,
-            child: Checkbox(
-              value: serviceOption.checked,
-              activeColor: AppColors.lightGreen,
-              checkColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
+          Stack(
+            children: [
+              Transform.scale(
+                scale: 1.2,
+                child: Checkbox(
+                  value: serviceOption.checked,
+                  activeColor: AppColors.lightGreen,
+                  checkColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  onChanged:
+                      _isWateringService(category) || _isSubmitting
+                          ? null // Disable checkbox for watering services
+                          : (value) => _onServiceToggled(
+                            category,
+                            option.label,
+                            value,
+                            option.minRate,
+                          ),
+                ),
               ),
-              onChanged:
-                  _isSubmitting
-                      ? null
-                      : (value) => _onServiceToggled(
-                        category,
-                        option.label,
-                        value,
-                        option.minRate,
-                      ),
-            ),
+            ],
           ),
+
           SizedBox(width: size.width * 0.02),
-          Expanded(child: _buildOptionDetails(option, serviceOption.checked)),
+          Expanded(
+            flex: 3,
+            child: _buildOptionDetails(option, serviceOption.checked, category),
+          ),
           SizedBox(width: size.width * 0.03),
           SizedBox(
-            width: size.width * 0.28,
+            width: size.width * 0.25,
             child: _buildRateInput(
               category,
               option.label,
@@ -658,7 +728,11 @@ class _SetMyRateState extends State<SetMyRate> {
     );
   }
 
-  Widget _buildOptionDetails(ServiceOption option, bool isSelected) {
+  Widget _buildOptionDetails(
+    ServiceOption option,
+    bool isSelected,
+    String category,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -670,6 +744,8 @@ class _SetMyRateState extends State<SetMyRate> {
             fontSize: 15,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
+          overflow: TextOverflow.visible,
+          softWrap: true,
         ),
         if (option.type == 'service') ...[
           const SizedBox(height: 2),
@@ -727,7 +803,7 @@ class _SetMyRateState extends State<SetMyRate> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow:
-                serviceOption.checked
+                (serviceOption.checked || _isWateringService(category))
                     ? [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.05),
@@ -740,7 +816,7 @@ class _SetMyRateState extends State<SetMyRate> {
           child: TextFormField(
             style: TextStyle(
               color:
-                  serviceOption.checked
+                  (serviceOption.checked || _isWateringService(category))
                       ? AppColors.darkGreen
                       : Colors.grey[400],
               fontFamily: 'Outfit-SemiBold',
@@ -748,8 +824,12 @@ class _SetMyRateState extends State<SetMyRate> {
               fontWeight: FontWeight.w600,
             ),
             controller: controller,
-            readOnly: !serviceOption.checked || _isSubmitting,
-            enabled: serviceOption.checked && !_isSubmitting,
+            readOnly:
+                (!serviceOption.checked && !_isWateringService(category)) ||
+                _isSubmitting,
+            enabled:
+                (serviceOption.checked || _isWateringService(category)) &&
+                !_isSubmitting,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             maxLength: 7,
             inputFormatters: [
@@ -769,7 +849,7 @@ class _SetMyRateState extends State<SetMyRate> {
                   '\$',
                   style: TextStyle(
                     color:
-                        serviceOption.checked
+                        (serviceOption.checked || _isWateringService(category))
                             ? AppColors.darkGreen
                             : Colors.grey[400],
                     fontSize: 16,
@@ -780,14 +860,17 @@ class _SetMyRateState extends State<SetMyRate> {
               prefixIconConstraints: const BoxConstraints(minWidth: 0),
               filled: true,
               fillColor:
-                  serviceOption.checked ? Colors.white : Colors.grey[100],
+                  (serviceOption.checked || _isWateringService(category))
+                      ? Colors.white
+                      : Colors.grey[100],
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
                   color:
                       hasError
                           ? AppColors.coral
-                          : serviceOption.checked
+                          : (serviceOption.checked ||
+                              _isWateringService(category))
                           ? AppColors.lightGreen.withOpacity(0.5)
                           : Colors.grey[300]!,
                   width: hasError ? 2 : 1,
@@ -799,7 +882,8 @@ class _SetMyRateState extends State<SetMyRate> {
                   color:
                       hasError
                           ? AppColors.coral
-                          : serviceOption.checked
+                          : (serviceOption.checked ||
+                              _isWateringService(category))
                           ? AppColors.lightGreen.withOpacity(0.5)
                           : Colors.grey[300]!,
                   width: hasError ? 2 : 1,

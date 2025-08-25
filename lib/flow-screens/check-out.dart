@@ -230,7 +230,7 @@ class _CheckOutScreenState extends State<CheckOutScreen>
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomButton(),
+      bottomNavigationBar: SafeArea(child: _buildBottomButton()),
     );
   }
 
@@ -958,136 +958,131 @@ class _CheckOutScreenState extends State<CheckOutScreen>
           ),
         ],
       ),
-      child: SafeArea(
-        child: CustomButton(
-          text: _isLoading ? 'PROCESSING...' : 'COMPLETE CHECK-OUT',
-          onPressed:
-              _isLoading
-                  ? null
-                  : () async {
-                    if (_images.isEmpty) {
+      child: CustomButton(
+        text: _isLoading ? 'PROCESSING...' : 'COMPLETE CHECK-OUT',
+        onPressed:
+            _isLoading
+                ? null
+                : () async {
+                  if (_images.isEmpty) {
+                    setState(() {
+                      _errorMessage =
+                          'Please upload at least one photo to complete check-out.';
+                    });
+                    // Wait for the error message to render, then scroll
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      _scrollController.animateTo(
+                        _scrollController.position.maxScrollExtent,
+                        duration: Duration(milliseconds: 400),
+                        curve: Curves.easeOut,
+                      );
+                    });
+                    return;
+                  }
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (context) => const CheckOutDialog(),
+                  );
+                  if (confirmed != true) return;
+
+                  setState(() {
+                    _isLoading = true;
+                    _errorMessage = null;
+                  });
+
+                  try {
+                    // Get current location before check-out
+                    final position = await _getCurrentLocation();
+                    if (position == null) {
                       setState(() {
-                        _errorMessage =
-                            'Please upload at least one photo to complete check-out.';
-                      });
-                      // Wait for the error message to render, then scroll
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        _scrollController.animateTo(
-                          _scrollController.position.maxScrollExtent,
-                          duration: Duration(milliseconds: 400),
-                          curve: Curves.easeOut,
-                        );
+                        _isLoading = false;
                       });
                       return;
                     }
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => const CheckOutDialog(),
-                    );
-                    if (confirmed != true) return;
 
-                    setState(() {
-                      _isLoading = true;
-                      _errorMessage = null;
-                    });
+                    // Upload images
+                    final files = _images.map((img) => img.file).toList();
+                    final uploadResult = await FileService().uploadFiles(files);
 
-                    try {
-                      // Get current location before check-out
-                      final position = await _getCurrentLocation();
-                      if (position == null) {
-                        setState(() {
-                          _isLoading = false;
-                        });
-                        return;
-                      }
-
-                      // Upload images
-                      final files = _images.map((img) => img.file).toList();
-                      final uploadResult = await FileService().uploadFiles(
-                        files,
-                      );
-
-                      if (uploadResult['success'] != true) {
-                        setState(() {
-                          _isLoading = false;
-                          _errorMessage =
-                              uploadResult['message'] ??
-                              'Failed to upload images.';
-                        });
-                        return;
-                      }
-
-                      final List<dynamic> uploaded =
-                          uploadResult['data'] as List<dynamic>;
-                      final imageIds =
-                          uploaded.map((e) => e['id'].toString()).toList();
-
-                      // Check out appointment
-                      final checkoutResult = await AppointmentService()
-                          .checkOutAppointment(
-                            widget.appointmentId,
-                            imageIds: imageIds,
-                            comment: _sitterComment,
-                            latitude: position.latitude,
-                            longitude: position.longitude,
-                          );
-
-                      if (checkoutResult['success'] == true) {
-                        setState(() {
-                          _isLoading = false;
-                        });
-
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Row(
-                              children: [
-                                Icon(Icons.check_circle, color: Colors.white),
-                                SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Check-Out Successful at location: ${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontFamily: 'Outfit-SemiBold',
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            backgroundColor: AppColors.mediumGreen,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            duration: Duration(seconds: 4),
-                          ),
-                        );
-
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SitterCompletedAppointment(),
-                          ),
-                        );
-                      } else {
-                        setState(() {
-                          _isLoading = false;
-                          _errorMessage =
-                              checkoutResult['message'] ??
-                              'Failed to check out.';
-                        });
-                      }
-                    } catch (e) {
+                    if (uploadResult['success'] != true) {
                       setState(() {
                         _isLoading = false;
-                        _errorMessage = 'An error occurred. Please try again.';
+                        _errorMessage =
+                            uploadResult['message'] ??
+                            'Failed to upload images.';
+                      });
+                      return;
+                    }
+
+                    final List<dynamic> uploaded =
+                        uploadResult['data'] as List<dynamic>;
+                    final imageIds =
+                        uploaded.map((e) => e['id'].toString()).toList();
+
+                    // Check out appointment
+                    final checkoutResult = await AppointmentService()
+                        .checkOutAppointment(
+                          widget.appointmentId,
+                          imageIds: imageIds,
+                          comment: _sitterComment,
+                          latitude: position.latitude,
+                          longitude: position.longitude,
+                        );
+
+                    if (checkoutResult['success'] == true) {
+                      setState(() {
+                        _isLoading = false;
+                      });
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Row(
+                            children: [
+                              Icon(Icons.check_circle, color: Colors.white),
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Check-Out Successful at location: ${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          backgroundColor: AppColors.mediumGreen,
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          duration: Duration(seconds: 4),
+                        ),
+                      );
+
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SitterCompletedAppointment(),
+                        ),
+                      );
+                    } else {
+                      setState(() {
+                        _isLoading = false;
+                        _errorMessage =
+                            checkoutResult['message'] ?? 'Failed to check out.';
                       });
                     }
-                  },
-          height: 52,
-          borderRadius: 12,
-        ),
+                  } catch (e) {
+                    setState(() {
+                      _isLoading = false;
+                      _errorMessage = 'An error occurred. Please try again.';
+                    });
+                  }
+                },
+        height: 52,
+        borderRadius: 12,
       ),
     );
   }

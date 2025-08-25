@@ -102,10 +102,10 @@ class ServiceCategoryContainer extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: secondaryColor.withOpacity(0.08),
+                  color: primaryColor.withOpacity(0.08),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: secondaryColor.withOpacity(0.15),
+                    color: primaryColor.withOpacity(0.15),
                     width: 0.5,
                   ),
                 ),
@@ -114,7 +114,7 @@ class ServiceCategoryContainer extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontFamily: 'Outfit-Medium',
-                    color: secondaryColor,
+                    color: primaryColor,
                     letterSpacing: -0.1,
                   ),
                 ),
@@ -235,7 +235,7 @@ class ServiceCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontFamily: 'Outfit-Bold',
-                    color: AppColors.primaryButton,
+                    color: AppColors.mediumGreen,
                     letterSpacing: -0.1,
                   ),
                 ),

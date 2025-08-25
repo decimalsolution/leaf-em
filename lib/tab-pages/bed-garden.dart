@@ -248,8 +248,8 @@ class _BedGardenState extends State<BedGarden> {
         ServiceCategoryData(
           name: "Outdoor Garden",
           icon: Icons.park,
-          primaryColor: AppColors.primaryButton,
-          secondaryColor: AppColors.darkGreen,
+          primaryColor: AppColors.mediumGreen,
+          secondaryColor: AppColors.primaryButton,
           countText: "$_areaForOutdoorGardenServices sq ft",
           services: _getOutdoorGardenServicesWithPrices(),
           onDeleteService: _deleteOutdoorGardenService,

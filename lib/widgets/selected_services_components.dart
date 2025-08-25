@@ -2,26 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/utils/string_utils.dart';
 
-class SelectedServicesHeader extends StatelessWidget {
-  const SelectedServicesHeader({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Text(
-          "Selected Additional Services",
-          style: TextStyle(
-            fontSize: 15,
-            fontFamily: 'Outfit-Bold',
-            color: AppColors.darkGreen,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class ServiceCategoryContainer extends StatelessWidget {
   final String categoryName;
   final IconData categoryIcon;
@@ -264,7 +244,7 @@ class ServiceCard extends StatelessWidget {
   }
 }
 
-class SelectedServicesSection extends StatelessWidget {
+class SelectedServicesSection extends StatefulWidget {
   final double screenHeight;
   final List<ServiceCategoryData> categories;
 
@@ -275,34 +255,146 @@ class SelectedServicesSection extends StatelessWidget {
   });
 
   @override
+  State<SelectedServicesSection> createState() =>
+      _SelectedServicesSectionState();
+}
+
+class _SelectedServicesSectionState extends State<SelectedServicesSection> {
+  bool _isExpanded = false;
+
+  @override
   Widget build(BuildContext context) {
-    final hasServices = categories.any(
+    final hasServices = widget.categories.any(
       (category) => category.services.isNotEmpty,
     );
 
     if (!hasServices) return SizedBox.shrink();
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: screenHeight * 0.01),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SelectedServicesHeader(),
-          SizedBox(height: 8),
-          ...categories.where((category) => category.services.isNotEmpty).map((
-            category,
-          ) {
-            return ServiceCategoryContainer(
-              categoryName: category.name,
-              categoryIcon: category.icon,
-              primaryColor: category.primaryColor,
-              secondaryColor: category.secondaryColor,
-              countText: category.countText,
-              services: category.services,
-              onDeleteService: category.onDeleteService,
-            );
-          }).toList(),
-        ],
+      padding: EdgeInsets.symmetric(vertical: widget.screenHeight * 0.01),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              AppColors.lightGreen.withOpacity(0.05),
+              AppColors.mediumGreen.withOpacity(0.02),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.lightGreen.withOpacity(0.2),
+            width: 0.5,
+          ),
+        ),
+        child: Column(
+          children: [
+            // Accordion Header
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
+                ),
+                onTap: () {
+                  setState(() {
+                    _isExpanded = !_isExpanded;
+                  });
+                },
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.list_alt,
+                          color: AppColors.lightGreen,
+                          size: 18,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Selected Additional Services",
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontFamily: 'Outfit-Bold',
+                                color: AppColors.darkGreen,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Text(
+                              "${widget.categories.fold<int>(0, (sum, category) => sum + category.services.length)} services selected",
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppColors.gray.withOpacity(0.8),
+                                fontFamily: 'Outfit-Medium',
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.lightGreen.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Icon(
+                          _isExpanded
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          color: AppColors.lightGreen,
+                          size: 20,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            // Accordion Content
+            if (_isExpanded) ...[
+              Divider(
+                color: AppColors.lightGreen.withOpacity(0.2),
+                height: 1,
+                indent: 16,
+                endIndent: 16,
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  children:
+                      widget.categories
+                          .where((category) => category.services.isNotEmpty)
+                          .map((category) {
+                            return ServiceCategoryContainer(
+                              categoryName: category.name,
+                              categoryIcon: category.icon,
+                              primaryColor: category.primaryColor,
+                              secondaryColor: category.secondaryColor,
+                              countText: category.countText,
+                              services: category.services,
+                              onDeleteService: category.onDeleteService,
+                            );
+                          })
+                          .toList(),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

@@ -103,6 +103,25 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1925),
       lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.darkGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.mediumGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+            textTheme: Theme.of(
+              context,
+            ).textTheme.apply(fontFamily: 'Outfit-Regular'),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != selectedDate) {

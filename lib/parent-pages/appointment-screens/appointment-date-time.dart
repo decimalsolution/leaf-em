@@ -2311,6 +2311,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
               initialDate: ServiceSelectionState().selectedEndDate ?? firstDate,
               firstDate: firstDate,
               lastDate: lastDate,
+              initialEntryMode: DatePickerEntryMode.calendarOnly,
               builder: (context, child) {
                 return Theme(
                   data: ThemeData.light().copyWith(

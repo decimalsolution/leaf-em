@@ -399,7 +399,7 @@ class _ServiceAreaDetailState extends State<ServiceAreaDetail>
           ),
           SizedBox(height: 20),
           if (radius != null) ...[
-            _buildDetailRow('Service Radius', '${radius}km'),
+            _buildDetailRow('Service Radius', '${radius}mi'),
             Container(
               margin: EdgeInsets.only(top: 12),
               padding: EdgeInsets.all(16),
@@ -421,7 +421,7 @@ class _ServiceAreaDetailState extends State<ServiceAreaDetail>
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'You can provide plant care services within ${radius}km of this location',
+                      'You can provide plant care services within ${radius}mi of this location',
                       style: TextStyle(
                         fontSize: 13,
                         fontFamily: 'Outfit-Regular',

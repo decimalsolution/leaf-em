@@ -664,7 +664,7 @@ class _ServiceAreaState extends State<ServiceArea>
                           // Service Radius
                           if (radius != null)
                             Text(
-                              '${radius}km radius',
+                              '${radius}mi radius',
                               style: TextStyle(
                                 fontSize: 14,
                                 fontFamily: 'Outfit-Medium',

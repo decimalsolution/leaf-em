@@ -237,9 +237,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   void _validateDescription() {
     setState(() {
       if (descriptionController.text.isNotEmpty) {
-        if (descriptionController.text.length < 10) {
-          descriptionError = 'Description must be at least 10 characters long';
-        } else if (descriptionController.text.length > 500) {
+        if (descriptionController.text.length > 500) {
           descriptionError = 'Description cannot exceed 500 characters';
         } else {
           descriptionError = null;

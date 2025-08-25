@@ -5,6 +5,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/models/user.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/intl_phone_input.dart';
 import 'package:intl/intl.dart';
@@ -43,22 +44,6 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
   String? contactError;
   String? genderError;
   String? dobError;
-
-  final genderOptions = [
-    "Select All",
-    "Male",
-    "Female",
-    "Gender Non-Conforming",
-    "Agender",
-    "Gender Queer",
-    "Non-Binary",
-    "Transgender",
-    "Two-Spirit",
-    "Not Listed",
-    "Prefer Not to Say",
-    "Unsure/Questioning",
-    "Other",
-  ];
 
   final AuthService _authService = AuthService();
   @override

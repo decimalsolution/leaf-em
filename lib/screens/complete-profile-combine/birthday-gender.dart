@@ -48,21 +48,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
 
   List<String> selectedGenders = [];
   bool isGenderDropdownOpen = false;
-  final genderOptions = [
-    "Select All",
-    "Male",
-    "Female",
-    "Gender Non-Conforming",
-    "Agender",
-    "Gender Queer",
-    "Non-Binary",
-    "Transgender",
-    "Two-Spirit",
-    "Not Listed",
-    "Prefer Not to Say",
-    "Unsure/Questioning",
-    "Other",
-  ];
 
   final AuthService _authService = AuthService();
   final FileService _fileService = FileService();
@@ -984,7 +969,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                                 SizedBox(width: 12),
                                 Text(
-                                  "Affiliation Code",
+                                  "Affiliate Code",
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontFamily: 'Outfit-Bold',

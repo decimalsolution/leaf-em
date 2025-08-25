@@ -201,6 +201,9 @@ class _SitterBackgroundState extends State<SitterBackground> {
             preferredSize: Size.fromHeight(140),
             child: SafeArea(
               child: ProfileProgressHeader(
+                onBack: () {
+                  Navigator.of(context).pop();
+                },
                 userType: widget.userType,
                 currentStep: 3,
                 totalSteps: 5,

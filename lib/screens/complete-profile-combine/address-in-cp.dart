@@ -209,6 +209,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       preferredSize: Size.fromHeight(140),
       child: SafeArea(
         child: ProfileProgressHeader(
+          onBack: () {
+            Navigator.of(context).pop();
+          },
           userType: widget.userType,
           currentStep: 2,
           totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,

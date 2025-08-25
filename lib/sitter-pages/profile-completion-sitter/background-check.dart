@@ -95,6 +95,9 @@ class _SitterOnboardingState extends State<SitterOnboarding>
         preferredSize: Size.fromHeight(140),
         child: SafeArea(
           child: ProfileProgressHeader(
+            onBack: () {
+              Navigator.of(context).pop();
+            },
             userType: widget.userType,
             currentStep: 5,
             totalSteps: 5,

@@ -445,7 +445,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Important: Platform Fee Notice',
+                  'Important: Take Home Pay Notice',
                   style: TextStyle(
                     color: AppColors.darkGreen,
                     fontFamily: 'Outfit-SemiBold',
@@ -455,7 +455,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                 ),
                 SizedBox(height: size.height * 0.005),
                 Text(
-                  'A ${AppConfig().platformFeePercentageForSitter * 100}% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
+                  'A ${AppConfig().platformFeePercentageForSitter * 100}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
                   style: TextStyle(
                     color: AppColors.darkGreen.withOpacity(0.8),
                     fontFamily: 'Outfit-Regular',
@@ -519,6 +519,9 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         preferredSize: const Size.fromHeight(140),
         child: SafeArea(
           child: ProfileProgressHeader(
+            onBack: () {
+              Navigator.of(context).pop();
+            },
             userType: widget.userType,
             currentStep: 4,
             totalSteps: 5,
@@ -526,10 +529,11 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             onProfileTap: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder: (context) => SitterProfile(
-                    isLimitedView: true,
-                    allowBackNavigation: true,
-                  ),
+                  builder:
+                      (context) => SitterProfile(
+                        isLimitedView: true,
+                        allowBackNavigation: true,
+                      ),
                 ),
               );
             },

@@ -341,6 +341,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               preferredSize: Size.fromHeight(140),
               child: SafeArea(
                 child: ProfileProgressHeader(
+                  onBack:
+                      widget.isPopable == true
+                          ? () {
+                            Navigator.of(context).pop();
+                          }
+                          : null,
                   userType: widget.userType,
                   currentStep: 1,
                   totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,

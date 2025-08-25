@@ -115,13 +115,41 @@ class _PottedPlantsState extends State<PottedPlants> {
 
   void _updateWateringCost(String? option) {
     setState(() {
-      _selectedOption = _pricing[option];
-      _wateringCost =
-          option != null
-              ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
-              : 0.0;
+      // If the same option is selected again, unselect it
+      if (_selectedOption != null &&
+          _selectedOption['service']['_id'] == option) {
+        _selectedOption = null;
+        _wateringCost = 0.0;
+
+        // Clear all additional services when watering service is deselected
+        _selectedIndoorAdditionalServices = [];
+        _numberOfPlantsForIndoorServices = 0;
+        _indoorAdditionalServicesCost = 0.0;
+
+        _selectedOutdoorAdditionalServices = [];
+        _numberOfPlantsForOutdoorServices = 0;
+        _outdoorAdditionalServicesCost = 0.0;
+
+        // Update ServiceSelectionState
+        ServiceSelectionState().indoorPottedAdditionalServices = [];
+        ServiceSelectionState().indoorPottedAdditionalServicesPlantCount = 0;
+        ServiceSelectionState().indoorPottedAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().outdoorPottedAdditionalServices = [];
+        ServiceSelectionState().outdoorPottedAdditionalServicesPlantCount = 0;
+        ServiceSelectionState().outdoorPottedAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().updateCombinedPottedServices();
+      } else {
+        _selectedOption = _pricing[option];
+        _wateringCost =
+            option != null
+                ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
+                : 0.0;
+      }
+
       _updateTotalCost();
-      ServiceSelectionState().selectedPottedOption = _pricing[option];
+      ServiceSelectionState().selectedPottedOption = _selectedOption;
       ServiceSelectionState().pottedWateringCost = _wateringCost;
     });
   }

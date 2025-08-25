@@ -99,13 +99,41 @@ class _BedGardenState extends State<BedGarden> {
 
   void _updateWateringCost(String? option) {
     setState(() {
-      _selectedOption = _pricing[option];
-      _wateringCost =
-          option != null
-              ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
-              : 0.0;
+      // If the same option is selected again, unselect it
+
+      if (_selectedOption != null &&
+          _selectedOption['service']['_id'] == option) {
+        _selectedOption = null;
+        _wateringCost = 0.0;
+
+        // Clear all additional services when watering service is deselected
+        _selectedOutdoorGardenAdditionalServices = [];
+        _areaForOutdoorGardenServices = 0;
+        _outdoorGardenAdditionalServicesCost = 0.0;
+
+        _selectedOutdoorBedAdditionalServices = [];
+        _areaForOutdoorBedServices = 0;
+        _outdoorBedAdditionalServicesCost = 0.0;
+
+        // Update ServiceSelectionState
+        ServiceSelectionState().outdoorGardenAdditionalServices = [];
+        ServiceSelectionState().outdoorGardenAdditionalServicesArea = 0.0;
+        ServiceSelectionState().outdoorGardenAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().outdoorBedAdditionalServices = [];
+        ServiceSelectionState().outdoorBedAdditionalServicesArea = 0.0;
+        ServiceSelectionState().outdoorBedAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().updateCombinedBedGardenServices();
+      } else {
+        _selectedOption = _pricing[option];
+        _wateringCost =
+            option != null
+                ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
+                : 0.0;
+      }
       _updateTotalCost();
-      ServiceSelectionState().bedGardenOption = _pricing[option];
+      ServiceSelectionState().bedGardenOption = _selectedOption;
       ServiceSelectionState().bedGardenWateringCost = _wateringCost;
     });
   }

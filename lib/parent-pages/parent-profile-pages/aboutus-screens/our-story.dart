@@ -121,17 +121,19 @@ class _OurStoryState extends State<OurStory>
   }
 
   Widget _buildBody(double screenWidth, double screenHeight) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.all(screenWidth * 0.05),
-      child: Column(
-        children: [
-          _buildHeroSection(screenWidth, screenHeight),
-          SizedBox(height: screenHeight * 0.03),
-          _buildStoryCard(screenWidth, screenHeight),
-          SizedBox(height: screenHeight * 0.03),
-          _buildSummaryCard(screenWidth),
-        ],
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          children: [
+            _buildHeroSection(screenWidth, screenHeight),
+            SizedBox(height: screenHeight * 0.03),
+            _buildStoryCard(screenWidth, screenHeight),
+            SizedBox(height: screenHeight * 0.03),
+            _buildSummaryCard(screenWidth),
+          ],
+        ),
       ),
     );
   }

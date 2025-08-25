@@ -13,8 +13,8 @@ class ServiceSelectionState {
   List<Plant> selectedPlants = [];
 
   /// Scheduling
-  TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
-  TimeOfDay endTime = const TimeOfDay(hour: 13, minute: 0);
+  TimeOfDay startTime = const TimeOfDay(hour: 05, minute: 0);
+  TimeOfDay endTime = const TimeOfDay(hour: 20, minute: 0);
   bool isRecurring = false;
   String? recurrencePattern = '';
   String? endCondition = '';
@@ -148,8 +148,8 @@ class ServiceSelectionState {
     sitterId = '';
     selectedLocation = null;
 
-    startTime = const TimeOfDay(hour: 12, minute: 0);
-    endTime = const TimeOfDay(hour: 13, minute: 0);
+    startTime = const TimeOfDay(hour: 05, minute: 0);
+    endTime = const TimeOfDay(hour: 20, minute: 0);
     isRecurring = false;
     recurrencePattern = '';
     endCondition = '';

@@ -220,12 +220,20 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             widget.userType == 'Plant Parent'
                 ? Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => Parentprofile(isLimitedView: true),
+                    builder:
+                        (context) => Parentprofile(
+                          isLimitedView: true,
+                          allowBackNavigation: true,
+                        ),
                   ),
                 )
                 : Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => SitterProfile(isLimitedView: true),
+                    builder:
+                        (context) => SitterProfile(
+                          isLimitedView: true,
+                          allowBackNavigation: true,
+                        ),
                   ),
                 );
           },

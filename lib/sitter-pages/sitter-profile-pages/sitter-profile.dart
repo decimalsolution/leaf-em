@@ -19,7 +19,12 @@ import 'package:leaf_em/widgets/profile_components.dart';
 // ignore: must_be_immutable
 class SitterProfile extends StatefulWidget {
   bool isLimitedView;
-  SitterProfile({super.key, this.isLimitedView = false});
+  bool allowBackNavigation;
+  SitterProfile({
+    super.key,
+    this.isLimitedView = false,
+    this.allowBackNavigation = false,
+  });
 
   @override
   State<SitterProfile> createState() => _SitterProfileState();
@@ -37,6 +42,17 @@ class _SitterProfileState extends State<SitterProfile> {
         automaticallyImplyLeading: false,
         backgroundColor: AppColors.darkGreen,
         elevation: 0,
+        leading:
+            widget.allowBackNavigation
+                ? IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: screenWidth * 0.05,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                )
+                : null,
         title: Text(
           'My Account',
           style: TextStyle(

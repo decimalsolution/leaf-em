@@ -349,7 +349,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder:
-                            (context) => Parentprofile(isLimitedView: true),
+                            (context) => Parentprofile(
+                              isLimitedView: true,
+                              allowBackNavigation: true,
+                            ),
                       ),
                     );
                   },

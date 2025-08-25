@@ -259,16 +259,6 @@ class _TermsScreenState extends State<TermsScreen>
       ),
       child: Stack(
         children: [
-          // Background pattern
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: Colors.white.withOpacity(0.1),
-              ),
-              child: CustomPaint(painter: LegalPatternPainter()),
-            ),
-          ),
           // Hero content
           Positioned.fill(
             child: Column(

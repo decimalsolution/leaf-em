@@ -162,16 +162,6 @@ class _OurStoryState extends State<OurStory>
       ),
       child: Stack(
         children: [
-          // Background pattern
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: Colors.white.withOpacity(0.1),
-              ),
-              child: CustomPaint(painter: PlantPatternPainter()),
-            ),
-          ),
           // Hero content
           Positioned.fill(
             child: Column(

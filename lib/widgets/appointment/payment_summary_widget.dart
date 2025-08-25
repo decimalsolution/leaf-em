@@ -438,7 +438,7 @@ class PaymentSummaryWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _buildSummaryItem(
-          'Platform Fee',
+          "Leaf'Em Fee",
           (summaries.firstWhere(
                     (s) => s['type'] == 'platform_fee',
                     orElse: () => {'value': 0},

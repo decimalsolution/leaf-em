@@ -482,7 +482,7 @@ class PDFService {
                             ttfRegular,
                           ),
                           _buildPaymentRow(
-                            'Platform Fee',
+                            "Leaf'Em Fee",
                             (fees['platformFee'] ?? 0).toStringAsFixed(2),
                             ttfRegular,
                           ),

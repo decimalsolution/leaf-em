@@ -151,7 +151,7 @@ class PDFService {
                             ),
                             pw.SizedBox(width: 12),
                             pw.Text(
-                              'LeafEm',
+                              "Leaf'Em",
                               style: pw.TextStyle(
                                 font: ttfUnbounded,
                                 fontSize: 28,
@@ -583,7 +583,7 @@ class PDFService {
                           ),
                           pw.SizedBox(height: 12),
                           pw.Text(
-                            'Thank you for choosing LeafEm',
+                            "Thank you for choosing Leaf'Em",
                             style: pw.TextStyle(
                               font: ttfMedium,
                               fontSize: 14,

@@ -103,6 +103,9 @@ class ServiceSelectionState {
         bedGardenWateringCost + bedGardenAdditionalServicesCost;
   }
 
+  // Method to get overall cost from both tabs
+  double get overallCost => totalPottedCost + totalBedGardenCost;
+
   void clearSelections() {
     selectedPottedOption = null;
     pottedWateringCost = 0.0;

@@ -552,6 +552,7 @@ class _TermsScreenState extends State<TermsScreen>
             ),
             child: Text(
               'Questions? Contact us at support@leafemapp.com',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
                 fontFamily: 'Outfit-Medium',

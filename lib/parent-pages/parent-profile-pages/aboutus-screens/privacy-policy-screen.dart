@@ -622,6 +622,7 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen>
             ),
             child: Text(
               'Questions about privacy? Email us at support@leafemapp.com',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
                 fontFamily: 'Outfit-Medium',

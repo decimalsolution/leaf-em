@@ -75,20 +75,6 @@ class Validators {
       return 'Please enter a valid email address';
     }
 
-    // final validDomains = [
-    //   'gmail.com',
-    //   'yahoo.com',
-    //   'hotmail.com',
-    //   'outlook.com',
-    //   'icloud.com',
-    //   'protonmail.com',
-    // ];
-
-    // final domain = value.trim().split('@').last.toLowerCase();
-    // if (!validDomains.contains(domain)) {
-    //   return 'Please use a common email provider';
-    // }
-
     return null;
   }
 
@@ -349,8 +335,10 @@ class Validators {
 
   // Apartment number validation
   static String? validateApartmentNumber(String? value) {
+    // Apartment number is optional, so return null if empty
+
     if (value == null || value.trim().isEmpty) {
-      return 'Apartment number is required';
+      return null;
     }
 
     // Allow letters, numbers, hyphens, slashes, periods, and hashtags (common apartment formats)

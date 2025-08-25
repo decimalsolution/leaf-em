@@ -73,6 +73,9 @@ class AddressService {
       }
       throw Exception('Failed to add address');
     } on DioException catch (e) {
+      if (e.response?.statusCode == 400) {
+        throw Exception(e.response?.data['message']);
+      }
       throw Exception(e.message);
     }
   }

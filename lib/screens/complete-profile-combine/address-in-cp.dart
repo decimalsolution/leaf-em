@@ -267,7 +267,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                 'city',
                 'state',
                 'zipCode',
-                'apartmentNumber',
               ],
             )
             : AddressFormConfig(

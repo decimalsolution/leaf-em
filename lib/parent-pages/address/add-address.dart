@@ -282,7 +282,6 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
                 'city',
                 'state',
                 'zipCode',
-                'apartmentNumber',
               ],
             ),
             initialData: _initialData,

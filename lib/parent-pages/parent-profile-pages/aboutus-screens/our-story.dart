@@ -261,7 +261,7 @@ class _OurStoryState extends State<OurStory>
                       topRight: Radius.circular(20),
                     ),
                     child: Image.asset(
-                      'assets/images/home-back.jpg',
+                      'assets/images/our-story.webp',
                       fit: BoxFit.cover,
                       color: AppColors.lightGreen.withOpacity(0.3),
                       colorBlendMode: BlendMode.overlay,
@@ -284,40 +284,6 @@ class _OurStoryState extends State<OurStory>
                           AppColors.lightGreen.withOpacity(0.2),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-                // Central illustration
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.favorite, size: 24, color: AppColors.coral),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Texas A&M',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Bold',
-                            color: AppColors.darkGreen,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(Icons.eco, size: 24, color: AppColors.mediumGreen),
-                      ],
                     ),
                   ),
                 ),

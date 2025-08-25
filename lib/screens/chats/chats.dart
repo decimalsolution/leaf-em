@@ -514,7 +514,11 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
     final activeChats =
         chatsToFilter.where((chat) {
           final appointmentStatus = chat['appointment']['status'];
-          return appointmentStatus == 'confirmed';
+          return appointmentStatus == 'requested' ||
+              appointmentStatus == 'negotiated' ||
+              appointmentStatus == 'current' ||
+              appointmentStatus == 'rescheduled' ||
+              appointmentStatus == 'confirmed';
         }).toList();
 
     if (activeChats.isEmpty) {

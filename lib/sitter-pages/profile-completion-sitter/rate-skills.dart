@@ -31,6 +31,8 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _expandedCategory;
+  bool _isNoticeVisible = true;
+  bool _isKeyboardVisible = false;
 
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
@@ -406,6 +408,11 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   }
 
   Widget _buildInfoBanner(Size size) {
+    // Hide notice if keyboard is visible or if user closed it
+    if (_isKeyboardVisible || !_isNoticeVisible) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       margin: EdgeInsets.all(size.width * 0.05),
       padding: EdgeInsets.all(size.width * 0.04),
@@ -470,6 +477,22 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
               ],
             ),
           ),
+          // Close button
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isNoticeVisible = false;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.close, color: AppColors.lightGreen, size: 16),
+            ),
+          ),
         ],
       ),
     );
@@ -478,6 +501,17 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
+    // Listen to keyboard visibility changes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+      final newKeyboardVisible = keyboardHeight > 0;
+      if (newKeyboardVisible != _isKeyboardVisible) {
+        setState(() {
+          _isKeyboardVisible = newKeyboardVisible;
+        });
+      }
+    });
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
@@ -508,19 +542,25 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         ),
       ),
       body: SafeArea(
-        child:
-            _isLoading
-                ? Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.lightGreen,
+        child: GestureDetector(
+          onTap: () {
+            // Close keyboard when tapping outside of input fields
+            FocusScope.of(context).unfocus();
+          },
+          child:
+              _isLoading
+                  ? Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.lightGreen,
+                      ),
                     ),
+                  )
+                  : FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: _buildContent(size),
                   ),
-                )
-                : FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: _buildContent(size),
-                ),
+        ),
       ),
     );
   }

@@ -115,6 +115,8 @@ class _SetMyRateState extends State<SetMyRate> {
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _expandedCategory;
+  bool _isNoticeVisible = true;
+  bool _isKeyboardVisible = false;
 
   final ServiceLocationService _serviceLocationService =
       ServiceLocationService();
@@ -373,6 +375,11 @@ class _SetMyRateState extends State<SetMyRate> {
   }
 
   Widget _buildInfoBanner(Size size) {
+    // Hide notice if keyboard is visible or if user closed it
+    if (_isKeyboardVisible || !_isNoticeVisible) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       margin: EdgeInsets.all(size.width * 0.05),
       padding: EdgeInsets.all(size.width * 0.04),
@@ -437,6 +444,23 @@ class _SetMyRateState extends State<SetMyRate> {
               ],
             ),
           ),
+          // Close button
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isNoticeVisible = false;
+              });
+            },
+
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.close, color: AppColors.lightGreen, size: 16),
+            ),
+          ),
         ],
       ),
     );
@@ -445,6 +469,18 @@ class _SetMyRateState extends State<SetMyRate> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+
+    // Listen to keyboard visibility changes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+      final newKeyboardVisible = keyboardHeight > 0;
+      if (newKeyboardVisible != _isKeyboardVisible) {
+        setState(() {
+          _isKeyboardVisible = newKeyboardVisible;
+        });
+      }
+    });
+
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: PreferredSize(
@@ -476,42 +512,48 @@ class _SetMyRateState extends State<SetMyRate> {
         ),
       ),
       body: SafeArea(
-        child:
-            _isLoading
-                ? Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.lightGreen,
-                    ),
-                  ),
-                )
-                : Column(
-                  children: [
-                    _buildInfoBanner(size),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: size.width * 0.05,
-                        ),
-                        child: _buildServicesList(size),
+        child: GestureDetector(
+          onTap: () {
+            // Close keyboard when tapping outside of input fields
+            FocusScope.of(context).unfocus();
+          },
+          child:
+              _isLoading
+                  ? Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.lightGreen,
                       ),
                     ),
-                    Container(
-                      padding: EdgeInsets.all(size.width * 0.05),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black12,
-                            offset: Offset(0, -2),
-                            blurRadius: 8,
+                  )
+                  : Column(
+                    children: [
+                      _buildInfoBanner(size),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: size.width * 0.05,
                           ),
-                        ],
+                          child: _buildServicesList(size),
+                        ),
                       ),
-                      child: _buildSaveButton(),
-                    ),
-                  ],
-                ),
+                      Container(
+                        padding: EdgeInsets.all(size.width * 0.05),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black12,
+                              offset: Offset(0, -2),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: _buildSaveButton(),
+                      ),
+                    ],
+                  ),
+        ),
       ),
     );
   }

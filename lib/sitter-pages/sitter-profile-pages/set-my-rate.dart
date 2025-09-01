@@ -126,6 +126,20 @@ class _SetMyRateState extends State<SetMyRate> {
   void initState() {
     super.initState();
     _fetchServiceLocationsAndPrefill();
+    _refreshAppConfig();
+  }
+
+  Future<void> _refreshAppConfig() async {
+    try {
+      await AppConfig().refresh();
+      if (mounted) {
+        setState(() {
+          // Trigger rebuild to reflect latest config values
+        });
+      }
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
   }
 
   @override
@@ -422,7 +436,7 @@ class _SetMyRateState extends State<SetMyRate> {
                 ),
                 SizedBox(height: size.height * 0.005),
                 Text(
-                  'A ${AppConfig().platformFeePercentageForSitter * 100}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
+                  'A ${AppConfig().platformFeeForSitter}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
                   style: TextStyle(
                     color: AppColors.darkGreen.withOpacity(0.8),
                     fontFamily: 'Outfit-Regular',

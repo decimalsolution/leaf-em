@@ -82,7 +82,7 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
     final now = DateTime.now();
     final difference = startDate.difference(now);
 
-    return difference.inHours <= (AppConfig().daysBeforeCancellationFee * 24);
+    return difference.inHours <= (AppConfig().appointmentCancelPeriod);
   }
 
   Future<void> _fetchAppointmentDetails() async {
@@ -285,8 +285,8 @@ class _CancelAppointmentDialogState extends State<CancelAppointmentDialog> {
                                   children: [
                                     Text(
                                       _userType == 'plant_parent'
-                                          ? "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount and the remaining amount will be refunded."
-                                          : "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel,  If you cancel, you will be charged a cancellation fee of ${AppConfig().cancellationFeePercentage * 100}% of the total amount. This will be deducted from your wallet or future appointments earnings",
+                                          ? "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel, you will be charged a cancellation fee of ${AppConfig().appointmentCancelCharges}% of the total amount and the remaining amount will be refunded."
+                                          : "Warning: This confirmed appointment is scheduled to start in less than ${timeToStart} hours. If you cancel,  If you cancel, you will be charged a cancellation fee of ${AppConfig().appointmentCancelCharges}% of the total amount. This will be deducted from your wallet or future appointments earnings",
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontFamily: 'Outfit-Medium',

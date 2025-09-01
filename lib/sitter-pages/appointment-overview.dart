@@ -68,12 +68,11 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   }
 
   void _initializeServiceFeePercentage(bool isPlantSitter) {
-    if (_serviceFeePercentage == null) {
-      _serviceFeePercentage =
-          isPlantSitter
-              ? AppConfig().platformFeePercentageForSitter
-              : AppConfig().platformFeePercentageForParent;
-    }
+    _serviceFeePercentage ??=
+        (isPlantSitter
+            ? double.parse(AppConfig().platformFeeForSitter)
+            : double.parse(AppConfig().platformFeeForParent)) /
+        100;
   }
 
   Future<void> _fetchAppointment() async {
@@ -285,12 +284,13 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
         if (changed && _appointmentData?['summary']['status'] == 'requested') {
           // Send negotiate price call
           // Convert summaries for API call (plant parent perspective with positive fees)
-          final plantParentFeePercentage =
-              AppConfig().platformFeePercentageForParent;
+          final plantParentFeePercentage = double.parse(
+            AppConfig().platformFeeForParent,
+          );
           final apiSummaries =
               AppointmentOverviewHelpers.convertSummariesForApiCall(
                 localSummaries!,
-                plantParentFeePercentage,
+                plantParentFeePercentage / 100,
               );
 
           final result = await AppointmentService().negotiateAppointmentPrice(

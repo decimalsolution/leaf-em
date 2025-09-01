@@ -455,7 +455,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                 ),
                 SizedBox(height: size.height * 0.005),
                 Text(
-                  'A ${AppConfig().platformFeePercentageForSitter * 100}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
+                  'A ${AppConfig().platformFeeForSitter}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
                   style: TextStyle(
                     color: AppColors.darkGreen.withOpacity(0.8),
                     fontFamily: 'Outfit-Regular',

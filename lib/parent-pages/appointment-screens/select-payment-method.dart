@@ -606,28 +606,37 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod>
         ),
       ),
       builder: (context) {
-        return AddCardBottomSheet(parentContext: context);
+        return AddCardBottomSheet(
+          parentContext: context,
+          onSuccess: () {
+            _fetchCards();
+          },
+          onError: (String error) {
+            _showSnackBar(error, isSuccess: false);
+          },
+        );
       },
-    ).then((_) {
-      // After the bottom sheet is closed, check if we need to update the selected card
-      final cardProvider = Provider.of<PaymentCardProvider>(
-        context,
-        listen: false,
-      );
-      if (cardProvider.cards.isNotEmpty && selectedIndex == -1) {
-        // If no card was previously selected and now we have cards, select the default or first card
-        int defaultIndex = -1;
-        for (int i = 0; i < cardProvider.cards.length; i++) {
-          if (cardProvider.cards[i].isDefault == true) {
-            defaultIndex = i;
-            break;
-          }
-        }
-        setState(() {
-          selectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
-        });
-      }
-    });
+    );
+    // .then((_) {
+    //   // After the bottom sheet is closed, check if we need to update the selected card
+    //   final cardProvider = Provider.of<PaymentCardProvider>(
+    //     context,
+    //     listen: false,
+    //   );
+    //   if (cardProvider.cards.isNotEmpty && selectedIndex == -1) {
+    //     // If no card was previously selected and now we have cards, select the default or first card
+    //     int defaultIndex = -1;
+    //     for (int i = 0; i < cardProvider.cards.length; i++) {
+    //       if (cardProvider.cards[i].isDefault == true) {
+    //         defaultIndex = i;
+    //         break;
+    //       }
+    //     }
+    //     setState(() {
+    //       selectedIndex = defaultIndex >= 0 ? defaultIndex : 0;
+    //     });
+    //   }
+    // });
   }
 
   Future<bool?> showConfirmPaymentDialog({

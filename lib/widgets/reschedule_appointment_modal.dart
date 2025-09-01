@@ -21,7 +21,7 @@ class RescheduleAppointmentModal {
 
     final size = MediaQuery.of(context).size;
     bool isWithin48Hours =
-        difference.inHours < (AppConfig().daysBeforeRescheduleFee * 24);
+        difference.inHours < (AppConfig().appointmentReschedulePeriod);
 
     return showDialog(
       context: context,

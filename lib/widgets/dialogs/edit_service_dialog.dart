@@ -81,8 +81,8 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            AppColors.primaryButton,
-            AppColors.primaryButton.withOpacity(0.8),
+            AppColors.mediumGreen,
+            AppColors.mediumGreen.withOpacity(0.8),
           ],
         ),
         borderRadius: BorderRadius.only(
@@ -222,6 +222,24 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
           ),
         ),
         SizedBox(height: 8),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Icon(Icons.help_outline, size: 16, color: AppColors.sage),
+            SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                'Enter the price per unit. Total is calculated automatically.',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontFamily: 'Outfit',
+                  color: AppColors.sage,
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
@@ -258,7 +276,7 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryButton,
+                  color: AppColors.mediumGreen,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
@@ -283,10 +301,7 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: AppColors.primaryButton,
-                  width: 2,
-                ),
+                borderSide: BorderSide(color: AppColors.mediumGreen, width: 2),
               ),
               errorBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -327,10 +342,10 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
           width: double.infinity,
           padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.primaryButton.withOpacity(0.05),
+            color: AppColors.mediumGreen.withOpacity(0.05),
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: AppColors.primaryButton.withOpacity(0.2),
+              color: AppColors.mediumGreen.withOpacity(0.2),
               width: 1,
             ),
           ),
@@ -343,7 +358,7 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
                 children: [
                   Icon(
                     Icons.calculate_outlined,
-                    color: AppColors.primaryButton,
+                    color: AppColors.mediumGreen,
                     size: 16,
                   ),
                   SizedBox(width: 8),
@@ -353,7 +368,7 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
                       style: TextStyle(
                         fontSize: 12,
                         fontFamily: 'Outfit-Medium',
-                        color: AppColors.primaryButton,
+                        color: AppColors.mediumGreen,
                       ),
                     ),
                   ),
@@ -395,11 +410,11 @@ class _EditServiceDialogState extends State<EditServiceDialog> {
           child: ElevatedButton(
             onPressed: _handleUpdateRate,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryButton,
+              backgroundColor: AppColors.mediumGreen,
               foregroundColor: Colors.white,
               padding: EdgeInsets.symmetric(vertical: 16),
               elevation: 2,
-              shadowColor: AppColors.primaryButton.withOpacity(0.3),
+              shadowColor: AppColors.mediumGreen.withOpacity(0.3),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),

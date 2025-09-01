@@ -193,40 +193,45 @@ class _CheckOutScreenState extends State<CheckOutScreen>
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          controller: _scrollController,
-          padding: EdgeInsets.all(screenWidth * 0.04),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Info Section
-              _buildHeaderSection(),
+        child: GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            padding: EdgeInsets.all(screenWidth * 0.04),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header Info Section
+                _buildHeaderSection(),
 
-              SizedBox(height: screenHeight * 0.024),
+                SizedBox(height: screenHeight * 0.024),
 
-              // Upload Section
-              _buildUploadSection(),
+                // Upload Section
+                _buildUploadSection(),
 
-              SizedBox(height: screenHeight * 0.024),
+                SizedBox(height: screenHeight * 0.024),
 
-              // Uploaded Images Section
-              if (_images.isNotEmpty) _buildUploadedImagesSection(),
+                // Uploaded Images Section
+                if (_images.isNotEmpty) _buildUploadedImagesSection(),
 
-              if (_images.isNotEmpty) SizedBox(height: screenHeight * 0.024),
+                if (_images.isNotEmpty) SizedBox(height: screenHeight * 0.024),
 
-              // Sitter Comment Box
-              _buildSitterCommentBox(),
+                // Sitter Comment Box
+                _buildSitterCommentBox(),
 
-              SizedBox(height: screenHeight * 0.024),
+                SizedBox(height: screenHeight * 0.024),
 
-              // Tips Section
-              _buildTipsSection(),
+                // Tips Section
+                _buildTipsSection(),
 
-              SizedBox(height: screenHeight * 0.024),
+                SizedBox(height: screenHeight * 0.024),
 
-              // Error Message
-              if (_errorMessage != null) _buildErrorMessage(),
-            ],
+                // Error Message
+                if (_errorMessage != null) _buildErrorMessage(),
+              ],
+            ),
           ),
         ),
       ),

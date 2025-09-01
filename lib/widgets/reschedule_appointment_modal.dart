@@ -16,6 +16,13 @@ class RescheduleAppointmentModal {
     String? appointmentEndTimeStr,
     double? deductionAmount,
   }) async {
+    // Refresh AppConfig before using it
+    try {
+      await AppConfig().refresh();
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
+
     DateTime now = DateTime.now();
     Duration difference = appointmentStartDateTime.difference(now);
 
@@ -189,7 +196,7 @@ class RescheduleAppointmentModal {
                                           children: [
                                             TextSpan(
                                               text:
-                                                  "Rescheduling within 48 hours will incur a platform fee of ",
+                                                  "Rescheduling within ${AppConfig().appointmentReschedulePeriod} hours will incur a platform fee of ",
                                             ),
                                             TextSpan(
                                               text:
@@ -203,14 +210,14 @@ class RescheduleAppointmentModal {
                                             ),
                                             TextSpan(
                                               text:
-                                                  " (10% of the service charges).",
+                                                  " (${AppConfig().appointmentRescheduleCharges}% of the service charges).",
                                             ),
                                           ],
                                         ),
                                       )
                                       : Text(
                                         isWithin48Hours
-                                            ? "Rescheduling within 48 hours will incur a platform fee of 10% of the service charges."
+                                            ? "Rescheduling within ${AppConfig().appointmentReschedulePeriod} hours will incur a platform fee of ${AppConfig().appointmentRescheduleCharges}% of the service charges."
                                             : "You can reschedule without any platform fee deduction since your appointment is more than 48 hours away.",
                                         style: TextStyle(
                                           fontFamily: 'Outfit-Regular',

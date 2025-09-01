@@ -57,10 +57,24 @@ class _AppointmentOverviewState extends State<AppointmentOverview> {
   @override
   void initState() {
     super.initState();
+    _refreshAppConfig();
     // We'll initialize the service fee percentage in the build method
     // since we need access to the UserTypeBloc
     _fetchAppointment();
     _fetchNegotiations();
+  }
+
+  Future<void> _refreshAppConfig() async {
+    try {
+      await AppConfig().refresh();
+      if (mounted) {
+        setState(() {
+          // Trigger rebuild to reflect latest config values
+        });
+      }
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
   }
 
   String _getUserTypeString(bool isPlantSitter) {

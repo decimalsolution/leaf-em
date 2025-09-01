@@ -45,6 +45,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _refreshAppConfig();
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -53,6 +54,19 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fetchServiceLocationsAndPrefill();
+  }
+
+  Future<void> _refreshAppConfig() async {
+    try {
+      await AppConfig().refresh();
+      if (mounted) {
+        setState(() {
+          // Trigger rebuild to reflect latest config values
+        });
+      }
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
   }
 
   @override

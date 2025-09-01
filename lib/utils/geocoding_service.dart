@@ -7,13 +7,45 @@ import 'package:leaf_em/models/address_form_data.dart';
 
 class GeocodingService {
   static const String _baseUrl = 'https://maps.googleapis.com/maps/api/geocode';
-  static const String _placesUrl = 'https://maps.googleapis.com/maps/api/place';
-
-  // Add your Google Maps API key here
   static const String _apiKey = 'AIzaSyDa_HZg-M-drYwfM8SRcs3tfYWPytSjSHI';
 
   final Dio _dio = Dio();
   Timer? _searchDebounceTimer;
+
+  // State abbreviation to full name mapping
+  static const Map<String, String> _stateAbbreviations = {
+    'AL': 'Alabama', 'AK': 'Alaska', 'AZ': 'Arizona', 'AR': 'Arkansas',
+    'CA': 'California', 'CO': 'Colorado', 'CT': 'Connecticut', 'DE': 'Delaware',
+    'FL': 'Florida', 'GA': 'Georgia', 'HI': 'Hawaii', 'ID': 'Idaho',
+    'IL': 'Illinois', 'IN': 'Indiana', 'IA': 'Iowa', 'KS': 'Kansas',
+    'KY': 'Kentucky', 'LA': 'Louisiana', 'ME': 'Maine', 'MD': 'Maryland',
+    'MA': 'Massachusetts',
+    'MI': 'Michigan',
+    'MN': 'Minnesota',
+    'MS': 'Mississippi',
+    'MO': 'Missouri', 'MT': 'Montana', 'NE': 'Nebraska', 'NV': 'Nevada',
+    'NH': 'New Hampshire',
+    'NJ': 'New Jersey',
+    'NM': 'New Mexico',
+    'NY': 'New York',
+    'NC': 'North Carolina',
+    'ND': 'North Dakota',
+    'OH': 'Ohio',
+    'OK': 'Oklahoma',
+    'OR': 'Oregon',
+    'PA': 'Pennsylvania',
+    'RI': 'Rhode Island',
+    'SC': 'South Carolina',
+    'SD': 'South Dakota', 'TN': 'Tennessee', 'TX': 'Texas', 'UT': 'Utah',
+    'VT': 'Vermont',
+    'VA': 'Virginia',
+    'WA': 'Washington',
+    'WV': 'West Virginia',
+    'WI': 'Wisconsin', 'WY': 'Wyoming',
+    // Territories and DC
+    'DC': 'District of Columbia', 'PR': 'Puerto Rico', 'VI': 'Virgin Islands',
+    'AS': 'American Samoa', 'GU': 'Guam', 'MP': 'Northern Mariana Islands',
+  };
 
   GeocodingService() {
     _dio.options.headers['Accept'] = 'application/json';
@@ -21,7 +53,6 @@ class GeocodingService {
     _dio.options.receiveTimeout = Duration(seconds: 10);
   }
 
-  /// Get current location with enhanced permission handling
   Future<LatLng?> getCurrentLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -43,39 +74,31 @@ class GeocodingService {
 
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
-        timeLimit: const Duration(seconds: 15),
+        timeLimit: const Duration(seconds: 10),
       );
 
       return LatLng(position.latitude, position.longitude);
     } catch (e) {
-      if (e is LocationException) {
-        rethrow;
-      }
+      if (e is LocationException) rethrow;
       throw LocationException(
         'Failed to get current location: ${e.toString()}',
       );
     }
   }
 
-  /// Enhanced address suggestions with better filtering and details
   Future<List<AddressSuggestion>> searchAddressSuggestions(String query) async {
-    if (query.trim().isEmpty || query.trim().length < 2) return [];
+    if (query.trim().isEmpty) return [];
 
     final completer = Completer<List<AddressSuggestion>>();
-
-    // Cancel previous timer
     _searchDebounceTimer?.cancel();
 
-    // Set new timer for debounced search
     _searchDebounceTimer = Timer(Duration(milliseconds: 300), () async {
       try {
-        // Enhanced autocomplete with better filtering
         final url =
-            '$_placesUrl/autocomplete/json'
+            'https://maps.googleapis.com/maps/api/place/autocomplete/json'
             '?input=${Uri.encodeQueryComponent(query.trim())}'
             '&components=country:us'
-            '&types=address|establishment|geocode'
-            '&language=en'
+            '&types=address'
             '&key=$_apiKey';
 
         final response = await _dio.get(url);
@@ -86,30 +109,55 @@ class GeocodingService {
             final predictions = data['predictions'] as List;
             final suggestions = <AddressSuggestion>[];
 
-            // Process suggestions with enhanced details
-            for (final prediction in predictions.take(6)) {
+            // Process suggestions in parallel for better performance
+            final futures = predictions.take(5).map((prediction) async {
               try {
-                final suggestion = await _buildDetailedSuggestion(prediction);
-                if (suggestion != null) {
-                  suggestions.add(suggestion);
+                final placeId = prediction['place_id'];
+                final detailsUrl =
+                    'https://maps.googleapis.com/maps/api/place/details/json'
+                    '?place_id=$placeId'
+                    '&fields=geometry,address_components,formatted_address,name'
+                    '&key=$_apiKey';
+
+                final detailsResponse = await _dio.get(detailsUrl);
+
+                if (detailsResponse.statusCode == 200 &&
+                    detailsResponse.data['status'] == 'OK') {
+                  final place = detailsResponse.data['result'];
+                  final geometry = place['geometry'];
+                  final location = geometry['location'];
+
+                  return AddressSuggestion(
+                    displayName: prediction['description'] ?? '',
+                    coordinates: LatLng(
+                      location['lat'].toDouble(),
+                      location['lng'].toDouble(),
+                    ),
+                    addressDetails: _parseAddressComponentsRobust(
+                      place['address_components'] ?? [],
+                    ),
+                    placeId: placeId,
+                    formattedAddress: place['formatted_address'] ?? '',
+                  );
                 }
               } catch (e) {
-                // Skip this suggestion if there's an error
-                print('Error building suggestion: $e');
-                continue;
+                // Log error but don't break the flow
+                print('Error processing suggestion: $e');
               }
-            }
+              return null;
+            });
 
-            // Sort suggestions by relevance and address type
-            suggestions.sort((a, b) => _rankSuggestion(a, b, query));
+            final results = await Future.wait(futures);
+            suggestions.addAll(
+              results.where((s) => s != null).cast<AddressSuggestion>(),
+            );
 
             completer.complete(suggestions);
           } else {
-            final errorMessage = data['error_message'] ?? data['status'];
-            completer.completeError('Google API error: $errorMessage');
+            completer.completeError('Google API error: ${data['status']}');
           }
         } else {
-          completer.completeError('Network error: ${response.statusCode}');
+          completer.completeError('Failed to search suggestions');
         }
       } catch (e) {
         completer.completeError('Error searching suggestions: $e');
@@ -119,59 +167,12 @@ class GeocodingService {
     return completer.future;
   }
 
-  /// Build detailed suggestion with enhanced address parsing
-  Future<AddressSuggestion?> _buildDetailedSuggestion(
-    Map<String, dynamic> prediction,
-  ) async {
-    final placeId = prediction['place_id'];
-    if (placeId == null) return null;
-
-    final detailsUrl =
-        '$_placesUrl/details/json'
-        '?place_id=$placeId'
-        '&fields=geometry,address_components,formatted_address,types,name'
-        '&key=$_apiKey';
-
-    final detailsResponse = await _dio.get(detailsUrl);
-
-    if (detailsResponse.statusCode == 200 &&
-        detailsResponse.data['status'] == 'OK') {
-      final place = detailsResponse.data['result'];
-      final geometry = place['geometry'];
-      final location = geometry['location'];
-
-      final addressComponents = place['address_components'] as List? ?? [];
-      final parsedComponents = _parseAddressComponentsEnhanced(
-        addressComponents,
-      );
-
-      return AddressSuggestion(
-        displayName: prediction['description'] ?? '',
-        coordinates: LatLng(
-          location['lat'].toDouble(),
-          location['lng'].toDouble(),
-        ),
-        addressDetails: parsedComponents,
-        placeId: placeId,
-        suggestionType: _determineSuggestionType(
-          place['types'] as List? ?? [],
-          parsedComponents,
-        ),
-        structuredFormatting: prediction['structured_formatting'],
-      );
-    }
-
-    return null;
-  }
-
-  /// Enhanced reverse geocoding with multiple result types
   Future<AddressFormData> reverseGeocode(LatLng position) async {
     try {
       final url =
           '$_baseUrl/json'
           '?latlng=${position.latitude},${position.longitude}'
-          '&result_type=street_address|premise|subpremise|neighborhood'
-          '&language=en'
+          '&result_type=street_address|premise|subpremise|establishment'
           '&key=$_apiKey';
 
       final response = await _dio.get(url);
@@ -179,47 +180,51 @@ class GeocodingService {
       if (response.statusCode == 200) {
         final data = response.data;
         if (data['status'] == 'OK' && data['results'].isNotEmpty) {
-          final results = data['results'] as List;
-
-          // Find the best result based on type hierarchy
-          final bestResult = _selectBestReverseGeocodeResult(results);
-
-          if (bestResult != null) {
-            final addressComponents = bestResult['address_components'] as List;
-            final parsedComponents = _parseAddressComponentsEnhanced(
+          // Try multiple results for better accuracy
+          for (final result in data['results']) {
+            final addressComponents = result['address_components'] as List;
+            final parsedComponents = _parseAddressComponentsRobust(
               addressComponents,
             );
 
-            return _buildRobustAddressFormData(
-              bestResult,
+            // Skip if we don't have essential components
+            if (!_hasEssentialComponents(parsedComponents)) continue;
+
+            final addressData = _buildRobustAddressData(
+              result,
               parsedComponents,
               position,
             );
-          }
-        }
 
-        throw Exception('No valid address found for coordinates');
+            if (addressData != null) return addressData;
+          }
+
+          // Fallback to first result if no good match found
+          final result = data['results'][0];
+          final addressComponents = result['address_components'] as List;
+          final parsedComponents = _parseAddressComponentsRobust(
+            addressComponents,
+          );
+
+          return _buildRobustAddressData(result, parsedComponents, position) ??
+              _buildFallbackAddressData(result, position);
+        } else {
+          throw Exception('No results found for coordinates');
+        }
       } else {
-        throw Exception('Geocoding API error: ${response.statusCode}');
+        throw Exception('Failed to reverse geocode');
       }
     } catch (e) {
       throw Exception('Error reverse geocoding: $e');
     }
   }
 
-  /// Enhanced address search with multiple result handling
   Future<SearchResult> searchAddress(String query) async {
     try {
-      final cleanQuery = query.trim();
-      if (cleanQuery.isEmpty) {
-        throw Exception('Search query cannot be empty');
-      }
-
       final url =
           '$_baseUrl/json'
-          '?address=${Uri.encodeQueryComponent(cleanQuery)}'
+          '?address=${Uri.encodeQueryComponent(query.trim())}'
           '&components=country:US'
-          '&language=en'
           '&key=$_apiKey';
 
       final response = await _dio.get(url);
@@ -227,105 +232,228 @@ class GeocodingService {
       if (response.statusCode == 200) {
         final data = response.data;
         if (data['status'] == 'OK' && data['results'].isNotEmpty) {
-          final results = data['results'] as List;
-          final bestResult = _selectBestGeocodeResult(results, cleanQuery);
+          final result = data['results'][0];
+          final geometry = result['geometry'];
+          final location = geometry['location'];
 
-          if (bestResult != null) {
-            final geometry = bestResult['geometry'];
-            final location = geometry['location'];
+          final position = LatLng(
+            location['lat'].toDouble(),
+            location['lng'].toDouble(),
+          );
 
-            final position = LatLng(
-              location['lat'].toDouble(),
-              location['lng'].toDouble(),
-            );
-
-            final addressComponents = bestResult['address_components'] as List;
-            final parsedComponents = _parseAddressComponentsEnhanced(
-              addressComponents,
-            );
-
-            final addressData = _buildRobustAddressFormData(
-              bestResult,
-              parsedComponents,
-              position,
-            );
-
-            return SearchResult(position: position, addressData: addressData);
-          }
+          final addressData = await reverseGeocode(position);
+          return SearchResult(position: position, addressData: addressData);
+        } else {
+          throw Exception('No results found for "$query"');
         }
-
-        final status = data['status'];
-        final errorMessage = data['error_message'] ?? 'No results found';
-        throw Exception('Geocoding failed: $status - $errorMessage');
       } else {
-        throw Exception('Network error: ${response.statusCode}');
+        throw Exception('Failed to search address');
       }
     } catch (e) {
       throw Exception('Error searching address: $e');
     }
   }
 
-  /// Enhanced address component parsing with comprehensive type mapping
-  Map<String, String> _parseAddressComponentsEnhanced(List addressComponents) {
+  /// Robust address component parsing with fallbacks and validation
+  Map<String, String> _parseAddressComponentsRobust(List addressComponents) {
     final Map<String, String> components = {};
-    final Map<String, String> shortComponents = {};
+    final Map<String, List<String>> typeHierarchy = {
+      'street_number': ['street_number'],
+      'route': ['route'],
+      'subpremise': ['subpremise'],
+      'premise': ['premise'],
+      'neighborhood': ['neighborhood', 'sublocality_level_1', 'sublocality'],
+      'locality': ['locality', 'administrative_area_level_3'],
+      'administrative_area_level_2': ['administrative_area_level_2'],
+      'administrative_area_level_1': ['administrative_area_level_1'],
+      'postal_code': ['postal_code'],
+      'postal_code_suffix': ['postal_code_suffix'],
+      'country': ['country'],
+    };
 
+    // First pass: collect all components
+    final Map<String, Map<String, String>> allComponents = {};
     for (final component in addressComponents) {
-      final types = component['types'] as List;
+      final types = List<String>.from(component['types'] ?? []);
       final longName = component['long_name']?.toString() ?? '';
       final shortName = component['short_name']?.toString() ?? '';
 
       for (final type in types) {
-        final typeStr = type.toString();
-        components[typeStr] = longName;
-        shortComponents[typeStr] = shortName;
+        allComponents[type] = {'long_name': longName, 'short_name': shortName};
       }
     }
 
-    // Add short name variants for commonly used components
-    if (shortComponents['administrative_area_level_1']?.isNotEmpty == true) {
-      components['state_short'] =
-          shortComponents['administrative_area_level_1']!;
-    }
-    if (shortComponents['country']?.isNotEmpty == true) {
-      components['country_short'] = shortComponents['country']!;
+    // Second pass: apply hierarchy and preferences
+    for (final entry in typeHierarchy.entries) {
+      final targetType = entry.key;
+      final candidateTypes = entry.value;
+
+      for (final candidateType in candidateTypes) {
+        if (allComponents.containsKey(candidateType)) {
+          final component = allComponents[candidateType]!;
+
+          // Special handling for state - prefer long name, but convert short to long if needed
+          if (targetType == 'administrative_area_level_1') {
+            String stateValue = component['long_name']!;
+
+            // If long_name is empty or looks like abbreviation, try short_name
+            if (stateValue.isEmpty || stateValue.length == 2) {
+              final shortName = component['short_name']!;
+              stateValue = _getFullStateName(
+                shortName.isNotEmpty ? shortName : stateValue,
+              );
+            } else {
+              // Validate that long_name is actually a full state name
+              stateValue = _validateAndConvertStateName(stateValue);
+            }
+
+            if (stateValue.isNotEmpty) {
+              components[targetType] = stateValue;
+              break;
+            }
+          } else {
+            // For non-state fields, use existing logic
+            final value = component['long_name']!;
+            if (value.isNotEmpty) {
+              components[targetType] = value;
+              break;
+            }
+          }
+        }
+      }
     }
 
     return components;
   }
 
-  /// Build comprehensive AddressFormData with fallbacks
-  AddressFormData _buildRobustAddressFormData(
+  /// Convert state abbreviation to full name, or return as-is if already full
+  String _getFullStateName(String state) {
+    if (state.isEmpty) return '';
+
+    final upperState = state.toUpperCase();
+
+    // If it's a 2-letter abbreviation, convert it
+    if (upperState.length == 2 && _stateAbbreviations.containsKey(upperState)) {
+      return _stateAbbreviations[upperState]!;
+    }
+
+    // If it's already a full name, return it
+    if (_stateAbbreviations.containsValue(state)) {
+      return state;
+    }
+
+    // Try case-insensitive match for full names
+    for (final fullName in _stateAbbreviations.values) {
+      if (fullName.toLowerCase() == state.toLowerCase()) {
+        return fullName;
+      }
+    }
+
+    // If no match found, return original (might be a territory or special case)
+    return state;
+  }
+
+  /// Validate and convert state name to ensure it's in full format
+  String _validateAndConvertStateName(String stateName) {
+    if (stateName.isEmpty) return '';
+
+    // If it's exactly 2 characters, treat as abbreviation
+    if (stateName.length == 2) {
+      return _getFullStateName(stateName);
+    }
+
+    // Check if it's already a valid full state name
+    if (_stateAbbreviations.containsValue(stateName)) {
+      return stateName;
+    }
+
+    // Try case-insensitive match
+    for (final fullName in _stateAbbreviations.values) {
+      if (fullName.toLowerCase() == stateName.toLowerCase()) {
+        return fullName;
+      }
+    }
+
+    // Check if it might be an abbreviation that got returned as long_name
+    final upperState = stateName.toUpperCase();
+    if (_stateAbbreviations.containsKey(upperState)) {
+      return _stateAbbreviations[upperState]!;
+    }
+
+    // Return as-is if no conversion possible
+    return stateName;
+  }
+
+  /// Check if address has essential components for a valid address
+  bool _hasEssentialComponents(Map<String, String> components) {
+    // Must have at least a route or premise, and either city or postal code
+    final hasStreet =
+        components.containsKey('route') ||
+        components.containsKey('premise') ||
+        components.containsKey('street_number');
+
+    final hasLocation =
+        components.containsKey('locality') ||
+        components.containsKey('postal_code') ||
+        components.containsKey('administrative_area_level_2');
+
+    return hasStreet && hasLocation;
+  }
+
+  /// Build robust address data with multiple fallback strategies
+  AddressFormData? _buildRobustAddressData(
     Map<String, dynamic> result,
     Map<String, String> components,
     LatLng position,
   ) {
-    final formattedAddress = result['formatted_address']?.toString() ?? '';
+    try {
+      final formattedAddress = result['formatted_address']?.toString() ?? '';
 
-    return AddressFormData(
-      fullAddress: formattedAddress,
-      street1: _buildEnhancedStreetAddress(components, formattedAddress),
-      street2: _extractSecondaryAddress(components, formattedAddress),
-      city: _extractCity(components),
-      state: _extractState(components),
-      zipCode: _extractZipCode(components),
-      apartmentNumber: _extractApartmentNumberEnhanced(
-        formattedAddress,
+      // Build street address with multiple strategies
+      final street1 = _buildRobustStreetAddress(components, formattedAddress);
+
+      // Extract apartment/unit info
+      final apartmentInfo = _extractApartmentInfoRobust(
         components,
-      ),
-      coordinates: position,
-      // neighborhood: _extractNeighborhood(components),
-      // county: _extractCounty(components),
-      country: _extractCountry(components),
-    );
+        formattedAddress,
+      );
+
+      // Get city with fallbacks
+      final city = _getCityWithFallbacks(components);
+
+      // Get state (now guaranteed to be full name)
+      final state = components['administrative_area_level_1'] ?? '';
+
+      // Get ZIP with suffix if available
+      final zipCode = _buildZipCode(components);
+
+      // Validate we have minimum required info
+      if (street1.isEmpty && city.isEmpty && zipCode.isEmpty) {
+        return null;
+      }
+
+      return AddressFormData(
+        fullAddress: formattedAddress,
+        street1: street1,
+        street2: apartmentInfo['street2'] ?? '',
+        city: city,
+        state: state,
+        zipCode: zipCode,
+        apartmentNumber: apartmentInfo['apartment'] ?? '',
+        coordinates: position,
+      );
+    } catch (e) {
+      print('Error building address data: $e');
+      return null;
+    }
   }
 
-  /// Enhanced street address building with multiple fallbacks
-  String _buildEnhancedStreetAddress(
+  /// Build street address with multiple strategies and fallbacks
+  String _buildRobustStreetAddress(
     Map<String, String> components,
     String formattedAddress,
   ) {
-    // Primary method: street_number + route
+    // Strategy 1: Standard street_number + route
     final streetNumber = components['street_number'] ?? '';
     final route = components['route'] ?? '';
 
@@ -333,63 +461,103 @@ class GeocodingService {
       return '$streetNumber $route'.trim();
     }
 
-    // Fallback 1: Just route name
+    // Strategy 2: Just route
     if (route.isNotEmpty) {
       return route;
     }
 
-    // Fallback 2: Try premise or subpremise
+    // Strategy 3: Premise (for buildings/complexes)
     final premise = components['premise'] ?? '';
     if (premise.isNotEmpty) {
       return premise;
     }
 
-    // Fallback 3: Extract from formatted address
+    // Strategy 4: Extract from formatted address
     return _extractStreetFromFormatted(formattedAddress);
   }
 
-  /// Extract street address from formatted address string
+  /// Extract street info from formatted address as fallback
   String _extractStreetFromFormatted(String formattedAddress) {
+    if (formattedAddress.isEmpty) return '';
+
     final parts = formattedAddress.split(',');
     if (parts.isNotEmpty) {
-      // First part is usually the street address
-      String streetPart = parts[0].trim();
-
-      // Remove apartment/unit info if present
-      streetPart = streetPart.replaceAll(
-        RegExp(
-          r'\s*(?:apt|apartment|unit|suite|#)\s*[a-zA-Z0-9-]+',
-          caseSensitive: false,
-        ),
+      final firstPart = parts[0].trim();
+      // Remove apartment info if present
+      final cleanStreet = firstPart.replaceAll(
+        RegExp(r'\s+(apt|apartment|unit|suite|#).*$', caseSensitive: false),
         '',
       );
-
-      return streetPart.trim();
+      return cleanStreet;
     }
+
     return '';
   }
 
-  /// Extract secondary address (apartment, suite, etc.)
-  String _extractSecondaryAddress(
+  /// Extract apartment/unit information with multiple strategies
+  Map<String, String> _extractApartmentInfoRobust(
     Map<String, String> components,
     String formattedAddress,
   ) {
-    // Check subpremise first
-    final subpremise = components['subpremise'] ?? '';
+    final result = <String, String>{};
 
-    print("subpremise $subpremise");
+    // Strategy 1: Check subpremise component
+    final subpremise = components['subpremise'] ?? '';
     if (subpremise.isNotEmpty) {
-      return subpremise;
+      result['apartment'] = subpremise;
+      return result;
     }
 
-    // Extract from formatted address
-    return _extractApartmentNumberEnhanced(formattedAddress, components);
+    // Strategy 2: Parse from formatted address
+    final apartmentFromFormatted = _extractApartmentFromFormatted(
+      formattedAddress,
+    );
+    if (apartmentFromFormatted.isNotEmpty) {
+      result['apartment'] = apartmentFromFormatted;
+      return result;
+    }
+
+    return result;
   }
 
-  /// Robust city extraction with multiple fallbacks
-  String _extractCity(Map<String, String> components) {
-    // Priority order for city determination
-    final cityTypes = [
+  /// Enhanced apartment extraction from formatted address
+  String _extractApartmentFromFormatted(String formattedAddress) {
+    final patterns = [
+      RegExp(
+        r'(?:apt|apartment|unit|suite|ste|#)\s*([a-zA-Z0-9-]+)',
+        caseSensitive: false,
+      ),
+      RegExp(r'(\d+)-([a-zA-Z0-9]+)(?:\s|,|$)'), // e.g., "123-4A"
+      RegExp(r',\s*([a-zA-Z0-9-]+)(?:\s|,|$)'), // e.g., "123 Main St, 4A"
+      RegExp(
+        r'\s+([a-zA-Z]\d*|\d+[a-zA-Z])(?:\s|,|$)',
+      ), // e.g., "123 Main St A2"
+    ];
+
+    for (int i = 0; i < patterns.length; i++) {
+      final pattern = patterns[i];
+      final match = pattern.firstMatch(formattedAddress);
+      if (match != null) {
+        if (i == 1 && match.groupCount >= 2) {
+          return match.group(2) ?? '';
+        } else {
+          final apartment = match.group(match.groupCount) ?? '';
+          // Validate it's not a ZIP code or other number
+          if (apartment.length <= 10 &&
+              !RegExp(r'^\d{5}$').hasMatch(apartment)) {
+            return apartment;
+          }
+        }
+      }
+    }
+
+    return '';
+  }
+
+  /// Get city with multiple fallback strategies
+  String _getCityWithFallbacks(Map<String, String> components) {
+    // Priority order for city identification
+    final cityKeys = [
       'locality',
       'sublocality_level_1',
       'sublocality',
@@ -397,340 +565,93 @@ class GeocodingService {
       'administrative_area_level_2',
     ];
 
-    for (final type in cityTypes) {
-      final value = components[type];
-      if (value?.isNotEmpty == true) {
-        return value!;
+    for (final key in cityKeys) {
+      final city = components[key] ?? '';
+      if (city.isNotEmpty) {
+        return city;
       }
     }
 
     return '';
   }
 
-  /// Extract state with short and long name support
-  String _extractState(Map<String, String> components) {
-    return components['administrative_area_level_1'] ??
-        components['state_short'] ??
-        '';
-  }
-
-  /// Enhanced ZIP code extraction
-  String _extractZipCode(Map<String, String> components) {
+  /// Build ZIP code with suffix if available
+  String _buildZipCode(Map<String, String> components) {
     final zipCode = components['postal_code'] ?? '';
-    final zipCodeSuffix = components['postal_code_suffix'] ?? '';
+    final zipSuffix = components['postal_code_suffix'] ?? '';
 
-    if (zipCode.isNotEmpty && zipCodeSuffix.isNotEmpty) {
-      return '$zipCode-$zipCodeSuffix';
+    if (zipCode.isNotEmpty && zipSuffix.isNotEmpty) {
+      return '$zipCode-$zipSuffix';
     }
 
     return zipCode;
   }
 
-  /// Extract neighborhood information
-  String _extractNeighborhood(Map<String, String> components) {
-    final neighborhoodTypes = [
-      'neighborhood',
-      'sublocality_level_2',
-      'sublocality_level_3',
-    ];
-
-    for (final type in neighborhoodTypes) {
-      final value = components[type];
-      if (value?.isNotEmpty == true) {
-        return value!;
-      }
-    }
-
-    return '';
-  }
-
-  /// Extract county information
-  String _extractCounty(Map<String, String> components) {
-    return components['administrative_area_level_2'] ?? '';
-  }
-
-  /// Extract country information
-  String _extractCountry(Map<String, String> components) {
-    return components['country'] ?? components['country_short'] ?? '';
-  }
-
-  /// Enhanced apartment number extraction with multiple patterns
-  String _extractApartmentNumberEnhanced(
-    String formattedAddress,
-    Map<String, String> components,
+  /// Fallback address data builder for when robust parsing fails
+  AddressFormData _buildFallbackAddressData(
+    Map<String, dynamic> result,
+    LatLng position,
   ) {
-    // First check subpremise component
-    final subpremise = components['subpremise'];
-    if (subpremise?.isNotEmpty == true) {
-      return subpremise!;
-    }
+    final formattedAddress =
+        result['formatted_address']?.toString() ?? 'Unknown address';
+    final parts = formattedAddress.split(',').map((s) => s.trim()).toList();
 
-    // Enhanced regex patterns for apartment detection
-    // final patterns = [
-    //   // Standard apartment formats
-    //   RegExp(
-    //     r'(?:apt|apartment|unit|suite|ste|#)\s*([a-zA-Z0-9-]+)',
-    //     caseSensitive: false,
-    //   ),
-    //   // Building-unit formats like "123-4A"
-    //   RegExp(r'(\d+)-([a-zA-Z0-9]+)$'),
-    //   // Comma-separated unit like "123 Main St, 4A"
-    //   RegExp(r',\s*([a-zA-Z0-9-]+)$'),
-    //   // Floor formats like "Floor 2", "2nd Floor"
-    //   RegExp(r'(?:floor|fl)\s*([a-zA-Z0-9-]+)', caseSensitive: false),
-    //   RegExp(r'(\d+)(?:st|nd|rd|th)\s*floor', caseSensitive: false),
-    //   // Building formats
-    //   RegExp(r'(?:building|bldg)\s*([a-zA-Z0-9-]+)', caseSensitive: false),
-    //   // Room formats
-    //   RegExp(r'(?:room|rm)\s*([a-zA-Z0-9-]+)', caseSensitive: false),
-
-    final patterns = [
-      // Standard apartment formats with explicit keywords
-      RegExp(
-        r'(?:apt|apartment|unit|suite|ste)\s*\.?\s*([a-zA-Z0-9-]+)(?:\s|$)',
-        caseSensitive: false,
-      ),
-      // Hash symbol followed by unit
-      RegExp(r'#\s*([a-zA-Z0-9-]+)(?:\s|$)'),
-      // Building-unit formats like "123-4A" (only if contains letters)
-      RegExp(r'(\d+)-([a-zA-Z]+\d*|\d*[a-zA-Z]+)'),
-    ];
-
-    for (final pattern in patterns) {
-      final match = pattern.firstMatch(formattedAddress);
-      if (match != null) {
-        String? extracted;
-
-        if (pattern == patterns[1]) {
-          // For building-unit format, return the unit part
-          extracted = match.group(2);
-        } else if (pattern == patterns[4]) {
-          // For ordinal floor format, return the floor number
-          extracted = match.group(1);
-        } else {
-          // For most patterns, return the last captured group
-          extracted = match.group(match.groupCount);
-        }
-
-        if (extracted?.isNotEmpty == true) {
-          return extracted!.trim();
-        }
-      }
-    }
-
-    return '';
-  }
-
-  /// Select the best reverse geocode result based on type priority
-  Map<String, dynamic>? _selectBestReverseGeocodeResult(List results) {
-    // Priority order for result types
-    final typePriority = [
-      'street_address',
-      'premise',
-      'subpremise',
-      'route',
-      'intersection',
-      'neighborhood',
-      'locality',
-    ];
-
-    for (final priority in typePriority) {
-      for (final result in results) {
-        final types = result['types'] as List? ?? [];
-        if (types.contains(priority)) {
-          return result;
-        }
-      }
-    }
-
-    // If no priority match, return first result
-    return results.isNotEmpty ? results[0] : null;
-  }
-
-  /// Select the best geocode result for forward geocoding
-  Map<String, dynamic>? _selectBestGeocodeResult(List results, String query) {
-    if (results.isEmpty) return null;
-
-    // Score each result
-    Map<Map<String, dynamic>, double> scores = {};
-
-    for (final result in results) {
-      double score = 0.0;
-      final types = result['types'] as List? ?? [];
-      final formattedAddress = result['formatted_address']?.toString() ?? '';
-
-      // Type-based scoring
-      if (types.contains('street_address')) score += 10;
-      if (types.contains('premise')) score += 8;
-      if (types.contains('subpremise')) score += 6;
-      if (types.contains('route')) score += 4;
-      if (types.contains('locality')) score += 2;
-
-      // Partial match bonus
-      if (formattedAddress.toLowerCase().contains(query.toLowerCase())) {
-        score += 5;
-      }
-
-      scores[result] = score;
-    }
-
-    // Return highest scoring result
-    final sortedResults =
-        scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
-
-    return sortedResults.isNotEmpty ? sortedResults.first.key : results[0];
-  }
-
-  /// Determine suggestion type for better categorization
-  AddressSuggestionType _determineSuggestionType(
-    List types,
-    Map<String, String> components,
-  ) {
-    if (types.contains('street_address') || types.contains('premise')) {
-      return AddressSuggestionType.streetAddress;
-    }
-    if (types.contains('establishment')) {
-      return AddressSuggestionType.business;
-    }
-    if (types.contains('locality') ||
-        types.contains('administrative_area_level_3')) {
-      return AddressSuggestionType.city;
-    }
-    if (types.contains('administrative_area_level_1')) {
-      return AddressSuggestionType.state;
-    }
-    if (types.contains('postal_code')) {
-      return AddressSuggestionType.zipCode;
-    }
-    if (types.contains('neighborhood') || types.contains('sublocality')) {
-      return AddressSuggestionType.neighborhood;
-    }
-
-    return AddressSuggestionType.general;
-  }
-
-  /// Rank suggestions for better ordering
-  int _rankSuggestion(AddressSuggestion a, AddressSuggestion b, String query) {
-    final queryLower = query.toLowerCase();
-
-    // Prioritize exact matches
-    final aExact = a.displayName.toLowerCase().startsWith(queryLower);
-    final bExact = b.displayName.toLowerCase().startsWith(queryLower);
-
-    if (aExact && !bExact) return -1;
-    if (!aExact && bExact) return 1;
-
-    // Prioritize by suggestion type
-    final typeOrder = {
-      AddressSuggestionType.streetAddress: 0,
-      AddressSuggestionType.business: 1,
-      AddressSuggestionType.neighborhood: 2,
-      AddressSuggestionType.city: 3,
-      AddressSuggestionType.zipCode: 4,
-      AddressSuggestionType.state: 5,
-      AddressSuggestionType.general: 6,
-    };
-
-    final aTypeRank = typeOrder[a.suggestionType] ?? 6;
-    final bTypeRank = typeOrder[b.suggestionType] ?? 6;
-
-    if (aTypeRank != bTypeRank) {
-      return aTypeRank.compareTo(bTypeRank);
-    }
-
-    // Finally, sort alphabetically
-    return a.displayName.compareTo(b.displayName);
-  }
-
-  /// Validate coordinates are within reasonable bounds
-  bool _isValidCoordinate(LatLng position) {
-    return position.latitude >= -90 &&
-        position.latitude <= 90 &&
-        position.longitude >= -180 &&
-        position.longitude <= 180;
-  }
-
-  /// Convert meters to miles
-  static double metersToMiles(double meters) {
-    return meters / 1609.34;
-  }
-
-  /// Convert miles to meters
-  static double milesToMeters(double miles) {
-    return miles * 1609.34;
-  }
-
-  /// Calculate distance between two points
-  static double calculateDistance(LatLng point1, LatLng point2) {
-    return Geolocator.distanceBetween(
-      point1.latitude,
-      point1.longitude,
-      point2.latitude,
-      point2.longitude,
+    return AddressFormData(
+      fullAddress: formattedAddress,
+      street1: parts.isNotEmpty ? parts[0] : '',
+      street2: '',
+      city: parts.length > 1 ? parts[1] : '',
+      state: parts.length > 2 ? _getFullStateNameFromPart(parts[2]) : '',
+      zipCode: parts.length > 2 ? _extractZipFromPart(parts[2]) : '',
+      apartmentNumber: '',
+      coordinates: position,
     );
   }
 
-  /// Check if API key is configured
-  static bool get isApiKeyConfigured =>
-      _apiKey.isNotEmpty && _apiKey != 'YOUR_API_KEY_HERE';
+  /// Extract and convert state from formatted address part
+  String _getFullStateNameFromPart(String part) {
+    final match = RegExp(r'([A-Z]{2})\s+\d{5}').firstMatch(part);
+    if (match != null) {
+      return _getFullStateName(match.group(1)!);
+    }
+
+    // Try to extract full state name if present
+    final stateMatch = RegExp(r'([A-Za-z\s]+)\s+\d{5}').firstMatch(part);
+    if (stateMatch != null) {
+      final stateName = stateMatch.group(1)!.trim();
+      return _validateAndConvertStateName(stateName);
+    }
+
+    return '';
+  }
+
+  String _extractZipFromPart(String part) {
+    final match = RegExp(r'(\d{5}(?:-\d{4})?)').firstMatch(part);
+    return match?.group(1) ?? '';
+  }
+
+  static double metersToMiles(double meters) => meters / 1609.34;
+  static double milesToMeters(double miles) => miles * 1609.34;
 
   void dispose() {
     _searchDebounceTimer?.cancel();
   }
 }
 
-/// Enhanced AddressSuggestion class with additional metadata
 class AddressSuggestion {
   final String displayName;
   final LatLng coordinates;
   final Map<String, String> addressDetails;
   final String? placeId;
-  final AddressSuggestionType suggestionType;
-  final Map<String, dynamic>? structuredFormatting;
+  final String formattedAddress;
 
   AddressSuggestion({
     required this.displayName,
     required this.coordinates,
     required this.addressDetails,
     this.placeId,
-    this.suggestionType = AddressSuggestionType.general,
-    this.structuredFormatting,
+    this.formattedAddress = '',
   });
-
-  /// Get formatted street address
-  String get streetAddress {
-    final streetNumber = addressDetails['street_number'] ?? '';
-    final route = addressDetails['route'] ?? '';
-
-    if (streetNumber.isNotEmpty && route.isNotEmpty) {
-      return '$streetNumber $route';
-    }
-    return route;
-  }
-
-  /// Get city name
-  String get city {
-    return addressDetails['locality'] ??
-        addressDetails['sublocality_level_1'] ??
-        addressDetails['sublocality'] ??
-        '';
-  }
-
-  /// Get state name
-  String get state {
-    return addressDetails['administrative_area_level_1'] ?? '';
-  }
-
-  /// Get ZIP code
-  String get zipCode {
-    final zip = addressDetails['postal_code'] ?? '';
-    final zipSuffix = addressDetails['postal_code_suffix'] ?? '';
-
-    if (zip.isNotEmpty && zipSuffix.isNotEmpty) {
-      return '$zip-$zipSuffix';
-    }
-    return zip;
-  }
 
   factory AddressSuggestion.fromJson(Map<String, dynamic> json) {
     return AddressSuggestion(
@@ -741,75 +662,22 @@ class AddressSuggestion {
       ),
       addressDetails: Map<String, String>.from(json['address_details'] ?? {}),
       placeId: json['place_id'],
-      suggestionType: AddressSuggestionType.values.firstWhere(
-        (type) => type.toString() == json['suggestion_type'],
-        orElse: () => AddressSuggestionType.general,
-      ),
-      structuredFormatting: json['structured_formatting'],
+      formattedAddress: json['formatted_address'] ?? '',
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'description': displayName,
-      'geometry': {
-        'location': {'lat': coordinates.latitude, 'lng': coordinates.longitude},
-      },
-      'address_details': addressDetails,
-      'place_id': placeId,
-      'suggestion_type': suggestionType.toString(),
-      'structured_formatting': structuredFormatting,
-    };
   }
 }
 
-/// Enhanced SearchResult with validation
 class SearchResult {
   final LatLng position;
   final AddressFormData addressData;
 
   SearchResult({required this.position, required this.addressData});
-
-  /// Validate the search result
-  bool get isValid {
-    return position.latitude >= -90 &&
-        position.latitude <= 90 &&
-        position.longitude >= -180 &&
-        position.longitude <= 180 &&
-        addressData.fullAddress != null &&
-        addressData.fullAddress!.isNotEmpty;
-  }
 }
 
-/// Address suggestion types for better categorization
-enum AddressSuggestionType {
-  streetAddress,
-  business,
-  neighborhood,
-  city,
-  state,
-  zipCode,
-  general,
-}
-
-/// Enhanced LocationException with error codes
 class LocationException implements Exception {
   final String message;
-  final LocationErrorCode? errorCode;
-
-  LocationException(this.message, [this.errorCode]);
+  LocationException(this.message);
 
   @override
   String toString() => message;
-}
-
-/// Location error codes for better error handling
-enum LocationErrorCode {
-  serviceDisabled,
-  permissionDenied,
-  permissionDeniedForever,
-  timeout,
-  networkError,
-  apiError,
-  unknown,
 }

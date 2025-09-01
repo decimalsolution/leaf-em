@@ -274,24 +274,24 @@ class _HomescreenState extends State<Homescreen> {
                   ),
                   if (unreadCount > 0)
                     Positioned(
-                      right: -4,
-                      top: -4,
+                      right: -3,
+                      top: -3,
                       child: Container(
-                        padding: EdgeInsets.all(screenWidth * 0.008),
+                        padding: EdgeInsets.all(screenWidth * 0.01),
                         decoration: BoxDecoration(
                           color: Colors.redAccent,
                           shape: BoxShape.circle,
                         ),
                         constraints: BoxConstraints(
-                          minWidth: screenWidth * 0.04,
-                          minHeight: screenWidth * 0.04,
+                          minWidth: screenWidth * 0.05,
+                          minHeight: screenWidth * 0.05,
                         ),
                         child: Center(
                           child: Text(
                             unreadCount > 99 ? '99+' : unreadCount.toString(),
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: screenWidth * 0.025,
+                              fontSize: 7,
                               fontWeight: FontWeight.bold,
                             ),
                           ),

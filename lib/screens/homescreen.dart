@@ -22,6 +22,7 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:leaf_em/bloc/notification/notification_bloc.dart';
 import 'package:leaf_em/bloc/notification/notification_state.dart';
+import 'package:leaf_em/services/push_notification_service.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -453,6 +454,9 @@ class _HomescreenState extends State<Homescreen> {
         if (mounted) {
           context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
         }
+
+        // Force FCM token re-registration with new token
+        await PushNotificationService.forceTokenReRegistration();
 
         // Reconnect socket with new token and initialize chat services
         SocketService().connect();

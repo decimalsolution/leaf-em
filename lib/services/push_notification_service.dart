@@ -301,6 +301,21 @@ class PushNotificationService {
     }
   }
 
+  /// Forces re-registration of FCM token (useful after role switches or token refreshes)
+  static Future<void> forceTokenReRegistration() async {
+    _lastTokenSent = null; // Clear cache to force re-registration
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await _sendTokenToServer(token);
+    }
+  }
+
+  /// Clears the token cache (useful during logout)
+  static void clearTokenCache() {
+    _lastTokenSent = null;
+    _pendingToken = null;
+  }
+
   /// Sends the FCM token and the device identifier to the backend API.
   static Future<void> _sendTokenToServer(String? token) async {
     if (token == null || token.isEmpty) return;

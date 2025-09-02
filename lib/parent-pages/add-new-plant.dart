@@ -1325,230 +1325,220 @@ class _AddNewPlantState extends State<AddNewPlant> {
       children: [
         // Cancel Button
         Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.gray.withOpacity(0.2),
-                  blurRadius: 8,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: _isSaving ? null : () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.darkGreen,
-                padding: EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: AppColors.mediumGreen, width: 1.5),
-                ),
-                elevation: 0,
-              ),
-              child: Text(
-                "CANCEL",
-                style: TextStyle(
-                  fontFamily: 'Outfit-Bold',
-                  fontSize: 16,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
+          child: _buildActionButton(
+            "Cancel",
+            AppColors.gray,
+            Icons.close_rounded,
+            _isSaving ? null : () => Navigator.pop(context),
+            size.width,
           ),
         ),
-        SizedBox(width: size.width * 0.04),
+        SizedBox(width: 12),
 
         // Add / Update Button
         Expanded(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.mediumGreen.withOpacity(0.4),
-                  blurRadius: 15,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: ElevatedButton(
-              onPressed: () async {
-                if (_isSaving) return; // Prevent duplicate taps
-                if (_validateForm()) {
-                  setState(() {
-                    _isSaving = true;
-                  });
+          child: _buildActionButton(
+            isEditMode ? "Update Plant" : "Add Plant",
+            AppColors.mediumGreen,
+            isEditMode ? Icons.edit_rounded : Icons.add_rounded,
+            () async {
+              if (_isSaving) return; // Prevent duplicate taps
+              if (_validateForm()) {
+                setState(() {
+                  _isSaving = true;
+                });
 
-                  try {
-                    String? plantImageId;
+                try {
+                  String? plantImageId;
 
-                    // Handle image upload only if image was changed or it's a new plant
-                    if ((_image != null && _imageChanged) ||
-                        (!isEditMode && _image != null)) {
-                      final fileService = FileService();
-                      final uploadResult = await fileService.uploadFiles([
-                        _image!,
-                      ]);
+                  // Handle image upload only if image was changed or it's a new plant
+                  if ((_image != null && _imageChanged) ||
+                      (!isEditMode && _image != null)) {
+                    final fileService = FileService();
+                    final uploadResult = await fileService.uploadFiles([
+                      _image!,
+                    ]);
 
-                      if (uploadResult['success'] == true &&
-                          uploadResult['data'] != null) {
-                        final files = uploadResult['data'] as List;
-                        if (files.isNotEmpty) {
-                          plantImageId = files[0]['_id'];
-                        }
-                      } else {
-                        if (mounted) {
-                          setState(() {
-                            _isSaving = false;
-                          });
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                uploadResult['message'] ??
-                                    'Failed to upload image',
-                              ),
-                              backgroundColor: AppColors.coral,
-                            ),
-                          );
-                        }
-                        return;
-                      }
-                    }
-
-                    final plantService = PlantService();
-                    Map<String, dynamic> result;
-
-                    if (isEditMode) {
-                      result = await plantService.updatePlant(
-                        plantId: widget.plantId!,
-                        plantImageId: plantImageId,
-                        plantCategory: selectedCategory,
-                        name:
-                            plantNameController.text.isNotEmpty
-                                ? plantNameController.text
-                                : null,
-                        description:
-                            descriptionController.text.isNotEmpty
-                                ? descriptionController.text
-                                : null,
-                        plantLocation:
-                            locationController.text.isNotEmpty
-                                ? locationController.text
-                                : null,
-                        careInstructions:
-                            careInstructionsController.text.isNotEmpty
-                                ? careInstructionsController.text
-                                : null,
-                        addressId: selectedAddress,
-                      );
-                    } else {
-                      result = await plantService.createPlant(
-                        plantImageId: plantImageId,
-                        plantCategory: selectedCategory,
-                        name:
-                            plantNameController.text.isNotEmpty
-                                ? plantNameController.text
-                                : "Unnamed Plant",
-                        description:
-                            descriptionController.text.isNotEmpty
-                                ? descriptionController.text
-                                : null,
-                        plantLocation:
-                            locationController.text.isNotEmpty
-                                ? locationController.text
-                                : null,
-                        careInstructions:
-                            careInstructionsController.text.isNotEmpty
-                                ? careInstructionsController.text
-                                : null,
-                        addressId: selectedAddress,
-                      );
-                    }
-
-                    if (mounted) {
-                      setState(() {
-                        _isSaving = false;
-                      });
-                    }
-
-                    if (result['success'] == true) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(
-                              isEditMode
-                                  ? 'Plant updated successfully!'
-                                  : 'Plant created successfully!',
-                            ),
-                            backgroundColor: AppColors.mediumGreen,
-                          ),
-                        );
-                        Navigator.pop(context, true);
+                    if (uploadResult['success'] == true &&
+                        uploadResult['data'] != null) {
+                      final files = uploadResult['data'] as List;
+                      if (files.isNotEmpty) {
+                        plantImageId = files[0]['_id'];
                       }
                     } else {
                       if (mounted) {
+                        setState(() {
+                          _isSaving = false;
+                        });
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              result['message'] ??
-                                  (isEditMode
-                                      ? 'Failed to update plant'
-                                      : 'Failed to create plant'),
+                              uploadResult['message'] ??
+                                  'Failed to upload image',
                             ),
                             backgroundColor: AppColors.coral,
                           ),
                         );
                       }
+                      return;
                     }
-                  } catch (e) {
+                  }
+
+                  final plantService = PlantService();
+                  Map<String, dynamic> result;
+
+                  if (isEditMode) {
+                    result = await plantService.updatePlant(
+                      plantId: widget.plantId!,
+                      plantImageId: plantImageId,
+                      plantCategory: selectedCategory,
+                      name:
+                          plantNameController.text.isNotEmpty
+                              ? plantNameController.text
+                              : null,
+                      description:
+                          descriptionController.text.isNotEmpty
+                              ? descriptionController.text
+                              : null,
+                      plantLocation:
+                          locationController.text.isNotEmpty
+                              ? locationController.text
+                              : null,
+                      careInstructions:
+                          careInstructionsController.text.isNotEmpty
+                              ? careInstructionsController.text
+                              : null,
+                      addressId: selectedAddress,
+                    );
+                  } else {
+                    result = await plantService.createPlant(
+                      plantImageId: plantImageId,
+                      plantCategory: selectedCategory,
+                      name:
+                          plantNameController.text.isNotEmpty
+                              ? plantNameController.text
+                              : "Unnamed Plant",
+                      description:
+                          descriptionController.text.isNotEmpty
+                              ? descriptionController.text
+                              : null,
+                      plantLocation:
+                          locationController.text.isNotEmpty
+                              ? locationController.text
+                              : null,
+                      careInstructions:
+                          careInstructionsController.text.isNotEmpty
+                              ? careInstructionsController.text
+                              : null,
+                      addressId: selectedAddress,
+                    );
+                  }
+
+                  if (mounted) {
+                    setState(() {
+                      _isSaving = false;
+                    });
+                  }
+
+                  if (result['success'] == true) {
                     if (mounted) {
-                      setState(() {
-                        _isSaving = false;
-                      });
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text('An error occurred: ${e.toString()}'),
+                          content: Text(
+                            isEditMode
+                                ? 'Plant updated successfully!'
+                                : 'Plant created successfully!',
+                          ),
+                          backgroundColor: AppColors.mediumGreen,
+                        ),
+                      );
+                      Navigator.pop(context, true);
+                    }
+                  } else {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            result['message'] ??
+                                (isEditMode
+                                    ? 'Failed to update plant'
+                                    : 'Failed to create plant'),
+                          ),
                           backgroundColor: AppColors.coral,
                         ),
                       );
                     }
                   }
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.mediumGreen,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                elevation: 0,
-              ),
-              child:
-                  _isSaving
-                      ? SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
-                      : Text(
-                        isEditMode ? "UPDATE PLANT" : "ADD PLANT",
-                        style: TextStyle(
-                          fontFamily: 'Outfit-Bold',
-                          fontSize: 16,
-                          letterSpacing: 0.5,
-                        ),
+                } catch (e) {
+                  if (mounted) {
+                    setState(() {
+                      _isSaving = false;
+                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('An error occurred: ${e.toString()}'),
+                        backgroundColor: AppColors.coral,
                       ),
-            ),
+                    );
+                  }
+                }
+              }
+            },
+            size.width,
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildActionButton(
+    String text,
+    Color color,
+    IconData icon,
+    VoidCallback? onPressed,
+    double screenWidth,
+  ) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: [color, color.withOpacity(0.8)]),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: color.withOpacity(0.3),
+              blurRadius: 10,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (_isSaving && onPressed != null)
+              SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              )
+            else
+              Icon(icon, color: Colors.white, size: 18),
+            SizedBox(width: 7),
+            Text(
+              text,
+              style: TextStyle(
+                color: Colors.white,
+                fontFamily: 'Outfit-Bold',
+                fontSize: 15,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

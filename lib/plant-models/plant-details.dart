@@ -2,13 +2,12 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
-import 'package:leaf_em/plant-models/edit-plant-info.dart';
 import 'package:leaf_em/plant-models/plant.dart';
 import 'package:leaf_em/services/plant_service.dart';
 import 'package:leaf_em/services/file_service.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
+import 'package:leaf_em/widgets/image_source_bottom_sheet.dart';
 
 class PlantDetailScreen extends StatefulWidget {
   final String plantId;
@@ -29,7 +28,6 @@ class PlantDetailScreen extends StatefulWidget {
 class _PlantDetailScreenState extends State<PlantDetailScreen>
     with TickerProviderStateMixin {
   File? _image;
-  final ImagePicker _picker = ImagePicker();
   final PlantService _plantService = PlantService();
   final FileService _fileService = FileService();
 
@@ -100,16 +98,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         _errorMessage = 'An unexpected error occurred';
         _isLoading = false;
       });
-    }
-  }
-
-  Future<void> _pickImage(ImageSource source) async {
-    final pickedFile = await _picker.pickImage(source: source);
-    if (pickedFile != null) {
-      Navigator.of(context).pop(); // Close image picker first
-
-      // Show confirmation dialog
-      _showImageUpdateConfirmationDialog(File(pickedFile.path));
     }
   }
 
@@ -1042,147 +1030,12 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (BuildContext context) {
-        return Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  Container(
-                    padding: EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.lightGreen.withOpacity(0.1),
-                          AppColors.mediumGreen.withOpacity(0.1),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Icon(
-                      Icons.photo_camera,
-                      color: AppColors.mediumGreen,
-                      size: 32,
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    'Update Plant Photo',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontFamily: 'Unbounded-Bold',
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Choose a new photo for your plant',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit-Medium',
-                      color: AppColors.gray,
-                    ),
-                  ),
-                  SizedBox(height: 32),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => _pickImage(ImageSource.camera),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColors.mediumGreen,
-                                  AppColors.darkGreen,
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.mediumGreen.withOpacity(0.3),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.camera_alt_rounded,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Camera',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontFamily: 'Outfit-Bold',
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 16),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () => _pickImage(ImageSource.gallery),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: AppColors.mediumGreen,
-                                width: 2,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.photo_library_rounded,
-                                  color: AppColors.mediumGreen,
-                                  size: 24,
-                                ),
-                                SizedBox(height: 8),
-                                Text(
-                                  'Gallery',
-                                  style: TextStyle(
-                                    color: AppColors.mediumGreen,
-                                    fontFamily: 'Outfit-Bold',
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 24),
-                ],
-              ),
-            ),
-          ),
+        return ImageSourceBottomSheet(
+          onImageSelected: (File imageFile) {
+            _showImageUpdateConfirmationDialog(imageFile);
+          },
+          enableCropping: false,
+          cropTitle: 'Update Plant Photo',
         );
       },
     );

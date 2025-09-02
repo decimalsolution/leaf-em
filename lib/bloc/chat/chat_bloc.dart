@@ -44,6 +44,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     if (_socketService.socket != null) {
       _socketService.socket!.on('message', (data) {
+        print('Received message: $data');
         add(ReceivedSocketMessage(messageData: data));
       });
 
@@ -95,7 +96,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       // Listen for message report events
       _socketService.socket!.on('messageReported', (data) {
         try {
-          final messageId = data['messageId'] ?? '';
+          final messageId = data['messageId'] ?? data['_id'] ?? '';
           if (messageId.isNotEmpty) {
             add(MessageReported(messageId: messageId));
           }
@@ -105,10 +106,86 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       });
 
       _socketListenerInitialized = true;
-      print(
-        'Global socket listener initialized for user: ${event.currentUserId}',
-      );
+      print('Global socket listener initialized');
     }
+  }
+
+  /// Force reinitialize socket listener (useful after hot reload)
+  void forceReinitializeSocketListener(String currentUserId) {
+    print('Force reinitializing chat socket listener');
+    _socketListenerInitialized = false;
+    _currentUserId = currentUserId;
+    _socketService.forceReinitialize();
+
+    // Wait a bit for connection to establish, then set up listener
+    Future.delayed(Duration(milliseconds: 500), () {
+      if (_socketService.socket != null) {
+        _socketService.socket!.on('message', (data) {
+          print('Received message: $data');
+          add(ReceivedSocketMessage(messageData: data));
+        });
+
+        // Listen for message deletion events
+        _socketService.socket!.on('messageDeleted', (data) {
+          try {
+            final appointmentId = data['appointmentId'];
+            final messageId = data['messageId'] ?? data['_id'] ?? '';
+            final senderId = data['senderId'];
+            final messageKey = appointmentId ?? senderId;
+
+            if (messageKey != null && messageId.isNotEmpty) {
+              add(
+                ChatMessageDeleted(
+                  appointmentId: messageKey,
+                  messageId: messageId,
+                ),
+              );
+            }
+          } catch (e) {
+            print('Error processing messageDeleted socket event: $e');
+          }
+        });
+
+        // Listen for message update (edit) events
+        _socketService.socket!.on('messageUpdated', (data) {
+          try {
+            final appointmentId = data['appointmentId'];
+            final messageId = data['messageId'] ?? data['_id'] ?? '';
+            final updatedContent =
+                data['updatedContent'] ?? data['message'] ?? '';
+            final senderId = data['senderId'];
+            final messageKey = appointmentId ?? senderId;
+
+            if (messageKey != null && messageId.isNotEmpty) {
+              add(
+                ChatMessageUpdated(
+                  appointmentId: messageKey,
+                  messageId: messageId,
+                  updatedContent: updatedContent,
+                ),
+              );
+            }
+          } catch (e) {
+            print('Error processing messageUpdated socket event: $e');
+          }
+        });
+
+        // Listen for message report events
+        _socketService.socket!.on('messageReported', (data) {
+          try {
+            final messageId = data['messageId'] ?? data['_id'] ?? '';
+            if (messageId.isNotEmpty) {
+              add(MessageReported(messageId: messageId));
+            }
+          } catch (e) {
+            print('Error processing messageReported socket event: $e');
+          }
+        });
+
+        _socketListenerInitialized = true;
+        print('Chat socket listener reinitialized');
+      }
+    });
   }
 
   void _onReceivedSocketMessage(
@@ -288,6 +365,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
     if (result['success'] == true && result['data'] is List) {
       print(result['data']);
+
       final List<Map<String, dynamic>> messages = [];
       for (final msg in result['data']) {
         final bool isDeleted = (msg['deleted_at'] != null);

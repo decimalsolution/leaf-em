@@ -32,6 +32,21 @@ class _NotificationsState extends State<Notifications> {
 
     // Add scroll listener for pagination
     _scrollController.addListener(_onScroll);
+
+    // Check if socket needs reinitialization after hot reload
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkSocketReinitialization();
+    });
+  }
+
+  /// Check if socket listeners need reinitialization after hot reload
+  void _checkSocketReinitialization() {
+    try {
+      // Force reinitialize socket listener to ensure it's working after hot reload
+      context.read<NotificationBloc>().forceReinitializeSocketListener();
+    } catch (e) {
+      print('Error reinitializing socket listener: $e');
+    }
   }
 
   @override

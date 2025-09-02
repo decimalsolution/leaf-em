@@ -9,6 +9,8 @@ import 'package:leaf_em/models/user.dart';
 import 'package:leaf_em/screens/chats/chatscreen.dart';
 import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/utils/content_filter.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/screens/chats/archived-chats.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 
@@ -47,7 +49,25 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
         // If already loaded, just filter the chats
         _filterChats(chatState.chatList);
       }
+
+      // Check if socket needs reinitialization after hot reload
+      _checkSocketReinitialization();
     });
+  }
+
+  /// Check if socket listeners need reinitialization after hot reload
+  void _checkSocketReinitialization() {
+    try {
+      final userState = context.read<UserBloc>().state;
+      if (userState is UserLoaded) {
+        // Force reinitialize socket listener to ensure it's working after hot reload
+        context.read<ChatBloc>().forceReinitializeSocketListener(
+          userState.user.id,
+        );
+      }
+    } catch (e) {
+      print('Error reinitializing socket listener: $e');
+    }
   }
 
   @override

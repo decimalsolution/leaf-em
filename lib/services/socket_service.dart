@@ -424,4 +424,57 @@ class SocketService {
     _connectivitySubscription.cancel();
     _statusController.close();
   }
+
+  /// Forces reinitialization of socket listeners (useful after hot reload)
+  void forceReinitialize() {
+    print('[SocketService] Forcing reinitialization of socket listeners');
+
+    // Clean up existing connection
+    _cleanupSocket();
+
+    // Reset connection state
+    _reconnectAttempts = 0;
+    _isReconnecting = false;
+    _isManualDisconnect = false;
+
+    // Attempt to reconnect
+    final token = _storage.accessToken;
+    if (token != null) {
+      _connect(token);
+    } else {
+      print('[SocketService] Cannot reinitialize: No access token');
+      _updateStatus(SocketConnectionStatus.failed);
+    }
+  }
+
+  /// Check if socket needs listener reinitialization (useful after hot reload)
+  bool needsListenerReinitialization() {
+    // If socket is connected but we're not in a proper state, reinitialize
+    if (_isConnected() &&
+        (_status == SocketConnectionStatus.disconnected ||
+            _status == SocketConnectionStatus.failed)) {
+      print(
+        '[SocketService] Socket connected but in wrong state, needs reinitialization',
+      );
+      return true;
+    }
+
+    // If we should be connected but socket is not connected
+    if (_shouldBeConnected && !_isConnected()) {
+      print(
+        '[SocketService] Should be connected but socket is not, needs reinitialization',
+      );
+      return true;
+    }
+
+    return false;
+  }
+
+  /// Auto-reinitialize if needed (call this after hot reload)
+  void autoReinitializeIfNeeded() {
+    if (needsListenerReinitialization()) {
+      print('[SocketService] Auto-reinitializing socket after hot reload');
+      forceReinitialize();
+    }
+  }
 }

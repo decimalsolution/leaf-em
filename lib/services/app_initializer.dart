@@ -8,6 +8,7 @@ import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/utils/app_config.dart';
+import 'package:leaf_em/services/global_appointment_listener.dart';
 
 class AppInitializer {
   static final AppInitializer _instance = AppInitializer._internal();
@@ -52,6 +53,9 @@ class AppInitializer {
 
         // Fetch notifications
         context.read<NotificationBloc>().add(FetchNotifications());
+
+        // Initialize global appointment listener
+        GlobalAppointmentListener().initialize();
       }
     } catch (e) {
       print('Error initializing app data: $e');
@@ -90,6 +94,31 @@ class AppInitializer {
       }
     } catch (e) {
       print('Error refreshing global data: $e');
+    }
+  }
+
+  /// Force reinitialize socket listeners (useful after hot reload)
+  Future<void> forceReinitializeSocketListeners(BuildContext context) async {
+    try {
+      print('[AppInitializer] Force reinitializing socket listeners');
+
+      final userState = context.read<UserBloc>().state;
+      if (userState is UserLoaded) {
+        // Force reinitialize chat socket listener
+        context.read<ChatBloc>().forceReinitializeSocketListener(
+          userState.user.id,
+        );
+
+        // Force reinitialize notification socket listener
+        context.read<NotificationBloc>().forceReinitializeSocketListener();
+
+        // Force reinitialize global appointment listener
+        GlobalAppointmentListener().forceReinitialize();
+
+        print('[AppInitializer] Socket listeners reinitialization triggered');
+      }
+    } catch (e) {
+      print('[AppInitializer] Error reinitializing socket listeners: $e');
     }
   }
 }

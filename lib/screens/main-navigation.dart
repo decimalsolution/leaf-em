@@ -13,6 +13,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_bloc.dart';
 import 'package:leaf_em/bloc/chat/chat_state.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
+import 'package:leaf_em/services/app_initializer.dart';
 
 class MainScreen extends StatefulWidget {
   final int? initialIndex;
@@ -38,7 +41,24 @@ class _MainScreenState extends State<MainScreen> {
       setState(() {
         _initializing = false;
       });
+
+      // Check if this is a hot reload and reinitialize socket listeners if needed
+      _checkAndReinitializeSocketListeners();
     });
+  }
+
+  /// Check if socket listeners need reinitialization (useful after hot reload)
+  void _checkAndReinitializeSocketListeners() {
+    try {
+      // Check if user is loaded and socket listeners might need reinitialization
+      final userState = context.read<UserBloc>().state;
+      if (userState is UserLoaded) {
+        // Force reinitialize socket listeners to ensure they're working after hot reload
+        AppInitializer().forceReinitializeSocketListeners(context);
+      }
+    } catch (e) {
+      print('Error checking socket listeners: $e');
+    }
   }
 
   Widget _getParentPage(int index) {

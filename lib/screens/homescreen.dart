@@ -170,7 +170,7 @@ class _HomescreenState extends State<Homescreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _buildHeader(context, user, screenWidth, screenHeight),
-                    SizedBox(height: screenHeight * 0.01),
+                    SizedBox(height: screenHeight * 0.025),
                     _buildWelcomeText(screenHeight),
                     SizedBox(height: screenHeight * 0.01),
                     _buildRoleDescription(),
@@ -208,7 +208,7 @@ class _HomescreenState extends State<Homescreen> {
     return Row(
       children: [
         CircleAvatar(
-          radius: screenWidth * 0.08,
+          radius: screenWidth * 0.065,
           backgroundColor: Colors.grey,
           child: ClipOval(
             child: SizedBox(

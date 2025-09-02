@@ -10,7 +10,6 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rejected-appoin
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
-import 'package:leaf_em/widgets/appointment_card.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-appointments.dart';
@@ -18,12 +17,13 @@ import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/widgets/appointment_flow_info_sheet.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';
-import 'package:leaf_em/bloc/user/user_bloc.dart';
-import 'package:leaf_em/models/user.dart';
-import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/widgets/dialogs/complete_profile_dialog.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
-import 'package:leaf_em/widgets/awesome_loader.dart';
+import 'package:leaf_em/models/appointment_card_data.dart';
+import 'package:leaf_em/widgets/draggable_appointment_card.dart';
+import 'package:leaf_em/widgets/folder_view_dialog.dart';
+import 'package:reorderables/reorderables.dart';
+import 'package:uuid/uuid.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -35,6 +35,8 @@ class AppointmentsParent extends StatefulWidget {
 class _AppointmentsParentState extends State<AppointmentsParent> {
   Map<String, dynamic> _stats = {};
   bool _isLoading = true;
+  List<AppointmentCardData> _appointmentCards = [];
+  final Uuid _uuid = const Uuid();
 
   @override
   void initState() {
@@ -48,6 +50,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     if (existingStats.isNotEmpty) {
       _stats = existingStats;
       _isLoading = false;
+      _initializeAppointmentCards();
     }
 
     await _fetchStats();
@@ -68,20 +71,286 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
       });
 
       context.read<AppointmentStatsCubit>().setStats('plant_parent', _stats);
+      _initializeAppointmentCards();
     } else {
       setState(() {
         _isLoading = false;
       });
       // Clear loading state in cubit if API call fails
       context.read<AppointmentStatsCubit>().setLoading('plant_parent', false);
+      _initializeAppointmentCards();
     }
+  }
+
+  void _initializeAppointmentCards() {
+    setState(() {
+      _appointmentCards = [
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Requested',
+
+          subtitle: 'Pending approval from\nplant care sitters',
+          icon: Icons.schedule_rounded,
+          color: AppColors.yellow,
+          count:
+              _stats['requested_appointments'] != null
+                  ? _stats['requested_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => RequestedAppointment()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Pending',
+          subtitle: 'Awaiting confirmation\nfrom sitters',
+          icon: Icons.pending_rounded,
+          color: const Color(0xFF4A6A7C),
+          count:
+              _stats['pending_appointments'] != null
+                  ? _stats['pending_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          PendingAppointments(userType: 'plant_parent'),
+                ),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Confirmed',
+          subtitle: 'Ready to start\nplant care service',
+          icon: Icons.check_circle_outline_rounded,
+          color: AppColors.lightGreen,
+          count:
+              _stats['confirmed_appointments'] != null
+                  ? _stats['confirmed_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ConfirmedAppointments(),
+                ),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'In Progress',
+          subtitle: 'Currently active\nplant care sessions',
+          icon: Icons.play_circle_outline_rounded,
+          color: AppColors.teal,
+          count:
+              _stats['in_progress_appointments'] != null
+                  ? _stats['in_progress_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => InProgress()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Completed',
+          subtitle: 'Successfully finished\nplant care sessions',
+          icon: Icons.check_circle_rounded,
+          color: AppColors.lightGreen,
+          count:
+              _stats['completed_appointments'] != null
+                  ? _stats['completed_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => CompletedAppointmnet()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Cancelled',
+          subtitle: 'Cancelled by you or\nplant care sitter',
+          icon: Icons.cancel_outlined,
+          color: AppColors.coral,
+          count:
+              _stats['cancelled_appointments'] != null
+                  ? _stats['cancelled_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => CancelledAppointment()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Missed',
+          subtitle: 'Missed scheduled\nplant care sessions',
+          icon: Icons.access_time_rounded,
+          color: AppColors.coral,
+          count:
+              _stats['missed_appointments'] != null
+                  ? _stats['missed_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => MissedAppointment()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Rejected',
+          subtitle: 'Rejected by plant\ncare sitters',
+          icon: Icons.block_rounded,
+          color: AppColors.rememberMeColor,
+          count:
+              _stats['rejected_appointments'] != null
+                  ? _stats['rejected_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => RejectedAppointmnet()),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Rescheduled',
+          subtitle: 'Appointments moved to\ndifferent time slots',
+          icon: Icons.calendar_today,
+          color: AppColors.sage,
+          count:
+              _stats['rescheduled_appointments'] != null
+                  ? _stats['rescheduled_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => RescheduledAppointments(),
+                ),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Refunded',
+          subtitle: 'Appointments with\nprocessed refunds',
+          icon: Icons.money_off_rounded,
+          color: AppColors.yellow,
+          count:
+              _stats['refunded_appointments'] != null
+                  ? _stats['refunded_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => RefundedAppointments()),
+              ),
+        ),
+      ];
+    });
+  }
+
+  void _onReorder(int oldIndex, int newIndex) {
+    setState(() {
+      // Use the exact same logic as the official example
+      _appointmentCards.insert(newIndex, _appointmentCards.removeAt(oldIndex));
+    });
+  }
+
+  void _onDrop(
+    AppointmentCardData draggedCard,
+    AppointmentCardData targetCard,
+  ) {
+    setState(() {
+      if (targetCard.isFolder) {
+        // Add to existing folder
+        final folderIndex = _appointmentCards.indexWhere(
+          (card) => card.id == targetCard.id,
+        );
+        if (folderIndex != -1) {
+          _appointmentCards[folderIndex] = _appointmentCards[folderIndex]
+              .addChild(draggedCard);
+          // Remove the dragged card from its current position
+          _appointmentCards.removeWhere((card) => card.id == draggedCard.id);
+        }
+      } else {
+        // Check if we're just reordering (same card)
+        if (draggedCard.id == targetCard.id) {
+          return; // No change needed
+        }
+
+        // For now, let's implement simple reordering (swapping positions)
+        // You can modify this behavior later if you want folder creation
+        final targetIndex = _appointmentCards.indexWhere(
+          (card) => card.id == targetCard.id,
+        );
+        final draggedIndex = _appointmentCards.indexWhere(
+          (card) => card.id == draggedCard.id,
+        );
+
+        if (targetIndex != -1 && draggedIndex != -1) {
+          // Swap the positions
+
+          _appointmentCards[targetIndex] = draggedCard;
+          _appointmentCards[draggedIndex] = targetCard;
+        }
+      }
+    });
+  }
+
+  void _onFolderTap(AppointmentCardData folderData) {
+    showDialog(
+      context: context,
+      builder:
+          (context) => FolderViewDialog(
+            folderData: folderData,
+            onReorder: (item, newIndex) {
+              // Handle reordering within folder if needed
+            },
+            onRemoveFromFolder: (item) {
+              setState(() {
+                final folderIndex = _appointmentCards.indexWhere(
+                  (card) => card.id == folderData.id,
+                );
+                if (folderIndex != -1) {
+                  _appointmentCards[folderIndex] =
+                      _appointmentCards[folderIndex].removeChild(item.id);
+
+                  // If folder becomes empty, remove it and add the item back to main list
+                  if (_appointmentCards[folderIndex].isEmpty) {
+                    _appointmentCards.removeAt(folderIndex);
+                    _appointmentCards.add(item);
+                  } else {
+                    // Add the item back to the main list
+                    _appointmentCards.add(item);
+                  }
+                }
+              });
+            },
+          ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final double screenWidth = MediaQuery.of(context).size.width;
-    final double screenHeight = MediaQuery.of(context).size.height;
-
     return Scaffold(
       backgroundColor: AppColors.cream,
       appBar: AppBar(
@@ -328,198 +597,22 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   }
 
   Widget _buildAppointmentGrid(BuildContext context) {
-    final List<AppointmentCardData> appointments = [
-      AppointmentCardData(
-        title: 'Requested',
-        subtitle: 'Pending approval',
-        icon: Icons.schedule_rounded,
-        color: AppColors.yellow,
-        count:
-            _stats['requested_appointments'] != null
-                ? _stats['requested_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => RequestedAppointment()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Pending',
-        subtitle: 'Pending appointments',
-        icon: Icons.pending_rounded,
-        color: Color(0xFF4A6A7C),
-        count:
-            _stats['pending_appointments'] != null
-                ? _stats['pending_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder:
-                    (context) => PendingAppointments(userType: 'plant_parent'),
+    return ReorderableWrap(
+      spacing: 16.0,
+      runSpacing: 16.0,
+      onReorder: _onReorder,
+      children:
+          _appointmentCards.map((card) {
+            return SizedBox(
+              key: ValueKey(card.id),
+              width: (MediaQuery.of(context).size.width - 60) / 2,
+              child: DragTargetAppointmentCard(
+                data: card,
+                onFolderTap: card.isFolder ? () => _onFolderTap(card) : null,
+                onDrop: _onDrop,
               ),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Confirmed',
-        subtitle: 'Ready to start',
-        icon: Icons.check_circle_outline_rounded,
-        color: AppColors.lightGreen,
-        count:
-            _stats['confirmed_appointments'] != null
-                ? _stats['confirmed_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => ConfirmedAppointments()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'In Progress',
-        subtitle: 'Active appointments',
-        icon: Icons.play_circle_outline_rounded,
-        color: AppColors.teal,
-        count:
-            _stats['in_progress_appointments'] != null
-                ? _stats['in_progress_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => InProgress()),
-            ),
-      ),
-
-      AppointmentCardData(
-        title: 'Completed',
-        subtitle: 'Finished appointments',
-        icon: Icons.check_circle_rounded,
-        color: AppColors.lightGreen,
-        count:
-            _stats['completed_appointments'] != null
-                ? _stats['completed_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => CompletedAppointmnet()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Cancelled',
-        subtitle: 'Cancelled appointments',
-        icon: Icons.cancel_outlined,
-        color: AppColors.coral,
-        count:
-            _stats['cancelled_appointments'] != null
-                ? _stats['cancelled_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => CancelledAppointment()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Missed',
-        subtitle: 'Missed appointments',
-        icon: Icons.access_time_rounded,
-        color: AppColors.coral,
-        count:
-            _stats['missed_appointments'] != null
-                ? _stats['missed_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => MissedAppointment()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Rejected',
-        subtitle: 'Rejected appointments',
-        icon: Icons.block_rounded,
-        color: AppColors.rememberMeColor,
-        count:
-            _stats['rejected_appointments'] != null
-                ? _stats['rejected_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => RejectedAppointmnet()),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Rescheduled',
-        subtitle: 'Rescheduled appointments',
-        icon: Icons.calendar_today,
-        color: AppColors.sage,
-        count:
-            _stats['rescheduled_appointments'] != null
-                ? _stats['rescheduled_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) => RescheduledAppointments(),
-              ),
-            ),
-      ),
-      AppointmentCardData(
-        title: 'Refunded',
-        subtitle: 'Refunded appointments',
-        icon: Icons.money_off_rounded,
-        color: AppColors.yellow,
-        count:
-            _stats['refunded_appointments'] != null
-                ? _stats['refunded_appointments'].toString()
-                : '0',
-        isLoading: _isLoading,
-        onTap:
-            () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => RefundedAppointments()),
-            ),
-      ),
-    ];
-
-    return Column(
-      children: [
-        for (int i = 0; i < appointments.length; i += 2)
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: i + 2 < appointments.length ? 16 : 0,
-            ),
-            child: IntrinsicHeight(
-              child: Row(
-                children: [
-                  Expanded(child: AppointmentCard(data: appointments[i])),
-                  if (i + 1 < appointments.length) ...[
-                    const SizedBox(width: 16),
-                    Expanded(child: AppointmentCard(data: appointments[i + 1])),
-                  ] else
-                    Expanded(
-                      child: Container(),
-                    ), // Empty space if odd number of cards
-                ],
-              ),
-            ),
-          ),
-      ],
+            );
+          }).toList(),
     );
   }
 }

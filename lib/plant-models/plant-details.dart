@@ -550,7 +550,9 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
                   }
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  width: 40,
+                  height: 40,
+
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [AppColors.lightGreen, AppColors.mediumGreen],
@@ -564,13 +566,10 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
                       ),
                     ],
                   ),
-                  child: Text(
-                    'Edit',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Bold',
-                    ),
+                  child: Icon(
+                    Icons.edit_rounded,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
               ),
@@ -956,6 +955,16 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         children: [
           Expanded(
             child: _buildActionButton(
+              'Delete Plant',
+              AppColors.coral,
+              Icons.delete_rounded,
+              () => _showDeleteConfirmationDialog(),
+              screenWidth,
+            ),
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: _buildActionButton(
               'Edit Plant',
               AppColors.lightGreen,
               Icons.edit_rounded,
@@ -973,16 +982,6 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
                   }
                 }
               },
-              screenWidth,
-            ),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: _buildActionButton(
-              'Delete Plant',
-              AppColors.coral,
-              Icons.delete_rounded,
-              () => _showDeleteConfirmationDialog(),
               screenWidth,
             ),
           ),

@@ -547,13 +547,22 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               Container(
                 padding: EdgeInsets.all(size.width * 0.05),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(size.width * 0.03),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Colors.white, Colors.grey[50]!],
+                  ),
+                  borderRadius: BorderRadius.circular(size.width * 0.04),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 10,
-                      offset: Offset(0, 2),
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 15,
+                      offset: Offset(0, 3),
+                    ),
+                    BoxShadow(
+                      color: AppColors.lightGreen.withOpacity(0.1),
+                      blurRadius: 20,
+                      offset: Offset(0, 0),
                     ),
                   ],
                 ),
@@ -563,26 +572,44 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     Expanded(
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.star_rounded,
-                            color: AppColors.yellow,
-                            size: size.width * 0.06,
+                          Container(
+                            padding: EdgeInsets.all(size.width * 0.02),
+                            decoration: BoxDecoration(
+                              color: AppColors.yellow.withOpacity(0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.star_rounded,
+                              color: AppColors.yellow,
+                              size: size.width * 0.06,
+                            ),
                           ),
-                          SizedBox(height: size.height * 0.008),
+                          SizedBox(height: size.height * 0.01),
                           Text(
                             '0/5',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 22,
                               fontFamily: 'Unbounded-Bold',
-                              color: Colors.black,
+                              color: AppColors.darkGreen,
                             ),
                           ),
+                          SizedBox(height: size.height * 0.003),
                           Text(
-                            'Rating',
+                            'Average Rating',
                             style: TextStyle(
                               fontSize: 12,
-                              fontFamily: 'Outfit-Medium',
+                              fontFamily: 'Outfit-SemiBold',
                               color: Colors.grey[600],
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          SizedBox(height: size.height * 0.003),
+                          Text(
+                            'Based on reviews',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'Outfit-Regular',
+                              color: Colors.grey[500],
                             ),
                           ),
                         ],
@@ -590,34 +617,62 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                     ),
                     // Divider
                     Container(
-                      height: size.height * 0.04,
-                      width: 1,
-                      color: Colors.grey[300],
+                      height: size.height * 0.05,
+                      width: 1.5,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Colors.grey[300]!,
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
                     ),
                     // Reviews Section
                     Expanded(
                       child: Column(
                         children: [
-                          Icon(
-                            Icons.reviews_rounded,
-                            color: AppColors.teal,
-                            size: size.width * 0.06,
+                          Container(
+                            padding: EdgeInsets.all(size.width * 0.02),
+                            decoration: BoxDecoration(
+                              color: AppColors.teal.withOpacity(0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.reviews_rounded,
+                              color: AppColors.teal,
+                              size: size.width * 0.06,
+                            ),
                           ),
-                          SizedBox(height: size.height * 0.008),
+                          SizedBox(height: size.height * 0.01),
                           Text(
                             '0',
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 22,
                               fontFamily: 'Unbounded-Bold',
-                              color: Colors.black,
+                              color: AppColors.darkGreen,
                             ),
                           ),
+                          SizedBox(height: size.height * 0.003),
                           Text(
-                            'Reviews',
+                            'Total Reviews',
                             style: TextStyle(
                               fontSize: 12,
-                              fontFamily: 'Outfit-Medium',
+                              fontFamily: 'Outfit-SemiBold',
                               color: Colors.grey[600],
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          SizedBox(height: size.height * 0.003),
+                          Text(
+                            'From plant parents',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontFamily: 'Outfit-Regular',
+                              color: Colors.grey[500],
                             ),
                           ),
                         ],

@@ -65,7 +65,7 @@ class DraggableAppointmentCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  data.isFolder ? Icons.folder_rounded : data.icon,
+                  data.icon,
                   color: data.color.withOpacity(opacity),
                   size: 24,
                 ),
@@ -256,9 +256,7 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
-                        widget.data.isFolder
-                            ? Icons.folder_rounded
-                            : widget.data.icon,
+                        widget.data.icon,
                         color: widget.data.color,
                         size: 24,
                       ),
@@ -406,9 +404,7 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(
-                  widget.data.isFolder
-                      ? Icons.folder_rounded
-                      : widget.data.icon,
+                  widget.data.icon,
                   color: widget.data.color.withOpacity(opacity),
                   size: 24,
                 ),

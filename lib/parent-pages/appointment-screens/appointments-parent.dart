@@ -42,6 +42,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   @override
   void initState() {
     super.initState();
+    _initializeAppointmentCards(); // Initialize cards immediately with loading state
     _initStats();
   }
 
@@ -51,7 +52,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     if (existingStats.isNotEmpty) {
       _stats = existingStats;
       _isLoading = false;
-      _initializeAppointmentCards();
+      _initializeAppointmentCards(); // Update cards with cached data
     }
 
     await _fetchStats();
@@ -59,13 +60,15 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
 
   Future<void> _fetchStats() async {
     // Set loading state in cubit before making the API call
+    if (!mounted) return;
     context.read<AppointmentStatsCubit>().setLoading('plant_parent', true);
 
     final result = await AppointmentService().fetchAppointmentStats(
       userType: 'plant_parent',
     );
+    if (!mounted) return;
+
     if (result['success'] == true && result['data'] != null) {
-      if (!mounted) return;
       setState(() {
         _stats = result['data'];
         _isLoading = false;
@@ -336,6 +339,11 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
           (context) => _FolderNameDialog(
             onConfirm: (folderName) {
               setState(() {
+                // Find the index of the first card before removing anything
+                final card1Index = _appointmentCards.indexWhere(
+                  (card) => card.id == card1.id,
+                );
+
                 // Create the folder
                 final folderId = _uuid.v4();
                 final folder = AppointmentCardData.createFolder(
@@ -350,7 +358,8 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                 );
 
                 // Add the folder at the position of the first card
-                final insertIndex = _appointmentCards.length;
+                final insertIndex =
+                    card1Index != -1 ? card1Index : _appointmentCards.length;
                 _appointmentCards.insert(insertIndex, folder);
               });
             },
@@ -384,6 +393,31 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                     // Add the item back to the main list
                     _appointmentCards.add(item);
                   }
+                }
+              });
+            },
+            onFolderNameChanged: (newName) {
+              setState(() {
+                final folderIndex = _appointmentCards.indexWhere(
+                  (card) => card.id == folderData.id,
+                );
+                if (folderIndex != -1) {
+                  _appointmentCards[folderIndex] =
+                      _appointmentCards[folderIndex].copyWith(
+                        title: newName,
+                        folderName: newName,
+                      );
+                }
+              });
+            },
+            onFolderIconChanged: (newIcon) {
+              setState(() {
+                final folderIndex = _appointmentCards.indexWhere(
+                  (card) => card.id == folderData.id,
+                );
+                if (folderIndex != -1) {
+                  _appointmentCards[folderIndex] =
+                      _appointmentCards[folderIndex].copyWith(icon: newIcon);
                 }
               });
             },

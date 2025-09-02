@@ -489,7 +489,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
 
   Widget _buildAppBar() {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white,
         boxShadow: [
@@ -506,15 +506,19 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
             GestureDetector(
               onTap: () => Navigator.of(context).pop(),
               child: Container(
-                padding: EdgeInsets.all(8),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
                   color: AppColors.lightGreen.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color: AppColors.darkGreen,
-                  size: 20,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: Icon(
+                    Icons.arrow_back_ios,
+                    color: AppColors.darkGreen,
+                    size: 20,
+                  ),
                 ),
               ),
             ),
@@ -589,18 +593,21 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         children: [
           _buildAppBar(),
           Expanded(
-            child: SingleChildScrollView(
-              physics: BouncingScrollPhysics(),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: SlideTransition(
-                  position: _slideAnimation,
-                  child: Column(
-                    children: [
-                      _buildImageSection(screenWidth, screenHeight),
-                      _buildContentSection(screenWidth, screenHeight),
-                      _buildActionButtons(screenWidth, screenHeight),
-                    ],
+            child: SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                physics: BouncingScrollPhysics(),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: SlideTransition(
+                    position: _slideAnimation,
+                    child: Column(
+                      children: [
+                        _buildImageSection(screenWidth, screenHeight),
+                        _buildContentSection(screenWidth, screenHeight),
+                        _buildActionButtons(screenWidth, screenHeight),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -895,27 +902,28 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                padding: EdgeInsets.all(8),
+                padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: color, size: 20),
+                child: Icon(icon, color: color, size: 18),
               ),
               SizedBox(width: 12),
               Text(
                 title,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontFamily: 'Unbounded-Medium',
+                  fontSize: 20,
+                  fontFamily: 'Outfit-SemiBold',
                   color: AppColors.darkGreen,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 12),
+          SizedBox(height: 4),
           Padding(
             padding: EdgeInsets.only(left: 44),
             child: Text(

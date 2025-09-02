@@ -161,12 +161,14 @@ class DragTargetAppointmentCard extends StatefulWidget {
   final AppointmentCardData data;
   final VoidCallback? onFolderTap;
   final Function(AppointmentCardData, AppointmentCardData)? onDrop;
+  final bool isFolderMode;
 
   const DragTargetAppointmentCard({
     super.key,
     required this.data,
     this.onFolderTap,
     this.onDrop,
+    this.isFolderMode = false,
   });
 
   @override
@@ -179,18 +181,22 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
 
   @override
   Widget build(BuildContext context) {
-    return DragTarget<AppointmentCardData>(
+    Widget cardContent = DragTarget<AppointmentCardData>(
       onWillAccept: (draggedData) {
+        print('onWillAccept: ${draggedData?.title} -> ${widget.data.title}');
         // Don't accept if it's the same card or if it's already in this folder
         if (draggedData == null ||
             draggedData.id == widget.data.id ||
             (widget.data.isFolder &&
                 widget.data.childrenIds.contains(draggedData.id))) {
+          print('Rejecting drop: same card or already in folder');
           return false;
         }
+        print('Accepting drop');
         return true;
       },
       onAccept: (draggedData) {
+        print('onAccept called: ${draggedData.title} -> ${widget.data.title}');
         if (widget.onDrop != null) {
           widget.onDrop!(draggedData, widget.data);
         }
@@ -315,29 +321,7 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                // Show folder indicator
-                if (widget.data.isFolder) ...[
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.folder_open_rounded,
-                        size: 16,
-                        color: AppColors.gray,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Tap to view',
-                        style: TextStyle(
-                          color: AppColors.gray,
-                          fontSize: 10,
-                          fontFamily: 'Outfit-Regular',
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+
                 // Show drop indicator
                 if (_isDragTarget) ...[
                   const SizedBox(height: 8),
@@ -353,7 +337,9 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
                     child: Text(
                       widget.data.isFolder
                           ? 'Drop to add to folder'
-                          : 'Drop to create folder',
+                          : widget.isFolderMode
+                          ? 'Drop to create folder'
+                          : 'Drop to reorder',
                       style: TextStyle(
                         color: widget.data.color,
                         fontSize: 10,
@@ -368,6 +354,125 @@ class _DragTargetAppointmentCardState extends State<DragTargetAppointmentCard> {
           ),
         );
       },
+    );
+
+    // If in folder mode, wrap with Draggable
+    if (widget.isFolderMode) {
+      return Draggable<AppointmentCardData>(
+        data: widget.data,
+        feedback: Material(
+          elevation: 8,
+          borderRadius: BorderRadius.circular(20),
+          child: _buildCardContent(opacity: 0.8),
+        ),
+        childWhenDragging: Material(
+          elevation: 2,
+          borderRadius: BorderRadius.circular(20),
+          child: _buildCardContent(opacity: 0.3),
+        ),
+        child: cardContent,
+      );
+    } else {
+      return cardContent;
+    }
+  }
+
+  Widget _buildCardContent({double opacity = 1.0}) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      constraints: const BoxConstraints(minHeight: 140), // Set minimum height
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(opacity),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05 * opacity),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: widget.data.color.withOpacity(0.1 * opacity),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  widget.data.isFolder
+                      ? Icons.folder_rounded
+                      : widget.data.icon,
+                  color: widget.data.color.withOpacity(opacity),
+                  size: 24,
+                ),
+              ),
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: widget.data.color.withOpacity(opacity),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child:
+                      widget.data.isLoading
+                          ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Colors.white.withOpacity(opacity),
+                              ),
+                            ),
+                          )
+                          : Text(
+                            widget.data.count,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(opacity),
+                              fontSize: 14,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Text(
+            widget.data.title,
+            style: TextStyle(
+              color: AppColors.darkGreen.withOpacity(opacity),
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          SizedBox(
+            height: 32, // Fixed height for 2 lines
+            child: Text(
+              widget.data.subtitle,
+              style: TextStyle(
+                color: AppColors.gray.withOpacity(opacity),
+                fontSize: 12,
+                fontFamily: 'Outfit-Regular',
+                height: 1.2, // Line height
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

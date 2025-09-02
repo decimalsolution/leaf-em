@@ -37,6 +37,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   bool _isLoading = true;
   List<AppointmentCardData> _appointmentCards = [];
   final Uuid _uuid = const Uuid();
+  bool _isFolderMode = false; // Toggle between reorder and folder creation mode
 
   @override
   void initState() {
@@ -279,9 +280,12 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     AppointmentCardData draggedCard,
     AppointmentCardData targetCard,
   ) {
-    setState(() {
-      if (targetCard.isFolder) {
-        // Add to existing folder
+    print(
+      '_onDrop called: ${draggedCard.title} -> ${targetCard.title}, folder mode: $_isFolderMode',
+    );
+    if (targetCard.isFolder) {
+      // Add to existing folder
+      setState(() {
         final folderIndex = _appointmentCards.indexWhere(
           (card) => card.id == targetCard.id,
         );
@@ -291,29 +295,67 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
           // Remove the dragged card from its current position
           _appointmentCards.removeWhere((card) => card.id == draggedCard.id);
         }
-      } else {
-        // Check if we're just reordering (same card)
-        if (draggedCard.id == targetCard.id) {
-          return; // No change needed
-        }
-
-        // For now, let's implement simple reordering (swapping positions)
-        // You can modify this behavior later if you want folder creation
-        final targetIndex = _appointmentCards.indexWhere(
-          (card) => card.id == targetCard.id,
-        );
-        final draggedIndex = _appointmentCards.indexWhere(
-          (card) => card.id == draggedCard.id,
-        );
-
-        if (targetIndex != -1 && draggedIndex != -1) {
-          // Swap the positions
-
-          _appointmentCards[targetIndex] = draggedCard;
-          _appointmentCards[draggedIndex] = targetCard;
-        }
+      });
+    } else {
+      // Check if we're just reordering (same card)
+      if (draggedCard.id == targetCard.id) {
+        return; // No change needed
       }
-    });
+
+      if (_isFolderMode) {
+        // Create a new folder with the two cards
+        print(
+          'Creating folder with ${draggedCard.title} and ${targetCard.title}',
+        );
+        _createFolder(draggedCard, targetCard);
+      } else {
+        // Simple reordering (swapping positions)
+        setState(() {
+          final targetIndex = _appointmentCards.indexWhere(
+            (card) => card.id == targetCard.id,
+          );
+          final draggedIndex = _appointmentCards.indexWhere(
+            (card) => card.id == draggedCard.id,
+          );
+
+          if (targetIndex != -1 && draggedIndex != -1) {
+            // Swap the positions
+            _appointmentCards[targetIndex] = draggedCard;
+            _appointmentCards[draggedIndex] = targetCard;
+          }
+        });
+      }
+    }
+  }
+
+  void _createFolder(AppointmentCardData card1, AppointmentCardData card2) {
+    // Show dialog to get folder name
+    showDialog(
+      context: context,
+      builder:
+          (context) => _FolderNameDialog(
+            onConfirm: (folderName) {
+              setState(() {
+                // Create the folder
+                final folderId = _uuid.v4();
+                final folder = AppointmentCardData.createFolder(
+                  id: folderId,
+                  folderName: folderName,
+                  children: [card1, card2],
+                );
+
+                // Remove the original cards
+                _appointmentCards.removeWhere(
+                  (card) => card.id == card1.id || card.id == card2.id,
+                );
+
+                // Add the folder at the position of the first card
+                final insertIndex = _appointmentCards.length;
+                _appointmentCards.insert(insertIndex, folder);
+              });
+            },
+          ),
+    );
   }
 
   void _onFolderTap(AppointmentCardData folderData) {
@@ -453,6 +495,61 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                         Icons.info_outline_rounded,
                         size: 20,
                         color: AppColors.darkGreen,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  // Toggle button for folder mode
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _isFolderMode = !_isFolderMode;
+                        print('Folder mode toggled to: $_isFolderMode');
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color:
+                            _isFolderMode
+                                ? AppColors.darkGreen
+                                : AppColors.darkGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.darkGreen,
+                          width: 1,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _isFolderMode
+                                ? Icons.folder_rounded
+                                : Icons.drag_indicator_rounded,
+                            size: 16,
+                            color:
+                                _isFolderMode
+                                    ? Colors.white
+                                    : AppColors.darkGreen,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _isFolderMode ? 'Folder' : 'Reorder',
+                            style: TextStyle(
+                              color:
+                                  _isFolderMode
+                                      ? Colors.white
+                                      : AppColors.darkGreen,
+                              fontSize: 12,
+                              fontFamily: 'Outfit-SemiBold',
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -597,22 +694,247 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
   }
 
   Widget _buildAppointmentGrid(BuildContext context) {
-    return ReorderableWrap(
-      spacing: 16.0,
-      runSpacing: 16.0,
-      onReorder: _onReorder,
-      children:
-          _appointmentCards.map((card) {
-            return SizedBox(
-              key: ValueKey(card.id),
-              width: (MediaQuery.of(context).size.width - 60) / 2,
-              child: DragTargetAppointmentCard(
-                data: card,
-                onFolderTap: card.isFolder ? () => _onFolderTap(card) : null,
-                onDrop: _onDrop,
+    final children =
+        _appointmentCards.map((card) {
+          return SizedBox(
+            key: ValueKey(card.id),
+            width: (MediaQuery.of(context).size.width - 60) / 2,
+            child: DragTargetAppointmentCard(
+              data: card,
+              onFolderTap: card.isFolder ? () => _onFolderTap(card) : null,
+              onDrop: _onDrop,
+              isFolderMode: _isFolderMode,
+            ),
+          );
+        }).toList();
+
+    if (_isFolderMode) {
+      // In folder mode, use regular Wrap to allow custom drag and drop
+      return Wrap(spacing: 16.0, runSpacing: 16.0, children: children);
+    } else {
+      // In reorder mode, use ReorderableWrap for reordering
+      return ReorderableWrap(
+        spacing: 16.0,
+        runSpacing: 16.0,
+        onReorder: _onReorder,
+        children: children,
+      );
+    }
+  }
+}
+
+class _FolderNameDialog extends StatefulWidget {
+  final Function(String) onConfirm;
+
+  const _FolderNameDialog({required this.onConfirm});
+
+  @override
+  State<_FolderNameDialog> createState() => _FolderNameDialogState();
+}
+
+class _FolderNameDialogState extends State<_FolderNameDialog> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.text = 'New Folder';
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+      _controller.selection = TextSelection(
+        baseOffset: 0,
+        extentOffset: _controller.text.length,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        width: MediaQuery.of(context).size.width * 0.8,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkGreen,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.folder_rounded,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Create Folder',
+                        style: TextStyle(
+                          color: AppColors.darkGreen,
+                          fontSize: 18,
+                          fontFamily: 'Outfit-SemiBold',
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Enter a name for your folder',
+                        style: TextStyle(
+                          color: AppColors.gray,
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Regular',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // Text field
+            TextField(
+              controller: _controller,
+              focusNode: _focusNode,
+              decoration: InputDecoration(
+                hintText: 'Folder name',
+                hintStyle: TextStyle(
+                  color: AppColors.gray.withOpacity(0.6),
+                  fontSize: 16,
+                  fontFamily: 'Outfit-Regular',
+                ),
+                filled: true,
+                fillColor: AppColors.gray.withOpacity(0.05),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.gray.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.gray.withOpacity(0.2),
+                    width: 1,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: AppColors.darkGreen, width: 2),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 16,
+                ),
               ),
-            );
-          }).toList(),
+              style: TextStyle(
+                color: AppColors.darkGreen,
+                fontSize: 16,
+                fontFamily: 'Outfit-Regular',
+              ),
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) {
+                  widget.onConfirm(value.trim());
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+
+            const SizedBox(height: 24),
+
+            // Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: AppColors.gray.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        color: AppColors.gray,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      final folderName = _controller.text.trim();
+                      if (folderName.isNotEmpty) {
+                        widget.onConfirm(folderName);
+                        Navigator.of(context).pop();
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.darkGreen,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: Text(
+                      'Create',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontFamily: 'Outfit-SemiBold',
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

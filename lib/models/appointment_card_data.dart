@@ -38,12 +38,16 @@ class AppointmentCardData {
       (sum, child) => sum + (int.tryParse(child.count) ?? 0),
     );
 
+    // Use the color of the first child or a default color
+    final folderColor =
+        children.isNotEmpty ? children.first.color : const Color(0xFF4A6A7C);
+
     return AppointmentCardData(
       id: id,
       title: folderName,
       subtitle: '${children.length} items',
       icon: Icons.folder_rounded,
-      color: const Color(0xFF6B7280), // Gray color for folders
+      color: folderColor,
       count: totalCount.toString(),
       onTap: () {}, // Will be handled by the parent widget
       isFolder: true,

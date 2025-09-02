@@ -157,112 +157,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                   ],
                 ),
               ),
-              SizedBox(height: size.height * 0.025),
 
-              // Stats Cards Row
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(size.width * 0.04),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      padding: EdgeInsets.all(size.width * 0.05),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(size.width * 0.03),
-                            decoration: BoxDecoration(
-                              color: AppColors.yellow.withOpacity(0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.star,
-                              color: AppColors.yellow,
-                              size: size.width * 0.06,
-                            ),
-                          ),
-                          SizedBox(height: size.height * 0.01),
-                          Text(
-                            '0/5',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            'Rating',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontFamily: 'Outfit-Medium',
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: size.width * 0.04),
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(size.width * 0.04),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      padding: EdgeInsets.all(size.width * 0.05),
-                      child: Column(
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(size.width * 0.03),
-                            decoration: BoxDecoration(
-                              color: AppColors.teal.withOpacity(0.2),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.reviews,
-                              color: AppColors.teal,
-                              size: size.width * 0.06,
-                            ),
-                          ),
-                          SizedBox(height: size.height * 0.01),
-                          Text(
-                            '0',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-Bold',
-                              color: Colors.black,
-                            ),
-                          ),
-                          Text(
-                            'Reviews',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontFamily: 'Outfit-Medium',
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
               SizedBox(height: size.height * 0.025),
 
               // Background Check Card
@@ -646,6 +541,91 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               ),
             ],
             if (!widget.isParentViewingSitterSide) ...[
+              SizedBox(height: size.height * 0.025),
+
+              // Rating and Reviews Section
+              Container(
+                padding: EdgeInsets.all(size.width * 0.05),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(size.width * 0.03),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    // Rating Section
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.star_rounded,
+                            color: AppColors.yellow,
+                            size: size.width * 0.06,
+                          ),
+                          SizedBox(height: size.height * 0.008),
+                          Text(
+                            '0/5',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontFamily: 'Unbounded-Bold',
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            'Rating',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Divider
+                    Container(
+                      height: size.height * 0.04,
+                      width: 1,
+                      color: Colors.grey[300],
+                    ),
+                    // Reviews Section
+                    Expanded(
+                      child: Column(
+                        children: [
+                          Icon(
+                            Icons.reviews_rounded,
+                            color: AppColors.teal,
+                            size: size.width * 0.06,
+                          ),
+                          SizedBox(height: size.height * 0.008),
+                          Text(
+                            '0',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontFamily: 'Unbounded-Bold',
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            'Reviews',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'Outfit-Medium',
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               SizedBox(height: size.height * 0.02),
               _buildAppointmentCardsGrid(context),
             ],
@@ -701,6 +681,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               ),
             ),
       ),
+
       AppointmentCardData(
         title: 'Completed',
         subtitle: 'Completed appointments',
@@ -850,40 +831,6 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
             color: Colors.grey[400],
             size: size.width * 0.05,
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildChecklistItem(BuildContext context, String title) {
-    final size = MediaQuery.of(context).size;
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: size.height * 0.005),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: size.width * 0.02,
-                height: size.width * 0.03,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.green,
-                ),
-              ),
-              SizedBox(width: size.width * 0.03),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontFamily: 'Outfit',
-                  color: Colors.black,
-                ),
-              ),
-            ],
-          ),
-          Image.asset('assets/icons/infoBadg.png', width: size.width * 0.045),
         ],
       ),
     );

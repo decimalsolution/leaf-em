@@ -2,8 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/screens/sign-in.dart';
 import 'package:leaf_em/services/logout_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class ProfileComponents {
+  static String? _appVersion;
+
+  static Future<String> _getAppVersion() async {
+    if (_appVersion != null) return _appVersion!;
+
+    try {
+      PackageInfo packageInfo = await PackageInfo.fromPlatform();
+      _appVersion = packageInfo.version;
+      print('App Version: $_appVersion');
+      return _appVersion!;
+    } catch (e) {
+      // Fallback to a default version if reading fails
+      _appVersion = '1.0.0';
+      return _appVersion!;
+    }
+  }
+
   static Widget buildSectionHeader(String title) {
     return Align(
       alignment: Alignment.centerLeft,
@@ -152,21 +170,27 @@ class ProfileComponents {
           width: 1,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.info_outline, size: 16, color: AppColors.mediumGreen),
-          SizedBox(width: screenWidth * 0.02),
-          Text(
-            'Version 1.3.19',
-            style: TextStyle(
-              fontSize: 14,
-              color: AppColors.mediumGreen,
-              fontFamily: 'Outfit-Medium',
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
+      child: FutureBuilder<String>(
+        future: _getAppVersion(),
+        builder: (context, snapshot) {
+          String version = snapshot.data ?? '1.0.0';
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.info_outline, size: 16, color: AppColors.mediumGreen),
+              SizedBox(width: screenWidth * 0.02),
+              Text(
+                'Version $version',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.mediumGreen,
+                  fontFamily: 'Outfit-Medium',
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

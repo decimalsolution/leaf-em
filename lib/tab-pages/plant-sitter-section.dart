@@ -598,8 +598,8 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                             Text(
                               '0/5',
                               style: TextStyle(
-                                fontSize: 22,
-                                fontFamily: 'Unbounded-Bold',
+                                fontSize: 20,
+                                fontFamily: 'Outfit-Bold',
                                 color: AppColors.darkGreen,
                               ),
                             ),
@@ -661,8 +661,8 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                             Text(
                               '0',
                               style: TextStyle(
-                                fontSize: 22,
-                                fontFamily: 'Unbounded-Bold',
+                                fontSize: 20,
+                                fontFamily: 'Outfit-Bold',
                                 color: AppColors.darkGreen,
                               ),
                             ),

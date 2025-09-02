@@ -109,6 +109,8 @@ class _CheckOutScreenState extends State<CheckOutScreen>
     );
     setState(() {
       _images.add(newImage);
+      // Clear error message when user successfully adds an image
+      _errorMessage = null;
     });
     _successAnimationController.reset();
     _successAnimationController.forward();

@@ -20,7 +20,6 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Initialise Firebase if necessary
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  debugPrint('Handling a background message: ${message.messageId}');
 }
 
 class PushNotificationService {
@@ -45,7 +44,6 @@ class PushNotificationService {
   /// Set the current active appointment ID (call when user enters a chat)
   static void setCurrentActiveAppointment(String? appointmentId) {
     _currentActiveAppointmentId = appointmentId;
-    debugPrint('Current active appointment set to: $appointmentId');
 
     // Dismiss any existing notifications for this appointment
     if (appointmentId != null) {
@@ -76,9 +74,6 @@ class PushNotificationService {
               if (payloadData['appointmentId'] == appointmentId) {
                 // Cancel this specific notification
                 await _localNotificationsPlugin.cancel(notification.id!);
-                debugPrint(
-                  'Dismissed notification ${notification.id} for appointment: $appointmentId',
-                );
               }
             } catch (e) {
               debugPrint('Error parsing notification payload: $e');
@@ -97,7 +92,6 @@ class PushNotificationService {
   static Future<void> dismissAllNotifications() async {
     try {
       await _localNotificationsPlugin.cancelAll();
-      debugPrint('Dismissed all notifications');
     } catch (e) {
       debugPrint('Error dismissing all notifications: $e');
     }
@@ -109,9 +103,6 @@ class PushNotificationService {
     final notificationAppointmentId = message.data['appointmentId'];
     if (notificationAppointmentId != null &&
         notificationAppointmentId == _currentActiveAppointmentId) {
-      debugPrint(
-        'Suppressing notification for current active appointment: $notificationAppointmentId',
-      );
       return; // Don't show notification if user is currently viewing this chat
     }
 
@@ -201,7 +192,6 @@ class PushNotificationService {
       onDidReceiveNotificationResponse: (NotificationResponse response) {
         // Handle notification tap when the app is in foreground/background
         if (response.payload != null) {
-          debugPrint('Notification payload tapped: ${response.payload}');
           try {
             final data = jsonDecode(response.payload!);
 
@@ -234,25 +224,17 @@ class PushNotificationService {
 
     // Obtain the FCM token for this device
     final token = await FirebaseMessaging.instance.getToken();
-    debugPrint('FCM Token: $token');
 
     // Send the token to backend (if available)
     await _sendTokenToServer(token);
 
     // Listen for any token refreshes (happens if FCM rotates the token)
     FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-      debugPrint('FCM token refreshed: $newToken');
       await _sendTokenToServer(newToken);
     });
 
     // Listen for foreground messages
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      debugPrint('Received a foreground message: ${message.messageId}');
-      if (message.notification != null) {
-        debugPrint('Notification: ${message.notification!.title}');
-      }
-      debugPrint('Message data: ${message.data}');
-
       // Always attempt to show a local notification, even if the push
       // message is "data-only" (i.e. notification payload is absent).
       _showFlutterNotification(message);
@@ -260,7 +242,6 @@ class PushNotificationService {
 
     // Handle when the user taps on a notification and opens the app
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
-      debugPrint('Notification caused app to open: ${message.messageId}');
       if (navigatorKey.currentContext != null) {
         _handleNotificationNavigation(
           navigatorKey.currentContext!,
@@ -320,15 +301,12 @@ class PushNotificationService {
   static Future<void> _sendTokenToServer(String? token) async {
     if (token == null || token.isEmpty) return;
     if (token == _lastTokenSent) {
-      // Avoid duplicate network calls if token hasn't changed.
-      debugPrint('Token unchanged; skipping upload.');
       return;
     }
 
     // Ensure we have an access token before trying to talk to the backend.
     final accessToken = AuthStorage().accessToken;
     if (accessToken == null) {
-      debugPrint('No access token yet - deferring FCM token upload');
       _pendingToken = token; // Save for later.
       return;
     }
@@ -336,7 +314,6 @@ class PushNotificationService {
     try {
       final deviceId = await _getDeviceId();
       if (deviceId.isEmpty) {
-        debugPrint('Unable to determine device id - skipping token upload');
         return;
       }
 
@@ -351,15 +328,9 @@ class PushNotificationService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        debugPrint('FCM token successfully sent to server');
         _lastTokenSent = token;
-      } else {
-        debugPrint(
-          'Failed to register FCM token: ${response.statusCode} ${response.statusMessage}',
-        );
       }
     } on DioException catch (e) {
-      debugPrint('Dio error sending FCM token: ${e.message}');
       if (e.response != null) {
         debugPrint('Response data: ${e.response?.data}');
       }

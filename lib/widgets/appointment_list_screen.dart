@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:custom_pop_up_menu/custom_pop_up_menu.dart';
 import 'package:flutter/material.dart';
 // ignore: depend_on_referenced_packages
 import 'package:intl/intl.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/services/appointment_service.dart';
+import 'package:leaf_em/services/global_appointment_listener.dart';
 import 'package:leaf_em/widgets/empty-state-sitter.dart';
 import 'package:leaf_em/widgets/empty-state.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
@@ -81,6 +83,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       DateRangePickerController();
   DateTimeRange? _selectedDateRange;
 
+  // Real-time appointment updates
+  StreamSubscription<AppointmentChangeEvent>? _appointmentChangeSubscription;
+
   @override
   void initState() {
     super.initState();
@@ -113,6 +118,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
     } else {
       _fetchAppointments();
     }
+
+    // Initialize real-time appointment change listener
+    _initializeAppointmentChangeListener();
   }
 
   @override
@@ -133,6 +141,9 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
         controller.dispose();
       }
     }
+
+    // Dispose appointment change subscription
+    _appointmentChangeSubscription?.cancel();
 
     super.dispose();
   }
@@ -925,6 +936,113 @@ class _AppointmentListScreenState extends State<AppointmentListScreen>
       await _fetchAllTabAppointments(showFullLoader: false);
     } else {
       await _fetchAppointments(showFullLoader: false);
+    }
+  }
+
+  /// Initialize real-time appointment change listener
+  void _initializeAppointmentChangeListener() {
+    _appointmentChangeSubscription = GlobalAppointmentListener()
+        .appointmentChangeStream
+        .listen(_handleAppointmentChange);
+  }
+
+  /// Handle real-time appointment changes
+  void _handleAppointmentChange(AppointmentChangeEvent event) {
+    try {
+      print(
+        'Appointment change received in list: ${event.appointmentId} - ${event.oldStatus} -> ${event.newStatus}',
+      );
+
+      // Check if this appointment is currently being displayed
+      final shouldUpdate = _shouldUpdateForAppointment(event);
+
+      if (shouldUpdate) {
+        print('Updating appointment list for change: ${event.appointmentId}');
+
+        // Remove appointment from current list if it's no longer relevant
+        if (event.newStatus != null && !_isStatusRelevant(event.newStatus!)) {
+          _removeAppointmentFromList(event.appointmentId);
+        }
+
+        // Refresh the appropriate list
+        if (widget.config.showTabs && widget.config.tabs != null) {
+          // For multi-tab view, refresh all tabs
+          _fetchAllTabAppointments(showFullLoader: false);
+        } else {
+          // For single tab view, refresh current list
+          _fetchAppointments(showFullLoader: false);
+        }
+      }
+    } catch (e) {
+      print('Error handling appointment change: $e');
+    }
+  }
+
+  /// Check if the appointment change should trigger an update
+  bool _shouldUpdateForAppointment(AppointmentChangeEvent event) {
+    // Check if the appointment is in our current list
+    final appointmentExists = _appointmentExistsInCurrentList(
+      event.appointmentId,
+    );
+
+    // Check if the status change affects our current view
+    final statusRelevant =
+        _isStatusRelevant(event.oldStatus ?? '') ||
+        _isStatusRelevant(event.newStatus ?? '');
+
+    return appointmentExists || statusRelevant;
+  }
+
+  /// Check if an appointment exists in the current list
+  bool _appointmentExistsInCurrentList(String appointmentId) {
+    if (widget.config.showTabs && widget.config.tabs != null) {
+      // Check in all tabs
+      for (final appointments in _appointmentsTabs.values) {
+        if (appointments.any((apt) => apt['_id'] == appointmentId)) {
+          return true;
+        }
+      }
+    } else {
+      // Check in single tab
+      return appointments.any((apt) => apt['_id'] == appointmentId);
+    }
+    return false;
+  }
+
+  /// Check if a status is relevant to the current view
+  bool _isStatusRelevant(String status) {
+    if (widget.config.showTabs && widget.config.tabs != null) {
+      // Check if status matches any tab
+      for (final tab in widget.config.tabs!) {
+        if (tab.appointmentSlotStatus == status) {
+          return true;
+        }
+      }
+    } else {
+      // Check if status matches current view
+      return widget.config.appointmentSlotStatus == status;
+    }
+    return false;
+  }
+
+  /// Remove appointment from current list
+  void _removeAppointmentFromList(String appointmentId) {
+    if (widget.config.showTabs && widget.config.tabs != null) {
+      // Remove from all tabs
+      for (int i = 0; i < _appointmentsTabs.length; i++) {
+        _appointmentsTabs[i]?.removeWhere((apt) => apt['_id'] == appointmentId);
+        _filteredAppointmentsTabs[i]?.removeWhere(
+          (apt) => apt['_id'] == appointmentId,
+        );
+      }
+    } else {
+      // Remove from single tab
+      appointments.removeWhere((apt) => apt['_id'] == appointmentId);
+      filteredAppointments.removeWhere((apt) => apt['_id'] == appointmentId);
+    }
+
+    if (mounted) {
+      setState(() {});
     }
   }
 }

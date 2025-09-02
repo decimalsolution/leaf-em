@@ -172,7 +172,7 @@ class _HomescreenState extends State<Homescreen> {
                     _buildHeader(context, user, screenWidth, screenHeight),
                     SizedBox(height: screenHeight * 0.025),
                     _buildWelcomeText(screenHeight),
-                    SizedBox(height: screenHeight * 0.01),
+                    SizedBox(height: screenHeight * 0.02),
                     _buildRoleDescription(),
                     SizedBox(height: screenHeight * 0.02),
                     _buildTabSwitcher(screenWidth, screenHeight),
@@ -344,7 +344,7 @@ class _HomescreenState extends State<Homescreen> {
   Widget _buildTabSwitcher(double screenWidth, double screenHeight) {
     return Container(
       width: screenWidth * 0.85,
-      height: screenHeight * 0.08,
+      height: screenHeight < 700 ? screenHeight * 0.1 : screenHeight * 0.08,
       margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.075),
       padding: EdgeInsets.all(screenWidth * 0.01),
       decoration: BoxDecoration(

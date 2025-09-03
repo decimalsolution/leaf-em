@@ -12,7 +12,7 @@ import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/socket_service.dart';
-import 'package:leaf_em/services/app_initializer.dart';
+
 import 'package:leaf_em/tab-pages/plant-parent-section.dart';
 import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:leaf_em/utils/global_variables.dart';
@@ -23,6 +23,8 @@ import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:leaf_em/bloc/notification/notification_bloc.dart';
 import 'package:leaf_em/bloc/notification/notification_state.dart';
 import 'package:leaf_em/services/push_notification_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check-declined.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -40,7 +42,6 @@ class Homescreen extends StatefulWidget {
 }
 
 class _HomescreenState extends State<Homescreen> {
-  double _quizScore = 0.0;
   bool isPlantSitter = true;
   bool wasInitiallyParent = true;
   bool _hasInitializedSetupProgress = false;
@@ -473,6 +474,11 @@ class _HomescreenState extends State<Homescreen> {
         // Fetch setup progress after role switch
         await _fetchAndStoreSetupProgress();
         await _fetchAndStoreStats(role);
+
+        // Handle plant sitter status-based navigation
+        if (selectSitter && mounted) {
+          await _handlePlantSitterStatusNavigation(userJson);
+        }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -497,5 +503,87 @@ class _HomescreenState extends State<Homescreen> {
       }
     }
     widget.onUserTypeChanged(isPlantSitter);
+  }
+
+  /// Handle navigation based on plant sitter status after role switch
+  Future<void> _handlePlantSitterStatusNavigation(
+    Map<String, dynamic> userJson,
+  ) async {
+    final user = User.fromJson(userJson);
+    final status = user.status.toLowerCase();
+
+    print('🚀 Navigation Debug - User: ${user.status}');
+
+    switch (status) {
+      case 'approved':
+        // User is approved - stay on the current screen (normal plant sitter section)
+        // No additional navigation needed
+        break;
+
+      case 'pending':
+        // User is pending approval - navigate to pending check screen
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => CheckrPendingScreen(
+                  isExpired: false,
+                  isResending: false,
+                  isRefreshing: false,
+                  isAlreadyApproved: false,
+                ),
+          ),
+        );
+        break;
+
+      case 'rejected':
+      case 'declined':
+        print('🚀 Declined or rejected screen');
+        // User is rejected/declined - navigate to declined screen
+        // Use WidgetsBinding to ensure we're in the right frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            print('🚀 Attempting navigation to BackgroundCheckDeclinedScreen');
+            try {
+              Navigator.of(context, rootNavigator: true).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => BackgroundCheckDeclinedScreen(),
+                ),
+              );
+              print('🚀 Navigation completed successfully');
+            } catch (e) {
+              print('🚀 Navigation error: $e');
+              // Fallback: try with regular navigator
+              try {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BackgroundCheckDeclinedScreen(),
+                  ),
+                );
+                print('🚀 Fallback navigation completed');
+              } catch (e2) {
+                print('🚀 Fallback navigation also failed: $e2');
+              }
+            }
+          } else {
+            print('🚀 Widget not mounted, cannot navigate');
+          }
+        });
+        break;
+
+      default:
+        // Unknown status - treat as pending
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => CheckrPendingScreen(
+                  isExpired: false,
+                  isResending: false,
+                  isRefreshing: false,
+                  isAlreadyApproved: false,
+                ),
+          ),
+        );
+        break;
+    }
   }
 }

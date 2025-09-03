@@ -12,6 +12,7 @@ import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/app_initializer.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check-declined.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/sitter-background.dart';
@@ -240,6 +241,13 @@ Future<void> checkAuthAndNavigate(
         if (currentUser.status == 'pending') {
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (context) => CheckrPendingScreen()),
+          );
+          return;
+        } else if (currentUser.status == 'declined') {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (context) => BackgroundCheckDeclinedScreen(),
+            ),
           );
           return;
         } else {

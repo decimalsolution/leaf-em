@@ -13,8 +13,7 @@ import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
 import 'package:leaf_em/widgets/profile_progress_header.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:leaf_em/bloc/setup_progress_cubit.dart';
+
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:dio/dio.dart';
 
@@ -30,7 +29,7 @@ class SitterOnboarding extends StatefulWidget {
 class _SitterOnboardingState extends State<SitterOnboarding>
     with TickerProviderStateMixin {
   bool _isBackgroundCheckLoading = false;
-  bool _isSkipping = false;
+
   bool _isHeroSectionDismissed = false;
   final TextEditingController _couponController = TextEditingController();
   late AnimationController _slideController;
@@ -41,6 +40,10 @@ class _SitterOnboardingState extends State<SitterOnboarding>
   Map<String, dynamic>? _pricingData;
   bool _isPricingLoading = true;
   String? _pricingError;
+
+  // User status variables
+  String? _userStatus;
+  bool _isUserStatusLoading = true;
 
   @override
   void initState() {
@@ -71,6 +74,11 @@ class _SitterOnboardingState extends State<SitterOnboarding>
     Future.microtask(() {
       fetchCheckrPricing();
     });
+
+    // Fetch user data to check status
+    Future.microtask(() {
+      fetchUserStatus();
+    });
   }
 
   @override
@@ -83,6 +91,35 @@ class _SitterOnboardingState extends State<SitterOnboarding>
   Future<Map<String, dynamic>> fetchProgress() async {
     final authService = AuthService();
     return await authService.fetchSetupProgress();
+  }
+
+  Future<void> fetchUserStatus() async {
+    setState(() {
+      _isUserStatusLoading = true;
+    });
+
+    try {
+      final authService = AuthService();
+      final result = await authService.getMe();
+
+      if (result['success'] == true && result['data'] != null) {
+        setState(() {
+          _userStatus = result['data']['status'];
+          _isUserStatusLoading = false;
+        });
+      } else {
+        setState(() {
+          _userStatus = null;
+          _isUserStatusLoading = false;
+        });
+      }
+    } catch (e) {
+      print('Error fetching user status: $e');
+      setState(() {
+        _userStatus = null;
+        _isUserStatusLoading = false;
+      });
+    }
   }
 
   Future<void> fetchCheckrPricing() async {
@@ -139,10 +176,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
             checkerBasePrice +
             checkerExtraPrice)
         .toDouble();
-  }
-
-  String _getStateName() {
-    return _pricingData?['state_name'] ?? 'Your State';
   }
 
   Widget _buildPricingContent() {
@@ -300,7 +333,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
 
   Widget _buildPricingSuccessState() {
     final totalPrice = _calculateTotalPrice();
-    final stateName = _getStateName();
 
     return Column(
       children: [
@@ -428,9 +460,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
               );
             },
             onSkip: () async {
-              setState(() {
-                _isSkipping = true;
-              });
               _showLoadingDialog();
 
               // Fetch setup progress
@@ -447,10 +476,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
               }
 
               Navigator.of(context).pop(); // Close loading dialog
-
-              setState(() {
-                _isSkipping = false;
-              });
 
               if (hasTakenQuiz) {
                 Navigator.of(context).pushReplacement(
@@ -839,130 +864,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
     );
   }
 
-  Widget _buildCompactNoCardWidget() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.coral.withOpacity(0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.credit_card_off_rounded, size: 24, color: AppColors.coral),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'No Payment Method',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Outfit-SemiBold',
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                Text(
-                  'Please add a payment card to continue',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.gray,
-                    fontFamily: 'Outfit-Regular',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCompactPaymentCard(dynamic defaultCard, Size size) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.darkGreen, AppColors.sage],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.darkGreen.withOpacity(0.2),
-            blurRadius: 8,
-            offset: Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.credit_card_rounded, color: Colors.white, size: 20),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '**** **** **** ${defaultCard.cardNumber.substring(defaultCard.cardNumber.length - 4)}',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    letterSpacing: 1.0,
-                    fontFamily: 'Outfit-SemiBold',
-                  ),
-                ),
-                SizedBox(height: 4),
-                Row(
-                  children: [
-                    Text(
-                      defaultCard.cardHolderName.toUpperCase(),
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
-                        fontSize: 12,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(width: size.width * 0.05),
-                    Text(
-                      "EXP: ${defaultCard.expiryDate}",
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.9),
-                        fontSize: 12,
-                        fontFamily: 'Outfit-Medium',
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: size.width * 0.05),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.lightGreen,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              'DEFAULT',
-              style: TextStyle(
-                color: AppColors.darkGreen,
-                fontSize: 10,
-                fontFamily: 'Outfit-Bold',
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildCompactPaymentSummarySection(Size size) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1114,64 +1015,6 @@ class _SitterOnboardingState extends State<SitterOnboarding>
     );
   }
 
-  Widget _buildCompactSuccessMessage(Size size) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.green, AppColors.lightGreen.withOpacity(0.3)],
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.lightGreen.withOpacity(0.5)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: AppColors.mediumGreen.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Icon(
-              Icons.check_circle_rounded,
-              color: AppColors.mediumGreen,
-              size: 20,
-            ),
-          ),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Profile Completed Successfully!',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: 'Outfit-SemiBold',
-                    color: AppColors.darkGreen,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Complete the background check to finish your account setup.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.neutralGray,
-                    fontFamily: 'Outfit-Regular',
-                    height: 1.2,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBottomActionSection(Size size) {
     return Container(
       padding: EdgeInsets.all(20),
@@ -1248,67 +1091,17 @@ class _SitterOnboardingState extends State<SitterOnboarding>
                 width: double.infinity,
                 height: 54,
                 child: ElevatedButton(
-                  onPressed:
-                      (!hasCard || _isBackgroundCheckLoading)
-                          ? null
-                          : () => _runBackgroundCheckFlow(context, size),
+                  onPressed: _getButtonOnPressed(hasCard),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        hasCard
-                            ? AppColors.primaryButton
-                            : AppColors.neutralBeige,
+                    backgroundColor: _getButtonBackgroundColor(hasCard),
                     disabledBackgroundColor: AppColors.neutralBeige,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    elevation: hasCard ? 4 : 0,
+                    elevation: _getButtonElevation(hasCard),
                     shadowColor: AppColors.primaryButton.withOpacity(0.3),
                   ),
-                  child:
-                      _isBackgroundCheckLoading
-                          ? Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  color: Colors.white,
-                                  strokeWidth: 2,
-                                ),
-                              ),
-                              SizedBox(width: 12),
-                              Text(
-                                'PROCESSING...',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-SemiBold',
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          )
-                          : Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                Icons.security_rounded,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'RUN BACKGROUND CHECK',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontFamily: 'Outfit-SemiBold',
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ],
-                          ),
+                  child: _buildButtonChild(),
                 ),
               ),
             ],
@@ -1623,6 +1416,164 @@ class _SitterOnboardingState extends State<SitterOnboarding>
     Navigator.of(context).push(
       MaterialPageRoute(builder: (context) => const CheckrPendingScreen()),
     );
+  }
+
+  // Button helper methods
+  VoidCallback? _getButtonOnPressed(bool hasCard) {
+    if (_isUserStatusLoading || _isBackgroundCheckLoading) {
+      return null;
+    }
+
+    if (_userStatus == 'approved') {
+      return () => _skipBackgroundCheck();
+    }
+
+    if (!hasCard) {
+      return null;
+    }
+
+    return () => _runBackgroundCheckFlow(context, MediaQuery.of(context).size);
+  }
+
+  Color _getButtonBackgroundColor(bool hasCard) {
+    if (_isUserStatusLoading || _isBackgroundCheckLoading) {
+      return AppColors.neutralBeige;
+    }
+
+    if (_userStatus == 'approved') {
+      return AppColors.mediumGreen;
+    }
+
+    return hasCard ? AppColors.primaryButton : AppColors.neutralBeige;
+  }
+
+  double _getButtonElevation(bool hasCard) {
+    if (_isUserStatusLoading || _isBackgroundCheckLoading) {
+      return 0;
+    }
+
+    if (_userStatus == 'approved') {
+      return 4;
+    }
+
+    return hasCard ? 4 : 0;
+  }
+
+  Widget _buildButtonChild() {
+    if (_isUserStatusLoading) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              color: Colors.white,
+              strokeWidth: 2,
+            ),
+          ),
+          SizedBox(width: 12),
+          Text(
+            'LOADING...',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_isBackgroundCheckLoading) {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              color: Colors.white,
+              strokeWidth: 2,
+            ),
+          ),
+          SizedBox(width: 12),
+          Text(
+            'PROCESSING...',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      );
+    }
+
+    if (_userStatus == 'approved') {
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+          SizedBox(width: 8),
+          Text(
+            'SKIP - ALREADY APPROVED',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontFamily: 'Outfit-SemiBold',
+              letterSpacing: 0.5,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(Icons.security_rounded, color: Colors.white, size: 20),
+        SizedBox(width: 8),
+        Text(
+          'RUN BACKGROUND CHECK',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontFamily: 'Outfit-SemiBold',
+            letterSpacing: 0.5,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _skipBackgroundCheck() async {
+    _showLoadingDialog();
+
+    // Fetch setup progress
+    final progressResult = await fetchProgress();
+    List<String> completedSteps = [];
+    bool hasTakenQuiz = false;
+    if (progressResult['success'] == true && progressResult['data'] != null) {
+      completedSteps = List<String>.from(
+        progressResult['data']['completedSteps'] ?? progressResult['data'],
+      );
+      hasTakenQuiz = completedSteps.contains('quiz');
+    }
+
+    Navigator.of(context).pop(); // Close loading dialog
+
+    if (hasTakenQuiz) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (context) => MainScreen(initialIndex: 0)),
+      );
+    } else {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (context) => TestScreen()));
+    }
   }
 }
 

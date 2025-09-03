@@ -24,6 +24,9 @@ import 'package:leaf_em/widgets/draggable_appointment_card.dart';
 import 'package:leaf_em/widgets/folder_view_dialog.dart';
 import 'package:reorderables/reorderables.dart';
 import 'package:uuid/uuid.dart';
+import 'package:leaf_em/services/layout_storage_service.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class AppointmentsParent extends StatefulWidget {
   const AppointmentsParent({super.key});
@@ -44,6 +47,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     super.initState();
     _initializeAppointmentCards(); // Initialize cards immediately with loading state
     _initStats();
+    _loadSavedLayout(); // Load saved layout after initialization
   }
 
   Future<void> _initStats() async {
@@ -272,11 +276,263 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     });
   }
 
+  /// Get current user ID from UserBloc
+  String? _getCurrentUserId() {
+    final userState = context.read<UserBloc>().state;
+    if (userState is UserLoaded) {
+      return userState.user.id;
+    }
+    return null;
+  }
+
+  /// Save current layout to SharedPreferences
+  Future<void> _saveLayout() async {
+    final userId = _getCurrentUserId();
+    if (userId != null) {
+      await LayoutStorageService.saveLayout(userId, _appointmentCards);
+      await LayoutStorageService.saveFolderMode(userId, _isFolderMode);
+    }
+  }
+
+  /// Load saved layout from SharedPreferences
+  Future<void> _loadSavedLayout() async {
+    final userId = _getCurrentUserId();
+    if (userId != null) {
+      // Load saved folder mode
+      final savedFolderMode = await LayoutStorageService.loadFolderMode(userId);
+      setState(() {
+        _isFolderMode = savedFolderMode;
+      });
+
+      // Load saved layout
+      final savedCards = await LayoutStorageService.loadLayout(userId);
+      if (savedCards != null && savedCards.isNotEmpty) {
+        setState(() {
+          _appointmentCards = _restoreCardCallbacks(savedCards);
+        });
+      }
+    }
+  }
+
+  /// Restore onTap callbacks for loaded cards
+  List<AppointmentCardData> _restoreCardCallbacks(
+    List<AppointmentCardData> cards,
+  ) {
+    return cards.map((card) {
+      if (card.isFolder) {
+        // For folders, restore children recursively and set empty onTap
+        final restoredChildren =
+            card.children != null
+                ? _restoreCardCallbacks(card.children!)
+                : null;
+
+        return card.copyWith(
+          children: restoredChildren,
+          onTap: () {}, // Folders use onFolderTap instead
+        );
+      } else {
+        // For regular cards, restore the original onTap callback
+        return _getOriginalCard(card.title) ?? card;
+      }
+    }).toList();
+  }
+
+  /// Get original card with proper onTap callback based on title
+  AppointmentCardData? _getOriginalCard(String title) {
+    final originalCards = _getOriginalAppointmentCards();
+    return originalCards.firstWhere(
+      (card) => card.title == title,
+      orElse: () => originalCards.first, // Fallback
+    );
+  }
+
+  /// Get the original appointment cards with proper callbacks
+  List<AppointmentCardData> _getOriginalAppointmentCards() {
+    return [
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Requested',
+        subtitle: 'Pending approval from\nplant care sitters',
+        icon: Icons.schedule_rounded,
+        color: AppColors.yellow,
+        count:
+            _stats['requested_appointments'] != null
+                ? _stats['requested_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => RequestedAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Pending',
+        subtitle: 'Awaiting confirmation\nfrom sitters',
+        icon: Icons.pending_rounded,
+        color: const Color(0xFF4A6A7C),
+        count:
+            _stats['pending_appointments'] != null
+                ? _stats['pending_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) => PendingAppointments(userType: 'plant_parent'),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Confirmed',
+        subtitle: 'Ready to start\nplant care service',
+        icon: Icons.check_circle_outline_rounded,
+        color: AppColors.lightGreen,
+        count:
+            _stats['confirmed_appointments'] != null
+                ? _stats['confirmed_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => ConfirmedAppointments()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'In Progress',
+        subtitle: 'Currently active\nplant care sessions',
+        icon: Icons.play_circle_outline_rounded,
+        color: AppColors.teal,
+        count:
+            _stats['in_progress_appointments'] != null
+                ? _stats['in_progress_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => InProgress()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Completed',
+        subtitle: 'Successfully finished\nplant care sessions',
+        icon: Icons.check_circle_rounded,
+        color: AppColors.lightGreen,
+        count:
+            _stats['completed_appointments'] != null
+                ? _stats['completed_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CompletedAppointmnet()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Cancelled',
+        subtitle: 'Cancelled by you or\nplant care sitter',
+        icon: Icons.cancel_outlined,
+        color: AppColors.coral,
+        count:
+            _stats['cancelled_appointments'] != null
+                ? _stats['cancelled_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => CancelledAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Missed',
+        subtitle: 'Missed scheduled\nplant care sessions',
+        icon: Icons.access_time_rounded,
+        color: AppColors.coral,
+        count:
+            _stats['missed_appointments'] != null
+                ? _stats['missed_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => MissedAppointment()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Rejected',
+        subtitle: 'Rejected by plant\ncare sitters',
+        icon: Icons.block_rounded,
+        color: AppColors.rememberMeColor,
+        count:
+            _stats['rejected_appointments'] != null
+                ? _stats['rejected_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => RejectedAppointmnet()),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Rescheduled',
+        subtitle: 'Appointments moved to\ndifferent time slots',
+        icon: Icons.calendar_today,
+        color: AppColors.sage,
+        count:
+            _stats['rescheduled_appointments'] != null
+                ? _stats['rescheduled_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => RescheduledAppointments(),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Refunded',
+        subtitle: 'Appointments with\nprocessed refunds',
+        icon: Icons.money_off_rounded,
+        color: AppColors.yellow,
+        count:
+            _stats['refunded_appointments'] != null
+                ? _stats['refunded_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => RefundedAppointments()),
+            ),
+      ),
+    ];
+  }
+
   void _resetLayout() {
     setState(() {
       _isFolderMode = false; // Reset to reorder mode
       _initializeAppointmentCards(); // Reset to original order
     });
+    _saveLayout(); // Save the reset layout
   }
 
   void _onReorder(int oldIndex, int newIndex) {
@@ -284,6 +540,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
       // Use the exact same logic as the official example
       _appointmentCards.insert(newIndex, _appointmentCards.removeAt(oldIndex));
     });
+    _saveLayout(); // Save layout after reordering
   }
 
   void _onDrop(
@@ -303,6 +560,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
           _appointmentCards.removeWhere((card) => card.id == draggedCard.id);
         }
       });
+      _saveLayout(); // Save layout after adding to folder
     } else {
       // Check if we're just reordering (same card)
       if (draggedCard.id == targetCard.id) {
@@ -327,6 +585,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
             _appointmentCards[draggedIndex] = targetCard;
           }
         });
+        _saveLayout(); // Save layout after swapping
       }
     }
   }
@@ -362,6 +621,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                     card1Index != -1 ? card1Index : _appointmentCards.length;
                 _appointmentCards.insert(insertIndex, folder);
               });
+              _saveLayout(); // Save layout after creating folder
             },
           ),
     );
@@ -395,6 +655,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                   }
                 }
               });
+              _saveLayout(); // Save layout after removing from folder
             },
             onFolderNameChanged: (newName) {
               setState(() {
@@ -409,6 +670,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                       );
                 }
               });
+              _saveLayout(); // Save layout after changing folder name
             },
 
             onFolderIconChanged: (newIcon) {
@@ -421,6 +683,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                       _appointmentCards[folderIndex].copyWith(icon: newIcon);
                 }
               });
+              _saveLayout(); // Save layout after changing folder icon
             },
           ),
     );
@@ -543,6 +806,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                         setState(() {
                           _isFolderMode = !_isFolderMode;
                         });
+                        _saveLayout(); // Save layout after toggling mode
                       }
                     },
                     shape: RoundedRectangleBorder(

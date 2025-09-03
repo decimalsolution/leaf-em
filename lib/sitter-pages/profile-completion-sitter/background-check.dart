@@ -6,6 +6,7 @@ import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/payment/add-card.dart';
 import 'package:leaf_em/parent-pages/payment/payment-card.dart';
 import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
 import 'package:leaf_em/sitter-pages/quiz-screens/test-screen.dart';
 import 'package:leaf_em/sitter-pages/sitter-profile-pages/sitter-profile.dart';
@@ -15,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:dio/dio.dart';
 
 class SitterOnboarding extends StatefulWidget {
   final String userType;
@@ -34,6 +36,11 @@ class _SitterOnboardingState extends State<SitterOnboarding>
   late AnimationController _slideController;
   late Animation<Offset> _slideAnimation;
   String? _selectedCardId; // Track the user's selected card
+
+  // Pricing state variables
+  Map<String, dynamic>? _pricingData;
+  bool _isPricingLoading = true;
+  String? _pricingError;
 
   @override
   void initState() {
@@ -59,6 +66,11 @@ class _SitterOnboardingState extends State<SitterOnboarding>
       );
       cardProvider.fetchCardsFromBackend();
     });
+
+    // Fetch checkr pricing configuration
+    Future.microtask(() {
+      fetchCheckrPricing();
+    });
   }
 
   @override
@@ -71,6 +83,308 @@ class _SitterOnboardingState extends State<SitterOnboarding>
   Future<Map<String, dynamic>> fetchProgress() async {
     final authService = AuthService();
     return await authService.fetchSetupProgress();
+  }
+
+  Future<void> fetchCheckrPricing() async {
+    setState(() {
+      _isPricingLoading = true;
+      _pricingError = null;
+    });
+
+    try {
+      final httpClient = HttpClient.instance;
+      final response = await httpClient.dio.get(
+        '/checkr-configurations/my-pricing',
+        options: httpClient.getAuthOptions(),
+      );
+
+      print('Checkr Pricing Response: ${response.data}');
+
+      if (response.statusCode == 200 && response.data['data'] != null) {
+        setState(() {
+          _pricingData = response.data['data'];
+          _isPricingLoading = false;
+        });
+      } else {
+        setState(() {
+          _pricingError = 'Failed to load pricing data';
+          _isPricingLoading = false;
+        });
+      }
+    } on DioException catch (e) {
+      print('Error fetching checkr pricing: ${e.response?.data ?? e.message}');
+      setState(() {
+        _pricingError = e.response?.data['message'] ?? 'Network error';
+        _isPricingLoading = false;
+      });
+    } catch (e) {
+      print('Unexpected error fetching checkr pricing: $e');
+      setState(() {
+        _pricingError = 'Unexpected error occurred';
+        _isPricingLoading = false;
+      });
+    }
+  }
+
+  double _calculateTotalPrice() {
+    if (_pricingData == null) return 40.0; // Default fallback price
+
+    final stateBasePrice = _pricingData!['state_base_price'] ?? 0;
+    final stateExtraPrice = _pricingData!['state_extra_price'] ?? 0;
+    final checkerBasePrice = _pricingData!['checker_base_price'] ?? 0;
+    final checkerExtraPrice = _pricingData!['checker_extra_price'] ?? 0;
+
+    return (stateBasePrice +
+            stateExtraPrice +
+            checkerBasePrice +
+            checkerExtraPrice)
+        .toDouble();
+  }
+
+  String _getStateName() {
+    return _pricingData?['state_name'] ?? 'Your State';
+  }
+
+  Widget _buildPricingContent() {
+    if (_isPricingLoading) {
+      return _buildPricingLoadingState();
+    }
+
+    if (_pricingError != null) {
+      return _buildPricingErrorState();
+    }
+
+    return _buildPricingSuccessState();
+  }
+
+  Widget _buildPricingLoadingState() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(
+                  AppColors.mediumGreen,
+                ),
+              ),
+            ),
+            SizedBox(width: 12),
+            Text(
+              'Loading pricing information...',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.neutralGray,
+                fontFamily: 'Outfit-Medium',
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 16),
+        Divider(color: AppColors.neutralBeige.withOpacity(0.5)),
+        SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Total Amount',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.neutralBeige,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'Loading...',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.neutralGray,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPricingErrorState() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: AppColors.coral.withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_outline_rounded,
+                color: AppColors.coral,
+                size: 16,
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Failed to load pricing: $_pricingError',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: AppColors.coral,
+                  fontFamily: 'Outfit-Medium',
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: fetchCheckrPricing,
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                minimumSize: Size(0, 0),
+              ),
+              child: Text(
+                'Retry',
+                style: TextStyle(
+                  color: AppColors.coral,
+                  fontSize: 12,
+                  fontFamily: 'Outfit-SemiBold',
+                ),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 16),
+        Divider(color: AppColors.neutralBeige.withOpacity(0.5)),
+        SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Total Amount',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.neutralBeige,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '\$40.00',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: AppColors.neutralGray,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPricingSuccessState() {
+    final totalPrice = _calculateTotalPrice();
+    final stateName = _getStateName();
+
+    return Column(
+      children: [
+        // Service Item
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.navy.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      'Essential Criminal Package',
+
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.navy,
+                        fontFamily: 'Outfit-SemiBold',
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'One-time background verification',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.neutralGray,
+                      fontFamily: 'Outfit-Regular',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              '\$${totalPrice.toStringAsFixed(2)}',
+              style: TextStyle(
+                fontSize: 15,
+                color: AppColors.neutralGray,
+                fontFamily: 'Outfit-Medium',
+              ),
+            ),
+          ],
+        ),
+
+        SizedBox(height: 16),
+        Divider(color: AppColors.neutralBeige.withOpacity(0.5)),
+        SizedBox(height: 16),
+
+        // Total Amount
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'Total Amount',
+              style: TextStyle(
+                fontSize: 16,
+                fontFamily: 'Outfit-Bold',
+                color: AppColors.darkGreen,
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.darkGreen,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                '\$${totalPrice.toStringAsFixed(2)}',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.white,
+                  fontFamily: 'Outfit-Bold',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   void _showLoadingDialog() {
@@ -693,91 +1007,7 @@ class _SitterOnboardingState extends State<SitterOnboarding>
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: AppColors.neutralBeige.withOpacity(0.5)),
           ),
-          child: Column(
-            children: [
-              // Service Item
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.navy.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            'Essential Criminal Package',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: AppColors.navy,
-                              fontFamily: 'Outfit-SemiBold',
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'One-time background verification',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppColors.neutralGray,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    '\$40.00',
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: AppColors.neutralGray,
-                      fontFamily: 'Outfit-Medium',
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: 16),
-              Divider(color: AppColors.neutralBeige.withOpacity(0.5)),
-              SizedBox(height: 16),
-
-              // Total Amount
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Total Amount',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontFamily: 'Outfit-Bold',
-                      color: AppColors.darkGreen,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: AppColors.darkGreen,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      '\$40.00',
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: Colors.white,
-                        fontFamily: 'Outfit-Bold',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          child: _buildPricingContent(),
         ),
       ],
     );

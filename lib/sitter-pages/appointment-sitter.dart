@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/accepted-appointments.dart';
+import 'package:leaf_em/sitter-pages/appointment-cards/negotiated-appointments.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-cofirmed.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-inprogress.dart';
 import 'package:leaf_em/sitter-pages/appointment-cards/sitter-requested.dart';
@@ -153,11 +154,11 @@ class _AppointmentSitterState extends State<AppointmentSitter>
         ),
         AppointmentCardData(
           id: _uuid.v4(),
-          title: 'Pending',
-          subtitle: 'Awaiting response',
-          icon: Icons.schedule_rounded,
-          color: Color(0xFF4A6A7C),
-          count: stats['pending_appointments']?.toString() ?? '0',
+          title: 'Accepted',
+          subtitle: 'Payment due for\naccepted appointments',
+          icon: Icons.check_circle_outline_rounded,
+          color: const Color(0xFF27AE60),
+          count: stats['accepted_appointments']?.toString() ?? '0',
           isLoading: isLoading,
           onTap:
               () => Navigator.push(
@@ -165,7 +166,25 @@ class _AppointmentSitterState extends State<AppointmentSitter>
                 MaterialPageRoute(
                   builder:
                       (context) =>
-                          PendingAppointments(userType: 'plant_sitter'),
+                          AcceptedAppointments(userType: 'plant_sitter'),
+                ),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Negotiated',
+          subtitle: 'Awaiting final\nconfirmation',
+          icon: Icons.handshake_outlined,
+          color: Colors.blue[700]!,
+          count: stats['negotiated_appointments']?.toString() ?? '0',
+          isLoading: isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          NegotiatedAppointments(userType: 'plant_sitter'),
                 ),
               ),
         ),
@@ -340,18 +359,36 @@ class _AppointmentSitterState extends State<AppointmentSitter>
       ),
       AppointmentCardData(
         id: _uuid.v4(),
-        title: 'Pending',
-        subtitle: 'Awaiting response',
-        icon: Icons.schedule_rounded,
-        color: Color(0xFF4A6A7C),
-        count: stats['pending_appointments']?.toString() ?? '0',
+        title: 'Accepted',
+        subtitle: 'Payment due for\naccepted appointments',
+        icon: Icons.check_circle_outline_rounded,
+        color: const Color(0xFF27AE60),
+        count: stats['accepted_appointments']?.toString() ?? '0',
         isLoading: isLoading,
         onTap:
             () => Navigator.push(
               context,
               MaterialPageRoute(
                 builder:
-                    (context) => PendingAppointments(userType: 'plant_sitter'),
+                    (context) => AcceptedAppointments(userType: 'plant_sitter'),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Negotiated',
+        subtitle: 'Awaiting final\nconfirmation',
+        icon: Icons.handshake_outlined,
+        color: Colors.blue[700]!,
+        count: stats['negotiated_appointments']?.toString() ?? '0',
+        isLoading: isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        NegotiatedAppointments(userType: 'plant_sitter'),
               ),
             ),
       ),

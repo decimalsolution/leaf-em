@@ -9,7 +9,8 @@ import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/refunded-appoin
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rejected-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/requested-appointmnets.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/book_appointment.dart';
-import 'package:leaf_em/sitter-pages/appointment-cards/pending-appointments.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/accepted-appointments.dart';
+import 'package:leaf_em/parent-pages/appoinments-cards/negotiated-appointments.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appoinments-cards/past-appt/rescheduled-appointments.dart';
@@ -150,13 +151,13 @@ class _AppointmentsParentState extends State<AppointmentsParent>
         ),
         AppointmentCardData(
           id: _uuid.v4(),
-          title: 'Pending',
-          subtitle: 'Awaiting confirmation\nfrom sitters',
-          icon: Icons.pending_rounded,
-          color: const Color(0xFF4A6A7C),
+          title: 'Accepted',
+          subtitle: 'Payment due for\naccepted appointments',
+          icon: Icons.check_circle_outline_rounded,
+          color: const Color(0xFF27AE60),
           count:
-              _stats['pending_appointments'] != null
-                  ? _stats['pending_appointments'].toString()
+              _stats['accepted_appointments'] != null
+                  ? _stats['accepted_appointments'].toString()
                   : '0',
           isLoading: _isLoading,
           onTap:
@@ -165,7 +166,28 @@ class _AppointmentsParentState extends State<AppointmentsParent>
                 MaterialPageRoute(
                   builder:
                       (context) =>
-                          PendingAppointments(userType: 'plant_parent'),
+                          AcceptedAppointments(userType: 'plant_parent'),
+                ),
+              ),
+        ),
+        AppointmentCardData(
+          id: _uuid.v4(),
+          title: 'Negotiated',
+          subtitle: 'Awaiting final\nconfirmation',
+          icon: Icons.handshake_outlined,
+          color: Colors.blue[700]!,
+          count:
+              _stats['negotiated_appointments'] != null
+                  ? _stats['negotiated_appointments'].toString()
+                  : '0',
+          isLoading: _isLoading,
+          onTap:
+              () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder:
+                      (context) =>
+                          NegotiatedAppointments(userType: 'plant_parent'),
                 ),
               ),
         ),
@@ -345,13 +367,13 @@ class _AppointmentsParentState extends State<AppointmentsParent>
       ),
       AppointmentCardData(
         id: _uuid.v4(),
-        title: 'Pending',
-        subtitle: 'Awaiting confirmation\nfrom sitters',
-        icon: Icons.pending_rounded,
-        color: const Color(0xFF4A6A7C),
+        title: 'Accepted',
+        subtitle: 'Payment due for\naccepted appointments',
+        icon: Icons.check_circle_outline_rounded,
+        color: const Color(0xFF27AE60),
         count:
-            _stats['pending_appointments'] != null
-                ? _stats['pending_appointments'].toString()
+            _stats['accepted_appointments'] != null
+                ? _stats['accepted_appointments'].toString()
                 : '0',
         isLoading: _isLoading,
         onTap:
@@ -359,7 +381,28 @@ class _AppointmentsParentState extends State<AppointmentsParent>
               context,
               MaterialPageRoute(
                 builder:
-                    (context) => PendingAppointments(userType: 'plant_parent'),
+                    (context) => AcceptedAppointments(userType: 'plant_parent'),
+              ),
+            ),
+      ),
+      AppointmentCardData(
+        id: _uuid.v4(),
+        title: 'Negotiated',
+        subtitle: 'Awaiting final\nconfirmation',
+        icon: Icons.handshake_outlined,
+        color: Colors.blue[700]!,
+        count:
+            _stats['negotiated_appointments'] != null
+                ? _stats['negotiated_appointments'].toString()
+                : '0',
+        isLoading: _isLoading,
+        onTap:
+            () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder:
+                    (context) =>
+                        NegotiatedAppointments(userType: 'plant_parent'),
               ),
             ),
       ),

@@ -272,6 +272,13 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     });
   }
 
+  void _resetLayout() {
+    setState(() {
+      _isFolderMode = false; // Reset to reorder mode
+      _initializeAppointmentCards(); // Reset to original order
+    });
+  }
+
   void _onReorder(int oldIndex, int newIndex) {
     setState(() {
       // Use the exact same logic as the official example
@@ -283,9 +290,6 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
     AppointmentCardData draggedCard,
     AppointmentCardData targetCard,
   ) {
-    print(
-      '_onDrop called: ${draggedCard.title} -> ${targetCard.title}, folder mode: $_isFolderMode',
-    );
     if (targetCard.isFolder) {
       // Add to existing folder
       setState(() {
@@ -306,10 +310,6 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
       }
 
       if (_isFolderMode) {
-        // Create a new folder with the two cards
-        print(
-          'Creating folder with ${draggedCard.title} and ${targetCard.title}',
-        );
         _createFolder(draggedCard, targetCard);
       } else {
         // Simple reordering (swapping positions)
@@ -410,6 +410,7 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                 }
               });
             },
+
             onFolderIconChanged: (newIcon) {
               setState(() {
                 final folderIndex = _appointmentCards.indexWhere(
@@ -533,57 +534,154 @@ class _AppointmentsParentState extends State<AppointmentsParent> {
                     ),
                   ),
                   const Spacer(),
-                  // Toggle button for folder mode
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _isFolderMode = !_isFolderMode;
-                        print('Folder mode toggled to: $_isFolderMode');
-                      });
+                  // Menu button for layout options
+                  PopupMenuButton<String>(
+                    onSelected: (value) {
+                      if (value == 'reset') {
+                        _resetLayout();
+                      } else if (value == 'toggle_mode') {
+                        setState(() {
+                          _isFolderMode = !_isFolderMode;
+                        });
+                      }
                     },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            _isFolderMode
-                                ? AppColors.darkGreen
-                                : AppColors.darkGreen.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.darkGreen,
-                          width: 1,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            _isFolderMode
-                                ? Icons.folder_rounded
-                                : Icons.drag_indicator_rounded,
-                            size: 16,
-                            color:
-                                _isFolderMode
-                                    ? Colors.white
-                                    : AppColors.darkGreen,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 8,
+                    color: Colors.white,
+                    itemBuilder:
+                        (BuildContext context) => [
+                          PopupMenuItem<String>(
+                            value: 'toggle_mode',
+                            height: 48,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.darkGreen.withOpacity(
+                                        0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      _isFolderMode
+                                          ? Icons.drag_indicator_rounded
+                                          : Icons.folder_rounded,
+                                      size: 18,
+                                      color: AppColors.darkGreen,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          _isFolderMode
+                                              ? 'Switch to Reorder'
+                                              : 'Switch to Folder',
+                                          style: TextStyle(
+                                            color: AppColors.darkGreen,
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit-SemiBold',
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          _isFolderMode
+                                              ? 'Enable drag to reorder'
+                                              : 'Create folders by dragging',
+                                          style: TextStyle(
+                                            color: AppColors.gray,
+                                            fontSize: 12,
+                                            fontFamily: 'Outfit-Regular',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _isFolderMode ? 'Folder' : 'Reorder',
-                            style: TextStyle(
-                              color:
-                                  _isFolderMode
-                                      ? Colors.white
-                                      : AppColors.darkGreen,
-                              fontSize: 12,
-                              fontFamily: 'Outfit-SemiBold',
-                              fontWeight: FontWeight.w600,
+                          PopupMenuItem<String>(
+                            value: 'reset',
+                            height: 48,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.coral.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Icon(
+                                      Icons.refresh_rounded,
+                                      size: 18,
+                                      color: AppColors.coral,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(
+                                          'Reset Layout',
+                                          style: TextStyle(
+                                            color: AppColors.coral,
+                                            fontSize: 14,
+                                            fontFamily: 'Outfit-SemiBold',
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          'Restore original order',
+                                          style: TextStyle(
+                                            color: AppColors.gray,
+                                            fontSize: 12,
+                                            fontFamily: 'Outfit-Regular',
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.darkGreen.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.darkGreen.withOpacity(0.2),
+                          width: 1,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.settings,
+                        size: 16,
+
+                        color: AppColors.darkGreen.withOpacity(0.7),
                       ),
                     ),
                   ),

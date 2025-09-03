@@ -180,6 +180,62 @@ class _FolderViewDialogState extends State<FolderViewDialog>
     widget.onRemoveFromFolder?.call(item);
   }
 
+  void _openNestedFolder(AppointmentCardData nestedFolder) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder:
+          (context) => FolderViewDialog(
+            folderData: nestedFolder,
+            onReorder: (item, newIndex) {
+              // Handle reordering within nested folder if needed
+            },
+            onRemoveFromFolder: (item) {
+              // Update the nested folder in the current folder
+              setState(() {
+                final nestedFolderIndex = _items.indexWhere(
+                  (element) => element.id == nestedFolder.id,
+                );
+                if (nestedFolderIndex != -1) {
+                  _items[nestedFolderIndex] = _items[nestedFolderIndex]
+                      .removeChild(item.id);
+
+                  // If nested folder becomes empty, remove it
+                  if (_items[nestedFolderIndex].isEmpty) {
+                    _items.removeAt(nestedFolderIndex);
+                  }
+                }
+              });
+
+              // Also notify the parent to update the main folder
+              widget.onRemoveFromFolder?.call(item);
+            },
+            onFolderNameChanged: (newName) {
+              setState(() {
+                final nestedFolderIndex = _items.indexWhere(
+                  (element) => element.id == nestedFolder.id,
+                );
+                if (nestedFolderIndex != -1) {
+                  _items[nestedFolderIndex] = _items[nestedFolderIndex]
+                      .copyWith(title: newName, folderName: newName);
+                }
+              });
+            },
+            onFolderIconChanged: (newIcon) {
+              setState(() {
+                final nestedFolderIndex = _items.indexWhere(
+                  (element) => element.id == nestedFolder.id,
+                );
+                if (nestedFolderIndex != -1) {
+                  _items[nestedFolderIndex] = _items[nestedFolderIndex]
+                      .copyWith(icon: newIcon);
+                }
+              });
+            },
+          ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -437,7 +493,12 @@ class _FolderViewDialogState extends State<FolderViewDialog>
         itemBuilder: (context, index) {
           final item = _items[index];
           return GestureDetector(
-            onTap: _isEditMode ? () => _removeItemFromFolder(item) : item.onTap,
+            onTap:
+                _isEditMode
+                    ? () => _removeItemFromFolder(item)
+                    : item.isFolder
+                    ? () => _openNestedFolder(item)
+                    : item.onTap,
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -502,16 +563,30 @@ class _FolderViewDialogState extends State<FolderViewDialog>
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            item.title,
-                            style: TextStyle(
-                              color: AppColors.darkGreen,
-                              fontSize: 14,
-                              fontFamily: 'Outfit-SemiBold',
-                              fontWeight: FontWeight.w600,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  item.title,
+                                  style: TextStyle(
+                                    color: AppColors.darkGreen,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (item.isFolder) ...[
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.folder_rounded,
+                                  size: 12,
+                                  color: AppColors.gray,
+                                ),
+                              ],
+                            ],
                           ),
                           const SizedBox(height: 4),
                           Text(

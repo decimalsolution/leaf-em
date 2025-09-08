@@ -9,18 +9,18 @@ const String appName = "Leaf'Em";
 const String stripePublishableKey =
     "pk_test_51RRv2TIA2UGsLq8YSBGzC2RloawEcl61SL1L7o07JOvRVt2G0uIIRPFPzAHXXc74Iktlqbd3xSKvvUT7qPYPmq8s00TP0efdWg";
 const List<String> genderOptions = [
-  "Male",
   "Female",
-  "Non-Binary",
+  "Male",
   "Transgender",
-  "Gender Non-Conforming",
-  "Gender Queer",
-  "Agender",
-  "Two-Spirit",
-  "Unsure/Questioning",
-  "Other",
-  "Not Listed",
-  "Prefer Not to Say",
+  "Non-Binary/Non-Conforming",
+  // "Gender Non-Conforming",
+  // "Gender Queer",
+  // "Agender",
+  // "Two-Spirit",
+  // "Unsure/Questioning",
+  // "Other",
+  // "Not Listed",
+  "Prefer Not to Respond",
 ];
 
 // Add more global variables as needed

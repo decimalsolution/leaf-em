@@ -38,17 +38,6 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
   PhoneNumber? phoneNumber;
-  // List<String> selectedGenders = [];
-  // final genderOptions = [
-  //   "Select All",
-  //   "Male",
-  //   "Female",
-  //   "Transgender Male",
-  //   "Transgender Female",
-  //   "Non-Binary",
-  //   "Gender not listed",
-  //   "Prefer not to share",
-  // ];
 
   @override
   void initState() {

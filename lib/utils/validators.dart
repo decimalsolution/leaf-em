@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:leaf_em/sitter-pages/profile-completion-sitter/rate-skills.dart';
 import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 
@@ -19,10 +18,7 @@ class Validators {
       return 'First name should contain only letters';
     }
 
-    // Optional: Minimum and maximum name length
-    if (value.trim().length < 3) {
-      return 'First name must be at least 3 characters long';
-    }
+    // Optional: Maximum name length
 
     if (value.trim().length > 50) {
       return 'First name cannot exceed 50 characters';
@@ -47,10 +43,7 @@ class Validators {
       return 'Last name should contain only letters';
     }
 
-    // Optional: Minimum and maximum name length
-    if (value.trim().length < 3) {
-      return 'Last name must be at least 3 characters long';
-    }
+    // Optional: Maximum name length
 
     if (value.trim().length > 50) {
       return 'Last name cannot exceed 50 characters';
@@ -268,10 +261,6 @@ class Validators {
       return 'Address is required';
     }
 
-    if (value.trim().length < 5) {
-      return 'Address must be at least 5 characters';
-    }
-
     return null;
   }
 
@@ -310,10 +299,6 @@ class Validators {
     // Allow letters, spaces, hyphens, periods, and apostrophes for cities like "St. Mary's"
     if (!RegExp(r"^[a-zA-Z\s\-\.\'+]+$").hasMatch(value.trim())) {
       return 'City contains invalid characters';
-    }
-
-    if (value.trim().length < 2) {
-      return 'City must be at least 2 characters';
     }
 
     return null;
@@ -361,10 +346,6 @@ class Validators {
       return 'Street address is required';
     }
 
-    if (value.trim().length < 3) {
-      return 'Street address must be at least 3 characters';
-    }
-
     if (value.trim().length > 100) {
       return 'Street address cannot exceed 100 characters';
     }
@@ -392,10 +373,6 @@ class Validators {
     }
     if (value.contains(RegExp(r'[0-9]'))) {
       return 'Bio should not contain any numbers';
-    }
-
-    if (value.trim().length < 10) {
-      return 'Bio must be at least 10 characters';
     }
 
     if (value.trim().length > 500) {
@@ -460,9 +437,6 @@ class Validators {
     if (value == null || value.trim().isEmpty) {
       return 'Location is required';
     }
-    if (value.trim().length < 2) {
-      return 'Location must be at least 2 characters';
-    }
     if (value.trim().length > 50) {
       return 'Location cannot exceed 50 characters';
     }
@@ -478,10 +452,6 @@ class Validators {
     // If empty, it's valid since it's optional
     if (value == null || value.trim().isEmpty) {
       return null;
-    }
-
-    if (value.trim().length < 3) {
-      return 'Street address 2 must be at least 3 characters';
     }
 
     if (value.trim().length > 50) {
@@ -548,9 +518,6 @@ class Validators {
       return null;
     }
 
-    if (value.trim().length < 5) {
-      return 'Entry instructions must be at least 5 characters long';
-    }
     if (value.trim().length > 250) {
       return 'Entry instructions cannot exceed 250 characters';
     }
@@ -585,10 +552,7 @@ class Validators {
       return 'Message is required';
     }
 
-    // Optional: Minimum and maximum message length
-    if (value.trim().length < 10) {
-      return 'Message must be at least 10 characters long';
-    }
+    // Optional: Maximum message length
 
     if (value.trim().length > 1000) {
       return 'Message cannot exceed 1000 characters';
@@ -603,10 +567,6 @@ class Validators {
       return 'Title is required';
     }
 
-    if (value.trim().length < 3) {
-      return 'Title must be at least 3 characters long';
-    }
-
     if (value.trim().length > 100) {
       return 'Title cannot exceed 100 characters';
     }
@@ -618,10 +578,6 @@ class Validators {
   static String? validateDisputeReason(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Reason is required';
-    }
-
-    if (value.trim().length < 10) {
-      return 'Reason must be at least 10 characters long';
     }
 
     if (value.trim().length > 1000) {
@@ -639,7 +595,7 @@ class Validators {
 
     selectedOptions.forEach((category, options) {
       options.forEach((option, data) {
-        if (data?.checked == true) {
+        if (data.checked == true) {
           hasSelectedSkills = true;
         }
       });

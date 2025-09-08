@@ -55,8 +55,7 @@ class _WriteParentReviewScreenState extends State<WriteParentReviewScreen> {
     setState(() {
       if (_feedbackController.text.trim().isEmpty) {
         _feedbackError = 'Please provide your feedback';
-      } else if (_feedbackController.text.trim().length < 10) {
-        _feedbackError = 'Feedback must be at least 10 characters';
+      } else if (_feedbackController.text.trim().length > 500) {
       } else if (_feedbackController.text.trim().length > 500) {
         _feedbackError = 'Feedback cannot exceed 500 characters';
       } else {

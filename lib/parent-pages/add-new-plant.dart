@@ -221,8 +221,6 @@ class _AddNewPlantState extends State<AddNewPlant> {
     setState(() {
       if (plantNameController.text.isEmpty) {
         plantNameError = 'Please enter a plant name';
-      } else if (plantNameController.text.length < 3) {
-        plantNameError = 'Plant name must be at least 3 characters long';
       } else if (!RegExp(
         r'^[a-zA-Z0-9\s-]+$',
       ).hasMatch(plantNameController.text)) {
@@ -251,11 +249,7 @@ class _AddNewPlantState extends State<AddNewPlant> {
   void _validateLocation() {
     setState(() {
       if (locationController.text.isNotEmpty) {
-        if (locationController.text.length < 3) {
-          locationError = 'Location must be at least 3 characters long';
-        } else if (!RegExp(
-          r'^[a-zA-Z0-9\s-]+$',
-        ).hasMatch(locationController.text)) {
+        if (!RegExp(r'^[a-zA-Z0-9\s-]+$').hasMatch(locationController.text)) {
           locationError =
               'Location should contain only letters, numbers, spaces and hyphens';
         } else {
@@ -270,9 +264,9 @@ class _AddNewPlantState extends State<AddNewPlant> {
   void _validateCareInstructions() {
     setState(() {
       if (careInstructionsController.text.isNotEmpty) {
-        if (careInstructionsController.text.length < 10) {
+        if (careInstructionsController.text.length > 1000) {
           careInstructionsError =
-              'Care instructions must be at least 10 characters long';
+              'Care instructions cannot exceed 1000 characters';
         } else if (careInstructionsController.text.length > 1000) {
           careInstructionsError =
               'Care instructions cannot exceed 1000 characters';

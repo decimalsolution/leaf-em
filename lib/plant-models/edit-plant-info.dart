@@ -67,8 +67,6 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
     setState(() {
       if (plantNameController.text.isEmpty) {
         plantNameError = 'Please enter a plant name';
-      } else if (plantNameController.text.length < 3) {
-        plantNameError = 'Plant name must be at least 3 characters long';
       } else if (!RegExp(
         r'^[a-zA-Z0-9\s-]+$',
       ).hasMatch(plantNameController.text)) {
@@ -83,9 +81,7 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   void _validateDescription() {
     setState(() {
       if (descriptionController.text.isNotEmpty) {
-        if (descriptionController.text.length < 10) {
-          descriptionError = 'Description must be at least 10 characters long';
-        } else if (descriptionController.text.length > 500) {
+        if (descriptionController.text.length > 500) {
           descriptionError = 'Description cannot exceed 500 characters';
         } else {
           descriptionError = null;
@@ -99,11 +95,7 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   void _validateLocation() {
     setState(() {
       if (locationController.text.isNotEmpty) {
-        if (locationController.text.length < 3) {
-          locationError = 'Location must be at least 3 characters long';
-        } else if (!RegExp(
-          r'^[a-zA-Z0-9\s-]+$',
-        ).hasMatch(locationController.text)) {
+        if (!RegExp(r'^[a-zA-Z0-9\s-]+$').hasMatch(locationController.text)) {
           locationError =
               'Location should contain only letters, numbers, spaces and hyphens';
         } else {
@@ -118,10 +110,7 @@ class _EditPlantInfoState extends State<EditPlantInfo> {
   void _validateCareInstructions() {
     setState(() {
       if (careInstructionsController.text.isNotEmpty) {
-        if (careInstructionsController.text.length < 10) {
-          careInstructionsError =
-              'Care instructions must be at least 10 characters long';
-        } else if (careInstructionsController.text.length > 1000) {
+        if (careInstructionsController.text.length > 1000) {
           careInstructionsError =
               'Care instructions cannot exceed 1000 characters';
         } else {

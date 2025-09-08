@@ -240,12 +240,20 @@ class _FolderViewDialogState extends State<FolderViewDialog>
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.transparent,
-      child: GestureDetector(
-        onTap: _closeWithAnimation,
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          child: Center(
+      child: Stack(
+        children: [
+          // Background that handles tap dismissal
+          GestureDetector(
+            onTap: _closeWithAnimation,
+            child: Container(
+              width: double.infinity,
+              height: double.infinity,
+              color: Colors.transparent,
+            ),
+          ),
+
+          // Modal content
+          Center(
             child: AnimatedBuilder(
               animation: _animationController,
               builder: (context, child) {
@@ -433,7 +441,7 @@ class _FolderViewDialogState extends State<FolderViewDialog>
               },
             ),
           ),
-        ),
+        ],
       ),
     );
   }

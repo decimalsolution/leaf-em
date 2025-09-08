@@ -89,6 +89,8 @@ mixin AppointmentLayoutMixin<T extends StatefulWidget> on State<T> {
     switch (title) {
       case 'Requested':
         return stats['requested_appointments']?.toString() ?? '0';
+      case 'Accepted':
+        return stats['accepted_appointments']?.toString() ?? '0';
       case 'Pending':
         return stats['pending_appointments']?.toString() ?? '0';
       case 'Confirmed':
@@ -109,6 +111,8 @@ mixin AppointmentLayoutMixin<T extends StatefulWidget> on State<T> {
         return stats['refunded_appointments']?.toString() ?? '0';
       case 'Upcoming':
         return stats['upcoming_appointments']?.toString() ?? '0';
+      case 'Negotiated':
+        return stats['negotiated_appointments']?.toString() ?? '0';
       default:
         return '0';
     }

@@ -548,6 +548,7 @@ class AppointmentService {
         options: _httpClient.getAuthOptions(),
       );
       if (response.statusCode == 200) {
+        print(response.data);
         return {
           'success': true,
           'data': response.data['data'] ?? response.data,

@@ -145,8 +145,8 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
                     Text(
                       'Overall Rating',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Unbounded-SemiBold',
+                        fontSize: 18,
+                        fontFamily: 'Outfit-SemiBold',
                         color: AppColors.darkGreen,
                       ),
                     ),
@@ -705,8 +705,8 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
                           Text(
                             'Reviews (${_reviews.length})',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-SemiBold',
+                              fontSize: 22,
+                              fontFamily: 'Outfit-Bold',
                               color: AppColors.darkGreen,
                             ),
                           ),

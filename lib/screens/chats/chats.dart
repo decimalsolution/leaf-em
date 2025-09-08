@@ -437,7 +437,9 @@ class _ChatsState extends State<Chats> with TickerProviderStateMixin {
                           Row(
                             children: [
                               Text(
-                                'Appointment ${chat['appointmentId'].toString().substring(0, 8)}',
+                                chat['appointmentNo'] != null
+                                    ? 'Appointment # ${chat['appointmentNo']}'
+                                    : 'Appointment #  ${chat['appointmentId'].toString().substring(0, 8)}',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Colors.grey[600],

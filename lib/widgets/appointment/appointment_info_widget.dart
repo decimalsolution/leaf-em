@@ -162,7 +162,7 @@ class AppointmentInfoWidget extends StatelessWidget {
                   ),
               const SizedBox(height: 2),
               Text(
-                'ID: ${appointmentData?['id'].substring(0, 8)}',
+                'ID: ${appointmentData != null && appointmentData!['appointmentNo'] != null ? appointmentData!['appointmentNo'] : (appointmentData != null && appointmentData!['id'] != null ? appointmentData!['id'].toString().substring(0, 8) : '')}',
                 style: TextStyle(
                   fontSize: 12,
                   fontFamily: 'Outfit',

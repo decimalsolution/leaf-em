@@ -545,152 +545,161 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               SizedBox(height: size.height * 0.025),
 
               // Rating and Reviews Section
-              GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ViewEditReviews(isParent: false),
+              BlocBuilder<UserBloc, UserState>(
+                builder: (context, state) {
+                  final user = state is UserLoaded ? state.user : null;
+                  final avgRating = user?.avgRating ?? 0.0;
+                  final totalReviews = user?.totalReviews ?? 0;
+
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => ViewEditReviews(isParent: false),
+                        ),
+                      );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(size.width * 0.05),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Colors.white, Colors.grey[50]!],
+                        ),
+                        borderRadius: BorderRadius.circular(size.width * 0.04),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.08),
+                            blurRadius: 15,
+                            offset: Offset(0, 3),
+                          ),
+                          BoxShadow(
+                            color: AppColors.lightGreen.withOpacity(0.1),
+                            blurRadius: 20,
+                            offset: Offset(0, 0),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          // Rating Section
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(size.width * 0.02),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.yellow.withOpacity(0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.star_rounded,
+                                    color: AppColors.yellow,
+                                    size: size.width * 0.06,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.01),
+                                Text(
+                                  '${avgRating.toStringAsFixed(1)}/5',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.003),
+                                Text(
+                                  'Average Rating',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    color: Colors.grey[600],
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.003),
+                                Text(
+                                  'Based on reviews',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontFamily: 'Outfit-Regular',
+                                    color: Colors.grey[500],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Divider
+                          Container(
+                            height: size.height * 0.05,
+                            width: 1.5,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.grey[300]!,
+                                  Colors.transparent,
+                                ],
+                              ),
+                            ),
+                          ),
+                          // Reviews Section
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(size.width * 0.02),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.teal.withOpacity(0.1),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.reviews_rounded,
+                                    color: AppColors.teal,
+                                    size: size.width * 0.06,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.01),
+                                Text(
+                                  '$totalReviews',
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontFamily: 'Outfit-Bold',
+                                    color: AppColors.darkGreen,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.003),
+                                Text(
+                                  'Total Reviews',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-SemiBold',
+                                    color: Colors.grey[600],
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.003),
+                                Text(
+                                  'From plant parents',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontFamily: 'Outfit-Regular',
+                                    color: Colors.grey[500],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
-                child: Container(
-                  padding: EdgeInsets.all(size.width * 0.05),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Colors.white, Colors.grey[50]!],
-                    ),
-                    borderRadius: BorderRadius.circular(size.width * 0.04),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.08),
-                        blurRadius: 15,
-                        offset: Offset(0, 3),
-                      ),
-                      BoxShadow(
-                        color: AppColors.lightGreen.withOpacity(0.1),
-                        blurRadius: 20,
-                        offset: Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      // Rating Section
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(size.width * 0.02),
-                              decoration: BoxDecoration(
-                                color: AppColors.yellow.withOpacity(0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.star_rounded,
-                                color: AppColors.yellow,
-                                size: size.width * 0.06,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.01),
-                            Text(
-                              '0/5',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.003),
-                            Text(
-                              'Average Rating',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'Outfit-SemiBold',
-                                color: Colors.grey[600],
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.003),
-                            Text(
-                              'Based on reviews',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontFamily: 'Outfit-Regular',
-                                color: Colors.grey[500],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Divider
-                      Container(
-                        height: size.height * 0.05,
-                        width: 1.5,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Colors.transparent,
-                              Colors.grey[300]!,
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
-                      ),
-                      // Reviews Section
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(size.width * 0.02),
-                              decoration: BoxDecoration(
-                                color: AppColors.teal.withOpacity(0.1),
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.reviews_rounded,
-                                color: AppColors.teal,
-                                size: size.width * 0.06,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.01),
-                            Text(
-                              '0',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontFamily: 'Outfit-Bold',
-                                color: AppColors.darkGreen,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.003),
-                            Text(
-                              'Total Reviews',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'Outfit-SemiBold',
-                                color: Colors.grey[600],
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                            SizedBox(height: size.height * 0.003),
-                            Text(
-                              'From plant parents',
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontFamily: 'Outfit-Regular',
-                                color: Colors.grey[500],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
               SizedBox(height: size.height * 0.02),
               _buildAppointmentCardsGrid(context),

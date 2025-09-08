@@ -349,9 +349,11 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
 
   String _getAppointmentId(dynamic appointmentData) {
     if (appointmentData is Map) {
-      return appointmentData['_id']?.toString() ??
-          appointmentData['id']?.toString() ??
-          '';
+      return appointmentData['appointment_no'] != null
+          ? '${appointmentData['appointment_no']}'
+          : appointmentData['_id']?.toString() != null
+          ? '${'${appointmentData['_id']?.toString()}'.substring(0, 8)}...'
+          : '';
     }
     return appointmentData?.toString() ?? '';
   }
@@ -1132,6 +1134,8 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
         false;
     final isTip = transaction['type']?.toString().toLowerCase() == 'tip';
 
+    print(transaction);
+
     return Container(
       padding: EdgeInsets.all(size.width * 0.03),
       decoration: BoxDecoration(
@@ -1169,8 +1173,10 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  transaction['appointment_id'] != null
-                      ? 'Appointment #${transaction['appointment_id'].toString().substring(0, 8)}...'
+                  transaction['appointment_no'] != null
+                      ? 'Appointment # ${transaction['appointment_no']}'
+                      : transaction['appointment_id'] != null
+                      ? 'Transaction #${transaction['appointment_id'].toString().substring(0, 8)}...'
                       : 'Transaction #${transaction['_id'].toString().substring(0, 8)}...',
                   style: TextStyle(
                     fontSize: 14,
@@ -1272,6 +1278,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildDeductionCard(Map<String, dynamic> deduction, Size size) {
+    print(deduction);
     return Container(
       padding: EdgeInsets.all(size.width * 0.03),
       decoration: BoxDecoration(
@@ -1308,7 +1315,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               children: [
                 Text(
                   deduction['appointment_id'] != null
-                      ? 'Appointment #${_getAppointmentId(deduction['appointment_id']).substring(0, 8)}...'
+                      ? 'Appointment #${_getAppointmentId(deduction['appointment_id'])}'
                       : 'Deduction #${deduction['_id'].toString().substring(0, 8)}...',
                   style: TextStyle(
                     fontSize: 14,

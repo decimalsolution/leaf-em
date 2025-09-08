@@ -266,29 +266,39 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     }
   }
 
-  Color _getStatusColor(Map<String, dynamic> transaction) {
+  Color _getStatusColor(Map<String, dynamic> transaction, String arrayType) {
     final status = transaction['status']?.toString().toLowerCase() ?? '';
-    final paymentStatus =
-        transaction['payment_status']?.toString().toLowerCase() ?? '';
 
+    // Use array type to determine payment status - trust backend categorization
+    if (arrayType == 'paid') {
+      return AppColors.darkGreen;
+    } else if (arrayType == 'unpaid') {
+      return Colors.orange;
+    }
+
+    // Fallback to status for other cases (refunds, errors, etc.)
     if (status.contains('refund')) {
       return Colors.orange;
     } else if (status.contains('succeeded') || status.contains('paid')) {
       return AppColors.darkGreen;
     } else if (status.contains('failed') || status.contains('error')) {
       return Colors.red;
-    } else if (paymentStatus == 'unpaid') {
-      return Colors.orange;
     } else {
       return AppColors.mediumGreen;
     }
   }
 
-  String _getStatusText(Map<String, dynamic> transaction) {
+  String _getStatusText(Map<String, dynamic> transaction, String arrayType) {
     final status = transaction['status']?.toString().toLowerCase() ?? '';
-    final paymentStatus =
-        transaction['payment_status']?.toString().toLowerCase() ?? '';
 
+    // Use array type to determine payment status - trust backend categorization
+    if (arrayType == 'paid') {
+      return 'Paid';
+    } else if (arrayType == 'unpaid') {
+      return 'Pending';
+    }
+
+    // Fallback to status for other cases (refunds, errors, etc.)
     if (status.contains('refund')) {
       return 'Refunded';
     } else if (status.contains('succeeded') || status.contains('paid')) {
@@ -297,8 +307,6 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       return 'Failed';
     } else if (status.contains('error')) {
       return 'Error';
-    } else if (paymentStatus == 'unpaid') {
-      return 'Pending';
     } else {
       return status.toUpperCase();
     }
@@ -1123,12 +1131,20 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       separatorBuilder:
           (context, index) => SizedBox(height: size.height * 0.008),
       itemBuilder: (context, index) {
-        return _buildTransactionCard(transactions[index], size);
+        return _buildTransactionCard(
+          transactions[index],
+          size,
+          transactionType.toLowerCase(),
+        );
       },
     );
   }
 
-  Widget _buildTransactionCard(Map<String, dynamic> transaction, Size size) {
+  Widget _buildTransactionCard(
+    Map<String, dynamic> transaction,
+    Size size,
+    String arrayType,
+  ) {
     final isRefund =
         transaction['status']?.toString().toLowerCase().contains('refund') ??
         false;
@@ -1233,13 +1249,16 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                   vertical: size.height * 0.002,
                 ),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(transaction).withOpacity(0.2),
+                  color: _getStatusColor(
+                    transaction,
+                    arrayType,
+                  ).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(size.width * 0.008),
                 ),
                 child: Text(
-                  _getStatusText(transaction),
+                  _getStatusText(transaction, arrayType),
                   style: TextStyle(
-                    color: _getStatusColor(transaction),
+                    color: _getStatusColor(transaction, arrayType),
                     fontSize: 9,
                     fontFamily: 'Outfit-Medium',
                   ),

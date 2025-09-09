@@ -935,7 +935,8 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
     String plantImageURL =
         plant.imagePath != null && plant.imagePath!.isNotEmpty
             ? apiBaseUrl.replaceAll('/api', '') + plant.imagePath!
-            : 'assets/images/Green Plant Illustration.jpg';
+            // : 'assets/images/Green Plant Illustration.jpg';
+            : 'assets/images/delete-card-illustration.png';
 
     return Container(
       decoration: BoxDecoration(
@@ -987,7 +988,7 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
                     fit: BoxFit.cover,
                     errorBuilder:
                         (context, error, stackTrace) => Image.asset(
-                          'assets/images/Green Plant Illustration.jpg',
+                          'assets/images/delete-card-illustration.png',
                           fit: BoxFit.cover,
                         ),
                   ),

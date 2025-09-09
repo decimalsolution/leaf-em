@@ -532,9 +532,12 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
                               ),
                               child: Container(
                                 padding: EdgeInsets.all(size.width * 0.06),
-                                child: Image.asset(
-                                  'assets/images/plant.png',
-                                  fit: BoxFit.contain,
+                                child: Container(
+                                  color: Colors.white,
+                                  child: Image.asset(
+                                    'assets/images/plant.png',
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
                               ),
                             ),
@@ -979,18 +982,25 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
           },
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
+
             child: Stack(
               children: [
-                // Main Image Background
+                // Main Image Background with white background
                 Positioned.fill(
-                  child: Image.network(
-                    plantImageURL,
-                    fit: BoxFit.cover,
-                    errorBuilder:
-                        (context, error, stackTrace) => Image.asset(
-                          'assets/images/delete-card-illustration.png',
-                          fit: BoxFit.cover,
-                        ),
+                  child: Container(
+                    color: Colors.white,
+                    child: Image.network(
+                      plantImageURL,
+                      fit: BoxFit.cover,
+                      errorBuilder:
+                          (context, error, stackTrace) => Container(
+                            color: Colors.white,
+                            child: Image.asset(
+                              'assets/images/delete-card-illustration.png',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                    ),
                   ),
                 ),
 

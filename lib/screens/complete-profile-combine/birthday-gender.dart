@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
@@ -70,6 +69,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   }
 
   String? dobError;
+  String? profileImageError;
 
   void _validateDOB() {
     setState(() {
@@ -91,6 +91,16 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
         } else {
           dobError = null;
         }
+      }
+    });
+  }
+
+  void _validateProfileImage() {
+    setState(() {
+      if (_image == null && _networkImageUrl == null) {
+        profileImageError = 'Please select a profile picture';
+      } else {
+        profileImageError = null;
       }
     });
   }
@@ -175,6 +185,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     setState(() {
       _image = imageFile;
       _isUploadingImage = true;
+      profileImageError = null; // Clear error when image is selected
     });
 
     // Upload the image
@@ -426,11 +437,18 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     color: AppColors.darkGreen,
                                   ),
                                 ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    fontSize: 18,
+                                  ),
+                                ),
                               ],
                             ),
                             SizedBox(height: 12), // Reduced spacing
                             Text(
-                              "This photo will be added to your profile and shared with others during appointments.",
+                              "This photo will be added to your profile and shared with others",
                               style: TextStyle(
                                 fontSize: 13, // Reduced font size
                                 color: AppColors.gray,
@@ -572,6 +590,18 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                               ),
                             ),
+                            if (profileImageError != null)
+                              Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Text(
+                                  profileImageError!,
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -1025,7 +1055,15 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ? null
                                 : (_birthdayController.text.isNotEmpty &&
                                         _genderController.text.isNotEmpty
-                                    ? _handleNextPressed
+                                    ? () {
+                                      // Trigger validation to show error messages
+                                      _validateDOB();
+                                      _validateProfileImage();
+                                      if (dobError == null &&
+                                          profileImageError == null) {
+                                        _handleNextPressed();
+                                      }
+                                    }
                                     : null),
                         isLoading: isLoading,
                       ),

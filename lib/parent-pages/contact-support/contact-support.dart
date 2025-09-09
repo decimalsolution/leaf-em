@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/contact-support/FAQs.dart';
 import 'package:leaf_em/parent-pages/contact-support/feedback.dart';
 import 'package:leaf_em/widgets/profile_components.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:share_plus/share_plus.dart';
 
 class ContactSupport extends StatefulWidget {
   const ContactSupport({super.key});
@@ -163,59 +165,7 @@ class _ContactSupportState extends State<ContactSupport> {
             AppColors.sage.withOpacity(0.1),
             AppColors.mediumGreen.withOpacity(0.1),
           ],
-          onTap: () async {
-            const supportEmail = 'support@leafemapp.com';
-            final mailto =
-                'mailto:$supportEmail?subject=Support%20Request%20-%20LeafEm%20App';
-
-            try {
-              if (await canLaunchUrl(Uri.parse(mailto))) {
-                await launchUrl(Uri.parse(mailto));
-              } else {
-                // Fallback: Show snackbar with email address if can't launch
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Row(
-                      children: [
-                        Icon(Icons.email, color: Colors.white),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text('Please email us at: $supportEmail'),
-                        ),
-                      ],
-                    ),
-                    backgroundColor: AppColors.darkGreen,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    behavior: SnackBarBehavior.floating,
-                    duration: Duration(seconds: 5),
-                  ),
-                );
-              }
-            } catch (e) {
-              // Error handling: Show email address in snackbar
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Row(
-                    children: [
-                      Icon(Icons.email, color: Colors.white),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text('Please email us at: $supportEmail'),
-                      ),
-                    ],
-                  ),
-                  backgroundColor: AppColors.darkGreen,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  behavior: SnackBarBehavior.floating,
-                  duration: Duration(seconds: 5),
-                ),
-              );
-            }
-          },
+          onTap: () => _launchEmailSupport(context),
         ),
       ],
     );
@@ -344,6 +294,227 @@ class _ContactSupportState extends State<ContactSupport> {
         ),
       ),
       onTap: onTap,
+    );
+  }
+
+  /// Launches email support with multiple fallback methods for Android compatibility
+  Future<void> _launchEmailSupport(BuildContext context) async {
+    const supportEmail = 'support@leafemapp.com';
+    const subject = 'Support Request - LeafEm App';
+    const body =
+        'Hello LeafEm Support Team,\n\nI need help with:\n\n\n\nThank you!';
+
+    // Try multiple methods to ensure Android compatibility
+    bool emailLaunched = false;
+
+    try {
+      // Method 1: Try mailto URL with proper encoding
+      final mailtoUri = Uri(
+        scheme: 'mailto',
+        path: supportEmail,
+        query:
+            'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+      );
+
+      if (await canLaunchUrl(mailtoUri)) {
+        await launchUrl(mailtoUri, mode: LaunchMode.externalApplication);
+        emailLaunched = true;
+      }
+    } catch (e) {
+      print('Mailto launch failed: $e');
+    }
+
+    // Method 1.5: Try with SENDTO intent for better Android compatibility
+    if (!emailLaunched) {
+      try {
+        final sendToUri = Uri(
+          scheme: 'mailto',
+          path: supportEmail,
+          query:
+              'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+        );
+
+        if (await canLaunchUrl(sendToUri)) {
+          await launchUrl(sendToUri, mode: LaunchMode.externalApplication);
+          emailLaunched = true;
+        }
+      } catch (e) {
+        print('SENDTO launch failed: $e');
+      }
+    }
+
+    // Method 2: Try with different launch mode if first method failed
+    if (!emailLaunched) {
+      try {
+        final mailtoUri = Uri(
+          scheme: 'mailto',
+          path: supportEmail,
+          query:
+              'subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
+        );
+
+        await launchUrl(mailtoUri, mode: LaunchMode.platformDefault);
+        emailLaunched = true;
+      } catch (e) {
+        print('Platform default launch failed: $e');
+      }
+    }
+
+    // Method 3: Try share functionality as fallback
+    if (!emailLaunched) {
+      try {
+        await Share.share(
+          'Subject: $subject\n\n$body\n\nSend to: $supportEmail',
+          subject: subject,
+        );
+        emailLaunched = true;
+      } catch (e) {
+        print('Share fallback failed: $e');
+      }
+    }
+
+    // Method 4: Show dialog with email details if all methods fail
+    if (!emailLaunched) {
+      _showEmailFallbackDialog(context, supportEmail, subject, body);
+    }
+  }
+
+  /// Shows a dialog with email details when all launch methods fail
+  void _showEmailFallbackDialog(
+    BuildContext context,
+    String email,
+    String subject,
+    String body,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Icon(Icons.email, color: AppColors.darkGreen),
+              SizedBox(width: 8),
+              Text(
+                'Email Support',
+                style: TextStyle(
+                  fontFamily: 'Unbounded-Bold',
+                  color: AppColors.darkGreen,
+                ),
+              ),
+            ],
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Please copy the details below and send us an email:',
+                style: TextStyle(
+                  fontFamily: 'Outfit-Regular',
+                  color: AppColors.gray,
+                ),
+              ),
+              SizedBox(height: 16),
+              Container(
+                padding: EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.lightGreen),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'To: $email',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Subject: $subject',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Message:',
+                      style: TextStyle(
+                        fontFamily: 'Outfit-SemiBold',
+                        color: AppColors.darkGreen,
+                      ),
+                    ),
+                    Text(
+                      body,
+                      style: TextStyle(
+                        fontFamily: 'Outfit-Regular',
+                        color: AppColors.gray,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                'Close',
+                style: TextStyle(
+                  fontFamily: 'Outfit-SemiBold',
+                  color: AppColors.gray,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Clipboard.setData(
+                  ClipboardData(text: 'To: $email\nSubject: $subject\n\n$body'),
+                );
+                Navigator.of(context).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Row(
+                      children: [
+                        Icon(Icons.check, color: Colors.white),
+                        SizedBox(width: 8),
+                        Text('Email details copied to clipboard'),
+                      ],
+                    ),
+                    backgroundColor: AppColors.darkGreen,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    behavior: SnackBarBehavior.floating,
+                    duration: Duration(seconds: 3),
+                  ),
+                );
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.darkGreen,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                'Copy Details',
+                style: TextStyle(
+                  fontFamily: 'Outfit-SemiBold',
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

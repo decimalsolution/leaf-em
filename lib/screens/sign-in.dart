@@ -17,6 +17,7 @@ import 'package:leaf_em/models/user.dart' as userModel;
 import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
 import 'package:leaf_em/screens/sign-up.dart';
 import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/dialogue-boxes/email-verification-dialog.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/utils/auth_navigator.dart';
 // ignore: unused_import
@@ -66,6 +67,41 @@ class _SignInState extends State<SignIn> {
     setState(() {
       _passwordError = Validators.validatePassword(_passwordController.text);
     });
+  }
+
+  /// Handles login error responses and shows appropriate UI
+  void _handleLoginError(String message, String email) {
+    // Dismiss keyboard first to ensure SnackBar is visible
+    FocusScope.of(context).unfocus();
+
+    // Check if the error is related to email verification
+    if (message.toLowerCase().contains('email') &&
+        message.toLowerCase().contains('not verified')) {
+      // Show email verification modal
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black.withOpacity(0.6),
+        builder: (BuildContext context) {
+          return EmailVerificationDialog(email: email);
+        },
+      );
+    } else {
+      // Show regular error snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
+    }
   }
 
   bool _validateForm() {
@@ -157,21 +193,9 @@ class _SignInState extends State<SignIn> {
         _showSuccessDialog();
       }
     } else {
-      // Dismiss keyboard first to ensure SnackBar is visible
-      FocusScope.of(context).unfocus();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? 'Login failed'),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-            left: 16,
-            right: 16,
-          ),
-          backgroundColor: Colors.red.shade600,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+      _handleLoginError(
+        result['message'] ?? 'Login failed',
+        _emailController.text,
       );
     }
   }
@@ -255,23 +279,9 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
-        // Dismiss keyboard first to ensure SnackBar is visible
-        FocusScope.of(context).unfocus();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Google login failed'),
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              left: 16,
-              right: 16,
-            ),
-            backgroundColor: Colors.red.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
+        _handleLoginError(
+          result['message'] ?? 'Google login failed',
+          userCredential?.user?.email ?? '',
         );
       }
     } catch (error) {
@@ -350,23 +360,9 @@ class _SignInState extends State<SignIn> {
             _showSuccessDialog();
           }
         } else {
-          // Dismiss keyboard first to ensure SnackBar is visible
-          FocusScope.of(context).unfocus();
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Facebook login failed'),
-              behavior: SnackBarBehavior.floating,
-              margin: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-                left: 16,
-                right: 16,
-              ),
-              backgroundColor: Colors.red.shade600,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
+          _handleLoginError(
+            result['message'] ?? 'Facebook login failed',
+            '', // Facebook doesn't provide email in this context
           );
         }
       } else {
@@ -494,23 +490,9 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
-        // Dismiss keyboard first to ensure SnackBar is visible
-        FocusScope.of(context).unfocus();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Apple login failed'),
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              left: 16,
-              right: 16,
-            ),
-            backgroundColor: Colors.red.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
+        _handleLoginError(
+          result['message'] ?? 'Apple login failed',
+          '', // Apple doesn't provide email in this context
         );
       }
     } catch (error) {

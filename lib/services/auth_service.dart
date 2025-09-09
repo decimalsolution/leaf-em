@@ -633,6 +633,32 @@ class AuthService {
     }
   }
 
+  /// Resends verification email for account verification
+  Future<Map<String, dynamic>> resendVerificationEmail(String email) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/resend-email-verification',
+        data: {'email': email, 'type': 'email'},
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to resend verification email',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
   /// Deletes the user's account by posting to /auth/delete-account
   Future<Map<String, dynamic>> deleteAccount({
     required String password,

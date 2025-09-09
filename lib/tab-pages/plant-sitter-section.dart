@@ -515,14 +515,17 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                               };
                               break;
                             case 'quiz':
-                              onTap = () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) => TestScreen(),
-                                  ),
-                                );
-                              };
+                              onTap =
+                                  completedSteps.contains('quiz')
+                                      ? null
+                                      : () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) => TestScreen(),
+                                          ),
+                                        );
+                                      };
                               break;
                           }
                           return GestureDetector(
@@ -532,6 +535,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
                               'completed': completedSteps.contains(
                                 item['step'],
                               ),
+                              'onTap': onTap,
                             }),
                           );
                         }).toList(),
@@ -847,6 +851,7 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
   ) {
     final size = MediaQuery.of(context).size;
     final bool isCompleted = item['completed'] as bool;
+    final bool isClickable = item['onTap'] != null;
 
     return Container(
       margin: EdgeInsets.only(bottom: size.height * 0.01),
@@ -901,11 +906,18 @@ class _PlantSitterSectionState extends State<PlantSitterSection> {
               ],
             ),
           ),
-          Icon(
-            Icons.chevron_right,
-            color: Colors.grey[400],
-            size: size.width * 0.05,
-          ),
+          if (isClickable)
+            Icon(
+              Icons.chevron_right,
+              color: Colors.grey[400],
+              size: size.width * 0.05,
+            )
+          else
+            Icon(
+              Icons.check_circle,
+              color: AppColors.lightGreen,
+              size: size.width * 0.05,
+            ),
         ],
       ),
     );

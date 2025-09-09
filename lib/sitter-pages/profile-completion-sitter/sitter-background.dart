@@ -230,10 +230,10 @@ class _SitterBackgroundState extends State<SitterBackground> {
               ),
             ),
           ),
-          body: Column(
-            children: [
-              Expanded(
-                child: SafeArea(
+          body: SafeArea(
+            child: Column(
+              children: [
+                Expanded(
                   child: SingleChildScrollView(
                     child: Padding(
                       padding: EdgeInsets.symmetric(
@@ -273,24 +273,24 @@ class _SitterBackgroundState extends State<SitterBackground> {
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: screenWidth * 0.05,
-                  right: screenWidth * 0.05,
-                  bottom:
-                      isKeyboardVisible
-                          ? screenHeight * 0.02
-                          : screenHeight * 0.02,
-                  top: screenHeight * 0.02,
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: screenWidth * 0.05,
+                    right: screenWidth * 0.05,
+                    bottom:
+                        isKeyboardVisible
+                            ? screenHeight * 0.02
+                            : screenHeight * 0.02,
+                    top: screenHeight * 0.02,
+                  ),
+                  child: CustomButton(
+                    text: 'NEXT',
+                    onPressed: _handleNextPressed,
+                    isLoading: isLoading,
+                  ),
                 ),
-                child: CustomButton(
-                  text: 'NEXT',
-                  onPressed: _handleNextPressed,
-                  isLoading: isLoading,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -223,9 +223,9 @@ class _SitterOnboardingState extends State<SitterOnboarding>
           ),
         ),
       ),
-      body: SlideTransition(
-        position: _slideAnimation,
-        child: SafeArea(
+      body: SafeArea(
+        child: SlideTransition(
+          position: _slideAnimation,
           child: Column(
             children: [
               Expanded(

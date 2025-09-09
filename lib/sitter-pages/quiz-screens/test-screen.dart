@@ -1234,439 +1234,450 @@ class _TestScreenState extends State<TestScreen> with TickerProviderStateMixin {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Compact Header Section with Gradient
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [AppColors.darkGreen, AppColors.mediumGreen],
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Compact Header Section with Gradient
+            Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [AppColors.darkGreen, AppColors.mediumGreen],
+                ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.06,
-                vertical: screenHeight * 0.015,
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Progress Info
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _currentQuestionIndex == _questions.length - 1
-                                  ? "Almost Done!"
-                                  : 'Plant Care Quiz',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontFamily: 'Unbounded-Bold',
-                                color: Colors.white,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.06,
+                  vertical: screenHeight * 0.015,
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Progress Info
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _currentQuestionIndex == _questions.length - 1
+                                    ? "Almost Done!"
+                                    : 'Plant Care Quiz',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontFamily: 'Unbounded-Bold',
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                            Text(
-                              "Question ${_currentQuestionIndex + 1} of ${_questions.length}",
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontFamily: 'Outfit-Medium',
-                                color: Colors.white.withOpacity(0.8),
+                              Text(
+                                "Question ${_currentQuestionIndex + 1} of ${_questions.length}",
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontFamily: 'Outfit-Medium',
+                                  color: Colors.white.withOpacity(0.8),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      // Timer
-                      AnimatedBuilder(
-                        animation: _pulseAnimation,
-                        builder: (context, child) {
-                          return Transform.scale(
-                            scale:
-                                _secondsRemaining <= 60
-                                    ? _pulseAnimation.value
-                                    : 1.0,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color:
-                                    _secondsRemaining <= 60
-                                        ? AppColors.coral
-                                        : Colors.white.withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow:
-                                    _secondsRemaining <= 60
-                                        ? [
-                                          BoxShadow(
-                                            color: AppColors.coral.withOpacity(
-                                              0.3,
+                        // Timer
+                        AnimatedBuilder(
+                          animation: _pulseAnimation,
+                          builder: (context, child) {
+                            return Transform.scale(
+                              scale:
+                                  _secondsRemaining <= 60
+                                      ? _pulseAnimation.value
+                                      : 1.0,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color:
+                                      _secondsRemaining <= 60
+                                          ? AppColors.coral
+                                          : Colors.white.withOpacity(0.2),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow:
+                                      _secondsRemaining <= 60
+                                          ? [
+                                            BoxShadow(
+                                              color: AppColors.coral
+                                                  .withOpacity(0.3),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
                                             ),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ]
-                                        : null,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.access_time_rounded,
-                                    color:
-                                        _secondsRemaining <= 60
-                                            ? Colors.white
-                                            : Colors.white.withOpacity(0.9),
-                                    size: 16,
-                                  ),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    _formatTime(_secondsRemaining),
-                                    style: TextStyle(
-                                      fontSize: 12,
+                                          ]
+                                          : null,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.access_time_rounded,
                                       color:
                                           _secondsRemaining <= 60
                                               ? Colors.white
                                               : Colors.white.withOpacity(0.9),
-                                      fontFamily: 'Outfit-Bold',
+                                      size: 16,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 4),
+                                    Text(
+                                      _formatTime(_secondsRemaining),
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color:
+                                            _secondsRemaining <= 60
+                                                ? Colors.white
+                                                : Colors.white.withOpacity(0.9),
+                                        fontFamily: 'Outfit-Bold',
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: screenHeight * 0.012),
+                    // Progress Bar
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: LinearProgressIndicator(
+                        value: (_currentQuestionIndex + 1) / _questions.length,
+                        backgroundColor: Colors.white.withOpacity(0.3),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.yellow,
+                        ),
+                        minHeight: 6,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.008),
+                    // Skip Button
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () {
+                          _timer?.cancel();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (context) => MainScreen(initialIndex: 0),
                             ),
                           );
                         },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: screenHeight * 0.012),
-                  // Progress Bar
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: LinearProgressIndicator(
-                      value: (_currentQuestionIndex + 1) / _questions.length,
-                      backgroundColor: Colors.white.withOpacity(0.3),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        AppColors.yellow,
-                      ),
-                      minHeight: 6,
-                    ),
-                  ),
-                  SizedBox(height: screenHeight * 0.008),
-                  // Skip Button
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () {
-                        _timer?.cancel();
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => MainScreen(initialIndex: 0),
+                        child: Text(
+                          'Skip Quiz',
+                          style: TextStyle(
+                            color: Colors.white.withOpacity(0.9),
+                            fontFamily: 'Outfit-Medium',
+                            fontSize: 12,
+                            decoration: TextDecoration.underline,
+                            decorationColor: Colors.white.withOpacity(0.9),
                           ),
-                        );
-                      },
-                      child: Text(
-                        'Skip Quiz',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
-                          fontFamily: 'Outfit-Medium',
-                          fontSize: 12,
-                          decoration: TextDecoration.underline,
-                          decorationColor: Colors.white.withOpacity(0.9),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
 
-          // Question Section
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: screenWidth * 0.04,
-                vertical: screenHeight * 0.015,
-              ),
-              child: FadeTransition(
-                opacity: _fadeAnimation,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(screenWidth * 0.04),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.darkGreen.withOpacity(0.08),
-                        blurRadius: 15,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      // Compact Question Header
-                      Container(
-                        width: double.infinity,
-                        padding: EdgeInsets.all(screenWidth * 0.04),
-                        decoration: BoxDecoration(
-                          color: AppColors.lightGreen.withOpacity(0.08),
-                          borderRadius: BorderRadius.only(
-                            topLeft: Radius.circular(screenWidth * 0.04),
-                            topRight: Radius.circular(screenWidth * 0.04),
+            // Question Section
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.04,
+                  vertical: screenHeight * 0.015,
+                ),
+                child: FadeTransition(
+                  opacity: _fadeAnimation,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.darkGreen.withOpacity(0.08),
+                          blurRadius: 15,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        // Compact Question Header
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(screenWidth * 0.04),
+                          decoration: BoxDecoration(
+                            color: AppColors.lightGreen.withOpacity(0.08),
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(screenWidth * 0.04),
+                              topRight: Radius.circular(screenWidth * 0.04),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.lightGreen,
+                                  borderRadius: BorderRadius.circular(15),
+                                ),
+                                child: Text(
+                                  'Q${_currentQuestionIndex + 1}',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  _questions[_currentQuestionIndex]['question'],
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Bold',
+                                    fontSize: 16,
+                                    color: AppColors.darkGreen,
+                                    height: 1.2,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.lightGreen,
-                                borderRadius: BorderRadius.circular(15),
-                              ),
-                              child: Text(
-                                'Q${_currentQuestionIndex + 1}',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontFamily: 'Outfit-Bold',
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 10),
-                            Expanded(
-                              child: Text(
-                                _questions[_currentQuestionIndex]['question'],
-                                style: TextStyle(
-                                  fontFamily: 'Outfit-Bold',
-                                  fontSize: 16,
-                                  color: AppColors.darkGreen,
-                                  height: 1.2,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
 
-                      // Compact Options Section
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.all(screenWidth * 0.04),
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: ListView.builder(
-                                  padding: EdgeInsets.zero,
-                                  itemCount:
-                                      _questions[_currentQuestionIndex]['options']
-                                          .length,
-                                  itemBuilder: (context, index) {
-                                    final option =
-                                        _questions[_currentQuestionIndex]['options'][index];
-                                    final isSelected =
-                                        _userAnswers[_currentQuestionIndex] ==
-                                        option;
+                        // Compact Options Section
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.all(screenWidth * 0.04),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: ListView.builder(
+                                    padding: EdgeInsets.zero,
+                                    itemCount:
+                                        _questions[_currentQuestionIndex]['options']
+                                            .length,
+                                    itemBuilder: (context, index) {
+                                      final option =
+                                          _questions[_currentQuestionIndex]['options'][index];
+                                      final isSelected =
+                                          _userAnswers[_currentQuestionIndex] ==
+                                          option;
 
-                                    return AnimatedContainer(
-                                      duration: Duration(milliseconds: 200),
-                                      margin: EdgeInsets.only(bottom: 8),
-                                      decoration: BoxDecoration(
-                                        color:
-                                            isSelected
-                                                ? AppColors.lightGreen
-                                                    .withOpacity(0.1)
-                                                : Colors.grey[50],
-                                        border: Border.all(
+                                      return AnimatedContainer(
+                                        duration: Duration(milliseconds: 200),
+                                        margin: EdgeInsets.only(bottom: 8),
+                                        decoration: BoxDecoration(
                                           color:
                                               isSelected
                                                   ? AppColors.lightGreen
-                                                  : Colors.grey[300]!,
-                                          width: isSelected ? 2 : 1,
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow:
-                                            isSelected
-                                                ? [
-                                                  BoxShadow(
-                                                    color: AppColors.lightGreen
-                                                        .withOpacity(0.15),
-                                                    blurRadius: 5,
-                                                    offset: const Offset(0, 1),
-                                                  ),
-                                                ]
-                                                : null,
-                                      ),
-                                      child: RadioListTile<String>(
-                                        value: option,
-                                        groupValue:
-                                            _userAnswers[_currentQuestionIndex],
-                                        onChanged: (value) {
-                                          setState(() {
-                                            _userAnswers[_currentQuestionIndex] =
-                                                value!;
-                                          });
-                                        },
-                                        title: Text(
-                                          option,
-                                          style: TextStyle(
-                                            fontSize: 14,
+                                                      .withOpacity(0.1)
+                                                  : Colors.grey[50],
+                                          border: Border.all(
                                             color:
                                                 isSelected
-                                                    ? AppColors.darkGreen
-                                                    : AppColors.gray,
-                                            fontFamily: 'Outfit-Medium',
-                                            fontWeight:
-                                                isSelected
-                                                    ? FontWeight.w600
-                                                    : FontWeight.normal,
+                                                    ? AppColors.lightGreen
+                                                    : Colors.grey[300]!,
+                                            width: isSelected ? 2 : 1,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          boxShadow:
+                                              isSelected
+                                                  ? [
+                                                    BoxShadow(
+                                                      color: AppColors
+                                                          .lightGreen
+                                                          .withOpacity(0.15),
+                                                      blurRadius: 5,
+                                                      offset: const Offset(
+                                                        0,
+                                                        1,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                  : null,
+                                        ),
+                                        child: RadioListTile<String>(
+                                          value: option,
+                                          groupValue:
+                                              _userAnswers[_currentQuestionIndex],
+                                          onChanged: (value) {
+                                            setState(() {
+                                              _userAnswers[_currentQuestionIndex] =
+                                                  value!;
+                                            });
+                                          },
+                                          title: Text(
+                                            option,
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color:
+                                                  isSelected
+                                                      ? AppColors.darkGreen
+                                                      : AppColors.gray,
+                                              fontFamily: 'Outfit-Medium',
+                                              fontWeight:
+                                                  isSelected
+                                                      ? FontWeight.w600
+                                                      : FontWeight.normal,
+                                            ),
+                                          ),
+                                          activeColor: AppColors.lightGreen,
+                                          contentPadding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 4,
+                                          ),
+                                          dense: true,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+
+                                // Navigation Buttons Row
+                                Row(
+                                  children: [
+                                    // Previous Button
+                                    if (_currentQuestionIndex > 0)
+                                      Expanded(
+                                        flex: 1,
+                                        child: Container(
+                                          height: 44,
+                                          margin: EdgeInsets.only(right: 8),
+                                          child: ElevatedButton.icon(
+                                            onPressed: _previousQuestion,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.white,
+                                              side: BorderSide(
+                                                color: AppColors.lightGreen,
+                                                width: 1,
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                            icon: Icon(
+                                              Icons.arrow_back_ios,
+                                              size: 16,
+                                              color: AppColors.lightGreen,
+                                            ),
+                                            label: Text(
+                                              'BACK',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                color: AppColors.lightGreen,
+                                                fontFamily: 'Outfit-Bold',
+                                              ),
+                                            ),
                                           ),
                                         ),
-                                        activeColor: AppColors.lightGreen,
-                                        contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 12,
-                                          vertical: 4,
-                                        ),
-                                        dense: true,
                                       ),
-                                    );
-                                  },
-                                ),
-                              ),
 
-                              // Navigation Buttons Row
-                              Row(
-                                children: [
-                                  // Previous Button
-                                  if (_currentQuestionIndex > 0)
+                                    // Continue/Finish Button
                                     Expanded(
-                                      flex: 1,
+                                      flex: _currentQuestionIndex > 0 ? 2 : 1,
                                       child: Container(
                                         height: 44,
-                                        margin: EdgeInsets.only(right: 8),
-                                        child: ElevatedButton.icon(
-                                          onPressed: _previousQuestion,
+                                        decoration: BoxDecoration(
+                                          gradient:
+                                              _userAnswers[_currentQuestionIndex] !=
+                                                      null
+                                                  ? LinearGradient(
+                                                    colors: [
+                                                      AppColors.primaryButton,
+                                                      AppColors.coral,
+                                                    ],
+                                                  )
+                                                  : null,
+                                          color:
+                                              _userAnswers[_currentQuestionIndex] ==
+                                                      null
+                                                  ? Colors.grey[300]
+                                                  : null,
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                          boxShadow:
+                                              _userAnswers[_currentQuestionIndex] !=
+                                                      null
+                                                  ? [
+                                                    BoxShadow(
+                                                      color: AppColors
+                                                          .primaryButton
+                                                          .withOpacity(0.2),
+                                                      blurRadius: 5,
+                                                      offset: const Offset(
+                                                        0,
+                                                        2,
+                                                      ),
+                                                    ),
+                                                  ]
+                                                  : null,
+                                        ),
+                                        child: ElevatedButton(
+                                          onPressed:
+                                              _userAnswers[_currentQuestionIndex] !=
+                                                      null
+                                                  ? _nextQuestion
+                                                  : null,
                                           style: ElevatedButton.styleFrom(
-                                            backgroundColor: Colors.white,
-                                            side: BorderSide(
-                                              color: AppColors.lightGreen,
-                                              width: 1,
-                                            ),
+                                            backgroundColor: Colors.transparent,
+                                            shadowColor: Colors.transparent,
                                             shape: RoundedRectangleBorder(
                                               borderRadius:
                                                   BorderRadius.circular(12),
                                             ),
                                           ),
-                                          icon: Icon(
-                                            Icons.arrow_back_ios,
-                                            size: 16,
-                                            color: AppColors.lightGreen,
-                                          ),
-                                          label: Text(
-                                            'BACK',
+                                          child: Text(
+                                            _currentQuestionIndex ==
+                                                    _questions.length - 1
+                                                ? 'FINISH'
+                                                : 'CONTINUE',
                                             style: TextStyle(
-                                              fontSize: 14,
-                                              color: AppColors.lightGreen,
+                                              fontSize: 13,
+                                              color:
+                                                  _userAnswers[_currentQuestionIndex] !=
+                                                          null
+                                                      ? Colors.white
+                                                      : Colors.grey[600],
                                               fontFamily: 'Outfit-Bold',
+                                              letterSpacing: 0.5,
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-
-                                  // Continue/Finish Button
-                                  Expanded(
-                                    flex: _currentQuestionIndex > 0 ? 2 : 1,
-                                    child: Container(
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        gradient:
-                                            _userAnswers[_currentQuestionIndex] !=
-                                                    null
-                                                ? LinearGradient(
-                                                  colors: [
-                                                    AppColors.primaryButton,
-                                                    AppColors.coral,
-                                                  ],
-                                                )
-                                                : null,
-                                        color:
-                                            _userAnswers[_currentQuestionIndex] ==
-                                                    null
-                                                ? Colors.grey[300]
-                                                : null,
-                                        borderRadius: BorderRadius.circular(12),
-                                        boxShadow:
-                                            _userAnswers[_currentQuestionIndex] !=
-                                                    null
-                                                ? [
-                                                  BoxShadow(
-                                                    color: AppColors
-                                                        .primaryButton
-                                                        .withOpacity(0.2),
-                                                    blurRadius: 5,
-                                                    offset: const Offset(0, 2),
-                                                  ),
-                                                ]
-                                                : null,
-                                      ),
-                                      child: ElevatedButton(
-                                        onPressed:
-                                            _userAnswers[_currentQuestionIndex] !=
-                                                    null
-                                                ? _nextQuestion
-                                                : null,
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.transparent,
-                                          shadowColor: Colors.transparent,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          _currentQuestionIndex ==
-                                                  _questions.length - 1
-                                              ? 'FINISH'
-                                              : 'CONTINUE',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color:
-                                                _userAnswers[_currentQuestionIndex] !=
-                                                        null
-                                                    ? Colors.white
-                                                    : Colors.grey[600],
-                                            fontFamily: 'Outfit-Bold',
-                                            letterSpacing: 0.5,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

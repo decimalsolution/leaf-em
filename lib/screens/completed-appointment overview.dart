@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:leaf_em/app-colors.dart';
@@ -10,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:leaf_em/services/pdf_service.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:open_file/open_file.dart';
+import 'package:leaf_em/utils/map_navigation_utils.dart';
 
 class CompletedAppointmentOverview extends StatefulWidget {
   final String appointmentId;
@@ -171,7 +171,7 @@ class _CompletedAppointmentOverviewState
     final appointmentTime =
         (data?['schedule']?['startDate'] != null &&
                 data?['schedule']?['endDate'] != null)
-            ? "${DateFormat('h:mm a').format(DateTime.parse(data!['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(data!['schedule']['endDate']))}"
+            ? "${DateFormat('h:mm a').format(DateTime.parse(data!['schedule']['startDate']))} - ${DateFormat('h:mm a').format(DateTime.parse(data['schedule']['endDate']))}"
             : '';
 
     return Scaffold(
@@ -308,20 +308,39 @@ class _CompletedAppointmentOverviewState
                               child: CircularProgressIndicator(),
                             ),
                           )
-                          : GoogleMap(
-                            initialCameraPosition: CameraPosition(
-                              target: _currentLatLng!,
-                              zoom: 15,
-                            ),
-                            markers: {
-                              Marker(
-                                markerId: const MarkerId('currentLocation'),
-                                position: _currentLatLng!,
-                              ),
+                          : GestureDetector(
+                            onTap: () async {
+                              if (_currentLatLng != null) {
+                                await MapNavigationUtils.openGoogleMaps(
+                                  _currentLatLng!.latitude,
+                                  _currentLatLng!.longitude,
+                                  label: _currentAddress,
+                                );
+                              }
                             },
-                            zoomControlsEnabled: false,
-                            myLocationButtonEnabled: false,
-                            liteModeEnabled: true,
+                            child: GoogleMap(
+                              initialCameraPosition: CameraPosition(
+                                target: _currentLatLng!,
+                                zoom: 15,
+                              ),
+                              markers: {
+                                Marker(
+                                  markerId: const MarkerId('currentLocation'),
+                                  position: _currentLatLng!,
+                                ),
+                              },
+                              onTap: (LatLng position) async {
+                                // Open Google Maps with the tapped coordinates
+                                await MapNavigationUtils.openGoogleMaps(
+                                  position.latitude,
+                                  position.longitude,
+                                  label: _currentAddress,
+                                );
+                              },
+                              zoomControlsEnabled: false,
+                              myLocationButtonEnabled: false,
+                              liteModeEnabled: true,
+                            ),
                           ),
                 ),
                 Container(

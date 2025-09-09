@@ -3,6 +3,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/utils/map_navigation_utils.dart';
 
 class AppointmentLocationWidget extends StatefulWidget {
   final Map<String, dynamic>? appointmentData;
@@ -227,19 +228,41 @@ class _AppointmentLocationWidgetState extends State<AppointmentLocationWidget> {
       );
     }
 
-    return GoogleMap(
-      initialCameraPosition: CameraPosition(target: _currentLatLng!, zoom: 15),
-      markers: {
-        Marker(
-          markerId: const MarkerId('currentLocation'),
-          position: _currentLatLng!,
+    return GestureDetector(
+      onTap: () async {
+        if (_currentLatLng != null) {
+          await MapNavigationUtils.openGoogleMaps(
+            _currentLatLng!.latitude,
+            _currentLatLng!.longitude,
+            label: _currentAddress,
+          );
+        }
+      },
+      child: GoogleMap(
+        initialCameraPosition: CameraPosition(
+          target: _currentLatLng!,
+          zoom: 15,
         ),
-      },
-      onMapCreated: (GoogleMapController controller) {
-        mapController = controller;
-      },
-      zoomControlsEnabled: false,
-      myLocationButtonEnabled: false,
+        markers: {
+          Marker(
+            markerId: const MarkerId('currentLocation'),
+            position: _currentLatLng!,
+          ),
+        },
+        onMapCreated: (GoogleMapController controller) {
+          mapController = controller;
+        },
+        onTap: (LatLng position) async {
+          // Open Google Maps with the tapped coordinates
+          await MapNavigationUtils.openGoogleMaps(
+            position.latitude,
+            position.longitude,
+            label: _currentAddress,
+          );
+        },
+        zoomControlsEnabled: false,
+        myLocationButtonEnabled: false,
+      ),
     );
   }
 }

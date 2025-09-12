@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
@@ -51,6 +54,15 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
             };
             _isLoading = false;
           });
+
+          // Update user data with latest rating and review information
+          final currentState = context.read<UserBloc>().state;
+          if (currentState is UserLoaded) {
+            context.read<UserBloc>().updatePartial({
+              'avgRating': (data['averageRating'] ?? 0.0).toDouble(),
+              'totalReviews': data['totalReviews'] ?? 0,
+            });
+          }
         }
       } else {
         if (mounted) {
@@ -145,8 +157,8 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
                     Text(
                       'Overall Rating',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontFamily: 'Unbounded-SemiBold',
+                        fontSize: 18,
+                        fontFamily: 'Outfit-SemiBold',
                         color: AppColors.darkGreen,
                       ),
                     ),
@@ -705,8 +717,8 @@ class _ViewEditReviewsState extends State<ViewEditReviews> {
                           Text(
                             'Reviews (${_reviews.length})',
                             style: TextStyle(
-                              fontSize: 18,
-                              fontFamily: 'Unbounded-SemiBold',
+                              fontSize: 22,
+                              fontFamily: 'Outfit-Bold',
                               color: AppColors.darkGreen,
                             ),
                           ),

@@ -9,6 +9,7 @@ class ProfileProgressHeader extends StatelessWidget {
   final String stepTitle;
   final VoidCallback? onProfileTap;
   final VoidCallback? onSkip;
+  final VoidCallback? onBack;
 
   const ProfileProgressHeader({
     Key? key,
@@ -18,6 +19,7 @@ class ProfileProgressHeader extends StatelessWidget {
     required this.stepTitle,
     this.onProfileTap,
     this.onSkip,
+    this.onBack,
   }) : super(key: key);
 
   @override
@@ -48,27 +50,47 @@ class ProfileProgressHeader extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Row(
                   children: [
-                    Text(
-                      userType == 'Plant Parent'
-                          ? 'Parent Profile'
-                          : 'Sitter Profile',
-                      style: TextStyle(
-                        fontSize: 18,
-                        color: AppColors.mediumGreen,
-                        fontFamily: 'Unbounded-Bold',
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Complete your setup',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.gray,
-                        fontFamily: 'Outfit-Medium',
-                      ),
+                    // if (onBack != null) ...[
+                    //   IconButton(
+                    //     icon: Icon(
+                    //       Icons.chevron_left,
+                    //       color: AppColors.mediumGreen,
+                    //       size: 28,
+                    //     ),
+                    //     onPressed: onBack,
+
+                    //     constraints: BoxConstraints(
+                    //       minWidth: 40,
+                    //       minHeight: 40,
+                    //     ),
+                    //   ),
+                    //   SizedBox(width: 8),
+                    // ],
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          userType == 'Plant Parent'
+                              ? 'Parent Profile'
+                              : 'Sitter Profile',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: AppColors.mediumGreen,
+                            fontFamily: 'Unbounded-Bold',
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Complete your setup',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.gray,
+                            fontFamily: 'Outfit-Medium',
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

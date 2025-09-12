@@ -800,6 +800,91 @@ class _ServicesBottomSheetState extends State<ServicesBottomSheet> {
           ),
         ),
         SizedBox(height: 12),
+
+        // Select All button
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  AppColors.lightGreen.withOpacity(0.1),
+                  AppColors.mediumGreen.withOpacity(0.05),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppColors.lightGreen.withOpacity(0.3),
+                width: 1.5,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () {
+                  setState(() {
+                    if (_selected.length == widget.availableServices.length) {
+                      // If all are selected, clear selection
+                      _selected.clear();
+                    } else {
+                      // Select all available services
+                      _selected =
+                          widget.availableServices
+                              .map((service) => service["_id"] as String)
+                              .toList();
+                    }
+                  });
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          color:
+                              _selected.length ==
+                                      widget.availableServices.length
+                                  ? AppColors.mediumGreen.withOpacity(0.2)
+                                  : AppColors.lightGreen.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          _selected.length == widget.availableServices.length
+                              ? Icons.clear_all_rounded
+                              : Icons.select_all_rounded,
+                          size: 18,
+                          color:
+                              _selected.length ==
+                                      widget.availableServices.length
+                                  ? AppColors.darkGreen
+                                  : AppColors.mediumGreen,
+                        ),
+                      ),
+                      SizedBox(width: 10),
+                      Text(
+                        _selected.length == widget.availableServices.length
+                            ? 'Clear All'
+                            : 'Select All',
+                        style: TextStyle(
+                          fontFamily: 'Outfit-SemiBold',
+                          fontSize: 14,
+                          color: AppColors.darkGreen,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 12),
       ],
     );
   }

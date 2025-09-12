@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/models/group-service-location.dart';
-import 'package:leaf_em/utils/service-selection-state.dart';
+import 'package:leaf_em/services/service_location_service.dart';
 import 'package:leaf_em/tab-pages/bed-garden.dart';
 import 'package:leaf_em/tab-pages/potted-plants.dart';
+import 'package:leaf_em/utils/service-selection-state.dart';
 import 'package:leaf_em/widgets/appointment_header.dart';
-import 'package:leaf_em/widgets/progress-divider.dart';
-import 'package:leaf_em/services/service_location_service.dart';
 
 class RequestServices extends StatefulWidget {
   const RequestServices({super.key});
@@ -169,6 +167,9 @@ class _RequestServicesState extends State<RequestServices> {
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.settings,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
                 _buildTabSwitcher(screenWidth, screenHeight),
                 SizedBox(height: screenHeight * 0.02),

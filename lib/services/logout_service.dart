@@ -178,6 +178,10 @@ class LogoutService {
       PushNotificationService.setCurrentActiveAppointment(null);
       print('[LogoutService] Current active appointment cleared');
 
+      // Clear FCM token cache to force re-registration for next user
+      PushNotificationService.clearTokenCache();
+      print('[LogoutService] FCM token cache cleared');
+
       // Dismiss all notifications
       await PushNotificationService.dismissAllNotifications();
       print('[LogoutService] All notifications dismissed');

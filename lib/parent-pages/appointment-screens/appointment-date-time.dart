@@ -908,13 +908,16 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
             // Header Section
             Container(
               child: Padding(
-                padding: EdgeInsets.all(size.width * 0.03),
+                padding: EdgeInsets.symmetric(vertical: size.width * 0.04),
                 child: AppointmentHeader(
                   title: 'DATE AND TIME',
                   currentStep: 2,
                   totalSteps: 6,
                   screenHeight: size.height,
                   icon: Icons.calendar_today_rounded,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
             ),
@@ -2308,6 +2311,7 @@ class _AppointmentDateTimeState extends State<AppointmentDateTime>
               initialDate: ServiceSelectionState().selectedEndDate ?? firstDate,
               firstDate: firstDate,
               lastDate: lastDate,
+              initialEntryMode: DatePickerEntryMode.calendarOnly,
               builder: (context, child) {
                 return Theme(
                   data: ThemeData.light().copyWith(

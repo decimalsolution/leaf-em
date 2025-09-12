@@ -766,6 +766,15 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                       final String categoryName = category['_id'] ?? 'Category';
                       final List locations = category['locations'] ?? [];
 
+                      String modifyCategoryName(String categoryName) {
+                        if (categoryName == 'plant') {
+                          return 'Indoor Watering';
+                        } else if (categoryName == 'square-feet') {
+                          return 'Outdoor Watering';
+                        }
+                        return categoryName.replaceAll('-', ' ');
+                      }
+
                       return Container(
                         margin: EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
@@ -793,7 +802,7 @@ class _ViewSitterProfileState extends State<ViewSitterProfile> {
                                 ),
                               ),
                               child: Text(
-                                categoryName.toUpperCase(),
+                                modifyCategoryName(categoryName).toUpperCase(),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontFamily: 'Outfit-Bold',

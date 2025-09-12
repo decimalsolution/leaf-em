@@ -88,7 +88,7 @@ class PaymentSummaryWidget extends StatelessWidget {
           IconButton(
             icon: Icon(
               isEditing ? Icons.check_circle : Icons.edit,
-              color: AppColors.primaryButton,
+              color: AppColors.mediumGreen,
             ),
             onPressed: onEditToggle,
           ),
@@ -348,75 +348,100 @@ class PaymentSummaryWidget extends StatelessWidget {
       negotiations,
     );
 
-    return InkWell(
-      onTap: isEditable ? () => _showEditServiceDialog(context, service) : null,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Row(
+    return Tooltip(
+      message: isEditable ? 'Tap to edit rate' : '',
+      triggerMode: TooltipTriggerMode.tap,
+      child: InkWell(
+        onTap:
+            isEditable ? () => _showEditServiceDialog(context, service) : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration:
+              isEditable
+                  ? BoxDecoration(
+                    color: AppColors.lightGreen.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(8),
+                  )
+                  : null,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Row(
+                  children: [
+                    if (isIndented)
+                      const SizedBox(width: 16), // Indent for grouped services
+                    if (isEditable)
+                      Icon(Icons.edit, color: AppColors.mediumGreen, size: 16),
+                    if (isEditable) const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _getServiceDisplayText(service, quantity, unit),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontFamily: 'Outfit',
+                              color: Colors.black87,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          if (isEditable)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2),
+                              child: Text(
+                                'Tap to edit rate',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'Outfit',
+                                  color: AppColors.mediumGreen,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  if (isIndented)
-                    const SizedBox(width: 16), // Indent for grouped services
-                  if (isEditable)
-                    Icon(Icons.edit, color: AppColors.primaryButton, size: 16),
-                  if (isEditable) const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _getServiceDisplayText(service, quantity, unit),
+                  if (hasPriceChanged && negotiatedPrice != null) ...[
+                    Text(
+                      "\$${total.toStringAsFixed(2)}",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontFamily: 'Outfit',
+                        color: Colors.grey,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: Colors.red,
+                        decorationThickness: 2,
+                      ),
+                    ),
+                    Text(
+                      "\$${(negotiatedPrice * quantity).toStringAsFixed(2)}",
                       style: TextStyle(
                         fontSize: 14,
                         fontFamily: 'Outfit',
-                        color:
-                            isEditable
-                                ? AppColors.primaryButton
-                                : Colors.black87,
+                        color: Colors.green,
+                        fontWeight: FontWeight.bold,
                       ),
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
+                  ] else
+                    Text(
+                      "\$${total.toStringAsFixed(2)}",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontFamily: 'Outfit',
+                        color: Colors.black87,
+                      ),
+                    ),
                 ],
               ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (hasPriceChanged && negotiatedPrice != null) ...[
-                  Text(
-                    "\$${total.toStringAsFixed(2)}",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontFamily: 'Outfit',
-                      color: Colors.grey,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: Colors.red,
-                      decorationThickness: 2,
-                    ),
-                  ),
-                  Text(
-                    "\$${(negotiatedPrice * quantity).toStringAsFixed(2)}",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit',
-                      color: Colors.green,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ] else
-                  Text(
-                    "\$${total.toStringAsFixed(2)}",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontFamily: 'Outfit',
-                      color:
-                          isEditable ? AppColors.primaryButton : Colors.black87,
-                    ),
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -438,7 +463,7 @@ class PaymentSummaryWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         _buildSummaryItem(
-          'Platform Fee',
+          "Leaf'Em Fee",
           (summaries.firstWhere(
                     (s) => s['type'] == 'platform_fee',
                     orElse: () => {'value': 0},

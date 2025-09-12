@@ -341,64 +341,6 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
             ),
             SizedBox(height: screenHeight * 0.02),
 
-            // State Field
-            _buildFieldLabel(
-              'State',
-              widget.config.requiredFields.contains('state'),
-            ),
-            SizedBox(height: 8),
-            CustomSearchableDropdown(
-              hintText: 'Select State',
-              items: validStates,
-              initialValue: selectedState,
-              hasError: _errors['state'] != null,
-              errorText: _errors['state'],
-              onChanged: (value) {
-                setState(() {
-                  selectedState = value;
-                });
-                _validateField('state', value!);
-              },
-            ),
-            SizedBox(height: screenHeight * 0.02),
-
-            // City Field
-            _buildFieldLabel(
-              'City',
-              widget.config.requiredFields.contains('city'),
-            ),
-            SizedBox(height: 8),
-            CustomTextInput(
-              controller: _cityController,
-              focusNode: _cityFocus,
-              placeholder: 'Enter City',
-              maxLines: 1,
-              keyboardType: TextInputType.text,
-              hasError: _errors['city'] != null,
-              errorText: _errors['city'],
-              onChanged: (value) => _validateField('city', value),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-
-            // Zip Code Field
-            _buildFieldLabel(
-              'Zip Code',
-              widget.config.requiredFields.contains('zipCode'),
-            ),
-            SizedBox(height: 8),
-            CustomTextInput(
-              controller: _zipCodeController,
-              focusNode: _zipCodeFocus,
-              placeholder: 'Enter Zip Code',
-              maxLines: 1,
-              keyboardType: TextInputType.number,
-              inputFormatters: [LengthLimitingTextInputFormatter(5)],
-              hasError: _errors['zipCode'] != null,
-              errorText: _errors['zipCode'],
-              onChanged: (value) => _validateField('zipCode', value),
-            ),
-            SizedBox(height: screenHeight * 0.02),
-
             // Street Address 1 Field
             _buildFieldLabel(
               'Street Address 1',
@@ -447,6 +389,66 @@ class _AddressFormWidgetState extends State<AddressFormWidget> {
                 onChanged: (value) => _validateField('apartmentNumber', value),
               ),
             ],
+
+            SizedBox(height: screenHeight * 0.02),
+
+            // City Field
+            _buildFieldLabel(
+              'City',
+              widget.config.requiredFields.contains('city'),
+            ),
+            SizedBox(height: 8),
+            CustomTextInput(
+              controller: _cityController,
+              focusNode: _cityFocus,
+              placeholder: 'Enter City',
+              maxLines: 1,
+              keyboardType: TextInputType.text,
+              hasError: _errors['city'] != null,
+              errorText: _errors['city'],
+              onChanged: (value) => _validateField('city', value),
+            ),
+
+            SizedBox(height: screenHeight * 0.02),
+
+            // State Field
+            _buildFieldLabel(
+              'State',
+              widget.config.requiredFields.contains('state'),
+            ),
+            SizedBox(height: 8),
+            CustomSearchableDropdown(
+              hintText: 'Select State',
+              items: validStates,
+              initialValue: selectedState,
+              hasError: _errors['state'] != null,
+              errorText: _errors['state'],
+              onChanged: (value) {
+                setState(() {
+                  selectedState = value;
+                });
+                _validateField('state', value!);
+              },
+            ),
+            SizedBox(height: screenHeight * 0.02),
+
+            // Zip Code Field
+            _buildFieldLabel(
+              'Zip Code',
+              widget.config.requiredFields.contains('zipCode'),
+            ),
+            SizedBox(height: 8),
+            CustomTextInput(
+              controller: _zipCodeController,
+              focusNode: _zipCodeFocus,
+              placeholder: 'Enter Zip Code',
+              maxLines: 1,
+              keyboardType: TextInputType.number,
+              inputFormatters: [LengthLimitingTextInputFormatter(5)],
+              hasError: _errors['zipCode'] != null,
+              errorText: _errors['zipCode'],
+              onChanged: (value) => _validateField('zipCode', value),
+            ),
 
             // Entry Instructions Field (conditional)
             if (widget.config.showEntryInstructions) ...[

@@ -199,8 +199,11 @@ void showServiceSelectionDialog({
                                   allServices.asMap().entries.map((entry) {
                                     int idx = entry.key;
                                     var service = entry.value;
-                                    bool isSelected = tempSelectedServices
-                                        .contains(service);
+                                    bool isSelected = tempSelectedServices.any(
+                                      (selectedService) =>
+                                          selectedService['service']['_id'] ==
+                                          service['service']['_id'],
+                                    );
 
                                     return Material(
                                       color: Colors.transparent,
@@ -208,8 +211,11 @@ void showServiceSelectionDialog({
                                         onTap: () {
                                           setDialogState(() {
                                             if (isSelected) {
-                                              tempSelectedServices.remove(
-                                                service,
+                                              // Remove by ID instead of object reference
+                                              tempSelectedServices.removeWhere(
+                                                (selectedService) =>
+                                                    selectedService['service']['_id'] ==
+                                                    service['service']['_id'],
                                               );
                                             } else {
                                               tempSelectedServices.add(service);

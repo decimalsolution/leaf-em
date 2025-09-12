@@ -71,10 +71,19 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         payload.remove('special_instructions');
       }
 
-      final result = await _authService.completeProfile(
+      // First attempt
+      var result = await _authService.completeProfile(
         payload,
         widget.userType == 'Plant Parent' ? 'address' : 'service_area',
       );
+
+      // If first attempt fails, try again
+      if (!result['success']) {
+        result = await _authService.completeProfile(
+          payload,
+          widget.userType == 'Plant Parent' ? 'address' : 'service_area',
+        );
+      }
 
       if (result['success']) {
         await _updateProgress();
@@ -83,7 +92,28 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
         _showErrorMessage(result['message'] ?? 'Address update failed');
       }
     } catch (e) {
-      _showErrorMessage('Failed to save address: ${e.toString()}');
+      // If first attempt throws exception, try again
+      try {
+        final payload = formData.toJson();
+        if (payload['special_instructions'] == null ||
+            (payload['special_instructions'] as String).trim().isEmpty) {
+          payload.remove('special_instructions');
+        }
+
+        final result = await _authService.completeProfile(
+          payload,
+          widget.userType == 'Plant Parent' ? 'address' : 'service_area',
+        );
+
+        if (result['success']) {
+          await _updateProgress();
+          _handleSuccess();
+        } else {
+          _showErrorMessage(result['message'] ?? 'Address update failed');
+        }
+      } catch (retryError) {
+        _showErrorMessage('Failed to save address: ${e.toString()}');
+      }
     } finally {
       setState(() {
         _isLoading = false;
@@ -209,6 +239,9 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
       preferredSize: Size.fromHeight(140),
       child: SafeArea(
         child: ProfileProgressHeader(
+          onBack: () {
+            Navigator.of(context).pop();
+          },
           userType: widget.userType,
           currentStep: 2,
           totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,
@@ -220,12 +253,20 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
             widget.userType == 'Plant Parent'
                 ? Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => Parentprofile(isLimitedView: true),
+                    builder:
+                        (context) => Parentprofile(
+                          isLimitedView: true,
+                          allowBackNavigation: true,
+                        ),
                   ),
                 )
                 : Navigator.of(context).pushReplacement(
                   MaterialPageRoute(
-                    builder: (context) => SitterProfile(isLimitedView: true),
+                    builder:
+                        (context) => SitterProfile(
+                          isLimitedView: true,
+                          allowBackNavigation: true,
+                        ),
                   ),
                 );
           },
@@ -267,7 +308,6 @@ class _AddresstoCompleteProfileState extends State<AddresstoCompleteProfile> {
                 'city',
                 'state',
                 'zipCode',
-                'apartmentNumber',
               ],
             )
             : AddressFormConfig(

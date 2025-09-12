@@ -35,9 +35,9 @@ class AppointmentShareService {
           final file = XFile(pdfPath);
           await Share.shareXFiles(
             [file],
-            subject: 'LeafEm - Appointment Summary',
+            subject: "Leaf'Em - Appointment Summary",
             text:
-                'Here is your appointment summary from LeafEm for Appointment ID: ${appointmentData['_id'] ?? appointmentData['id']}',
+                "Here is your appointment summary from Leaf'Em for Appointment ID: ${appointmentData["_id"] ?? appointmentData["id"]}",
           );
         } catch (shareError) {
           print('Error sharing file: $shareError');
@@ -115,7 +115,7 @@ class AppointmentShareService {
             : '';
 
     String shareText = '''
-🌱 LeafEm - Completed Appointment Summary
+🌱 Leaf'Em - Completed Appointment Summary
 
 📅 Date: $appointmentDate
 🕐 Time: $appointmentTime
@@ -126,7 +126,7 @@ ${services.map((service) => '• ${service['label']} - \$${(service['total'] ?? 
 
 💰 Total Amount: \$${(totals['total'] ?? 0).toStringAsFixed(2)}
 
-Thank you for using LeafEm! 🌱
+Thank you for using Leaf'Em! 🌱
     ''';
 
     await Clipboard.setData(ClipboardData(text: shareText));

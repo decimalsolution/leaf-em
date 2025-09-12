@@ -6,6 +6,7 @@ import 'package:leaf_em/bloc/user_type_bloc.dart';
 import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/parent-pages/appointment-screens/select-payment-method.dart';
 import 'package:leaf_em/services/unavailability_service.dart';
+import 'package:leaf_em/utils/app_config.dart';
 import 'package:leaf_em/widgets/custom_calendar.dart';
 
 class ReschedulingScreen extends StatefulWidget {
@@ -69,6 +70,20 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
     _setupAnimations();
     _initializeDateTime();
     _fetchReschedulingCharges();
+    _refreshAppConfig();
+  }
+
+  Future<void> _refreshAppConfig() async {
+    try {
+      await AppConfig().refresh();
+      if (mounted) {
+        setState(() {
+          // Trigger rebuild to reflect latest config values
+        });
+      }
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
   }
 
   void _setupAnimations() {
@@ -699,15 +714,22 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
         _originalStartTime!.minute,
       );
       final now = DateTime.now();
-      final isWithin48Hours =
-          originalStartDateTime.difference(now).inHours <= 48;
+      final isWithinTheGivenTime =
+          originalStartDateTime.difference(now).inHours <=
+          AppConfig().appointmentReschedulePeriod;
+
+      print("Difference: ${originalStartDateTime.difference(now).inHours}");
+      print(
+        "AppConfig().appointmentReschedulePeriod: ${AppConfig().appointmentReschedulePeriod}",
+      );
+
       final isPlantSitter =
           BlocProvider.of<UserTypeBloc>(context).state.isPlantSitter;
 
       print('isPlantSitter: $isPlantSitter');
 
       // Only require payment selection for parents, not sitters
-      if (isWithin48Hours && !isPlantSitter) {
+      if (isWithinTheGivenTime && !isPlantSitter) {
         final totalAmount = _reschedulingCharges ?? 0.0; // Example: $10 fee
         final paymentResult = await Navigator.push(
           context,
@@ -725,7 +747,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
           setState(() {
             _isLoading = false;
             _errorMessage =
-                'Payment method required to reschedule within 48 hours.';
+                "Payment method required to reschedule within ${AppConfig().appointmentReschedulePeriod} hours.";
           });
           _errorAnimationController.forward().then((_) {
             _errorAnimationController.reverse();
@@ -1180,7 +1202,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                         children: [
                                           TextSpan(
                                             text:
-                                                "Rescheduling within 48 hours will incur a platform fee of ",
+                                                "Rescheduling within ${AppConfig().appointmentReschedulePeriod} hours will incur a platform fee of ",
                                           ),
                                           TextSpan(
                                             text:
@@ -1194,7 +1216,7 @@ class _ReschedulingScreenState extends State<ReschedulingScreen>
                                           ),
                                           TextSpan(
                                             text:
-                                                " (10% of the service charges).",
+                                                " (${AppConfig().appointmentRescheduleCharges}% of the service charges).",
                                           ),
                                         ],
                                       ),

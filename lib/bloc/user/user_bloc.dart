@@ -26,6 +26,7 @@ class UserBloc extends Bloc<UserEvent, UserState> {
         phoneNumber: updates['phoneNumber'] ?? currentUser.phoneNumber,
         password: updates['password'] ?? currentUser.password,
         avgRating: updates['avgRating'] ?? currentUser.avgRating,
+        totalReviews: updates['totalReviews'] ?? currentUser.totalReviews,
         stripeCustomerId:
             updates['stripeCustomerId'] ?? currentUser.stripeCustomerId,
         role: updates['role'] ?? currentUser.role,

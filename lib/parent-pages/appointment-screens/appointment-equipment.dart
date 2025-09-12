@@ -679,13 +679,16 @@ class _AppointmentEquipmentState extends State<AppointmentEquipment>
             // Header Section
             Container(
               child: Padding(
-                padding: EdgeInsets.all(screenWidth * 0.03),
+                padding: EdgeInsets.symmetric(vertical: screenWidth * 0.04),
                 child: AppointmentHeader(
                   title: 'EQUIPMENT/CHEMICALS',
                   currentStep: 5,
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.build_rounded,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
             ),

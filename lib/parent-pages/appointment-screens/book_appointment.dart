@@ -734,7 +734,7 @@ class _BookappointmentState extends State<Bookappointment> {
       body: Container(
         child: SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.04),
+            padding: EdgeInsets.symmetric(vertical: screenWidth * 0.04),
             child: Column(
               children: [
                 AppointmentHeader(
@@ -743,101 +743,117 @@ class _BookappointmentState extends State<Bookappointment> {
                   totalSteps: 6,
                   screenHeight: screenHeight,
                   icon: Icons.search_rounded,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
 
-                // Enhanced Search & Filter Section
-                ModernSearchSection(
-                  isLoadingLocation: isLoadingLocation,
-                  currentLocation: currentLocation,
-                  shouldShowLocation: shouldShowLocation,
-                  onRefresh: _getCurrentLocation,
-                  selectedLocation: selectedLocation,
-                  onLocationChanged: (value) {
-                    setState(() {
-                      selectedLocation = value ?? "Location";
-                      ServiceSelectionState().selectedLocation = value;
-                      if (value != null && value != "Location") {
-                        _getCurrentLocation();
-                      } else {
-                        shouldShowLocation = false;
-                        currentLocation = null;
-                      }
-                    });
-                    // Only fetch sitters if both filters are loaded and location is valid
-                    if (value != null && value != "Location") {
-                      _tryFetchSitters();
-                    }
-                  },
-                  selectedRatingFilter: selectedRatingFilter!,
-                  onRatingFilterChanged: (value) {
-                    setState(() {
-                      selectedRatingFilter = value ?? 'All Ratings';
-                    });
-                  },
-                  availableServices: availableServices,
-                  selectedServices: selectedServices,
-                  isServicesLoading: isServicesLoading,
-                  onServicesChanged: (updatedServices) {
-                    setState(() {
-                      selectedServices = updatedServices;
-                    });
-                    // Only fetch sitters if both filters are loaded and location is valid
-                    if (selectedLocation != "Location") {
-                      _tryFetchSitters();
-                    }
-                  },
-                  onSearchChanged: (value) {
-                    setState(() {
-                      sitterSearchQuery = value;
-                    });
-                  },
-                  userAddresses: userAddresses,
-                  isAddressesLoading: isAddressesLoading,
-                  addressesError: addressesError,
-                ),
-
-                // Info Box
-                if (showInfoBox)
-                  ModernInfoBox(
-                    onClose: () {
-                      setState(() {
-                        showInfoBox = false;
-                      });
-                    },
-                    screenWidth: screenWidth,
-                    screenHeight: screenHeight,
-                  ),
-
-                // Enhanced Sitter List
                 Expanded(
-                  child: ModernSitterList(
-                    sitters: filteredSitters,
-                    isSittersLoading: isSittersLoading,
-                    sittersError: sittersError,
-                    screenWidth: screenWidth,
-                    screenHeight: screenHeight,
-                    onViewProfile: (sitter) {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) => ViewSitterProfile(sitter: sitter),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: screenWidth * 0.04,
+                    ),
+                    child: Column(
+                      children: [
+                        // Enhanced Search & Filter Section
+                        ModernSearchSection(
+                          isLoadingLocation: isLoadingLocation,
+                          currentLocation: currentLocation,
+                          shouldShowLocation: shouldShowLocation,
+                          onRefresh: _getCurrentLocation,
+                          selectedLocation: selectedLocation,
+                          onLocationChanged: (value) {
+                            setState(() {
+                              selectedLocation = value ?? "Location";
+                              ServiceSelectionState().selectedLocation = value;
+                              if (value != null && value != "Location") {
+                                _getCurrentLocation();
+                              } else {
+                                shouldShowLocation = false;
+                                currentLocation = null;
+                              }
+                            });
+                            // Only fetch sitters if both filters are loaded and location is valid
+                            if (value != null && value != "Location") {
+                              _tryFetchSitters();
+                            }
+                          },
+                          selectedRatingFilter: selectedRatingFilter!,
+                          onRatingFilterChanged: (value) {
+                            setState(() {
+                              selectedRatingFilter = value ?? 'All Ratings';
+                            });
+                          },
+                          availableServices: availableServices,
+                          selectedServices: selectedServices,
+                          isServicesLoading: isServicesLoading,
+                          onServicesChanged: (updatedServices) {
+                            setState(() {
+                              selectedServices = updatedServices;
+                            });
+                            // Only fetch sitters if both filters are loaded and location is valid
+                            if (selectedLocation != "Location") {
+                              _tryFetchSitters();
+                            }
+                          },
+                          onSearchChanged: (value) {
+                            setState(() {
+                              sitterSearchQuery = value;
+                            });
+                          },
+                          userAddresses: userAddresses,
+                          isAddressesLoading: isAddressesLoading,
+                          addressesError: addressesError,
                         ),
-                      );
-                    },
-                    onSendRequest: (sitter) {
-                      if (!_validateAddressSelection()) {
-                        _showAddressSelectionErrorDialog();
-                        return;
-                      }
-                      ServiceSelectionState().sitterId = sitter.id;
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder:
-                              (context) =>
-                                  AppointmentDateTime(sitterId: sitter.id),
+
+                        // Info Box
+                        if (showInfoBox)
+                          ModernInfoBox(
+                            onClose: () {
+                              setState(() {
+                                showInfoBox = false;
+                              });
+                            },
+                            screenWidth: screenWidth,
+                            screenHeight: screenHeight,
+                          ),
+
+                        // Enhanced Sitter List
+                        Expanded(
+                          child: ModernSitterList(
+                            sitters: filteredSitters,
+                            isSittersLoading: isSittersLoading,
+                            sittersError: sittersError,
+                            screenWidth: screenWidth,
+                            screenHeight: screenHeight,
+                            onViewProfile: (sitter) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) =>
+                                          ViewSitterProfile(sitter: sitter),
+                                ),
+                              );
+                            },
+                            onSendRequest: (sitter) {
+                              if (!_validateAddressSelection()) {
+                                _showAddressSelectionErrorDialog();
+                                return;
+                              }
+                              ServiceSelectionState().sitterId = sitter.id;
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder:
+                                      (context) => AppointmentDateTime(
+                                        sitterId: sitter.id,
+                                      ),
+                                ),
+                              );
+                            },
+                          ),
                         ),
-                      );
-                    },
+                      ],
+                    ),
                   ),
                 ),
               ],

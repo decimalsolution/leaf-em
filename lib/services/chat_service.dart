@@ -162,6 +162,7 @@ class ChatService {
       );
       if (response.statusCode == 200) {
         final data = response.data['data'] ?? response.data;
+        print(data);
 
         // Process chat list to ensure proper last message handling
         if (data is List) {

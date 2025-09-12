@@ -8,10 +8,6 @@ class CardValidator {
       return 'Card holder name must contain only letters and spaces';
     }
 
-    if (value.trim().length < 3) {
-      return 'Card holder name must be at least 3 characters';
-    }
-
     if (value.trim().length > 50) {
       return 'Card holder name cannot exceed 50 characters';
     }

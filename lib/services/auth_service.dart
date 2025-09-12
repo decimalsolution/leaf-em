@@ -4,6 +4,9 @@ import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/http_client.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/utils/phone_utils.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:device_info_plus/device_info_plus.dart';
+import 'dart:io';
 
 class AuthService {
   // Use the centralized HTTP client instead of creating a new Dio instance
@@ -16,10 +19,20 @@ class AuthService {
 
   Future<Map<String, dynamic>> login(String email, String password) async {
     try {
+      // Get FCM token and device ID before login
+      final firebaseToken = await _getFirebaseToken();
+      final deviceId = await _getDeviceId();
+
       final response = await _dio
           .post(
             '$apiBaseUrl/auth/login',
-            data: {'email': email, 'password': password, "type": "email"},
+            data: {
+              'email': email,
+              'password': password,
+              "type": "email",
+              if (firebaseToken != null) 'firebase_token': firebaseToken,
+              if (deviceId != null) 'device_id': deviceId,
+            },
           )
           .timeout(const Duration(seconds: 30));
       if (response.statusCode == 200) {
@@ -38,6 +51,45 @@ class AuthService {
       };
     } catch (e) {
       return {'success': false, 'message': 'Unexpected error'};
+    }
+  }
+
+  /// Gets the Firebase FCM token
+  Future<String?> _getFirebaseToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      return token;
+    } catch (e) {
+      print('Error getting Firebase token: $e');
+      return null;
+    }
+  }
+
+  /// Gets the device ID
+  Future<String?> _getDeviceId() async {
+    try {
+      final deviceInfo = DeviceInfoPlugin();
+      if (Platform.isAndroid) {
+        final androidInfo = await deviceInfo.androidInfo;
+        return androidInfo.id ?? '';
+      } else if (Platform.isIOS) {
+        final iosInfo = await deviceInfo.iosInfo;
+        return iosInfo.identifierForVendor ?? '';
+      } else if (Platform.isMacOS) {
+        final macInfo = await deviceInfo.macOsInfo;
+        return macInfo.systemGUID ?? '';
+      } else if (Platform.isWindows) {
+        final windowsInfo = await deviceInfo.windowsInfo;
+        return windowsInfo.deviceId ?? '';
+      } else if (Platform.isLinux) {
+        final linuxInfo = await deviceInfo.linuxInfo;
+        return linuxInfo.machineId ?? '';
+      } else {
+        return '';
+      }
+    } catch (e) {
+      print('Error getting device ID: $e');
+      return '';
     }
   }
 
@@ -578,6 +630,32 @@ class AuthService {
       return false;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Resends verification email for account verification
+  Future<Map<String, dynamic>> resendVerificationEmail(String email) async {
+    try {
+      final response = await _dio.post(
+        '$apiBaseUrl/auth/resend-email-verification',
+        data: {'email': email, 'type': 'email'},
+      );
+      if (response.statusCode == 200) {
+        return {'success': true, 'message': response.data['message']};
+      } else {
+        return {
+          'success': false,
+          'message':
+              response.data['message'] ?? 'Failed to resend verification email',
+        };
+      }
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Network error',
+      };
+    } catch (e) {
+      return {'success': false, 'message': 'Unexpected error'};
     }
   }
 

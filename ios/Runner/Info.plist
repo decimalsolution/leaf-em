@@ -7,7 +7,7 @@
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>
-		<string>Leaf Em</string>
+		<string>Leaf'Em</string>
 		<key>CFBundleExecutable</key>
 		<string>$(EXECUTABLE_NAME)</string>
 		<key>CFBundleIdentifier</key>
@@ -29,7 +29,7 @@
 				<string>Editor</string>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>com.googleusercontent.apps.961234867363-9e1moelllp818dacd44pdrkmvcmo62vf</string>
+					<string>com.googleusercontent.apps.662442964050-mqstufo39j1prg61kpk4vjek2q644l5a</string>
 					<string>fb1651127775298512</string>
 
 				</array>
@@ -49,7 +49,7 @@
 		<key>CFBundleVersion</key>
 		<string>$(FLUTTER_BUILD_NUMBER)</string>
 		<key>GIDClientID</key>
-		<string>961234867363-9e1moelllp818dacd44pdrkmvcmo62vf.apps.googleusercontent.com</string>
+		<string>662442964050-mqstufo39j1prg61kpk4vjek2q644l5a.apps.googleusercontent.com</string>
 		<key>LSRequiresIPhoneOS</key>
 		<true />
 		<key>NSCameraUsageDescription</key>

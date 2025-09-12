@@ -518,7 +518,7 @@ class SummaryCards {
                 SizedBox(height: size.height * 0.01),
                 SummaryWidgets.buildPriceItem(
                   size,
-                  'Platform Service Fee (10%)',
+                  "Leaf'Em Fee",
                   '\$${platformFee.toStringAsFixed(2)}',
                 ),
                 SizedBox(height: size.height * 0.015),

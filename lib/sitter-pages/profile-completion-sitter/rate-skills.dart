@@ -31,6 +31,8 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   bool _isLoading = false;
   bool _isSubmitting = false;
   String? _expandedCategory;
+  bool _isNoticeVisible = true;
+  bool _isKeyboardVisible = false;
 
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
@@ -43,6 +45,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _refreshAppConfig();
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 300),
       vsync: this,
@@ -51,6 +54,19 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
       CurvedAnimation(parent: _fadeController, curve: Curves.easeInOut),
     );
     _fetchServiceLocationsAndPrefill();
+  }
+
+  Future<void> _refreshAppConfig() async {
+    try {
+      await AppConfig().refresh();
+      if (mounted) {
+        setState(() {
+          // Trigger rebuild to reflect latest config values
+        });
+      }
+    } catch (e) {
+      print('Error refreshing app config: $e');
+    }
   }
 
   @override
@@ -142,8 +158,13 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
           option.constantId,
         );
 
+        // Check if this is a watering service that should be pre-selected and locked
+        final isWateringService = _isWateringService(category.title);
+
         final serviceOption = ServiceOption(
-          checked: userService != null,
+          checked:
+              userService != null ||
+              isWateringService, // Pre-select watering services
           rate: _getUserRate(userService, option.minRate),
           id: option.id,
           constantId: option.constantId,
@@ -166,8 +187,11 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
       _rateControllers[category.title] = {};
 
       for (final option in category.options) {
+        // Check if this is a watering service that should be pre-selected and locked
+        final isWateringService = _isWateringService(category.title);
+
         final serviceOption = ServiceOption(
-          checked: false,
+          checked: isWateringService, // Pre-select watering services
           rate: option.minRate.toStringAsFixed(2),
           id: option.id,
           constantId: option.constantId,
@@ -182,6 +206,16 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         );
       }
     }
+  }
+
+  // Helper method to identify watering services that should be pre-selected and locked
+  bool _isWateringService(String categoryTitle) {
+    // Convert to lowercase for case-insensitive comparison
+    final lowerTitle = categoryTitle.toLowerCase();
+    return lowerTitle.contains('plant') ||
+        lowerTitle.contains('square-feet') ||
+        lowerTitle.contains('indoor watering') ||
+        lowerTitle.contains('outdoor watering');
   }
 
   dynamic _findMatchingUserService(
@@ -216,6 +250,14 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
     bool? value,
     double minRate,
   ) {
+    // Check if this is a watering service that cannot be unchecked
+    final isWateringService = _isWateringService(category);
+
+    // If trying to uncheck a watering service, prevent it
+    if (isWateringService && value == false) {
+      return; // Don't allow unchecking watering services
+    }
+
     setState(() {
       final serviceOption = _selectedOptions[category]![option]!;
       serviceOption.checked = value ?? false;
@@ -260,6 +302,9 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   }
 
   Future<void> _handleNextPressed() async {
+    // Ensure watering services are always checked before saving
+    _ensureWateringServicesChecked();
+
     // Validate skill selection
     setState(() {
       _skillSelectionError = Validators.validateSkillRates(_selectedOptions);
@@ -304,6 +349,24 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
     }
   }
 
+  // Safety method to ensure watering services are always checked
+  void _ensureWateringServicesChecked() {
+    _selectedOptions.forEach((category, options) {
+      if (_isWateringService(category)) {
+        options.forEach((option, data) {
+          if (!data.checked) {
+            data.checked = true;
+            // Set default rate if not already set
+            if (data.rate.isEmpty || double.tryParse(data.rate) == null) {
+              data.rate = data.minRate.toStringAsFixed(2);
+              _rateControllers[category]?[option]?.text = data.rate;
+            }
+          }
+        });
+      }
+    });
+  }
+
   bool _validateRates() {
     bool isValid = true;
 
@@ -326,7 +389,9 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
 
     _selectedOptions.forEach((category, options) {
       options.forEach((option, data) {
-        if (data.checked) {
+        // Always include watering services, even if somehow unchecked
+        final isWateringService = _isWateringService(category);
+        if (data.checked || isWateringService) {
           final rate = double.tryParse(data.rate);
           if (rate != null) {
             serviceRates.add({
@@ -357,6 +422,11 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   }
 
   Widget _buildInfoBanner(Size size) {
+    // Hide notice if keyboard is visible or if user closed it
+    if (_isKeyboardVisible || !_isNoticeVisible) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       margin: EdgeInsets.all(size.width * 0.05),
       padding: EdgeInsets.all(size.width * 0.04),
@@ -389,7 +459,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Important: Platform Fee Notice',
+                  'Important: Take Home Pay Notice',
                   style: TextStyle(
                     color: AppColors.darkGreen,
                     fontFamily: 'Outfit-SemiBold',
@@ -399,7 +469,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                 ),
                 SizedBox(height: size.height * 0.005),
                 Text(
-                  'A ${AppConfig().platformFeePercentageForSitter * 100}% platform fee will be deducted from each booking. Set your rates higher to ensure you receive your desired earnings after the fee is applied.',
+                  'A ${AppConfig().platformFeeForSitter}% percentage of each appointment will be deducted before payout. Please ensure your rates are in line with what you expect to take home after deductions.',
                   style: TextStyle(
                     color: AppColors.darkGreen.withOpacity(0.8),
                     fontFamily: 'Outfit-Regular',
@@ -407,7 +477,34 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                     height: 1.4,
                   ),
                 ),
+                SizedBox(height: size.height * 0.01),
+                Text(
+                  'Note: Indoor and outdoor watering services are required and cannot be unchecked. You can adjust their rates as needed.',
+                  style: TextStyle(
+                    color: AppColors.darkGreen.withOpacity(0.8),
+                    fontFamily: 'Outfit-Regular',
+                    fontSize: 12,
+                    height: 1.4,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
               ],
+            ),
+          ),
+          // Close button
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isNoticeVisible = false;
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(Icons.close, color: AppColors.lightGreen, size: 16),
             ),
           ),
         ],
@@ -419,12 +516,26 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
+    // Listen to keyboard visibility changes
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+      final newKeyboardVisible = keyboardHeight > 0;
+      if (newKeyboardVisible != _isKeyboardVisible) {
+        setState(() {
+          _isKeyboardVisible = newKeyboardVisible;
+        });
+      }
+    });
+
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(140),
         child: SafeArea(
           child: ProfileProgressHeader(
+            onBack: () {
+              Navigator.of(context).pop();
+            },
             userType: widget.userType,
             currentStep: 4,
             totalSteps: 5,
@@ -432,7 +543,11 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             onProfileTap: () {
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(
-                  builder: (context) => SitterProfile(isLimitedView: true),
+                  builder:
+                      (context) => SitterProfile(
+                        isLimitedView: true,
+                        allowBackNavigation: true,
+                      ),
                 ),
               );
             },
@@ -448,19 +563,25 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         ),
       ),
       body: SafeArea(
-        child:
-            _isLoading
-                ? Center(
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.lightGreen,
+        child: GestureDetector(
+          onTap: () {
+            // Close keyboard when tapping outside of input fields
+            FocusScope.of(context).unfocus();
+          },
+          child:
+              _isLoading
+                  ? Center(
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        AppColors.lightGreen,
+                      ),
                     ),
+                  )
+                  : FadeTransition(
+                    opacity: _fadeAnimation,
+                    child: _buildContent(size),
                   ),
-                )
-                : FadeTransition(
-                  opacity: _fadeAnimation,
-                  child: _buildContent(size),
-                ),
+        ),
       ),
     );
   }
@@ -762,6 +883,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
         ),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Transform.scale(
             scale: 1.2,
@@ -773,8 +895,8 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                 borderRadius: BorderRadius.circular(4),
               ),
               onChanged:
-                  _isSubmitting
-                      ? null
+                  _isWateringService(category) || _isSubmitting
+                      ? null // Disable checkbox for watering services
                       : (value) => _onServiceToggled(
                         category,
                         option.label,
@@ -784,10 +906,13 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             ),
           ),
           SizedBox(width: size.width * 0.02),
-          Expanded(child: _buildOptionDetails(option, serviceOption.checked)),
+          Expanded(
+            flex: 3,
+            child: _buildOptionDetails(option, serviceOption.checked),
+          ),
           SizedBox(width: size.width * 0.03),
           SizedBox(
-            width: size.width * 0.28,
+            width: size.width * 0.25,
             child: _buildRateInput(
               category,
               option.label,
@@ -813,6 +938,8 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
             fontSize: 15,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
+          overflow: TextOverflow.visible,
+          softWrap: true,
         ),
         if (option.type == 'service') ...[
           const SizedBox(height: 2),
@@ -872,7 +999,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             boxShadow:
-                serviceOption.checked
+                (serviceOption.checked || _isWateringService(category))
                     ? [
                       BoxShadow(
                         color: Colors.black.withOpacity(0.05),
@@ -885,7 +1012,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
           child: TextFormField(
             style: TextStyle(
               color:
-                  serviceOption.checked
+                  (serviceOption.checked || _isWateringService(category))
                       ? AppColors.darkGreen
                       : Colors.grey[400],
               fontFamily: 'Outfit-SemiBold',
@@ -893,8 +1020,12 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
               fontWeight: FontWeight.w600,
             ),
             controller: controller,
-            readOnly: !serviceOption.checked || _isSubmitting,
-            enabled: serviceOption.checked && !_isSubmitting,
+            readOnly:
+                (!serviceOption.checked && !_isWateringService(category)) ||
+                _isSubmitting,
+            enabled:
+                (serviceOption.checked || _isWateringService(category)) &&
+                !_isSubmitting,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               isDense: true,
@@ -908,7 +1039,7 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                   '\$',
                   style: TextStyle(
                     color:
-                        serviceOption.checked
+                        (serviceOption.checked || _isWateringService(category))
                             ? AppColors.darkGreen
                             : Colors.grey[400],
                     fontSize: 16,
@@ -919,14 +1050,17 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
               prefixIconConstraints: const BoxConstraints(minWidth: 0),
               filled: true,
               fillColor:
-                  serviceOption.checked ? Colors.white : Colors.grey[100],
+                  (serviceOption.checked || _isWateringService(category))
+                      ? Colors.white
+                      : Colors.grey[100],
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide(
                   color:
                       hasError
                           ? AppColors.coral
-                          : serviceOption.checked
+                          : (serviceOption.checked ||
+                              _isWateringService(category))
                           ? AppColors.lightGreen.withOpacity(0.5)
                           : Colors.grey[300]!,
                   width: hasError ? 2 : 1,
@@ -938,9 +1072,10 @@ class _RateSkillsState extends State<RateSkills> with TickerProviderStateMixin {
                   color:
                       hasError
                           ? AppColors.coral
-                          : serviceOption.checked
+                          : (serviceOption.checked ||
+                              _isWateringService(category))
                           ? AppColors.lightGreen.withOpacity(0.5)
-                          : Colors.grey[300]!,
+                          : Colors.grey[500]!,
                   width: hasError ? 2 : 1,
                 ),
               ),

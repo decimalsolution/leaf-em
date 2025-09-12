@@ -16,7 +16,12 @@ import 'package:leaf_em/widgets/profile_components.dart';
 
 class Parentprofile extends StatefulWidget {
   final bool isLimitedView;
-  const Parentprofile({super.key, this.isLimitedView = false});
+  final bool allowBackNavigation;
+  const Parentprofile({
+    super.key,
+    this.isLimitedView = false,
+    this.allowBackNavigation = false,
+  });
 
   @override
   _ParentprofileState createState() => _ParentprofileState();
@@ -34,6 +39,17 @@ class _ParentprofileState extends State<Parentprofile> {
         automaticallyImplyLeading: false,
         backgroundColor: AppColors.darkGreen,
         elevation: 0,
+        leading:
+            widget.allowBackNavigation
+                ? IconButton(
+                  icon: Icon(
+                    Icons.arrow_back_ios,
+                    size: screenWidth * 0.05,
+                    color: Colors.white,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                )
+                : null,
         title: Text(
           'My Account',
           style: TextStyle(

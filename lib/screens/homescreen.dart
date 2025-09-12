@@ -12,7 +12,7 @@ import 'package:leaf_em/screens/notifications.dart';
 import 'package:leaf_em/services/auth_service.dart';
 import 'package:leaf_em/services/auth_storage.dart';
 import 'package:leaf_em/services/socket_service.dart';
-import 'package:leaf_em/services/app_initializer.dart';
+
 import 'package:leaf_em/tab-pages/plant-parent-section.dart';
 import 'package:leaf_em/tab-pages/plant-sitter-section.dart';
 import 'package:leaf_em/utils/global_variables.dart';
@@ -22,6 +22,9 @@ import 'package:leaf_em/services/appointment_service.dart';
 import 'package:leaf_em/bloc/appointment_stats_cubit.dart';
 import 'package:leaf_em/bloc/notification/notification_bloc.dart';
 import 'package:leaf_em/bloc/notification/notification_state.dart';
+import 'package:leaf_em/services/push_notification_service.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/checkr-pending-screen.dart';
+import 'package:leaf_em/sitter-pages/profile-completion-sitter/background-check-declined.dart';
 
 class Homescreen extends StatefulWidget {
   final Function(bool) onUserTypeChanged;
@@ -39,7 +42,6 @@ class Homescreen extends StatefulWidget {
 }
 
 class _HomescreenState extends State<Homescreen> {
-  double _quizScore = 0.0;
   bool isPlantSitter = true;
   bool wasInitiallyParent = true;
   bool _hasInitializedSetupProgress = false;
@@ -169,9 +171,9 @@ class _HomescreenState extends State<Homescreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _buildHeader(context, user, screenWidth, screenHeight),
-                    SizedBox(height: screenHeight * 0.01),
+                    SizedBox(height: screenHeight * 0.025),
                     _buildWelcomeText(screenHeight),
-                    SizedBox(height: screenHeight * 0.01),
+                    SizedBox(height: screenHeight * 0.02),
                     _buildRoleDescription(),
                     SizedBox(height: screenHeight * 0.02),
                     _buildTabSwitcher(screenWidth, screenHeight),
@@ -207,7 +209,7 @@ class _HomescreenState extends State<Homescreen> {
     return Row(
       children: [
         CircleAvatar(
-          radius: screenWidth * 0.08,
+          radius: screenWidth * 0.065,
           backgroundColor: Colors.grey,
           child: ClipOval(
             child: SizedBox(
@@ -274,24 +276,24 @@ class _HomescreenState extends State<Homescreen> {
                   ),
                   if (unreadCount > 0)
                     Positioned(
-                      right: -4,
-                      top: -4,
+                      right: -3,
+                      top: -3,
                       child: Container(
-                        padding: EdgeInsets.all(screenWidth * 0.008),
+                        padding: EdgeInsets.all(screenWidth * 0.01),
                         decoration: BoxDecoration(
                           color: Colors.redAccent,
                           shape: BoxShape.circle,
                         ),
                         constraints: BoxConstraints(
-                          minWidth: screenWidth * 0.04,
-                          minHeight: screenWidth * 0.04,
+                          minWidth: screenWidth * 0.05,
+                          minHeight: screenWidth * 0.05,
                         ),
                         child: Center(
                           child: Text(
                             unreadCount > 99 ? '99+' : unreadCount.toString(),
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: screenWidth * 0.025,
+                              fontSize: 7,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -343,7 +345,7 @@ class _HomescreenState extends State<Homescreen> {
   Widget _buildTabSwitcher(double screenWidth, double screenHeight) {
     return Container(
       width: screenWidth * 0.85,
-      height: screenHeight * 0.08,
+      height: screenHeight < 700 ? screenHeight * 0.1 : screenHeight * 0.08,
       margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.075),
       padding: EdgeInsets.all(screenWidth * 0.01),
       decoration: BoxDecoration(
@@ -454,6 +456,9 @@ class _HomescreenState extends State<Homescreen> {
           context.read<UserBloc>().add(SetUser(User.fromJson(userJson)));
         }
 
+        // Force FCM token re-registration with new token
+        await PushNotificationService.forceTokenReRegistration();
+
         // Reconnect socket with new token and initialize chat services
         SocketService().connect();
 
@@ -469,6 +474,11 @@ class _HomescreenState extends State<Homescreen> {
         // Fetch setup progress after role switch
         await _fetchAndStoreSetupProgress();
         await _fetchAndStoreStats(role);
+
+        // Handle plant sitter status-based navigation
+        if (selectSitter && mounted) {
+          await _handlePlantSitterStatusNavigation(userJson);
+        }
       } else {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -493,5 +503,87 @@ class _HomescreenState extends State<Homescreen> {
       }
     }
     widget.onUserTypeChanged(isPlantSitter);
+  }
+
+  /// Handle navigation based on plant sitter status after role switch
+  Future<void> _handlePlantSitterStatusNavigation(
+    Map<String, dynamic> userJson,
+  ) async {
+    final user = User.fromJson(userJson);
+    final status = user.status.toLowerCase();
+
+    print('🚀 Navigation Debug - User: ${user.status}');
+
+    switch (status) {
+      case 'approved':
+        // User is approved - stay on the current screen (normal plant sitter section)
+        // No additional navigation needed
+        break;
+
+      case 'pending':
+        // User is pending approval - navigate to pending check screen
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => CheckrPendingScreen(
+                  isExpired: false,
+                  isResending: false,
+                  isRefreshing: false,
+                  isAlreadyApproved: false,
+                ),
+          ),
+        );
+        break;
+
+      case 'rejected':
+      case 'declined':
+        print('🚀 Declined or rejected screen');
+        // User is rejected/declined - navigate to declined screen
+        // Use WidgetsBinding to ensure we're in the right frame
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            print('🚀 Attempting navigation to BackgroundCheckDeclinedScreen');
+            try {
+              Navigator.of(context, rootNavigator: true).pushReplacement(
+                MaterialPageRoute(
+                  builder: (context) => BackgroundCheckDeclinedScreen(),
+                ),
+              );
+              print('🚀 Navigation completed successfully');
+            } catch (e) {
+              print('🚀 Navigation error: $e');
+              // Fallback: try with regular navigator
+              try {
+                Navigator.of(context).pushReplacement(
+                  MaterialPageRoute(
+                    builder: (context) => BackgroundCheckDeclinedScreen(),
+                  ),
+                );
+                print('🚀 Fallback navigation completed');
+              } catch (e2) {
+                print('🚀 Fallback navigation also failed: $e2');
+              }
+            }
+          } else {
+            print('🚀 Widget not mounted, cannot navigate');
+          }
+        });
+        break;
+
+      default:
+        // Unknown status - treat as pending
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder:
+                (context) => CheckrPendingScreen(
+                  isExpired: false,
+                  isResending: false,
+                  isRefreshing: false,
+                  isAlreadyApproved: false,
+                ),
+          ),
+        );
+        break;
+    }
   }
 }

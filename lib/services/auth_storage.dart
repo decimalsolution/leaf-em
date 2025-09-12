@@ -38,6 +38,9 @@ class AuthStorage {
     // A new access token is now available – attempt to upload (or re-upload)
     // the FCM token if it was previously deferred.
     await PushNotificationService.attemptPendingTokenUpload();
+
+    // Force re-registration to ensure server has latest token
+    await PushNotificationService.forceTokenReRegistration();
   }
 
   Future<void> clear() async {

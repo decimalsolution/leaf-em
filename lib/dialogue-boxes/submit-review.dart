@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/parent-pages/tip-sitter.dart';
+import 'package:leaf_em/screens/main-navigation.dart';
+import 'package:leaf_em/bloc/user/user_bloc.dart';
+import 'package:leaf_em/bloc/user/user_state.dart';
 
 class SubmitReview extends StatefulWidget {
   final String appointmentId;
@@ -193,15 +197,49 @@ class _SubmitReviewState extends State<SubmitReview>
                             child: ElevatedButton(
                               onPressed: () {
                                 Navigator.of(context).pop();
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) => TipScreen(
-                                          appointmentId: widget.appointmentId,
-                                          sitterName: widget.sitterName,
-                                        ),
-                                  ),
-                                );
+
+                                // Check current user role
+                                final userState =
+                                    context.read<UserBloc>().state;
+                                if (userState is UserLoaded) {
+                                  final user = userState.user;
+                                  final isPlantParent =
+                                      user.role == 'plant_parent';
+
+                                  if (isPlantParent) {
+                                    // Navigate to tip screen for plant parents
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => TipScreen(
+                                              appointmentId:
+                                                  widget.appointmentId,
+                                              sitterName: widget.sitterName,
+                                            ),
+                                      ),
+                                    );
+                                  } else {
+                                    // Navigate to main navigation for plant sitters
+                                    Navigator.of(context).pushAndRemoveUntil(
+                                      MaterialPageRoute(
+                                        builder:
+                                            (context) => const MainScreen(
+                                              initialIndex: 0,
+                                            ),
+                                      ),
+                                      (route) => false,
+                                    );
+                                  }
+                                } else {
+                                  // Fallback to tip screen if user state is not available
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder:
+                                          (context) =>
+                                              const MainScreen(initialIndex: 0),
+                                    ),
+                                  );
+                                }
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,

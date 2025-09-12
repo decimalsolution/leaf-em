@@ -116,8 +116,9 @@ class _DisputeDetailsState extends State<DisputeDetails> {
         return id != null ? '#$id' : defaultValue;
       case 'appointmentNo':
         final appointment = dispute!['appointment'];
+        print(appointment);
         if (appointment is Map) {
-          final appointmentId = appointment['id']?.toString();
+          final appointmentId = appointment['appointmentNo']?.toString();
           if (appointmentId != null && appointmentId.length > 6) {
             return '#${appointmentId.substring(appointmentId.length - 6)}';
           }

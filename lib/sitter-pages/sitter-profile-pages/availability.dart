@@ -19,16 +19,18 @@ class _AvailabilityState extends State<Availability>
   final _unavailabilityService = UnavailabilityService();
 
   // Loading and Error States
-  bool _isLoading = false;
   bool _isInitialLoading = true;
-  bool _isRefreshing = false;
   String? _errorMessage;
   bool _hasError = false;
-  bool _isConnected = true;
 
   // Calendar State
   final DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+
+  // Range Selection State
+  bool _isRangeMode = false;
+  DateTime? _rangeStart;
+  DateTime? _rangeEnd;
+  List<DateTime> _selectedRangeDates = [];
 
   // Animation Controllers
   late AnimationController _fadeController;
@@ -187,7 +189,6 @@ class _AvailabilityState extends State<Availability>
   Future<void> _handleRefresh() async {
     if (!mounted) return;
     setState(() {
-      _isRefreshing = true;
       _hasError = false;
       _errorMessage = null;
     });
@@ -201,12 +202,6 @@ class _AvailabilityState extends State<Availability>
       if (mounted) {
         _showSnackBar('Failed to refresh calendar', isError: true);
       }
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isRefreshing = false;
-        });
-      }
     }
   }
 
@@ -215,9 +210,7 @@ class _AvailabilityState extends State<Availability>
     setState(() {
       _hasError = true;
       _errorMessage = message;
-      _isLoading = false;
       _isInitialLoading = false;
-      _isRefreshing = false;
     });
     _errorAnimationController.forward();
   }
@@ -235,6 +228,75 @@ class _AvailabilityState extends State<Availability>
     HapticFeedback.lightImpact();
   }
 
+  // Range Selection Methods
+  void _toggleRangeMode() {
+    setState(() {
+      _isRangeMode = !_isRangeMode;
+      if (!_isRangeMode) {
+        _rangeStart = null;
+        _rangeEnd = null;
+        _selectedRangeDates.clear();
+      }
+    });
+    _performHapticFeedback();
+  }
+
+  void _handleRangeSelection(DateTime selectedDay) {
+    if (!_isRangeMode) return;
+
+    if (_rangeStart == null) {
+      // First selection - set start date
+      setState(() {
+        _rangeStart = selectedDay;
+        _selectedRangeDates = [selectedDay];
+      });
+    } else if (_rangeEnd == null) {
+      // Second selection - set end date and calculate range
+      if (selectedDay.isBefore(_rangeStart!)) {
+        // If selected date is before start, swap them
+        setState(() {
+          _rangeEnd = _rangeStart;
+          _rangeStart = selectedDay;
+          _selectedRangeDates = _generateDateRange(_rangeStart!, _rangeEnd!);
+        });
+      } else {
+        setState(() {
+          _rangeEnd = selectedDay;
+          _selectedRangeDates = _generateDateRange(_rangeStart!, _rangeEnd!);
+        });
+      }
+    } else {
+      // Reset and start new range
+      setState(() {
+        _rangeStart = selectedDay;
+        _rangeEnd = null;
+        _selectedRangeDates = [selectedDay];
+      });
+    }
+  }
+
+  List<DateTime> _generateDateRange(DateTime start, DateTime end) {
+    List<DateTime> dates = [];
+    DateTime current = start;
+    while (!current.isAfter(end)) {
+      dates.add(DateTime(current.year, current.month, current.day));
+      current = current.add(Duration(days: 1));
+    }
+    return dates;
+  }
+
+  void _clearRangeSelection() {
+    setState(() {
+      _rangeStart = null;
+      _rangeEnd = null;
+      _selectedRangeDates.clear();
+    });
+  }
+
+  bool _isDateInRange(DateTime date) {
+    return _selectedRangeDates.any((d) => _isSameDay(d, date));
+  }
+
   // Enhanced Date Management Methods
   Future<void> _addUnavailableDate(DateTime date) async {
     _clearErrorState();
@@ -250,14 +312,12 @@ class _AvailabilityState extends State<Availability>
       print('Unavailability Response: $res'); // Debug log
 
       String? id;
-      if (res is Map<String, dynamic>) {
-        // Try different possible response structures
-        id =
-            res['_id']?.toString() ??
-            res['id']?.toString() ??
-            res['data']?['_id']?.toString() ??
-            res['data']?['id']?.toString();
-      }
+      // Try different possible response structures
+      id =
+          res['_id']?.toString() ??
+          res['id']?.toString() ??
+          res['data']?['_id']?.toString() ??
+          res['data']?['id']?.toString();
 
       if (id == null) {
         print('Warning: Could not extract ID from response: $res');
@@ -281,6 +341,82 @@ class _AvailabilityState extends State<Availability>
         });
         _hideLoadingDialog();
         _showSnackBar('Failed to mark date as unavailable', isError: true);
+      }
+    }
+  }
+
+  Future<void> _addUnavailableRange(List<DateTime> dates) async {
+    _clearErrorState();
+    _showLoadingDialog();
+
+    try {
+      List<DateTime> successfullyAdded = [];
+      List<String> errors = [];
+
+      for (final date in dates) {
+        try {
+          // Skip if already unavailable
+          if (_unavailableDates.any((d) => _isSameDay(d, date))) {
+            continue;
+          }
+
+          // Optimistically update UI
+          setState(() {
+            _unavailableDates.add(date);
+          });
+
+          final res = await _unavailabilityService.addUnavailableDate(date);
+          print('Unavailability Response for $date: $res');
+
+          String? id =
+              res['_id']?.toString() ??
+              res['id']?.toString() ??
+              res['data']?['_id']?.toString() ??
+              res['data']?['id']?.toString();
+
+          if (id != null) {
+            setState(() {
+              _unavailabilityIds[date] = id;
+            });
+            successfullyAdded.add(date);
+          } else {
+            // Revert optimistic update for this date
+            setState(() {
+              _unavailableDates.removeWhere((d) => _isSameDay(d, date));
+            });
+            errors.add('${date.month}/${date.day}/${date.year}');
+          }
+        } catch (e) {
+          // Revert optimistic update for this date
+          setState(() {
+            _unavailableDates.removeWhere((d) => _isSameDay(d, date));
+          });
+          errors.add('${date.month}/${date.day}/${date.year}');
+          print('Error adding date $date: $e');
+        }
+      }
+
+      if (mounted) {
+        _hideLoadingDialog();
+
+        if (successfullyAdded.isNotEmpty) {
+          _showSnackBar(
+            'Successfully marked ${successfullyAdded.length} date${successfullyAdded.length > 1 ? 's' : ''} as unavailable!',
+          );
+          _performHapticFeedback();
+        }
+
+        if (errors.isNotEmpty) {
+          _showSnackBar(
+            'Failed to mark ${errors.length} date${errors.length > 1 ? 's' : ''} as unavailable',
+            isError: true,
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        _hideLoadingDialog();
+        _showSnackBar('Failed to mark dates as unavailable', isError: true);
       }
     }
   }
@@ -323,6 +459,182 @@ class _AvailabilityState extends State<Availability>
         _showSnackBar('Failed to remove unavailable date', isError: true);
       }
     }
+  }
+
+  Future<void> _showRangeConfirmationDialog() async {
+    if (_selectedRangeDates.isEmpty) return;
+
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: AppColors.cream,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Column(
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: AppColors.coral.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.date_range, color: AppColors.coral, size: 30),
+              ),
+              SizedBox(height: 16),
+              Text(
+                'Mark Range Unavailable',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontFamily: 'Outfit-Bold',
+                  color: AppColors.darkGreen,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+          content: Container(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Are you sure you want to mark this date range as unavailable? This will prevent new appointments from being booked on these days.',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontFamily: 'Outfit-Regular',
+                    color: AppColors.darkGray,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 16),
+                Container(
+                  padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.neutralBeige,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.lightGreen.withOpacity(0.3),
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.date_range,
+                            color: AppColors.darkGreen,
+                            size: 18,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            '${_rangeStart!.month}/${_rangeStart!.day}/${_rangeStart!.year} - ${_rangeEnd!.month}/${_rangeEnd!.day}/${_rangeEnd!.year}',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontFamily: 'Outfit-Medium',
+                              color: AppColors.darkGreen,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        '${_selectedRangeDates.length} day${_selectedRangeDates.length > 1 ? 's' : ''} selected',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontFamily: 'Outfit-Regular',
+                          color: AppColors.gray,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: <Widget>[
+            Row(
+              children: [
+                Expanded(
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        side: BorderSide(
+                          color: AppColors.gray.withOpacity(0.3),
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontFamily: 'Outfit-Medium',
+                        color: AppColors.darkGray,
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ),
+                SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppColors.coral,
+                          AppColors.coral.withOpacity(0.8),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.coral.withOpacity(0.3),
+                          blurRadius: 8,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(
+                        'Mark Range Unavailable',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontFamily: 'Outfit-Medium',
+                          color: Colors.white,
+                        ),
+                      ),
+                      onPressed: () async {
+                        _performHapticFeedback();
+                        Navigator.of(context).pop();
+                        await _addUnavailableRange(_selectedRangeDates);
+                        _clearRangeSelection();
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _showConfirmationDialog(String action, DateTime date) async {
@@ -406,7 +718,7 @@ class _AvailabilityState extends State<Availability>
                       ),
                       SizedBox(width: 8),
                       Text(
-                        '${date.day}/${date.month}/${date.year}',
+                        '${date.month}/${date.day}/${date.year}',
                         style: TextStyle(
                           fontSize: 16,
                           fontFamily: 'Outfit-Medium',
@@ -645,7 +957,9 @@ class _AvailabilityState extends State<Availability>
                                       ),
                                       SizedBox(height: 4),
                                       Text(
-                                        'Select dates when you\'re unavailable for plant sitting appointments',
+                                        _isRangeMode
+                                            ? 'Select a date range to mark as unavailable'
+                                            : 'Select dates when you\'re unavailable for plant sitting appointments',
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontFamily: 'Outfit-Regular',
@@ -659,6 +973,126 @@ class _AvailabilityState extends State<Availability>
                               ],
                             ),
                           ),
+
+                          SizedBox(height: screenHeight * 0.015),
+
+                          // Range Mode Toggle
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: screenWidth * 0.04,
+                              vertical: screenHeight * 0.01,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(
+                                screenWidth * 0.03,
+                              ),
+                              border: Border.all(
+                                color: AppColors.lightGreen.withOpacity(0.2),
+                                width: 1,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.05),
+                                  blurRadius: 8,
+                                  offset: Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(
+                                      _isRangeMode
+                                          ? Icons.date_range
+                                          : Icons.today,
+                                      color:
+                                          _isRangeMode
+                                              ? AppColors.coral
+                                              : AppColors.lightGreen,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      _isRangeMode
+                                          ? 'Range Mode'
+                                          : 'Single Date Mode',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontFamily: 'Outfit-Medium',
+                                        color: AppColors.darkGreen,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Switch(
+                                  value: _isRangeMode,
+                                  onChanged: (value) => _toggleRangeMode(),
+                                  activeColor: AppColors.coral,
+                                  inactiveThumbColor: AppColors.lightGreen,
+                                  inactiveTrackColor: AppColors.lightGreen
+                                      .withOpacity(0.3),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          // Range Selection Status
+                          if (_isRangeMode &&
+                              _selectedRangeDates.isNotEmpty) ...[
+                            SizedBox(height: screenHeight * 0.01),
+                            Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.all(screenWidth * 0.04),
+                              decoration: BoxDecoration(
+                                color: AppColors.coral.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(
+                                  screenWidth * 0.03,
+                                ),
+                                border: Border.all(
+                                  color: AppColors.coral.withOpacity(0.3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.info_outline,
+                                    color: AppColors.coral,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _rangeEnd == null
+                                          ? 'Select end date to complete range'
+                                          : 'Range selected: ${_selectedRangeDates.length} day${_selectedRangeDates.length > 1 ? 's' : ''}',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontFamily: 'Outfit-Medium',
+                                        color: AppColors.coral,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_rangeEnd != null)
+                                    TextButton(
+                                      onPressed: _clearRangeSelection,
+                                      child: Text(
+                                        'Clear',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontFamily: 'Outfit-Medium',
+                                          color: AppColors.coral,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
 
                           SizedBox(height: screenHeight * 0.02),
 
@@ -769,25 +1203,68 @@ class _AvailabilityState extends State<Availability>
                                     ),
                                   ),
                                   focusedDay: _focusedDay,
-                                  selectedDayPredicate:
-                                      (day) => _unavailableDates.any(
-                                        (d) => _isSameDay(d, day),
-                                      ),
+                                  selectedDayPredicate: (day) {
+                                    // Only highlight unavailable dates, not range selection
+                                    return _unavailableDates.any(
+                                      (d) => _isSameDay(d, day),
+                                    );
+                                  },
                                   onDaySelected: (selectedDay, focusedDay) {
-                                    if (_unavailableDates.any(
-                                      (d) => _isSameDay(d, selectedDay),
-                                    )) {
-                                      _showConfirmationDialog(
-                                        'delete',
-                                        selectedDay,
-                                      );
+                                    if (_isRangeMode) {
+                                      _handleRangeSelection(selectedDay);
+                                      // Show confirmation dialog when range is complete
+                                      if (_rangeStart != null &&
+                                          _rangeEnd != null) {
+                                        _showRangeConfirmationDialog();
+                                      }
                                     } else {
-                                      _showConfirmationDialog(
-                                        'select',
-                                        selectedDay,
-                                      );
+                                      if (_unavailableDates.any(
+                                        (d) => _isSameDay(d, selectedDay),
+                                      )) {
+                                        _showConfirmationDialog(
+                                          'delete',
+                                          selectedDay,
+                                        );
+                                      } else {
+                                        _showConfirmationDialog(
+                                          'select',
+                                          selectedDay,
+                                        );
+                                      }
                                     }
                                   },
+                                  calendarBuilders: CalendarBuilders(
+                                    defaultBuilder: (context, day, focusedDay) {
+                                      // Custom styling for range selection
+                                      if (_isRangeMode && _isDateInRange(day)) {
+                                        return Container(
+                                          margin: EdgeInsets.all(4),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.lightGreen
+                                                .withOpacity(0.3),
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            border: Border.all(
+                                              color: AppColors.lightGreen,
+                                              width: 1,
+                                            ),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              '${day.day}',
+                                              style: TextStyle(
+                                                color: AppColors.darkGreen,
+                                                fontSize: 16,
+                                                fontFamily: 'Outfit-Medium',
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                      return null; // Use default styling
+                                    },
+                                  ),
                                   calendarStyle: CalendarStyle(
                                     isTodayHighlighted: true,
                                     outsideDaysVisible: false,
@@ -886,11 +1363,18 @@ class _AvailabilityState extends State<Availability>
                                   color: AppColors.coral,
                                   label: 'Unavailable',
                                 ),
-                                _buildLegendItem(
-                                  icon: Icons.event_available,
-                                  color: AppColors.darkGreen,
-                                  label: 'Available',
-                                ),
+                                if (_isRangeMode)
+                                  _buildLegendItem(
+                                    icon: Icons.date_range,
+                                    color: AppColors.lightGreen,
+                                    label: 'Range',
+                                  )
+                                else
+                                  _buildLegendItem(
+                                    icon: Icons.event_available,
+                                    color: AppColors.darkGreen,
+                                    label: 'Available',
+                                  ),
                               ],
                             ),
                           ),
@@ -1016,7 +1500,7 @@ class _AvailabilityState extends State<Availability>
                                           ),
                                         ),
                                         title: Text(
-                                          '${date.day}/${date.month}/${date.year}',
+                                          '${date.month}/${date.day}/${date.year}',
                                           style: TextStyle(
                                             fontSize: 16,
                                             fontFamily: 'Outfit-Medium',
@@ -1321,7 +1805,6 @@ class _AvailabilityState extends State<Availability>
     if (!mounted) return;
 
     setState(() {
-      _isLoading = true;
       _hasError = false;
       _errorMessage = null;
     });
@@ -1359,7 +1842,6 @@ class _AvailabilityState extends State<Availability>
           _unavailabilityIds
             ..clear()
             ..addAll(ids);
-          _isLoading = false;
           _isInitialLoading = false;
           _hasError = false;
           _errorMessage = null;

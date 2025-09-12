@@ -132,8 +132,8 @@ class _AppointmentCardWidgetState extends State<AppointmentCardWidget> {
   }
 
   String _getAppointmentNumber() {
-    if (widget.appointment['appointmentNo'] != null) {
-      return 'Appt. # ${widget.appointment['appointmentNo']}';
+    if (widget.appointment['appointment_no'] != null) {
+      return 'Appt. # ${widget.appointment['appointment_no']}';
     }
 
     final dynamic id = widget.appointment['_id'];

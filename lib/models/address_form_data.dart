@@ -142,7 +142,6 @@ class AddressFormConfig {
       'city',
       'state',
       'zipCode',
-      'apartmentNumber',
       'entryInstructions',
     ],
   );
@@ -161,13 +160,6 @@ class AddressFormConfig {
     showRadiusSlider: false,
     addressNameLabel: 'Address Name',
     addressNamePlaceholder: 'Address Name (e.g. Home, Work)',
-    requiredFields: [
-      'addressName',
-      'street1',
-      'city',
-      'state',
-      'zipCode',
-      'apartmentNumber',
-    ],
+    requiredFields: ['addressName', 'street1', 'city', 'state', 'zipCode'],
   );
 }

@@ -48,9 +48,11 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
   }
 
   void _addCard() async {
+    print('_addCard called');
     if (isLoading) return;
 
     if (!isCheckedTerms) {
+      print('Terms of Service and Privacy Policy not accepted');
       widget.onError?.call(
         'Please accept the Terms of Service and Privacy Policy',
       );
@@ -58,6 +60,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     }
 
     if (!formKey.currentState!.validate()) {
+      print('Form validation failed');
       return;
     }
 
@@ -66,6 +69,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
     });
 
     try {
+      print('Trying to add card');
       final stripeService = StripeService();
       final parts = expiryDate.split('/');
       final expMonth = parts[0].replaceFirst(RegExp(r'^0+'), '');
@@ -86,6 +90,7 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
       );
 
       if (result['success'] == true) {
+        print('Card added successfully');
         final cardProvider = Provider.of<PaymentCardProvider>(
           context,
           listen: false,
@@ -113,12 +118,14 @@ class _AddCardBottomSheetState extends State<AddCardBottomSheet> {
           );
         }
       } else {
+        print('Card addition failed');
         if (mounted) {
           Navigator.pop(context);
           widget.onError?.call('Failed to add card: ${result['message']}');
         }
       }
     } catch (e) {
+      print('Card addition failed: $e');
       if (mounted) {
         Navigator.pop(context);
         widget.onError?.call('Failed to add card: ${e.toString()}');

@@ -99,13 +99,41 @@ class _BedGardenState extends State<BedGarden> {
 
   void _updateWateringCost(String? option) {
     setState(() {
-      _selectedOption = _pricing[option];
-      _wateringCost =
-          option != null
-              ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
-              : 0.0;
+      // If the same option is selected again, unselect it
+
+      if (_selectedOption != null &&
+          _selectedOption['service']['_id'] == option) {
+        _selectedOption = null;
+        _wateringCost = 0.0;
+
+        // Clear all additional services when watering service is deselected
+        _selectedOutdoorGardenAdditionalServices = [];
+        _areaForOutdoorGardenServices = 0;
+        _outdoorGardenAdditionalServicesCost = 0.0;
+
+        _selectedOutdoorBedAdditionalServices = [];
+        _areaForOutdoorBedServices = 0;
+        _outdoorBedAdditionalServicesCost = 0.0;
+
+        // Update ServiceSelectionState
+        ServiceSelectionState().outdoorGardenAdditionalServices = [];
+        ServiceSelectionState().outdoorGardenAdditionalServicesArea = 0.0;
+        ServiceSelectionState().outdoorGardenAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().outdoorBedAdditionalServices = [];
+        ServiceSelectionState().outdoorBedAdditionalServicesArea = 0.0;
+        ServiceSelectionState().outdoorBedAdditionalServicesCost = 0.0;
+
+        ServiceSelectionState().updateCombinedBedGardenServices();
+      } else {
+        _selectedOption = _pricing[option];
+        _wateringCost =
+            option != null
+                ? (_pricing[option]!['rate'] as num?)?.toDouble() ?? 0.0
+                : 0.0;
+      }
       _updateTotalCost();
-      ServiceSelectionState().bedGardenOption = _pricing[option];
+      ServiceSelectionState().bedGardenOption = _selectedOption;
       ServiceSelectionState().bedGardenWateringCost = _wateringCost;
     });
   }
@@ -248,8 +276,8 @@ class _BedGardenState extends State<BedGarden> {
         ServiceCategoryData(
           name: "Outdoor Garden",
           icon: Icons.park,
-          primaryColor: AppColors.primaryButton,
-          secondaryColor: AppColors.darkGreen,
+          primaryColor: AppColors.mediumGreen,
+          secondaryColor: AppColors.primaryButton,
           countText: "$_areaForOutdoorGardenServices sq ft",
           services: _getOutdoorGardenServicesWithPrices(),
           onDeleteService: _deleteOutdoorGardenService,
@@ -613,68 +641,172 @@ class _BedGardenState extends State<BedGarden> {
 
             SizedBox(height: screenHeight * 0.015),
 
-            // Compact Cost Summary
+            // Overall Cost Summary with Breakdown
             Container(
               width: double.infinity,
               padding: EdgeInsets.all(16),
+
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    AppColors.lightGreen.withOpacity(0.1),
-                    AppColors.mediumGreen.withOpacity(0.05),
+                    AppColors.mediumGreen.withOpacity(0.1),
+                    AppColors.darkGreen.withOpacity(0.05),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.lightGreen.withOpacity(0.3),
+                  color: AppColors.mediumGreen.withOpacity(0.3),
                   width: 1,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.lightGreen.withOpacity(0.1),
+                    color: AppColors.mediumGreen.withOpacity(0.1),
                     blurRadius: 6,
                     offset: Offset(0, 2),
                   ),
                 ],
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Header
+                  Row(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.mediumGreen.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          Icons.account_balance_wallet,
+                          color: AppColors.mediumGreen,
+                          size: 18,
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Text(
+                        "Overall Total Cost",
+                        style: TextStyle(
+                          fontFamily: 'Outfit-Bold',
+                          fontSize: 16,
+                          color: AppColors.darkGreen,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 16),
+                  // Cost Breakdown
                   Container(
-                    padding: EdgeInsets.all(8),
+                    padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.lightGreen.withOpacity(0.2),
+                      color: Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: AppColors.lightGreen,
-                      size: 18,
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "Total Cost",
-                          style: TextStyle(
-                            fontFamily: 'Outfit-Medium',
-                            fontSize: 13,
-                            color: AppColors.gray,
-                            letterSpacing: -0.1,
-                          ),
+                        // Potted Plants Cost
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.eco,
+                                  size: 16,
+                                  color: AppColors.mediumGreen,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Potted Plants",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 14,
+                                    color: AppColors.gray,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              '\$${ServiceSelectionState().totalPottedCost.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 14,
+                                color: AppColors.darkGreen,
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ],
                         ),
-                        Text(
-                          '\$${_totalCost.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            fontFamily: 'Outfit-Bold',
-                            fontSize: 20,
-                            color: AppColors.darkGreen,
-                            letterSpacing: -0.3,
-                          ),
+                        SizedBox(height: 8),
+                        // Bed Garden Cost
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(
+                                  Icons.grass,
+                                  size: 16,
+                                  color: AppColors.mediumGreen,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  "Bed & Garden",
+                                  style: TextStyle(
+                                    fontFamily: 'Outfit-Medium',
+                                    fontSize: 14,
+                                    color: AppColors.gray,
+                                    letterSpacing: -0.1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              '\$${_totalCost.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 14,
+                                color: AppColors.darkGreen,
+                                letterSpacing: -0.1,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 12),
+                        // Divider
+                        Divider(
+                          color: AppColors.mediumGreen.withOpacity(0.3),
+                          height: 1,
+                        ),
+                        SizedBox(height: 8),
+                        // Total
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "Total",
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 16,
+                                color: AppColors.darkGreen,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                            Text(
+                              '\$${ServiceSelectionState().overallCost.toStringAsFixed(2)}',
+                              style: TextStyle(
+                                fontFamily: 'Outfit-Bold',
+                                fontSize: 18,
+                                color: AppColors.mediumGreen,
+                                letterSpacing: -0.2,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

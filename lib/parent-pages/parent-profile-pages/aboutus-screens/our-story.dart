@@ -121,17 +121,19 @@ class _OurStoryState extends State<OurStory>
   }
 
   Widget _buildBody(double screenWidth, double screenHeight) {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: EdgeInsets.all(screenWidth * 0.05),
-      child: Column(
-        children: [
-          _buildHeroSection(screenWidth, screenHeight),
-          SizedBox(height: screenHeight * 0.03),
-          _buildStoryCard(screenWidth, screenHeight),
-          SizedBox(height: screenHeight * 0.03),
-          _buildSummaryCard(screenWidth),
-        ],
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.all(screenWidth * 0.05),
+        child: Column(
+          children: [
+            _buildHeroSection(screenWidth, screenHeight),
+            SizedBox(height: screenHeight * 0.03),
+            _buildStoryCard(screenWidth, screenHeight),
+            SizedBox(height: screenHeight * 0.03),
+            _buildSummaryCard(screenWidth),
+          ],
+        ),
       ),
     );
   }
@@ -160,16 +162,6 @@ class _OurStoryState extends State<OurStory>
       ),
       child: Stack(
         children: [
-          // Background pattern
-          Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(20),
-                color: Colors.white.withOpacity(0.1),
-              ),
-              child: CustomPaint(painter: PlantPatternPainter()),
-            ),
-          ),
           // Hero content
           Positioned.fill(
             child: Column(
@@ -261,7 +253,7 @@ class _OurStoryState extends State<OurStory>
                       topRight: Radius.circular(20),
                     ),
                     child: Image.asset(
-                      'assets/images/home-back.jpg',
+                      'assets/images/our-story.webp',
                       fit: BoxFit.cover,
                       color: AppColors.lightGreen.withOpacity(0.3),
                       colorBlendMode: BlendMode.overlay,
@@ -284,40 +276,6 @@ class _OurStoryState extends State<OurStory>
                           AppColors.lightGreen.withOpacity(0.2),
                         ],
                       ),
-                    ),
-                  ),
-                ),
-                // Central illustration
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.favorite, size: 24, color: AppColors.coral),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Texas A&M',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontFamily: 'Outfit-Bold',
-                            color: AppColors.darkGreen,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Icon(Icons.eco, size: 24, color: AppColors.mediumGreen),
-                      ],
                     ),
                   ),
                 ),

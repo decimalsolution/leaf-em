@@ -1,12 +1,9 @@
-import 'dart:developer' as developer;
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/plant-models/edit-plant-info.dart';
-import 'package:leaf_em/services/plant_service.dart';
-import 'package:leaf_em/plant-models/plant.dart';
-import 'package:leaf_em/plant-models/plant-details.dart';
 import 'package:leaf_em/parent-pages/add-new-plant.dart';
+import 'package:leaf_em/plant-models/plant-details.dart';
+import 'package:leaf_em/plant-models/plant.dart';
+import 'package:leaf_em/services/plant_service.dart';
 import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/awesome_loader.dart';
 
@@ -305,22 +302,25 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
       backgroundColor: AppColors.cream,
       extendBodyBehindAppBar: false,
       appBar: _buildAppBar(size),
-      body: SafeArea(
-        child:
-            _isLoading
-                ? _buildLoadingState()
-                : _errorMessage != null
-                ? _buildErrorState(size)
-                : plants.isEmpty
-                ? _buildEmptyState(size)
-                : GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () => FocusScope.of(context).unfocus(),
-                  child: _buildPlantsContent(size),
-                ),
+      body: Stack(
+        children: [
+          SafeArea(
+            child:
+                _isLoading
+                    ? _buildLoadingState()
+                    : _errorMessage != null
+                    ? _buildErrorState(size)
+                    : plants.isEmpty
+                    ? _buildEmptyState(size)
+                    : GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () => FocusScope.of(context).unfocus(),
+                      child: _buildPlantsContent(size),
+                    ),
+          ),
+          if (plants.isNotEmpty) _buildFloatingActionButton(size),
+        ],
       ),
-      floatingActionButton:
-          plants.isNotEmpty ? _buildFloatingActionButton(size) : null,
     );
   }
 
@@ -532,9 +532,12 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
                               ),
                               child: Container(
                                 padding: EdgeInsets.all(size.width * 0.06),
-                                child: Image.asset(
-                                  'assets/images/plant.png',
-                                  fit: BoxFit.contain,
+                                child: Container(
+                                  color: Colors.white,
+                                  child: Image.asset(
+                                    'assets/images/plant.png',
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
                               ),
                             ),
@@ -935,7 +938,8 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
     String plantImageURL =
         plant.imagePath != null && plant.imagePath!.isNotEmpty
             ? apiBaseUrl.replaceAll('/api', '') + plant.imagePath!
-            : 'assets/images/Green Plant Illustration.jpg';
+            // : 'assets/images/Green Plant Illustration.jpg';
+            : 'assets/images/delete-card-illustration.png';
 
     return Container(
       decoration: BoxDecoration(
@@ -978,18 +982,25 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
           },
           child: ClipRRect(
             borderRadius: BorderRadius.circular(20),
+
             child: Stack(
               children: [
-                // Main Image Background
+                // Main Image Background with white background
                 Positioned.fill(
-                  child: Image.network(
-                    plantImageURL,
-                    fit: BoxFit.cover,
-                    errorBuilder:
-                        (context, error, stackTrace) => Image.asset(
-                          'assets/images/Green Plant Illustration.jpg',
-                          fit: BoxFit.cover,
-                        ),
+                  child: Container(
+                    color: Colors.white,
+                    child: Image.network(
+                      plantImageURL,
+                      fit: BoxFit.cover,
+                      errorBuilder:
+                          (context, error, stackTrace) => Container(
+                            color: Colors.white,
+                            child: Image.asset(
+                              'assets/images/delete-card-illustration.png',
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                    ),
                   ),
                 ),
 
@@ -1286,43 +1297,58 @@ class _MyPlantsState extends State<MyPlants> with TickerProviderStateMixin {
   }
 
   Widget _buildFloatingActionButton(Size size) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: LinearGradient(
-          colors: [
-            AppColors.mediumGreen,
-            AppColors.mediumGreen.withOpacity(0.9),
+    return Positioned(
+      bottom: 20,
+      right: 20,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: [
+              AppColors.mediumGreen,
+              AppColors.mediumGreen.withOpacity(0.9),
+            ],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.mediumGreen.withOpacity(0.3),
+              blurRadius: 12,
+              offset: Offset(0, 6),
+            ),
           ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.mediumGreen.withOpacity(0.3),
-            blurRadius: 12,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: FloatingActionButton.extended(
-        onPressed: () async {
-          final bool? newPlant = await Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
-          if (newPlant == true) {
-            _fetchPlants();
-          }
-        },
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        highlightElevation: 0,
-        icon: Icon(Icons.add_rounded, color: Colors.white, size: 20),
-        label: Text(
-          'Add Plant',
-          style: TextStyle(
-            fontSize: 16,
-            fontFamily: 'Outfit-SemiBold',
-            color: Colors.white,
-            letterSpacing: 0.3,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            onTap: () async {
+              final bool? newPlant = await Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (context) => AddNewPlant()));
+              if (newPlant == true) {
+                _fetchPlants();
+              }
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.add_rounded, color: Colors.white, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Add Plant',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontFamily: 'Outfit-SemiBold',
+                      color: Colors.white,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),

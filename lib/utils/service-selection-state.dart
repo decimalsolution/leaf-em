@@ -13,8 +13,8 @@ class ServiceSelectionState {
   List<Plant> selectedPlants = [];
 
   /// Scheduling
-  TimeOfDay startTime = const TimeOfDay(hour: 12, minute: 0);
-  TimeOfDay endTime = const TimeOfDay(hour: 13, minute: 0);
+  TimeOfDay startTime = const TimeOfDay(hour: 05, minute: 0);
+  TimeOfDay endTime = const TimeOfDay(hour: 20, minute: 0);
   bool isRecurring = false;
   String? recurrencePattern = '';
   String? endCondition = '';
@@ -103,6 +103,29 @@ class ServiceSelectionState {
         bedGardenWateringCost + bedGardenAdditionalServicesCost;
   }
 
+  // Method to get overall cost from both tabs
+  double get overallCost => totalPottedCost + totalBedGardenCost;
+
+  // Helper methods for plant selection
+  bool isPlantSelected(Plant plant) {
+    return selectedPlants.any((p) => p.id == plant.id);
+  }
+
+  void togglePlantSelection(Plant plant) {
+    final existingPlant =
+        selectedPlants.where((p) => p.id == plant.id).firstOrNull;
+
+    if (existingPlant != null) {
+      selectedPlants.remove(existingPlant);
+    } else {
+      selectedPlants.add(plant);
+    }
+  }
+
+  void clearPlantSelections() {
+    selectedPlants.clear();
+  }
+
   void clearSelections() {
     selectedPottedOption = null;
     pottedWateringCost = 0.0;
@@ -148,8 +171,8 @@ class ServiceSelectionState {
     sitterId = '';
     selectedLocation = null;
 
-    startTime = const TimeOfDay(hour: 12, minute: 0);
-    endTime = const TimeOfDay(hour: 13, minute: 0);
+    startTime = const TimeOfDay(hour: 05, minute: 0);
+    endTime = const TimeOfDay(hour: 20, minute: 0);
     isRecurring = false;
     recurrencePattern = '';
     endCondition = '';

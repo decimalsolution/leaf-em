@@ -7,6 +7,7 @@ import 'package:leaf_em/flow-screens/check-in.dart';
 import 'package:leaf_em/screens/main-navigation.dart';
 import 'package:leaf_em/widgets/custom-button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:leaf_em/utils/map_navigation_utils.dart';
 
 class AppointmentOverviewCheckIn extends StatefulWidget {
   const AppointmentOverviewCheckIn({super.key});
@@ -182,24 +183,42 @@ class _AppointmentOverviewCheckInState
                                     ? const Center(
                                       child: CircularProgressIndicator(),
                                     )
-                                    : GoogleMap(
-                                      initialCameraPosition: CameraPosition(
-                                        target: LatLng(
-                                          _currentPosition!.latitude,
-                                          _currentPosition!.longitude,
-                                        ),
-                                        zoom: 15,
-                                      ),
-                                      markers: _markers,
-                                      zoomControlsEnabled: false,
-                                      mapToolbarEnabled: false,
-                                      myLocationButtonEnabled: false,
-                                      onMapCreated: (
-                                        GoogleMapController controller,
-                                      ) {
-                                        _mapController = controller;
+                                    : GestureDetector(
+                                      onTap: () async {
+                                        if (_currentPosition != null) {
+                                          await MapNavigationUtils.openGoogleMaps(
+                                            _currentPosition!.latitude,
+                                            _currentPosition!.longitude,
+                                            label: _currentAddress,
+                                          );
+                                        }
                                       },
-                                      onTap: (_) {},
+                                      child: GoogleMap(
+                                        initialCameraPosition: CameraPosition(
+                                          target: LatLng(
+                                            _currentPosition!.latitude,
+                                            _currentPosition!.longitude,
+                                          ),
+                                          zoom: 15,
+                                        ),
+                                        markers: _markers,
+                                        zoomControlsEnabled: false,
+                                        mapToolbarEnabled: false,
+                                        myLocationButtonEnabled: false,
+                                        onMapCreated: (
+                                          GoogleMapController controller,
+                                        ) {
+                                          _mapController = controller;
+                                        },
+                                        onTap: (LatLng position) async {
+                                          // Open Google Maps with the tapped coordinates
+                                          await MapNavigationUtils.openGoogleMaps(
+                                            position.latitude,
+                                            position.longitude,
+                                            label: _currentAddress,
+                                          );
+                                        },
+                                      ),
                                     ),
                               ],
                             ),

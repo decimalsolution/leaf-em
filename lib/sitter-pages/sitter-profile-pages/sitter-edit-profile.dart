@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 import 'package:leaf_em/app-colors.dart';
+import 'package:leaf_em/utils/global_variables.dart';
 import 'package:leaf_em/widgets/custom-textinput.dart';
 import 'package:leaf_em/widgets/intl_phone_input.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,17 +38,6 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   TextEditingController genderController = TextEditingController();
   TextEditingController dobController = TextEditingController();
   PhoneNumber? phoneNumber;
-  // List<String> selectedGenders = [];
-  // final genderOptions = [
-  //   "Select All",
-  //   "Male",
-  //   "Female",
-  //   "Transgender Male",
-  //   "Transgender Female",
-  //   "Non-Binary",
-  //   "Gender not listed",
-  //   "Prefer not to share",
-  // ];
 
   @override
   void initState() {
@@ -88,22 +78,6 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
   String? contactError;
   String? genderError;
   String? dobError;
-
-  final genderOptions = [
-    "Select All",
-    "Male",
-    "Female",
-    "Gender Non-Conforming",
-    "Agender",
-    "Gender Queer",
-    "Non-Binary",
-    "Transgender",
-    "Two-Spirit",
-    "Not Listed",
-    "Prefer Not to Say",
-    "Unsure/Questioning",
-    "Other",
-  ];
 
   // @override
   // void initState() {
@@ -189,6 +163,25 @@ class _SitterEditProfileState extends State<SitterEditProfile> {
           selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1900),
       lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.darkGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.mediumGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+            textTheme: Theme.of(
+              context,
+            ).textTheme.apply(fontFamily: 'Outfit-Regular'),
+          ),
+          child: child!,
+        );
+      },
     );
     if (picked != null && picked != selectedDate) {
       setState(() {

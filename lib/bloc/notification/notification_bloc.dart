@@ -354,13 +354,30 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
 
     if (_socketService.socket != null) {
       _socketService.socket!.on('newNotification', (data) {
-        print("Received socket notification: $data");
         add(ReceivedSocketNotification(notificationData: data));
       });
 
       _socketListenerInitialized = true;
       print('Notification socket listener initialized');
     }
+  }
+
+  /// Force reinitialize socket listener (useful after hot reload)
+  void forceReinitializeSocketListener() {
+    print('Force reinitializing notification socket listener');
+    _socketListenerInitialized = false;
+    _socketService.forceReinitialize();
+
+    // Wait a bit for connection to establish, then set up listener
+    Future.delayed(Duration(milliseconds: 500), () {
+      if (_socketService.socket != null) {
+        _socketService.socket!.on('newNotification', (data) {
+          add(ReceivedSocketNotification(notificationData: data));
+        });
+        _socketListenerInitialized = true;
+        print('Notification socket listener reinitialized');
+      }
+    });
   }
 
   void _onReceivedSocketNotification(

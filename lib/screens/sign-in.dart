@@ -1,31 +1,31 @@
 // import 'dart:io' show Platform;
+import 'dart:io' show Platform;
+
+import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:leaf_em/app-colors.dart';
-import 'package:leaf_em/screens/complete-profile-combine/birthday-gender.dart';
-import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
-import 'package:leaf_em/screens/main-navigation.dart';
-import 'package:leaf_em/screens/sign-up.dart';
-import 'package:leaf_em/services/auth_service.dart';
-import 'package:leaf_em/widgets/custom-button.dart';
-import 'package:leaf_em/widgets/custom-textinput.dart';
-import 'package:leaf_em/widgets/password-field.dart';
-import 'package:flutter_svg/svg.dart';
-// ignore: unused_import
-import 'package:leaf_em/utils/validators.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
 import 'package:leaf_em/bloc/user/user_event.dart';
 import 'package:leaf_em/models/user.dart' as userModel;
+import 'package:leaf_em/screens/forgot-password-flow/forgot-password.dart';
+import 'package:leaf_em/screens/sign-up.dart';
+import 'package:leaf_em/services/auth_service.dart';
+import 'package:leaf_em/dialogue-boxes/email-verification-dialog.dart';
 import 'package:leaf_em/services/auth_storage.dart';
-import 'package:google_sign_in/google_sign_in.dart';
-import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
-import 'package:sign_in_with_apple/sign_in_with_apple.dart';
-import 'dart:io' show Platform;
 import 'package:leaf_em/utils/auth_navigator.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:device_info_plus/device_info_plus.dart';
+// ignore: unused_import
+import 'package:leaf_em/utils/validators.dart';
+import 'package:leaf_em/widgets/custom-button.dart';
+import 'package:leaf_em/widgets/custom-textinput.dart';
+import 'package:leaf_em/widgets/password-field.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class SignIn extends StatefulWidget {
   final String? userType;
@@ -67,6 +67,41 @@ class _SignInState extends State<SignIn> {
     setState(() {
       _passwordError = Validators.validatePassword(_passwordController.text);
     });
+  }
+
+  /// Handles login error responses and shows appropriate UI
+  void _handleLoginError(String message, String email) {
+    // Dismiss keyboard first to ensure SnackBar is visible
+    FocusScope.of(context).unfocus();
+
+    // Check if the error is related to email verification
+    if (message.toLowerCase().contains('email') &&
+        message.toLowerCase().contains('not verified')) {
+      // Show email verification modal
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        barrierColor: Colors.black.withOpacity(0.6),
+        builder: (BuildContext context) {
+          return EmailVerificationDialog(email: email);
+        },
+      );
+    } else {
+      // Show regular error snackbar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+            left: 16,
+            right: 16,
+          ),
+          backgroundColor: Colors.red.shade600,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+      );
+    }
   }
 
   bool _validateForm() {
@@ -158,21 +193,9 @@ class _SignInState extends State<SignIn> {
         _showSuccessDialog();
       }
     } else {
-      // Dismiss keyboard first to ensure SnackBar is visible
-      FocusScope.of(context).unfocus();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? 'Login failed'),
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-            left: 16,
-            right: 16,
-          ),
-          backgroundColor: Colors.red.shade600,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
+      _handleLoginError(
+        result['message'] ?? 'Login failed',
+        _emailController.text,
       );
     }
   }
@@ -256,23 +279,9 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
-        // Dismiss keyboard first to ensure SnackBar is visible
-        FocusScope.of(context).unfocus();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Google login failed'),
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              left: 16,
-              right: 16,
-            ),
-            backgroundColor: Colors.red.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
+        _handleLoginError(
+          result['message'] ?? 'Google login failed',
+          userCredential?.user?.email ?? '',
         );
       }
     } catch (error) {
@@ -351,23 +360,9 @@ class _SignInState extends State<SignIn> {
             _showSuccessDialog();
           }
         } else {
-          // Dismiss keyboard first to ensure SnackBar is visible
-          FocusScope.of(context).unfocus();
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(result['message'] ?? 'Facebook login failed'),
-              behavior: SnackBarBehavior.floating,
-              margin: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-                left: 16,
-                right: 16,
-              ),
-              backgroundColor: Colors.red.shade600,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
+          _handleLoginError(
+            result['message'] ?? 'Facebook login failed',
+            '', // Facebook doesn't provide email in this context
           );
         }
       } else {
@@ -495,23 +490,9 @@ class _SignInState extends State<SignIn> {
           _showSuccessDialog();
         }
       } else {
-        // Dismiss keyboard first to ensure SnackBar is visible
-        FocusScope.of(context).unfocus();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(result['message'] ?? 'Apple login failed'),
-            behavior: SnackBarBehavior.floating,
-            margin: EdgeInsets.only(
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              left: 16,
-              right: 16,
-            ),
-            backgroundColor: Colors.red.shade600,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
+        _handleLoginError(
+          result['message'] ?? 'Apple login failed',
+          '', // Apple doesn't provide email in this context
         );
       }
     } catch (error) {
@@ -606,7 +587,7 @@ class _SignInState extends State<SignIn> {
                       ),
                       SizedBox(height: screenHeight * 0.015),
                       Text(
-                        'Login Successful!',
+                        'Welcome Back',
                         style: TextStyle(
                           fontSize: 22,
                           fontFamily: 'Unbounded-Bold',
@@ -651,7 +632,7 @@ class _SignInState extends State<SignIn> {
 
                       // Success message
                       Text(
-                        'Welcome to Leaf\'Em!',
+                        "Welcome to Leaf'Em",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 18,
@@ -665,7 +646,7 @@ class _SignInState extends State<SignIn> {
 
                       // Description
                       Text(
-                        'You\'ve successfully logged in. Complete your profile to start using the app.',
+                        "Your account has been verified successfully. Please complete your profile to access all features.",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 15,

@@ -9,6 +9,7 @@ class User {
   final String? phoneNumber;
   final String password;
   final double? avgRating;
+  final int? totalReviews;
   final String? stripeCustomerId;
   final String role;
   final String status;
@@ -52,6 +53,7 @@ class User {
     this.phoneNumber,
     required this.password,
     this.avgRating,
+    this.totalReviews,
     this.stripeCustomerId,
     required this.role,
     required this.status,
@@ -103,6 +105,7 @@ class User {
           json['avg_rating'] != null
               ? (json['avg_rating'] as num).toDouble()
               : null,
+      totalReviews: json['total_reviews'],
       stripeCustomerId: json['stripe_customer_id'],
       role: json['role'] ?? '',
       status: json['status'] ?? '',
@@ -203,6 +206,7 @@ class User {
       'updated_at': updatedAt,
       'deleted_at': deletedAt,
       'avg_rating': avgRating,
+      'total_reviews': totalReviews,
       'stripe_customer_id': stripeCustomerId,
       'role': role,
       'gender': gender,

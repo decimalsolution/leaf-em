@@ -43,6 +43,9 @@ class _SelectPlantsState extends State<SelectPlants> {
         plants = List<Plant>.from(result['data']);
         _isLoading = false;
       });
+
+      // Sync selected plants with the current plant list
+      _syncSelectedPlants();
     } else if (mounted) {
       setState(() {
         _isLoading = false;
@@ -52,13 +55,16 @@ class _SelectPlantsState extends State<SelectPlants> {
     }
   }
 
+  void _syncSelectedPlants() {
+    // Remove any selected plants that no longer exist in the current plant list
+    _selectionState.selectedPlants.removeWhere((selectedPlant) {
+      return !plants.any((plant) => plant.id == selectedPlant.id);
+    });
+  }
+
   void _togglePlantSelection(Plant plant) {
     setState(() {
-      if (_selectionState.selectedPlants.contains(plant)) {
-        _selectionState.selectedPlants.remove(plant);
-      } else {
-        _selectionState.selectedPlants.add(plant);
-      }
+      _selectionState.togglePlantSelection(plant);
     });
   }
 
@@ -73,13 +79,16 @@ class _SelectPlantsState extends State<SelectPlants> {
             // Header Section
             Container(
               child: Padding(
-                padding: EdgeInsets.all(size.width * 0.04),
+                padding: EdgeInsets.symmetric(vertical: size.width * 0.04),
                 child: AppointmentHeader(
                   title: 'SELECT PLANTS',
                   currentStep: 4,
                   totalSteps: 6,
                   screenHeight: size.height,
                   icon: Icons.local_florist,
+                  onBackPressed: () {
+                    Navigator.of(context).pop();
+                  },
                 ),
               ),
             ),
@@ -446,9 +455,7 @@ class _SelectPlantsState extends State<SelectPlants> {
               itemCount: plants.length,
               itemBuilder: (context, index) {
                 final plant = plants[index];
-                final bool isSelected = _selectionState.selectedPlants.contains(
-                  plant,
-                );
+                final bool isSelected = _selectionState.isPlantSelected(plant);
 
                 String plantImageURL =
                     plant.imagePath != null && plant.imagePath!.isNotEmpty

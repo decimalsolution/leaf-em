@@ -42,6 +42,12 @@ void main() async {
   // Establish a Socket.IO connection for authenticated users as early as
   // possible in the app life-cycle.
   SocketService().connect();
+
+  // Auto-reinitialize socket if needed (useful after hot reload)
+  // This ensures that when the app is hot reloaded, the socket connection
+  // and listeners are properly reinitialized to receive messages
+  SocketService().autoReinitializeIfNeeded();
+
   runApp(
     MultiBlocProvider(
       providers: [

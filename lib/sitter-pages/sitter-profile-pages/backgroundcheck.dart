@@ -306,7 +306,7 @@ class _BackgroundcheckState extends State<Backgroundcheck>
                 SizedBox(width: screenWidth * 0.03),
                 Expanded(
                   child: Text(
-                    'You can now start earning with LeafEm and help plant parents care for their green babies.',
+                    "You can now start earning with Leaf'Em and help plant parents care for their green babies.",
                     style: TextStyle(
                       fontSize: 14,
                       fontFamily: 'Outfit-Medium',

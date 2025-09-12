@@ -30,6 +30,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   double totalAmount = 0.0;
   double totalDeductions = 0.0;
   TabController? _tabController;
+  bool _isSummaryCardExpanded = false;
 
   @override
   void initState() {
@@ -265,29 +266,39 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
     }
   }
 
-  Color _getStatusColor(Map<String, dynamic> transaction) {
+  Color _getStatusColor(Map<String, dynamic> transaction, String arrayType) {
     final status = transaction['status']?.toString().toLowerCase() ?? '';
-    final paymentStatus =
-        transaction['payment_status']?.toString().toLowerCase() ?? '';
 
+    // Use array type to determine payment status - trust backend categorization
+    if (arrayType == 'paid') {
+      return AppColors.darkGreen;
+    } else if (arrayType == 'unpaid') {
+      return Colors.orange;
+    }
+
+    // Fallback to status for other cases (refunds, errors, etc.)
     if (status.contains('refund')) {
       return Colors.orange;
     } else if (status.contains('succeeded') || status.contains('paid')) {
       return AppColors.darkGreen;
     } else if (status.contains('failed') || status.contains('error')) {
       return Colors.red;
-    } else if (paymentStatus == 'unpaid') {
-      return Colors.orange;
     } else {
       return AppColors.mediumGreen;
     }
   }
 
-  String _getStatusText(Map<String, dynamic> transaction) {
+  String _getStatusText(Map<String, dynamic> transaction, String arrayType) {
     final status = transaction['status']?.toString().toLowerCase() ?? '';
-    final paymentStatus =
-        transaction['payment_status']?.toString().toLowerCase() ?? '';
 
+    // Use array type to determine payment status - trust backend categorization
+    if (arrayType == 'paid') {
+      return 'Paid';
+    } else if (arrayType == 'unpaid') {
+      return 'Pending';
+    }
+
+    // Fallback to status for other cases (refunds, errors, etc.)
     if (status.contains('refund')) {
       return 'Refunded';
     } else if (status.contains('succeeded') || status.contains('paid')) {
@@ -296,8 +307,6 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       return 'Failed';
     } else if (status.contains('error')) {
       return 'Error';
-    } else if (paymentStatus == 'unpaid') {
-      return 'Pending';
     } else {
       return status.toUpperCase();
     }
@@ -348,9 +357,11 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
 
   String _getAppointmentId(dynamic appointmentData) {
     if (appointmentData is Map) {
-      return appointmentData['_id']?.toString() ??
-          appointmentData['id']?.toString() ??
-          '';
+      return appointmentData['appointment_no'] != null
+          ? '${appointmentData['appointment_no']}'
+          : appointmentData['_id']?.toString() != null
+          ? '${'${appointmentData['_id']?.toString()}'.substring(0, 8)}...'
+          : '';
     }
     return appointmentData?.toString() ?? '';
   }
@@ -593,6 +604,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header with wallet icon and expand/collapse button
           Row(
             children: [
               Container(
@@ -608,27 +620,35 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                 ),
               ),
               Spacer(),
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: size.width * 0.025,
-                  vertical: size.width * 0.01,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(size.width * 0.04),
-                ),
-                child: Text(
-                  'Total Balance',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 11,
-                    fontFamily: 'Outfit-Medium',
+              // Expand/Collapse button
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isSummaryCardExpanded = !_isSummaryCardExpanded;
+                  });
+                },
+                child: Container(
+                  padding: EdgeInsets.all(size.width * 0.015),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(size.width * 0.02),
+                  ),
+                  child: AnimatedRotation(
+                    turns: _isSummaryCardExpanded ? 0.5 : 0,
+                    duration: Duration(milliseconds: 200),
+                    child: Icon(
+                      Icons.keyboard_arrow_down,
+                      color: Colors.white,
+                      size: size.width * 0.05,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
           SizedBox(height: size.height * 0.015),
+
+          // Main earnings display (always visible)
           Text(
             'Net Earnings',
             style: TextStyle(
@@ -647,140 +667,234 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               fontWeight: FontWeight.w900,
             ),
           ),
-          SizedBox(height: size.height * 0.005),
+
+          // Quick stats (always visible)
+          SizedBox(height: size.height * 0.01),
           Row(
             children: [
-              Icon(
-                Icons.info_outline,
-                color: Colors.white.withOpacity(0.7),
-                size: size.width * 0.03,
+              Expanded(
+                child: _buildQuickStat(
+                  'Paid',
+                  '\$${totalPaidAmount.toStringAsFixed(2)}',
+                  Icons.check_circle,
+                  AppColors.lightGreen,
+                  size,
+                ),
               ),
-              SizedBox(width: size.width * 0.015),
-              Flexible(
-                child: Text(
-                  'Gross: \$${totalAmount.toStringAsFixed(2)} - Processed Deductions: \$${totalPaidDeductions.toStringAsFixed(2)}',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
-                    fontSize: 11,
-                    fontFamily: 'Outfit-Regular',
-                  ),
+              SizedBox(width: size.width * 0.02),
+              Expanded(
+                child: _buildQuickStat(
+                  'Pending',
+                  '\$${totalUnpaidAmount.toStringAsFixed(2)}',
+                  Icons.pending,
+                  Colors.orange.shade200,
+                  size,
                 ),
               ),
             ],
           ),
-          if (totalUnpaidDeductions > 0)
-            Padding(
-              padding: EdgeInsets.only(top: size.height * 0.003),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.warning_amber_rounded,
-                    color: Colors.orange.shade200,
-                    size: size.width * 0.03,
+
+          // Expandable detailed information
+          AnimatedContainer(
+            duration: Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            height: _isSummaryCardExpanded ? null : 0,
+            child:
+                _isSummaryCardExpanded
+                    ? Column(
+                      children: [
+                        SizedBox(height: size.height * 0.015),
+
+                        // Detailed breakdown
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              color: Colors.white.withOpacity(0.7),
+                              size: size.width * 0.03,
+                            ),
+                            SizedBox(width: size.width * 0.015),
+                            Flexible(
+                              child: Text(
+                                'Gross: \$${totalAmount.toStringAsFixed(2)} - Processed Deductions: \$${totalPaidDeductions.toStringAsFixed(2)}',
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.7),
+                                  fontSize: 11,
+                                  fontFamily: 'Outfit-Regular',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        if (totalUnpaidDeductions > 0)
+                          Padding(
+                            padding: EdgeInsets.only(top: size.height * 0.003),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.warning_amber_rounded,
+                                  color: Colors.orange.shade200,
+                                  size: size.width * 0.03,
+                                ),
+                                SizedBox(width: size.width * 0.015),
+                                Flexible(
+                                  child: Text(
+                                    'Pending Deductions: \$${totalUnpaidDeductions.toStringAsFixed(2)} (will be deducted in the future)',
+                                    style: TextStyle(
+                                      color: Colors.orange.shade100,
+                                      fontSize: 11,
+                                      fontFamily: 'Outfit-Regular',
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                        SizedBox(height: size.height * 0.015),
+
+                        // Detailed breakdown section
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.check_circle,
+                                        color: AppColors.lightGreen,
+                                        size: size.width * 0.035,
+                                      ),
+                                      SizedBox(width: size.width * 0.015),
+                                      Text(
+                                        'Paid: \$${totalPaidAmount.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontSize: 12,
+                                          fontFamily: 'Outfit-Regular',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: size.height * 0.005),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.pending,
+                                        color: AppColors.lightGreen,
+                                        size: size.width * 0.035,
+                                      ),
+                                      SizedBox(width: size.width * 0.015),
+                                      Text(
+                                        'Unpaid: \$${totalUnpaidAmount.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontSize: 12,
+                                          fontFamily: 'Outfit-Regular',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  SizedBox(height: size.height * 0.005),
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.remove_circle_outline,
+                                        color: Colors.red.shade200,
+                                        size: size.width * 0.035,
+                                      ),
+                                      SizedBox(width: size.width * 0.015),
+                                      Text(
+                                        'Deductions: \$${totalDeductions.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          color: Colors.white.withOpacity(0.9),
+                                          fontSize: 12,
+                                          fontFamily: 'Outfit-Regular',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  '${paidTransactions.length + unpaidTransactions.length} transactions',
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(0.9),
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Regular',
+                                  ),
+                                ),
+                                SizedBox(height: size.height * 0.003),
+                                Text(
+                                  '${paidDeductions.length + unpaidDeductions.length} deductions',
+                                  style: TextStyle(
+                                    color: Colors.white.withOpacity(0.9),
+                                    fontSize: 12,
+                                    fontFamily: 'Outfit-Regular',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ],
+                    )
+                    : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuickStat(
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+    Size size,
+  ) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: size.width * 0.02,
+        vertical: size.height * 0.008,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(size.width * 0.015),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: color, size: size.width * 0.04),
+          SizedBox(width: size.width * 0.01),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.8),
+                    fontSize: 10,
+                    fontFamily: 'Outfit-Regular',
                   ),
-                  SizedBox(width: size.width * 0.015),
-                  Flexible(
-                    child: Text(
-                      'Pending Deductions: \$${totalUnpaidDeductions.toStringAsFixed(2)} (will be deducted in the future)',
-                      style: TextStyle(
-                        color: Colors.orange.shade100,
-                        fontSize: 11,
-                        fontFamily: 'Outfit-Regular',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          SizedBox(height: size.height * 0.015),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.check_circle,
-                          color: AppColors.lightGreen,
-                          size: size.width * 0.035,
-                        ),
-                        SizedBox(width: size.width * 0.015),
-                        Text(
-                          'Paid: \$${totalPaidAmount.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 12,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: size.height * 0.005),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.pending,
-                          color: AppColors.lightGreen,
-                          size: size.width * 0.035,
-                        ),
-                        SizedBox(width: size.width * 0.015),
-                        Text(
-                          'Unpaid: \$${totalUnpaidAmount.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 12,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: size.height * 0.005),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.remove_circle_outline,
-                          color: Colors.red.shade200,
-                          size: size.width * 0.035,
-                        ),
-                        SizedBox(width: size.width * 0.015),
-                        Text(
-                          'Deductions: \$${totalDeductions.toStringAsFixed(2)}',
-                          style: TextStyle(
-                            color: Colors.white.withOpacity(0.9),
-                            fontSize: 12,
-                            fontFamily: 'Outfit-Regular',
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${paidTransactions.length + unpaidTransactions.length} transactions',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 12,
-                      fontFamily: 'Outfit-Regular',
-                    ),
+                Text(
+                  value,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontFamily: 'Outfit-SemiBold',
                   ),
-                  SizedBox(height: size.height * 0.003),
-                  Text(
-                    '${paidDeductions.length + unpaidDeductions.length} deductions',
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 12,
-                      fontFamily: 'Outfit-Regular',
-                    ),
-                  ),
-                ],
-              ),
-            ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1017,16 +1131,26 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
       separatorBuilder:
           (context, index) => SizedBox(height: size.height * 0.008),
       itemBuilder: (context, index) {
-        return _buildTransactionCard(transactions[index], size);
+        return _buildTransactionCard(
+          transactions[index],
+          size,
+          transactionType.toLowerCase(),
+        );
       },
     );
   }
 
-  Widget _buildTransactionCard(Map<String, dynamic> transaction, Size size) {
+  Widget _buildTransactionCard(
+    Map<String, dynamic> transaction,
+    Size size,
+    String arrayType,
+  ) {
     final isRefund =
         transaction['status']?.toString().toLowerCase().contains('refund') ??
         false;
     final isTip = transaction['type']?.toString().toLowerCase() == 'tip';
+
+    print(transaction);
 
     return Container(
       padding: EdgeInsets.all(size.width * 0.03),
@@ -1065,8 +1189,10 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  transaction['appointment_id'] != null
-                      ? 'Appointment #${transaction['appointment_id'].toString().substring(0, 8)}...'
+                  transaction['appointment_no'] != null
+                      ? 'Appointment # ${transaction['appointment_no']}'
+                      : transaction['appointment_id'] != null
+                      ? 'Transaction #${transaction['appointment_id'].toString().substring(0, 8)}...'
                       : 'Transaction #${transaction['_id'].toString().substring(0, 8)}...',
                   style: TextStyle(
                     fontSize: 14,
@@ -1123,13 +1249,16 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
                   vertical: size.height * 0.002,
                 ),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(transaction).withOpacity(0.2),
+                  color: _getStatusColor(
+                    transaction,
+                    arrayType,
+                  ).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(size.width * 0.008),
                 ),
                 child: Text(
-                  _getStatusText(transaction),
+                  _getStatusText(transaction, arrayType),
                   style: TextStyle(
-                    color: _getStatusColor(transaction),
+                    color: _getStatusColor(transaction, arrayType),
                     fontSize: 9,
                     fontFamily: 'Outfit-Medium',
                   ),
@@ -1168,9 +1297,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
   }
 
   Widget _buildDeductionCard(Map<String, dynamic> deduction, Size size) {
-    final isPaid =
-        deduction['status']?.toString().toLowerCase().contains('paid') ?? false;
-
+    print(deduction);
     return Container(
       padding: EdgeInsets.all(size.width * 0.03),
       decoration: BoxDecoration(
@@ -1207,7 +1334,7 @@ class _WalletState extends State<Wallet> with SingleTickerProviderStateMixin {
               children: [
                 Text(
                   deduction['appointment_id'] != null
-                      ? 'Appointment #${_getAppointmentId(deduction['appointment_id']).substring(0, 8)}...'
+                      ? 'Appointment #${_getAppointmentId(deduction['appointment_id'])}'
                       : 'Deduction #${deduction['_id'].toString().substring(0, 8)}...',
                   style: TextStyle(
                     fontSize: 14,

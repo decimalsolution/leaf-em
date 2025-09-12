@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_cropper/image_cropper.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:leaf_em/app-colors.dart';
 import 'package:leaf_em/bloc/setup_progress_cubit.dart';
 import 'package:leaf_em/bloc/user/user_bloc.dart';
@@ -48,21 +47,6 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
 
   List<String> selectedGenders = [];
   bool isGenderDropdownOpen = false;
-  final genderOptions = [
-    "Select All",
-    "Male",
-    "Female",
-    "Gender Non-Conforming",
-    "Agender",
-    "Gender Queer",
-    "Non-Binary",
-    "Transgender",
-    "Two-Spirit",
-    "Not Listed",
-    "Prefer Not to Say",
-    "Unsure/Questioning",
-    "Other",
-  ];
 
   final AuthService _authService = AuthService();
   final FileService _fileService = FileService();
@@ -85,6 +69,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
   }
 
   String? dobError;
+  String? profileImageError;
 
   void _validateDOB() {
     setState(() {
@@ -110,6 +95,16 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     });
   }
 
+  void _validateProfileImage() {
+    setState(() {
+      if (_image == null && _networkImageUrl == null) {
+        profileImageError = 'Please select a profile picture';
+      } else {
+        profileImageError = null;
+      }
+    });
+  }
+
   Future<void> _selectDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -118,6 +113,25 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
           selectedDate ?? DateTime.now().subtract(Duration(days: 365 * 18)),
       firstDate: DateTime(1925),
       lastDate: DateTime.now().subtract(Duration(days: 365 * 18)),
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.light().copyWith(
+            colorScheme: ColorScheme.light(
+              primary: AppColors.darkGreen,
+              onPrimary: Colors.white,
+              surface: AppColors.cream,
+              onSurface: Colors.black,
+              secondary: AppColors.mediumGreen,
+            ),
+            dialogTheme: DialogThemeData(backgroundColor: AppColors.cream),
+            textTheme: Theme.of(
+              context,
+            ).textTheme.apply(fontFamily: 'Outfit-Regular'),
+          ),
+          child: child!,
+        );
+      },
     );
 
     if (picked != null && picked != selectedDate) {
@@ -171,6 +185,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
     setState(() {
       _image = imageFile;
       _isUploadingImage = true;
+      profileImageError = null; // Clear error when image is selected
     });
 
     // Upload the image
@@ -337,6 +352,12 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
               preferredSize: Size.fromHeight(140),
               child: SafeArea(
                 child: ProfileProgressHeader(
+                  onBack:
+                      widget.isPopable == true
+                          ? () {
+                            Navigator.of(context).pop();
+                          }
+                          : null,
                   userType: widget.userType,
                   currentStep: 1,
                   totalSteps: widget.userType == 'Plant Parent' ? 2 : 5,
@@ -345,7 +366,10 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder:
-                            (context) => Parentprofile(isLimitedView: true),
+                            (context) => Parentprofile(
+                              isLimitedView: true,
+                              allowBackNavigation: true,
+                            ),
                       ),
                     );
                   },
@@ -413,11 +437,18 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                     color: AppColors.darkGreen,
                                   ),
                                 ),
+                                Text(
+                                  ' *',
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    fontSize: 18,
+                                  ),
+                                ),
                               ],
                             ),
                             SizedBox(height: 12), // Reduced spacing
                             Text(
-                              "This photo will be added to your profile and shared with others during appointments.",
+                              "This photo will be added to your profile and shared with others",
                               style: TextStyle(
                                 fontSize: 13, // Reduced font size
                                 color: AppColors.gray,
@@ -559,6 +590,18 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                               ),
                             ),
+                            if (profileImageError != null)
+                              Padding(
+                                padding: EdgeInsets.only(top: 8),
+                                child: Text(
+                                  profileImageError!,
+                                  style: TextStyle(
+                                    color: AppColors.coral,
+                                    fontSize: 14,
+                                    fontFamily: 'Outfit-Medium',
+                                  ),
+                                ),
+                              ),
                           ],
                         ),
                       ),
@@ -984,7 +1027,7 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ),
                                 SizedBox(width: 12),
                                 Text(
-                                  "Affiliation Code",
+                                  "Affiliate Code",
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontFamily: 'Outfit-Bold',
@@ -1012,7 +1055,15 @@ class _BirthdayScreenState extends State<BirthdayScreen> {
                                 ? null
                                 : (_birthdayController.text.isNotEmpty &&
                                         _genderController.text.isNotEmpty
-                                    ? _handleNextPressed
+                                    ? () {
+                                      // Trigger validation to show error messages
+                                      _validateDOB();
+                                      _validateProfileImage();
+                                      if (dobError == null &&
+                                          profileImageError == null) {
+                                        _handleNextPressed();
+                                      }
+                                    }
                                     : null),
                         isLoading: isLoading,
                       ),
